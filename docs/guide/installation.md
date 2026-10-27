@@ -1,48 +1,57 @@
 # Installation
 
+A source checkout installs Scholia into a texmf tree through `l3build`.
+
 ## Requirements
+
+A source checkout requires the following software and LaTeX packages:
 
 - LaTeX2e (2020/10/01 or later)
 - `tcolorbox` with `skins`, `breakable`, `xparse` libraries
 - `tikz`, `xparse`, `etoolbox`, `enumitem`, `xcolor`
+- `l3build` to install Scholia from a source checkout
 
-## Local Installation
+## Runtime Installation
 
-Install the `scholia/` tree in a local texmf root:
+The standard target installs Scholia into the specified texmf root, rather than
+into the final package directory:
 
-```text
-~/texmf/tex/latex/scholia/
+```sh
+l3build install --texmfhome ~/texmf
 ```
 
-Then load the package normally:
+The command installs only the complete runtime tree under
+`~/texmf/tex/latex/scholia/`. The checkout retains these non-runtime contents:
+
+- documentation;
+- regression fixtures;
+- vector icon sources;
+- release metadata.
+
+Afterward, LaTeX can load the package normally:
 
 ```latex
 \usepackage{scholia}
 ```
 
-For local repository builds, a custom `\CommonPath` macro can define the
-package path:
-
-```latex
-\newcommand{\CommonPath}{path/to}
-\usepackage{\CommonPath/scholia/scholia}
-```
-
-## As a Git Submodule
+The TeX variable `TEXMFHOME` selects this texmf root when a build must use the
+isolated package tree:
 
 ```sh
-git submodule add https://github.com/esther-poniatowski/scholia.git common/scholia
+TEXMFHOME=/absolute/path/to/texmf latexmk document.tex
 ```
 
-Collaborators obtain the package automatically with
-`git submodule update --init`.
+## Development and Release Targets
 
-## CTAN / TDS Archives
+The following targets keep the maintainer steps separate:
 
-Scholia ships an `l3build` configuration for generating CTAN and TDS archives:
+Release targets follow the TeX Directory Structure (TDS) and Comprehensive
+TeX Archive Network (CTAN) conventions.
 
-```sh
-l3build check
-l3build manifest
-l3build ctan
-```
+- `l3build doc` typesets the manual.
+- `l3build check` compiles the regression fixtures, audits runtime assets, and
+  verifies an installed-use build.
+- `l3build manifest` regenerates the repository, TDS, and CTAN inventories.
+- `l3build ctan` validates the package and assembles the CTAN and TDS archives.
+
+Maintainer targets also require `latexmk`.

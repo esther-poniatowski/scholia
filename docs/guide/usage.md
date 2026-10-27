@@ -743,4 +743,4 @@ $A \StackRel{=}{\neq}{\text{def}} B$
 ## Next Steps
 
 - [Configuration](configuration.md) -- Package options and compatibility.
-- [Installation](installation.md) -- Local texmf, submodule, CTAN setup.
+- [Installation](installation.md) -- Installs Scholia and defines its maintainer targets.

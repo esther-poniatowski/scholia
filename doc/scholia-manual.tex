@@ -5,17 +5,7 @@
 
 \documentclass[11pt,a4paper]{article}
 
-% Build-safe package loading:
-% - l3build copies scholia.sty into the typesetting directory, so the local
-%   package name works there
-% - local repository builds can still define \CommonPath themselves and use it
-%   in the package path if convenient
-\IfFileExists{scholia.sty}{%
-  \usepackage{scholia}%
-}{%
-  \def\CommonPath{../..}%
-  \usepackage{\CommonPath/scholia/scholia}%
-}
+\usepackage{scholia}
 
 % Additional packages for documentation
 \usepackage{hyperref}
@@ -158,17 +148,15 @@ miktex-console --install=scholia
 
 \subsection{Manual Installation}
 
-Place the \texttt{scholia/} directory in a local texmf tree:
+From a Scholia checkout, install the runtime files into a local texmf tree:
 
 \begin{lstlisting}
-~/texmf/tex/latex/scholia/
+l3build install --texmfhome ~/texmf
 \end{lstlisting}
 
-Then refresh the filename database:
-
-\begin{lstlisting}
-texhash ~/texmf
-\end{lstlisting}
+The command preserves the package directories under
+\texttt{tex/latex/scholia/}. It excludes the manual sources, regression
+fixtures, and release metadata.
 
 %% ===========================================================================
 \section{Loading the Package}

@@ -55,10 +55,8 @@ testfiledir    = "tests"
 installfiles   = {"scholia.sty"}
 
 -- Documentation
--- l3build stages documentation in a flat temporary directory, which collides
--- with Scholia's nested module tree and bypasses the package's repository
--- layout. Ship the manual source and prebuilt PDFs as docfiles, then build
--- them from the repository tree before packaging.
+-- A documentation hook below stages the manual and the nested runtime tree.
+-- Keeping this list empty avoids l3build flattening the package directories.
 typesetfiles   = {}
 docfiles       = {
   "README.md",
@@ -347,20 +345,20 @@ end
 
 local function run_release_latexmk(source, filename)
   local command = string.format(
-    'latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -recorder "%s"',
+    'TEXINPUTS="..//:" latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -recorder "%s"',
     filename
   )
   return run(source, command)
 end
 
-local function typeset_release_tree(source, file_glob)
-  for _, p in ipairs(tree(source, file_glob)) do
-    local _, filename = splitpath(p.src)
-    local errorlevel = run_release_latexmk(source, filename)
-    if errorlevel ~= 0 then
-      return errorlevel
-    end
+function typeset_demo_tasks()
+  copyfiles_preserving_tree(sourcefiles, sourcefiledir, typesetdir)
+  cp("doc/scholia-manual.tex", docfiledir, typesetdir)
+  local errorlevel = run_release_latexmk(typesetdir, "scholia-manual.tex")
+  if errorlevel ~= 0 then
+    return errorlevel
   end
+  cp("scholia-manual.pdf", typesetdir, "doc")
   return 0
 end
 
@@ -371,44 +369,6 @@ local function typeset_regression_documents()
       return errorlevel
     end
   end
-  return 0
-end
-
-local function build_release_documents()
-  local errorlevel = typeset_release_tree(docfiledir, "scholia-manual.tex")
-  if errorlevel ~= 0 then
-    return errorlevel
-  end
-  return typeset_regression_documents()
-end
-
-local function install_full_package_tds(target, skip_build)
-  local errorlevel = stock_install_files(target, false, false)
-  if errorlevel ~= 0 then
-    return errorlevel
-  end
-
-  if not skip_build then
-    errorlevel = build_release_documents()
-    if errorlevel ~= 0 then
-      return errorlevel
-    end
-  end
-
-  local source_root = target .. "/source/" .. moduledir
-  local doc_root = target .. "/doc/" .. moduledir
-
-  errorlevel = cleandir(source_root) + cleandir(doc_root)
-  if errorlevel ~= 0 then
-    return errorlevel
-  end
-
-  copyfiles_preserving_tree(sourcefiles, sourcefiledir, source_root)
-  copyfiles_preserving_tree(docfiles, docfiledir, doc_root)
-  for _, file in pairs(textfiles) do
-    cp(file, textfiledir, doc_root)
-  end
-
   return 0
 end
 
@@ -515,7 +475,7 @@ local function write_installed_smoke_doc(dir, filename)
 \begin{document}
 
 \begin{definitionbox}{Installed callout}
-  The generated TDS tree should load icons and submodules without \texttt{\string\CommonPath}.
+  The generated TDS tree should load icons and nested modules without \texttt{\string\CommonPath}.
 \end{definitionbox}
 
 \newTypedPage{installed-diagnostic-1}{diagnostic}{Functions}{Installed-path diagnostic}
@@ -537,7 +497,7 @@ local function run_installed_smoke_check()
   end
   mkdir(smoke_root)
 
-  errorlevel = install_full_package_tds(smoke_tds, true)
+  errorlevel = stock_install_files(smoke_tds, false, false)
   if errorlevel ~= 0 then
     return errorlevel
   end
@@ -545,7 +505,7 @@ local function run_installed_smoke_check()
   write_installed_smoke_doc(smoke_root, smoke_file)
   errorlevel = run(
     smoke_root,
-    'TEXINPUTS="tds/tex/latex//:" pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder "' .. smoke_file .. '"'
+    'TEXMFHOME="' .. abspath(smoke_tds) .. '" pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder "' .. smoke_file .. '"'
   )
   if errorlevel ~= 0 then
     return errorlevel
@@ -563,7 +523,7 @@ local function run_installed_smoke_check()
 end
 
 function checkinit_hook()
-  local errorlevel = build_release_documents()
+  local errorlevel = typeset_regression_documents()
   if errorlevel ~= 0 then
     return errorlevel
   end
@@ -581,11 +541,37 @@ function checkinit_hook()
   return run_installed_smoke_check()
 end
 
-function install_files(target, full, dry_run)
-  if not full or dry_run then
-    return stock_install_files(target, full, dry_run)
+local function list_runtime_install_files()
+  local files = {}
+  for _, file_glob in ipairs(sourcefiles) do
+    for _, p in ipairs(tree(sourcefiledir, file_glob)) do
+      local relpath = string.gsub(p.src, "^%./", "")
+      files[#files + 1] = "tex/" .. moduledir .. "/" .. relpath
+    end
   end
-  return install_full_package_tds(target)
+  table.sort(files)
+  return files
+end
+
+function install_files(target, full, dry_run)
+  if full then
+    return stock_install_files(target, true, dry_run)
+  end
+
+  if dry_run then
+    for _, path in ipairs(list_runtime_install_files()) do
+      print("- " .. path)
+    end
+    return 0
+  end
+
+  local runtime_root = target .. "/tex/" .. moduledir
+  local errorlevel = cleandir(runtime_root)
+  if errorlevel ~= 0 then
+    return errorlevel
+  end
+  copyfiles_preserving_tree(sourcefiles, sourcefiledir, runtime_root)
+  return 0
 end
 
 -- Preserve the repository tree in the CTAN archive. The stock copyctan()

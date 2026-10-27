@@ -89,7 +89,7 @@ Solve $2x + 5 = 11$.
 
 | Guide | Content |
 | ----- | ------- |
-| [Installation](docs/guide/installation.md) | Local texmf, git submodule, CTAN/TDS setup |
+| [Installation](docs/guide/installation.md) | Runtime installation and maintainer targets |
 | [Usage](docs/guide/usage.md) | Callouts, exercises, grading, cards, numbering, Beamer, hide/reveal |
 | [Configuration](docs/guide/configuration.md) | Package options, compatibility, requirements |
 
