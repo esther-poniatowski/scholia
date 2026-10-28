@@ -87,11 +87,14 @@ Solve $2x + 5 = 11$.
 
 ## Documentation
 
+These guides support package users and maintainers.
+
 | Guide | Content |
 | ----- | ------- |
 | [Installation](docs/guide/installation.md) | Runtime installation and maintainer targets |
 | [Usage](docs/guide/usage.md) | Callouts, exercises, grading, cards, numbering, Beamer, hide/reveal |
 | [Configuration](docs/guide/configuration.md) | Package options, compatibility, requirements |
+| [Architecture and internals](docs/internals/index.md) | Source boundaries and implementation contracts |
 
 ---
 
