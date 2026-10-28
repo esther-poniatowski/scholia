@@ -1,6 +1,6 @@
 # Source boundary
 
-**Status:** Proposed.
+**Status:** Accepted.
 
 Scholia defines pedagogical document structures and renders them through a neutral theme. Current source files mix pedagogical rules, drawing code and document-class policy. This record assigns one owner to each choice. Scholia retains one repository, one release and one public package entry point.
 
@@ -44,6 +44,8 @@ The core parses load-time flags and dispatches their values. The flag map assign
 | `beamer` | adapter selector | choose the Beamer adapter; a loaded Beamer class may choose it automatically |
 | `minimal` | core composition profile | omit optional components and request the theme's icon-free mode |
 | `draft` | core compatibility surface | accept as a no-op, warn that it is deprecated, then remove it at the next breaking release |
+
+^flag-map
 
 The `minimal` profile may combine choices, but it does not take ownership from their layers. The core expands the profile, then each selected component interprets its own value.
 
