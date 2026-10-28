@@ -1,0 +1,142 @@
+schema: 1
+targets:
+  - id: package-entry
+    gate: delivery
+    evidence: all regression fixtures and the installed-use smoke test
+    reason: The entry point composes components without defining their rendered form.
+  - id: core-loader-hooks
+    gate: behavior
+    evidence: core contract tests
+    reason: Loader and hook mechanics have no rendered state.
+  - id: core-asset-lookup
+    gate: delivery
+    evidence: the asset checker and installed-use fixture
+    reason: The delivery gate checks whether every requested asset resolves.
+  - id: feature-role-registry
+    gate: behavior
+    evidence: the role-registry contract test
+    reason: The theme owns the rendered form of each declared role.
+  - id: theme-neutral-policy
+    gate: visual
+  - id: theme-neutral-assets
+    gate: delivery
+    evidence: the asset checker and installed-use fixture
+    reason: Renderer baselines sample icons, while the delivery gate covers all 77 files.
+  - id: adapter-article
+    gate: visual
+  - id: adapter-beamer
+    gate: visual
+  - id: feature-code
+    gate: behavior
+    evidence: the code contract fixture
+    reason: The theme owns the rendered code form.
+  - id: renderer-code
+    gate: visual
+  - id: feature-text
+    gate: behavior
+    evidence: the text contract fixture
+    reason: The theme owns the rendered blank form.
+  - id: renderer-text
+    gate: visual
+  - id: feature-labels
+    gate: behavior
+    evidence: the label contract fixture
+    reason: The theme owns the rendered label form.
+  - id: renderer-labels
+    gate: visual
+  - id: feature-callouts
+    gate: behavior
+    evidence: the callout contract fixture
+    reason: The theme owns the rendered callout form.
+  - id: renderer-callouts
+    gate: visual
+  - id: feature-cards
+    gate: behavior
+    evidence: the card contract fixture
+    reason: The theme owns the rendered card form.
+  - id: renderer-cards
+    gate: visual
+  - id: feature-typed-pages
+    gate: behavior
+    evidence: the typed-page contract fixture
+    reason: The theme owns the rendered typed-page form.
+  - id: renderer-typed-pages
+    gate: visual
+  - id: feature-exercises
+    gate: behavior
+    evidence: the exercise contract fixture
+    reason: The theme owns the rendered exercise form.
+  - id: renderer-exercises
+    gate: visual
+  - id: feature-grading
+    gate: behavior
+    evidence: the grading contract fixture
+    reason: The theme owns the rendered grading form.
+  - id: renderer-grading
+    gate: visual
+  - id: feature-numbering
+    gate: behavior
+    evidence: the numbering contract fixture
+    reason: The theme owns the rendered counter marks.
+  - id: renderer-numbering
+    gate: visual
+  - id: feature-mathematics
+    gate: behavior
+    evidence: the mathematics contract fixture
+    reason: The theme owns the drawn mathematical stack.
+  - id: renderer-mathematics
+    gate: visual
+  - id: compat-replacement-facade
+    gate: compatibility
+    evidence: the boundary-compat decision and its focused fixture
+    reason: The package cannot preserve rendered behavior because the current helper defines none.
+  - id: compat-replacement-renderer
+    gate: compatibility
+    evidence: the boundary-compat decision and its focused fixture
+    reason: The package cannot preserve rendered behavior because the current helper defines none.
+  - id: feature-summaries
+    gate: behavior
+    evidence: the summary contract fixture
+    reason: The theme owns the rendered summary form.
+  - id: renderer-summaries
+    gate: visual
+  - id: feature-course-sequence
+    gate: behavior
+    evidence: the course-sequence contract fixture
+    reason: The theme owns the rendered course order.
+  - id: renderer-course-sequence
+    gate: visual
+  - id: feature-outline
+    gate: behavior
+    evidence: the outline contract fixture
+    reason: The theme owns the rendered outline form.
+  - id: renderer-outline
+    gate: visual
+  - id: feature-interaction
+    gate: behavior
+    evidence: article and Beamer interactive fixtures
+    reason: Decoded pixels cannot verify click and reveal behavior.
+  - id: renderer-interaction
+    gate: visual
+  - id: feature-headline
+    gate: behavior
+    evidence: the headline-mode contract fixture
+    reason: The theme owns the rendered headline form.
+  - id: renderer-headline
+    gate: visual
+  - id: renderer-beamer-helpers
+    gate: visual
+  - id: adapter-beamer-helpers
+    gate: visual
+  - id: compat-structural-markers
+    gate: visual
+  - id: compat-generic-theme
+    gate: visual
+  - id: compat-article-theme
+    gate: visual
+  - id: compat-beamer-theme
+    gate: visual
+  - id: compat-dormant-locales
+    gate: locale-parity
+    evidence: the locale-key parity check
+    reason: No current renderer uses the dormant locale entries.

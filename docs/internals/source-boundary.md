@@ -163,22 +163,22 @@ Code that builds a control-sequence name at runtime requires an explicit allowli
 
 The existing examples must compile through the public entry point. Article and Beamer fixtures must pass with the neutral theme.
 
-Visual baseline files live below `tests/visual-baselines/<family>/<adapter>/`. Each family records these fields in `baseline.yaml`:
+Visual baseline files live below `tests/visual-baselines/<family>/<adapter>/`. The [visual-baseline protocol](visual-baselines.md) defines their capture, comparison and upgrade workflow. Each family records these fields in `baseline.yaml`:
 
 | Field | Recorded value |
 | --- | --- |
 | `fixture` | source fixture path |
-| `engine` | TeX engine and release identifier |
-| `pages` | page numbers |
-| `rasterizer` | rasterizer and release identifier |
+| `toolchain` | exact external build and comparison environment |
 | `dpi` | 144 dots per inch |
-| `images` | image paths and hashes |
+| `images` | selected pages, image paths, hashes and visual target identifiers |
 
-Before a feature moves, maintainers build its declared fixtures and commit the selected page images. After the move, they use the same toolchain releases to build those fixtures. The comparator decodes both images and counts pixels with unequal channel values. The boundary gate admits zero unequal pixels. Its report records the two hashes, the unequal-pixel count and a diff image under `build/visual-diffs/`.
+Before a feature moves, maintainers build its declared fixtures and commit the selected page images. After the move, they use the same toolchain releases and external TeX inputs to build those fixtures. The comparator decodes both images and counts pixels with unequal channel values. The boundary gate admits zero unequal pixels. Its report records the two hashes, the unequal-pixel count and a diff image under `build/visual-baselines/`.
+
+The coverage registry classifies every target unit as visual or assigns it to a nonvisual gate. A visual target must occur in at least one image record. Each image names the targets exercised by its selected page.
 
 Reviewers inspect every committed page for its pedagogical role and visual layout. A non-zero comparison fails the boundary slice. When authors intentionally alter a rendered page, they submit a separate reviewed change. That change updates the images and `baseline.yaml`.
 
-The initial reference output includes the current Beamer headline overflow. The boundary work preserves that overflow. Afterward, the existing repair task changes the headline through a separate visual review.
+The initial baselines freeze the current Beamer headline overflow. The cards baseline also freezes the typed-page style outside typed pages. That style prints empty metadata. The same style labels physical page 1 as page 2. The boundary work preserves both defects. Separate reviewed changes repair the defects. Those changes also update the affected baselines.
 
 ### Delivery gate
 

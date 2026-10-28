@@ -6,6 +6,9 @@ This list identifies the next work on Scholia.
 - [x] Create the [source inventory](docs/internals/source-inventory.md) and [public-surface inventory](docs/internals/public-surface-inventory.md). Assign every production file, exported interface and load-time flag to an owner. Assign a feature family only to source owned by the feature layer.
 - [x] For every source-inventory row, state whether its source moves, splits or retires before work begins.
 - [ ] **boundary-visual:** Implement the visual-baseline protocol. Name the fixture and page list for every target unit. Preserve the known Beamer headline overflow until its separate repair.
+  - [x] Implement and test the strict visual-baseline command.
+  - [ ] Capture and inspect every declared visual state.
+  - [ ] Connect the read-only check to `l3build check` after the coverage audit closes.
 - [ ] **boundary-compat:** Resolve the public compatibility surfaces before their source moves.
   - [ ] Decide whether the generic icon, arrow, box and structural-marker facades remain public.
   - [ ] Decide whether the Beamer helper commands remain public.
@@ -18,6 +21,9 @@ This list identifies the next work on Scholia.
 - [ ] **boundary-state:** Search consumers of every unprefixed state name and compatibility alias. Internalize names without external consumers; define a compatibility period for the others.
 - [ ] **boundary-effects:** Inventory every global class or theme effect and assign its owner.
   - [ ] Cover changes to standard commands, counters and page styles.
+  - [ ] Resolve the typed-page module's global fancy page style.
+    - [ ] Outside a typed page, the header prints `Ref.:` without a value.
+    - [ ] The footer prints a lone metadata comma and labels the first physical page as page 2.
   - [ ] Cover typography, links and lists.
 - [ ] Define core registries, feature renderer contracts and a minimal test theme.
 - [ ] Add static boundary checks. Plant an allowed case and a rejected case for every scan row and bypass case.

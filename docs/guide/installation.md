@@ -11,6 +11,12 @@ A source checkout requires the following software and LaTeX packages:
 - `tikz`, `xparse`, `etoolbox`, `enumitem`, `xcolor`
 - `l3build` to install Scholia from a source checkout
 
+Maintainers need three additional tools for visual baselines:
+
+- Ruby version 2.6 or newer, with the standard Psych parser;
+- Poppler, including the `pdfinfo` and `pdftoppm` commands;
+- ImageMagick 7, including the `magick` command.
+
 ## Runtime Installation
 
 The standard target installs Scholia into the specified texmf root, rather than
@@ -55,3 +61,5 @@ TeX Archive Network (CTAN) conventions.
 - `l3build ctan` validates the package and assembles the CTAN and TDS archives.
 
 Maintainer targets also require `latexmk`.
+
+The [visual-baseline protocol](../internals/visual-baselines.md) documents each command and its review gate.

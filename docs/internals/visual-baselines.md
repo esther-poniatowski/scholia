@@ -1,0 +1,87 @@
+# Visual baselines
+
+The protocol protects rendered Scholia interfaces while their source moves between layers. Pixel checks detect visual changes. Contract tests exercise behavior. Compatibility gates keep public interfaces unchanged. Locale checks compare key sets. Delivery checks verify installed files.
+
+## Coverage model
+
+Each target unit receives a persistent identifier in the [source inventory](source-inventory.md). The coverage registry assigns one gate to each identifier. Visual identifiers must occur in committed image records. Nonvisual entries name their governing checks. Their reasons explain why pixels cannot test the contract.
+
+The command rejects three incomplete states:
+
+- an inventory identifier absent from the coverage registry;
+- a registry identifier absent from the inventory;
+- a visual identifier absent from every committed image record.
+
+One rendered page may cover two or more visual identifiers. One identifier may also require two or more pages or states. Therefore, each image record lists the exact identifiers exercised by its page.
+
+## Files
+
+The coverage registry at `tests/visual-baselines/coverage.yaml` is authoritative. Baseline records use the path pattern `tests/visual-baselines/<family>/<adapter>/baseline.yaml`. Committed images remain beside their record. Candidate images and visual diffs stay in the ignored directory `build/visual-baselines/`.
+
+A complete baseline record contains these units:
+
+| Unit | Purpose |
+| --- | --- |
+| fixture | names one repository-relative TeX fixture |
+| toolchain | pins each executable and the external TeX inputs |
+| resolution | fixes rasterization at 144 dots per inch |
+| images | assigns selected pages, image paths and hashes to visual target identifiers |
+
+The toolchain block records:
+
+- the builder and engine;
+- the TeX Live revision and external-input digest;
+- the rasterizer and comparator.
+
+The fresh recorder file supplies the external-input digest. The command constructs the digest in four steps:
+
+1. discard generated outputs and repository files;
+2. replace the local TeX root with logical paths;
+3. hash each unique input file;
+4. sort and hash the logical-path records.
+
+The resulting digest remains equal when the same TeX files occupy different absolute roots.
+
+## Commands
+
+The capture form `scripts/visual-baseline capture <record>` builds the fixture in a clean build directory. Candidate images and a candidate record go to the ignored build tree. A maintainer inspects every candidate image before running the promote form.
+
+The promote form `scripts/visual-baseline promote <record>` replaces the declared record with its last captured candidate. A temporary copy and a backup make an interrupted replacement recoverable. Maintainers run this form only after visual review.
+
+The check form `scripts/visual-baseline check <record>` reads without writing. The command follows four steps:
+
+1. rebuild the fixture with the recorded toolchain;
+2. rasterize the selected pages;
+3. compare image widths, heights and decoded channel sets;
+4. count pixels with unequal channel values.
+
+One unequal pixel fails the check. The report gives both image hashes, the unequal-pixel count and the diff path.
+
+The audit form `scripts/visual-baseline audit` compares the source inventory, coverage registry and committed image records. The audit succeeds after each target has one gate and each visual target has an image.
+
+The command admits only the engine `pdflatex` and owns its fixed invocation templates. Records name each tool and its release. Records never store shell commands. Every path remains relative to its declared repository area. The parser rejects these inputs:
+
+- absolute paths and parent traversal;
+- unknown or duplicate keys;
+- aliases and unsupported syntax.
+
+## Baseline changes
+
+When source moves, maintainers run the check with the recorded toolchain. The check cannot update a baseline.
+
+An intentional rendering change uses capture in a separate reviewed change. The visual review compares committed images, candidate images and generated diffs. Once reviewers accept the images, maintainers install the candidate with the promote form.
+
+A toolchain upgrade also uses a separate change. That change updates all affected baselines together. The new records identify each changed tool exactly and give new external-input digests. Reviewers inspect every regenerated image, including images whose decoded pixels remain equal.
+
+The first cards baseline intentionally preserves the typed-page style outside a typed page. Therefore, the page shows empty metadata and labels physical page 1 as page 2. Task `boundary-effects` owns the separate repair.
+
+## Build gate
+
+The file `build.lua` registers every focused fixture under `regression_test_files`. Therefore, `l3build` compiles each fixture independently of the visual command. The two interaction fixtures use a fixed document date before entering the baseline set.
+
+The read-only visual check joins `l3build check` only when:
+
+- the coverage audit succeeds;
+- every committed page has received visual review.
+
+Until then, maintainers check each completed record explicitly.

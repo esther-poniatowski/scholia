@@ -45,55 +45,55 @@ The table states the target units for every current file. The same table names t
 
 Each row below describes one unit with one owner. The task identifier links the unit to the work that moves it. A target path also supplies the new `sourcefiles` and `tdsdirs` entry for the delivery gate.
 
-| Target unit | Owner | Feature family | Applies to | Current source | Target path | Coverage | Task |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| package entry point | entry point | — | both adapters | `scholia.sty`, `base/scholia-beamer.sty` | `scholia.sty` | all fixtures; installed-use smoke test | `core-entry` |
-| loader and hook mechanics | core | — | both adapters | `scholia.sty`, `base/scholia-factories.sty` | `core/scholia-core.sty` | core contract tests | `core-mechanics` |
-| asset lookup | core | — | both adapters | `base/scholia-graphics.sty` | `core/scholia-assets.sty` | installed-use asset fixture | `core-mechanics` |
-| shared content roles | feature | roles | both adapters | typed pages, labels and summaries | `features/roles.sty` | role-registry contract test | `slice-roles` |
-| neutral tokens and global policy | theme | — | both adapters | base colors and style files | `themes/neutral/scholia-neutral.sty` | article and Beamer theme fixtures | `neutral-theme` |
-| neutral assets | theme | — | both adapters | `icons/pdf/` | `themes/neutral/icons/pdf/` | asset checker; installed-use fixture | `boundary-assets` |
-| article class bindings | adapter | — | article | article base, typed pages and interaction | `adapters/article.sty` | focused article-adapter fixture | `article-adapter` |
-| Beamer class bindings | adapter | — | Beamer | entry point and Beamer modules; saved `enumerate` behavior | `adapters/beamer.sty` | Beamer fixtures | `beamer-adapter` |
-| code contract | feature | code | both adapters | code base | `features/code.sty` | dedicated code fixture | `slice-code` |
-| code renderer | theme | — | both adapters | code base | `themes/neutral/renderers/code.sty` | dedicated code fixture | `slice-code` |
-| text contract | feature | text | both adapters | text base | `features/text.sty` | dedicated blanks fixture | `slice-text` |
-| text renderer | theme | — | both adapters | text base | `themes/neutral/renderers/text.sty` | dedicated blanks fixture | `slice-text` |
-| label contract | feature | labels | both adapters | boxes, factories and labels | `features/labels.sty` | dedicated labels fixture | `slice-labels` |
-| label renderer | theme | — | both adapters | boxes, factories and labels | `themes/neutral/renderers/labels.sty` | dedicated labels fixture | `slice-labels` |
-| callout contract | feature | callouts | both adapters | callout files, factories and locale files | `features/callouts.sty`; `features/callouts/i18n/*.tex` | dedicated callout fixture | `slice-callouts` |
-| callout renderer | theme | — | both adapters | callout files and factories | `themes/neutral/renderers/callouts.sty` | dedicated callout fixture | `slice-callouts` |
-| card contract | feature | cards | both adapters | card files | `features/cards.sty` | `test-cards.tex` | `slice-cards` |
-| card renderer | theme | — | both adapters | card files | `themes/neutral/renderers/cards.sty` | `test-cards.tex` | `slice-cards` |
-| typed-page contract | feature | typed pages | article | typed-page and locale files | `features/typedpages.sty`; `features/typedpages/i18n/*.tex` | `test-typedpages.tex` | `slice-typed-pages` |
-| typed-page renderer | theme | — | article | typed-page files | `themes/neutral/renderers/typedpages.sty` | `test-typedpages.tex` | `slice-typed-pages` |
-| exercise contract | feature | exercises | both adapters | exercises, text base and locale files | `features/exercises.sty`; `features/exercises/i18n/*.tex` | dedicated exercise fixture | `slice-exercises` |
-| exercise renderer | theme | — | both adapters | exercises and text base | `themes/neutral/renderers/exercises.sty` | dedicated exercise fixture | `slice-exercises` |
-| grading contract | feature | grading | both adapters | grading and locale files | `features/grading.sty`; `features/grading/i18n/*.tex` | dedicated grading fixture | `slice-grading` |
-| grading renderer | theme | — | both adapters | grading file | `themes/neutral/renderers/grading.sty` | dedicated grading fixture | `slice-grading` |
-| numbering contract | feature | numbering | both adapters | numbering file | `features/numbering.sty` | dedicated numbering fixture | `slice-numbering` |
-| numbering renderer | theme | — | both adapters | numbering file | `themes/neutral/renderers/numbering.sty` | dedicated numbering fixture | `slice-numbering` |
-| mathematics contract | feature | mathematics | both adapters | mathematics file | `features/mathematics.sty` | dedicated mathematics fixture | `slice-mathematics` |
-| mathematics renderer | theme | — | both adapters | mathematics file | `themes/neutral/renderers/mathematics.sty` | dedicated mathematics fixture | `slice-mathematics` |
-| replacement-helper facade | feature | mathematics | both adapters | mathematics file | `features/mathematics-compat.sty` | focused replacement-helper fixture | `boundary-compat` |
-| replacement-helper renderer | theme | — | both adapters | mathematics file | `themes/neutral/compat/mathematics.sty` | focused replacement-helper fixture | `boundary-compat` |
-| summary contract | feature | summaries | article | summary and locale files | `features/summaries.sty`; `features/summaries/i18n/*.tex` | dedicated summary fixture | `slice-summaries` |
-| summary renderer | theme | — | article | summary file | `themes/neutral/renderers/summaries.sty` | dedicated summary fixture | `slice-summaries` |
-| course-sequence contract | feature | course sequence | Beamer | progression and locale files | `features/progression.sty`; `features/progression/i18n/*.tex` | dedicated Beamer fixture | `slice-course-sequence` |
-| course-sequence renderer | theme | — | Beamer | progression file | `themes/neutral/renderers/progression.sty` | dedicated Beamer fixture | `slice-course-sequence` |
-| outline contract | feature | outline | Beamer | outline file | `features/outline.sty` | dedicated Beamer fixture | `slice-course-sequence` |
-| outline renderer | theme | — | Beamer | outline file | `themes/neutral/renderers/outline.sty` | dedicated Beamer fixture | `slice-course-sequence` |
-| hide-and-reveal contract | feature | interaction | both adapters | hide-and-reveal module | `features/interaction.sty` | both interactive fixtures | `slice-interaction` |
-| hide-and-reveal renderer | theme | — | both adapters | hide-and-reveal module | `themes/neutral/renderers/interaction.sty` | both interactive fixtures | `slice-interaction` |
-| headline contract | feature | headline | Beamer | headline file | `features/headline.sty` | `test-beamer-headline.tex` | `slice-headline` |
-| headline renderer | theme | — | Beamer | headline file | `themes/neutral/renderers/headline.sty` | `test-beamer-headline.tex` | `slice-headline` |
-| Beamer helper renderer | theme | — | Beamer | Beamer utilities | `themes/neutral/renderers/beamer-helpers.sty` | focused Beamer helper fixture | `slice-beamer-helpers` |
-| Beamer helper facade | adapter | — | Beamer | Beamer utilities | `adapters/beamer-helpers.sty` | focused Beamer helper fixture | `slice-beamer-helpers` |
-| structural-marker compatibility | theme | — | both adapters | layout base | `themes/neutral/compat/layout.sty` | dedicated structural-marker fixture | `boundary-compat` |
-| generic theme facades | theme | — | both adapters | boxes and graphics files | `themes/neutral/compat/public.sty` | facade fixtures | `boundary-compat` |
-| article theme facades | theme | — | article | summary file | `themes/neutral/compat/article.sty` | summary fixture | `boundary-compat` |
-| Beamer theme facades | theme | — | Beamer | headline file | `themes/neutral/compat/beamer.sty` | headline fixture | `boundary-compat` |
-| dormant locale compatibility | feature | localization compatibility | both adapters | both locale files | `features/i18n-compat/` | locale-key parity check | `boundary-locales` |
+| Target identifier | Target unit | Owner | Feature family | Applies to | Current source | Target path | Coverage | Task |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `package-entry` | package entry point | entry point | — | both adapters | `scholia.sty`, `base/scholia-beamer.sty` | `scholia.sty` | all fixtures; installed-use smoke test | `core-entry` |
+| `core-loader-hooks` | loader and hook mechanics | core | — | both adapters | `scholia.sty`, `base/scholia-factories.sty` | `core/scholia-core.sty` | core contract tests | `core-mechanics` |
+| `core-asset-lookup` | asset lookup | core | — | both adapters | `base/scholia-graphics.sty` | `core/scholia-assets.sty` | installed-use asset fixture | `core-mechanics` |
+| `feature-role-registry` | shared content roles | feature | roles | both adapters | typed pages, labels and summaries | `features/roles.sty` | role-registry contract test | `slice-roles` |
+| `theme-neutral-policy` | neutral tokens and global policy | theme | — | both adapters | base colors and style files | `themes/neutral/scholia-neutral.sty` | article and Beamer theme fixtures | `neutral-theme` |
+| `theme-neutral-assets` | neutral assets | theme | — | both adapters | `icons/pdf/` | `themes/neutral/icons/pdf/` | asset checker; installed-use fixture | `boundary-assets` |
+| `adapter-article` | article class bindings | adapter | — | article | article base, typed pages and interaction | `adapters/article.sty` | focused article-adapter fixture | `article-adapter` |
+| `adapter-beamer` | Beamer class bindings | adapter | — | Beamer | entry point and Beamer modules; saved `enumerate` behavior | `adapters/beamer.sty` | Beamer fixtures | `beamer-adapter` |
+| `feature-code` | code contract | feature | code | both adapters | code base | `features/code.sty` | dedicated code fixture | `slice-code` |
+| `renderer-code` | code renderer | theme | — | both adapters | code base | `themes/neutral/renderers/code.sty` | dedicated code fixture | `slice-code` |
+| `feature-text` | text contract | feature | text | both adapters | text base | `features/text.sty` | dedicated blanks fixture | `slice-text` |
+| `renderer-text` | text renderer | theme | — | both adapters | text base | `themes/neutral/renderers/text.sty` | dedicated blanks fixture | `slice-text` |
+| `feature-labels` | label contract | feature | labels | both adapters | boxes, factories and labels | `features/labels.sty` | dedicated labels fixture | `slice-labels` |
+| `renderer-labels` | label renderer | theme | — | both adapters | boxes, factories and labels | `themes/neutral/renderers/labels.sty` | dedicated labels fixture | `slice-labels` |
+| `feature-callouts` | callout contract | feature | callouts | both adapters | callout files, factories and locale files | `features/callouts.sty`; `features/callouts/i18n/*.tex` | dedicated callout fixture | `slice-callouts` |
+| `renderer-callouts` | callout renderer | theme | — | both adapters | callout files and factories | `themes/neutral/renderers/callouts.sty` | dedicated callout fixture | `slice-callouts` |
+| `feature-cards` | card contract | feature | cards | both adapters | card files | `features/cards.sty` | `test-cards.tex` | `slice-cards` |
+| `renderer-cards` | card renderer | theme | — | both adapters | card files | `themes/neutral/renderers/cards.sty` | `test-cards.tex` | `slice-cards` |
+| `feature-typed-pages` | typed-page contract | feature | typed pages | article | typed-page and locale files | `features/typedpages.sty`; `features/typedpages/i18n/*.tex` | `test-typedpages.tex` | `slice-typed-pages` |
+| `renderer-typed-pages` | typed-page renderer | theme | — | article | typed-page files | `themes/neutral/renderers/typedpages.sty` | `test-typedpages.tex` | `slice-typed-pages` |
+| `feature-exercises` | exercise contract | feature | exercises | both adapters | exercises, text base and locale files | `features/exercises.sty`; `features/exercises/i18n/*.tex` | dedicated exercise fixture | `slice-exercises` |
+| `renderer-exercises` | exercise renderer | theme | — | both adapters | exercises and text base | `themes/neutral/renderers/exercises.sty` | dedicated exercise fixture | `slice-exercises` |
+| `feature-grading` | grading contract | feature | grading | both adapters | grading and locale files | `features/grading.sty`; `features/grading/i18n/*.tex` | dedicated grading fixture | `slice-grading` |
+| `renderer-grading` | grading renderer | theme | — | both adapters | grading file | `themes/neutral/renderers/grading.sty` | dedicated grading fixture | `slice-grading` |
+| `feature-numbering` | numbering contract | feature | numbering | both adapters | numbering file | `features/numbering.sty` | dedicated numbering fixture | `slice-numbering` |
+| `renderer-numbering` | numbering renderer | theme | — | both adapters | numbering file | `themes/neutral/renderers/numbering.sty` | dedicated numbering fixture | `slice-numbering` |
+| `feature-mathematics` | mathematics contract | feature | mathematics | both adapters | mathematics file | `features/mathematics.sty` | dedicated mathematics fixture | `slice-mathematics` |
+| `renderer-mathematics` | mathematics renderer | theme | — | both adapters | mathematics file | `themes/neutral/renderers/mathematics.sty` | dedicated mathematics fixture | `slice-mathematics` |
+| `compat-replacement-facade` | replacement-helper facade | feature | mathematics | both adapters | mathematics file | `features/mathematics-compat.sty` | focused replacement-helper fixture | `boundary-compat` |
+| `compat-replacement-renderer` | replacement-helper renderer | theme | — | both adapters | mathematics file | `themes/neutral/compat/mathematics.sty` | focused replacement-helper fixture | `boundary-compat` |
+| `feature-summaries` | summary contract | feature | summaries | article | summary and locale files | `features/summaries.sty`; `features/summaries/i18n/*.tex` | dedicated summary fixture | `slice-summaries` |
+| `renderer-summaries` | summary renderer | theme | — | article | summary file | `themes/neutral/renderers/summaries.sty` | dedicated summary fixture | `slice-summaries` |
+| `feature-course-sequence` | course-sequence contract | feature | course sequence | Beamer | progression and locale files | `features/progression.sty`; `features/progression/i18n/*.tex` | dedicated Beamer fixture | `slice-course-sequence` |
+| `renderer-course-sequence` | course-sequence renderer | theme | — | Beamer | progression file | `themes/neutral/renderers/progression.sty` | dedicated Beamer fixture | `slice-course-sequence` |
+| `feature-outline` | outline contract | feature | outline | Beamer | outline file | `features/outline.sty` | dedicated Beamer fixture | `slice-course-sequence` |
+| `renderer-outline` | outline renderer | theme | — | Beamer | outline file | `themes/neutral/renderers/outline.sty` | dedicated Beamer fixture | `slice-course-sequence` |
+| `feature-interaction` | hide-and-reveal contract | feature | interaction | both adapters | hide-and-reveal module | `features/interaction.sty` | both interactive fixtures | `slice-interaction` |
+| `renderer-interaction` | hide-and-reveal renderer | theme | — | both adapters | hide-and-reveal module | `themes/neutral/renderers/interaction.sty` | both interactive fixtures | `slice-interaction` |
+| `feature-headline` | headline contract | feature | headline | Beamer | headline file | `features/headline.sty` | `test-beamer-headline.tex` | `slice-headline` |
+| `renderer-headline` | headline renderer | theme | — | Beamer | headline file | `themes/neutral/renderers/headline.sty` | `test-beamer-headline.tex` | `slice-headline` |
+| `renderer-beamer-helpers` | Beamer helper renderer | theme | — | Beamer | Beamer utilities | `themes/neutral/renderers/beamer-helpers.sty` | focused Beamer helper fixture | `slice-beamer-helpers` |
+| `adapter-beamer-helpers` | Beamer helper facade | adapter | — | Beamer | Beamer utilities | `adapters/beamer-helpers.sty` | focused Beamer helper fixture | `slice-beamer-helpers` |
+| `compat-structural-markers` | structural-marker compatibility | theme | — | both adapters | layout base | `themes/neutral/compat/layout.sty` | dedicated structural-marker fixture | `boundary-compat` |
+| `compat-generic-theme` | generic theme facades | theme | — | both adapters | boxes and graphics files | `themes/neutral/compat/public.sty` | facade fixtures | `boundary-compat` |
+| `compat-article-theme` | article theme facades | theme | — | article | summary file | `themes/neutral/compat/article.sty` | summary fixture | `boundary-compat` |
+| `compat-beamer-theme` | Beamer theme facades | theme | — | Beamer | headline file | `themes/neutral/compat/beamer.sty` | headline fixture | `boundary-compat` |
+| `compat-dormant-locales` | dormant locale compatibility | feature | localization compatibility | both adapters | both locale files | `features/i18n-compat/` | locale-key parity check | `boundary-locales` |
 
 The locale files supply eight key namespaces:
 
