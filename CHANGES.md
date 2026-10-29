@@ -37,6 +37,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   numbered list of a deck; the regression test `test-beamer-lists.tex` covers it
 - The regression suite no longer lists `test-minimalist-compat.tex`, removed
   with the compatibility layer, so `l3build check` runs to completion
+- The Beamer banner of the `objective` and `frametitle` headline modes now
+  lies between both text margins. Its text width is derived from
+  `\paperwidth`, both margins, the measured icon node and the 6 pt gap.
+  Previously, every frame using either mode reported an overfull `\hbox`, and
+  the banner started at the left page edge instead of the left text margin.
+  The regression test `test-beamer-headline.tex` measured the excess at
+  48.24 pt in objective mode and 57.86 pt in frametitle mode
 
 ---
 

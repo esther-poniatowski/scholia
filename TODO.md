@@ -53,7 +53,8 @@ This list identifies the next work on Scholia.
   - [ ] **core-entry:** Keep `scholia.sty` responsible only for reading flags and composing layers.
 - [ ] Audit the final tree for unassigned source and class calls outside adapters. Verify that adapters import no neutral-theme module.
 - [ ] Run `l3build manifest` after the final slice and commit the regenerated [package manifest](MANIFEST.md) with the source-boundary closure.
-- [ ] Fit the Beamer headline banner inside its box.
-  - [ ] Derive the text width from `\paperwidth`, both margins, the icon and the 6 pt gap.
-  - [ ] Remove the overfull `\hbox` reported in every frame using `objective` or `frametitle` mode. The current excess is about 49 pt because the text node alone uses `0.91\paperwidth` inside an inset box.
-  - [ ] Review the changed right edge of the banner in the visual fixtures.
+- [x] Fit the Beamer headline banner inside its box. ✅ 2026-10-29
+  - [x] Derive the text width from `\paperwidth`, both margins, the icon and the 6 pt gap.
+  - [x] Remove the overfull `\hbox` reported in every frame using `objective` or `frametitle` mode. Reproduce and measure the excess in the Scholia fixture before changing the geometry.
+  - [x] Inspect the changed right edge in the rendered headline regression fixture and the affected Mixture pages. Do not create a new baseline as part of this repair.
+- [ ] Keep a wrapped Beamer banner on the page. When the banner text needs two lines, the banner grows upward from its centred 8 mm box, and the top edge of the page clips the first line. TeX reports no box for this defect.

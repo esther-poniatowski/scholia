@@ -87,11 +87,27 @@
 % BANNER RENDERING (used by objective and frametitle modes)
 % ============================================================================
 
+% Banner geometry: the gap between the icon and the text node, and the inner
+% separation of the text node.
+\newcommand{\scholia@beamer@bannergap}{6pt}
+\newcommand{\scholia@beamer@bannerinnersep}{3.5pt}
+\newlength{\scholia@beamer@bannericonwd}
+\newlength{\scholia@beamer@bannertextwd}
+
+% \scholia@beamer@setbannertextwd{<width before the text node>}
+% Sets the text width so that the text node ends at the right margin.  The icon
+% scales with the font in force, so its width is measured, not assumed.
+\newcommand{\scholia@beamer@setbannertextwd}[1]{%
+  \setlength{\scholia@beamer@bannertextwd}{\dimexpr
+    \paperwidth-\beamer@leftmargin-\beamer@rightmargin-(#1)
+    -2\dimexpr\scholia@beamer@bannerinnersep\relax\relax}%
+}
+
 % \scholia@beamer@banner{<text>}
-% Renders the icon + text banner.  Called inside beamer templates.
+% Renders the icon + text banner.  Called inside beamer templates, which start
+% at the left edge of the page, so the skips place the banner between margins.
 \newcommand{\scholia@beamer@banner}[1]{%
   \vskip4pt
-  \hspace*{-\beamer@leftmargin}%
   \begin{beamercolorbox}[%
       wd=\paperwidth,
       ht=8mm,
@@ -99,14 +115,17 @@
       leftskip=\beamer@leftmargin,
       rightskip=\beamer@rightmargin
     ]{headline}%
-    \begin{tikzpicture}[inner sep=0pt, outer sep=0pt]
+    % A document-wide picture transformation would distort the measured icon
+    % width and the gap, so the banner works in page coordinates.
+    \begin{tikzpicture}[reset cm, inner sep=0pt, outer sep=0pt]
       \ifscholia@noicons
+        \scholia@beamer@setbannertextwd{0pt}%
         \node[
           rectangle,
           fill=gray!12,
           draw=none,
-          inner sep=3.5pt,
-          text width=0.96\paperwidth,
+          inner sep=\scholia@beamer@bannerinnersep,
+          text width=\scholia@beamer@bannertextwd,
           anchor=west,
           font=\small\bfseries
         ] at (0,0) {%
@@ -123,16 +142,20 @@
         ] (bannericon) at (0,0) {%
           \scholiaicon[height=1.2em, raise=0pt]{\ObjectiveIconPath}%
         };
+        % The icon node starts at the origin, so its east anchor gives its width
+        \pgfextractx{\scholia@beamer@bannericonwd}{\pgfpointanchor{bannericon}{east}}%
+        \scholia@beamer@setbannertextwd{%
+          \scholia@beamer@bannericonwd+\scholia@beamer@bannergap}%
         % Right: light gray background with bold text
         \node[
           rectangle,
           fill=gray!12,
           draw=none,
-          inner sep=3.5pt,
-          text width=0.91\paperwidth,
+          inner sep=\scholia@beamer@bannerinnersep,
+          text width=\scholia@beamer@bannertextwd,
           anchor=west,
           font=\small\bfseries
-        ] (bannertext) at ([xshift=6pt]bannericon.east) {%
+        ] (bannertext) at ([xshift=\scholia@beamer@bannergap]bannericon.east) {%
           \strut#1\strut%
         };
       \fi
