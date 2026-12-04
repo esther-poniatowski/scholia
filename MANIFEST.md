@@ -145,6 +145,7 @@ with ‘‡’ are included in both.
 * map-pin-plus.pdf 
 * medal.pdf 
 * megaphone.pdf 
+* message-circle-question-mark-black.pdf 
 * message-circle-question-mark.pdf 
 * milestone.pdf 
 * minimalist-bi-arrow-horizontal.pdf 
@@ -194,6 +195,7 @@ with ‘‡’ are included in both.
 
 
 * test-beamer-headline.tex 
+* test-beamer-lists.tex 
 * test-cards.tex 
 * test-interactive-beamer.tex 
 * test-interactive.tex 
@@ -201,6 +203,7 @@ with ‘‡’ are included in both.
 * test-noicons.tex 
 * test-typedpages.tex 
 * test-beamer-headline.pdf 
+* test-beamer-lists.pdf 
 * test-cards.pdf 
 * test-interactive-beamer.pdf 
 * test-interactive.pdf 
@@ -271,6 +274,7 @@ with ‘‡’ are included in both.
 * map-pin-plus.svg 
 * medal.svg 
 * megaphone.svg 
+* message-circle-question-mark-black.svg 
 * message-circle-question-mark.svg 
 * milestone.svg 
 * mouse-pointer-click.svg 
@@ -437,6 +441,7 @@ the package into a TeX distribution.
 * map-pin-plus.pdf 
 * medal.pdf 
 * megaphone.pdf 
+* message-circle-question-mark-black.pdf 
 * message-circle-question-mark.pdf 
 * milestone.pdf 
 * minimalist-bi-arrow-horizontal.pdf 
@@ -486,6 +491,7 @@ the package into a TeX distribution.
 
 
 * test-beamer-headline.tex 
+* test-beamer-lists.tex 
 * test-cards.tex 
 * test-interactive-beamer.tex 
 * test-interactive.tex 
@@ -493,6 +499,7 @@ the package into a TeX distribution.
 * test-noicons.tex 
 * test-typedpages.tex 
 * test-beamer-headline.pdf 
+* test-beamer-lists.pdf 
 * test-cards.pdf 
 * test-interactive-beamer.pdf 
 * test-interactive.pdf 
@@ -653,6 +660,7 @@ The following groups list the files included in the CTAN package.
 * map-pin-plus.pdf 
 * medal.pdf 
 * megaphone.pdf 
+* message-circle-question-mark-black.pdf 
 * message-circle-question-mark.pdf 
 * milestone.pdf 
 * minimalist-bi-arrow-horizontal.pdf 
@@ -702,6 +710,7 @@ The following groups list the files included in the CTAN package.
 
 
 * test-beamer-headline.tex 
+* test-beamer-lists.tex 
 * test-cards.tex 
 * test-interactive-beamer.tex 
 * test-interactive.tex 
@@ -709,6 +718,7 @@ The following groups list the files included in the CTAN package.
 * test-noicons.tex 
 * test-typedpages.tex 
 * test-beamer-headline.pdf 
+* test-beamer-lists.pdf 
 * test-cards.pdf 
 * test-interactive-beamer.pdf 
 * test-interactive.pdf 

@@ -2,10 +2,13 @@
 
 This list identifies the next work on Scholia.
 
+> [!IMPORTANT] Source work paused
+> The [source-work policy](docs/internals/refactoring-priority.md) pauses the source-boundary programme while permitting focused package work. The unchecked items define the remaining scope; they do not authorize further work. The [source-work handoff](docs/internals/refactoring-handoff.md) records the restart state.
+
 - [x] Ratify the [source boundary](docs/internals/source-boundary.md).
 - [x] Create the [source inventory](docs/internals/source-inventory.md) and [public-surface inventory](docs/internals/public-surface-inventory.md). Assign every production file, exported interface and load-time flag to an owner. Assign a feature family only to source owned by the feature layer.
 - [x] For every source-inventory row, state whether its source moves, splits or retires before work begins.
-- [ ] **boundary-visual:** Implement the visual-baseline protocol. Name the fixture and page list for every target unit. Preserve the known Beamer headline overflow until its separate repair.
+- [ ] **boundary-visual:** Implement the visual-baseline protocol. Name the fixture and page list for every target unit.
   - [x] Implement and test the strict visual-baseline command.
   - [ ] Capture and inspect every declared visual state.
   - [ ] Connect the read-only check to `l3build check` after the coverage audit closes.
@@ -53,6 +56,7 @@ This list identifies the next work on Scholia.
   - [ ] **core-entry:** Keep `scholia.sty` responsible only for reading flags and composing layers.
 - [ ] Audit the final tree for unassigned source and class calls outside adapters. Verify that adapters import no neutral-theme module.
 - [ ] Run `l3build manifest` after the final slice and commit the regenerated [package manifest](MANIFEST.md) with the source-boundary closure.
+- [x] Create the contribution guide referenced by the repository overview ✅ 2026-10-29
 - [x] Fit the Beamer headline banner inside its box. ✅ 2026-10-29
   - [x] Derive the text width from `\paperwidth`, both margins, the icon and the 6 pt gap.
   - [x] Remove the overfull `\hbox` reported in every frame using `objective` or `frametitle` mode. Reproduce and measure the excess in the Scholia fixture before changing the geometry.

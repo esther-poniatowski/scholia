@@ -52,7 +52,7 @@ Available callout types:
 
 ### Icon Override
 
-The `box icon` key replaces the icon of one callout box. It is passed with the tcolorbox keys, in the second optional argument, and names a PDF icon as `\scholiaicon` does:
+The `box icon` key replaces the icon of a standard callout box. Pass it with the tcolorbox keys in the second optional argument. The value is a PDF filename accepted by `\scholiaicon`.
 
 ```latex
 \begin{questionbox}[How do the two levels relate?][box icon=message-circle-question-mark-black.pdf]
@@ -60,7 +60,7 @@ The `box icon` key replaces the icon of one callout box. It is passed with the t
 \end{questionbox}
 ```
 
-The override holds for that box alone, since every box resets it before reading its keys. An empty value keeps the default icon of the type. The `<type>mark` banners take no icon override.
+The override applies to that box alone. An empty value keeps the default icon of the type. The `proofbox`, `summarybox`, and `<type>mark` banners always use their default icon when icons are enabled.
 
 ### Title-Only Variants
 
@@ -225,6 +225,8 @@ Solve $2x + 1 = 7$, so $x = 3$.
 ```
 
 ## Fill-in and Blank Commands
+
+Load `ulem` with `\usepackage[normalem]{ulem}` before using `\fillBlank` or the student version of `\solutionBlank`.
 
 | Command | Description |
 |---|---|
@@ -481,10 +483,7 @@ Summary content...
 
 ### Cross-Referencing
 
-```latex
-\typedPageLabel{ref-N1}   % create label (called automatically by \newTypedPage)
-\typedPageRef{ref-N1}     % reference a typed page
-```
+The command `\newTypedPage` creates a label with the prefix `typedpage:`. Use `\pageref*{typedpage:ref-N1}` to print the page number without a link. The existing `\typedPageRef` command requires `cleveref` and can inherit the preceding section’s link target.
 
 ### Document Metadata
 
@@ -558,9 +557,12 @@ for beamer presentations.
 ### Progressive Outline
 
 The outline system renders a TikZ diagram with steps, arrows, and
-highlighting:
+highlighting. Load the `arrows.meta` TikZ library in the preamble for the
+default arrow tips. Number the steps consecutively from 1.
 
 ```latex
+\usetikzlibrary{arrows.meta}
+
 % 1. Configure (optional)
 \outlineSet{box width=3.2cm, box height=1.6cm, scale=0.82}
 
@@ -570,7 +572,6 @@ highlighting:
 
 % 3. Declare arrows
 \outlineArrow{s1}{s2}{}                 % straight arrow
-\outlineArrow{s2}{s3}{|- (s3.north) --} % custom path
 
 % 4. Render
 \outlineFrame{1}    % beamer frame highlighting step 1
@@ -650,7 +651,7 @@ In Beamer presentations, `\Hide` combines OCG toggling with slide overlays:
 
 ## Beamer Tools
 
-In beamer mode, scholia defaults to an objective banner controlled by:
+In Beamer mode, Scholia sets the headline, frame title, and footer templates. Load order and subsequent template settings determine which definitions are active when the document uses another theme. Scholia’s default headline displays the objective set by this command:
 
 ```latex
 \setobjective{Persistent objective text}

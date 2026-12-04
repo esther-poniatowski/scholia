@@ -92,7 +92,7 @@ Numbering & Steps/substeps and questions/subquestions with hanging indentation \
 Typed Pages & Standalone page layouts with banners and relative pagination \\
 Exercises & 5 environment types with difficulty indicators and solution control \\
 Grading & Rubric tables and point allocation for assessments \\
-Beamer tools & Headline modes, title-slide helpers, and minimalist compatibility \\
+Beamer tools & Headline modes and title-slide helpers \\
 Interactive PDF toggles & Click-to-reveal content using Optional Content Groups \\
 \bottomrule
 \end{tabular}
@@ -210,8 +210,8 @@ when using the \texttt{beamer} document class.
 \opt{solutions} & Show solution text in exercise blanks and correction helpers \\
 \opt{interactive} & Enable OCG-based hide/reveal commands \\
 \opt{noicons} & Disable icon loading for text-only output \\
-\opt{minimal} & Minimal dependencies; implies \opt{noicons} \\
-\opt{draft} & Draft mode (reserved for future use) \\
+\opt{minimal} & Implies \opt{noicons} and skips explicit loading of table packages \\
+\opt{draft} & Reserved option with no current effect \\
 \bottomrule
 \end{tabular}
 
@@ -281,8 +281,8 @@ fallbacks where available. This is useful for:
   \item Plain-text fallback scenarios
 \end{itemize}
 
-The \opt{minimal} option implies \opt{noicons} and also skips table-related
-dependencies that are not needed in reduced builds.
+Use \opt{noicons} alone if the document uses summary tables or grading rubrics.
+These environments still need their table dependencies.
 
 %% ===========================================================================
 \section{Quick Start}
@@ -294,6 +294,7 @@ answer blank.
 
 \begin{lstlisting}
 \documentclass{article}
+\usepackage[normalem]{ulem}
 \usepackage[english]{scholia}
 
 \begin{document}
@@ -748,10 +749,13 @@ preamble:
 
 \subsubsection{Cross-Referencing}
 
-Reference typed pages using the automatically created labels:
+The command \cmd{newTypedPage} creates a label with the prefix
+\texttt{typedpage:}. Use the starred page-reference command to print its
+page number without a link. The existing \cmd{typedPageRef} command requires
+\pkg{cleveref} and can inherit the preceding section's link target.
 
 \begin{lstlisting}
-See \typedPageRef{3e-func-N1} for the definition.
+See page \pageref*{typedpage:3e-func-N1} for the definition.
 \end{lstlisting}
 
 %% ---------------------------------------------------------------------------

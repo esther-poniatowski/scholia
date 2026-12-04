@@ -178,7 +178,7 @@ The coverage registry classifies every target unit as visual or assigns it to a 
 
 Reviewers inspect every committed page for its pedagogical role and visual layout. A non-zero comparison fails the boundary slice. When authors intentionally alter a rendered page, they submit a separate reviewed change. That change updates the images and `baseline.yaml`.
 
-The initial baselines freeze the current Beamer headline overflow. The cards baseline also freezes the typed-page style outside typed pages. That style prints empty metadata. The same style labels physical page 1 as page 2. The boundary work preserves both defects. Separate reviewed changes repair the defects. Those changes also update the affected baselines.
+The cards baseline records the typed-page style outside typed pages. That style prints empty metadata and labels physical page 1 as page 2. A separate repair must update the affected baseline. The horizontal Beamer headline overflow was repaired in commit `4121fd4`. The regression fixture covers the headline and currently has no registered visual baseline.
 
 ### Delivery gate
 

@@ -56,10 +56,13 @@ TeX Archive Network (CTAN) conventions.
 
 - `l3build doc` typesets the manual.
 - `l3build check` compiles the regression fixtures, audits runtime assets, and
-  verifies an installed-use build.
+  verifies an installed-use build staged by the standard `l3build` installer.
+  The runtime-only target described earlier uses Scholia’s own installer.
 - `l3build manifest` regenerates the repository, TDS, and CTAN inventories.
 - `l3build ctan` validates the package and assembles the CTAN and TDS archives.
 
 Maintainer targets also require `latexmk`.
+
+The archive includes the manual and regression examples. The Markdown guides and contribution instructions are available in the source checkout.
 
 The [visual-baseline protocol](../internals/visual-baselines.md) documents each command and its review gate.

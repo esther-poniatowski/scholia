@@ -63,6 +63,8 @@ these environments with inconsistent interfaces and styling.
 
 ## Quick Start
 
+Loading Scholia also applies document-wide formatting. In an article, the defaults include A4 paper, 2 cm margins and Scholia’s page style. In Beamer, Scholia applies its headline mode and other template defaults.
+
 ```latex
 \documentclass{article}
 \usepackage{scholia}
@@ -87,7 +89,7 @@ Solve $2x + 5 = 11$.
 
 ## Documentation
 
-These guides support package users and maintainers.
+The source checkout provides these guides for users and maintainers. The release archive includes the [PDF manual](doc/scholia-manual.pdf).
 
 | Guide | Content |
 | ----- | ------- |

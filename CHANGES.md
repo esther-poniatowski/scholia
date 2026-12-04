@@ -32,9 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `enumerate` typesets under beamer: the beamer list is kept when `enumitem`
-  loads, whose replacement exhausted the grouping levels of TeX on the first
-  numbered list of a deck; the regression test `test-beamer-lists.tex` covers it
+- Beamer’s `enumerate` is preserved when Scholia loads `enumitem`. The
+  regression test `test-beamer-lists.tex` covers that load order. Preloading
+  `enumitem` before Scholia can still break numbered lists.
 - The regression suite no longer lists `test-minimalist-compat.tex`, removed
   with the compatibility layer, so `l3build check` runs to completion
 - The Beamer banner of the `objective` and `frametitle` headline modes now

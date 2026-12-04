@@ -6,7 +6,7 @@ Options are passed at load time:
 
 ```latex
 \usepackage[english]{scholia}
-\usepackage[beamer]{scholia}
+\usepackage{scholia} % detects the beamer class automatically
 \usepackage[interactive]{scholia}
 \usepackage[minimal]{scholia}
 ```
@@ -15,12 +15,12 @@ Options are passed at load time:
 | ------ | ----------- | ------- |
 | `english` | English strings. | Yes |
 | `french` | French strings. | No |
-| `beamer` | Enable Beamer presentation mode. | No |
+| `beamer` | Select Beamer mode explicitly. Use only with the Beamer class, which selects the mode automatically. | Auto-detected |
 | `solutions` | Show solutions in exercises (via `\solutionBlank`). | No |
 | `interactive` | Enable hide/reveal features based on OCG (requires capable viewer). | No |
 | `noicons` | Disable icon loading (text-only callouts). | No |
-| `minimal` | Minimal dependencies (skips table packages, implies `noicons`). | No |
-| `draft` | Draft mode (reserved for future use). | No |
+| `minimal` | Implies `noicons` and skips explicit loading of table packages. Use `noicons` alone when the document needs summary tables or grading rubrics. | No |
+| `draft` | Reserved option with no current effect. | No |
 
 ## Compatibility
 
@@ -45,13 +45,16 @@ Options are passed at load time:
 | Distribution | Status |
 |---|---|
 | TeX Live 2024 | Tested. |
-| MiKTeX | Untested (expected to work). |
+| TeX Live 2026 | Focused pdfLaTeX examples and the manual build checked. |
+| MiKTeX | Untested. |
 
 ## Requirements
 
 - LaTeX2e (2020/10/01 or later)
 - `tcolorbox` with `skins`, `breakable`, `xparse` libraries
 - `tikz`, `xparse`, `etoolbox`, `enumitem`, `xcolor`
+
+In Beamer, let Scholia load `enumitem`. Preloading it can break numbered lists. If the preamble already loads `tcolorbox` with a restricted set of libraries, load `listings` explicitly before Scholia.
 
 ## Internal Structure
 
