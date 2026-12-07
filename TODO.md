@@ -1,64 +1,74 @@
 # Scholia task list
 
-This list identifies the next work on Scholia.
+This list identifies the next work on Scholia. The [source boundary](docs/internals/source-boundary.md) defines the target packages and their interfaces. The [source-work handoff](docs/internals/refactoring-handoff.md) records the current state.
 
-> [!IMPORTANT] Source work paused
-> The [source-work policy](docs/internals/refactoring-priority.md) pauses the source-boundary programme while permitting focused package work. The unchecked items define the remaining scope; they do not authorize further work. The [source-work handoff](docs/internals/refactoring-handoff.md) records the restart state.
-
-- [x] Ratify the [source boundary](docs/internals/source-boundary.md).
-- [x] Create the [source inventory](docs/internals/source-inventory.md) and [public-surface inventory](docs/internals/public-surface-inventory.md). Assign every production file, exported interface and load-time flag to an owner. Assign a feature family only to source owned by the feature layer.
-- [x] For every source-inventory row, state whether its source moves, splits or retires before work begins.
+- [x] Ratify the [source boundary](docs/internals/source-boundary.md). ✅ 2026-12-05
+- [x] Create the [source inventory](docs/internals/source-inventory.md) and [public-surface inventory](docs/internals/public-surface-inventory.md). Assign every production file, exported interface and load-time option to an owner or to deletion. ✅ 2026-12-05
 - [ ] **boundary-visual:** Implement the visual-baseline protocol. Name the fixture and page list for every target unit.
   - [x] Implement and test the strict visual-baseline command.
   - [ ] Capture and inspect every declared visual state.
   - [ ] Connect the read-only check to `l3build check` after the coverage audit closes.
-- [ ] **boundary-compat:** Resolve the public compatibility surfaces before their source moves.
-  - [ ] Decide whether the generic icon, arrow, box and structural-marker facades remain public.
-  - [ ] Decide whether the Beamer helper commands remain public.
-  - [ ] Define the stable theme keys and named styles.
-  - [ ] Define the stable colors and values; give every other name a removal schedule.
-  - [ ] Decide whether the incomplete mathematical helpers are repaired or retired.
-  - [ ] Choose whether to implement the global reveal commands or retire them.
-- [ ] **boundary-assets:** Add an asset checker. Keep all 77 portable-document-format icons in the neutral theme and in delivery output while the generic icon filename remains public.
-- [ ] **boundary-locales:** Decide whether the unused numbering and document-metadata keys remain dormant or are retired. Preserve both locale key sets until the task settles their status.
-- [ ] **boundary-state:** Search consumers of every unprefixed state name and compatibility alias. Internalize names without external consumers; define a compatibility period for the others.
-- [ ] **boundary-effects:** Inventory every global class or theme effect and assign its owner.
-  - [ ] Cover changes to standard commands, counters and page styles.
-  - [ ] Resolve the typed-page module's global fancy page style.
-    - [ ] Outside a typed page, the header prints `Ref.:` without a value.
-    - [ ] The footer prints a lone metadata comma and labels the first physical page as page 2.
-  - [ ] Cover typography, links and lists.
-- [ ] Define core registries, feature renderer contracts and a minimal test theme.
-- [ ] Add static boundary checks. Plant an allowed case and a rejected case for every scan row and bypass case.
-- [ ] Migrate every feature family through a vertical slice. Each child task supplies its contract, neutral renderer and applicable adapter bindings. The child also updates `build.lua` and passes the installed-use and visual gates.
-  - [ ] **slice-roles:** Migrate the shared content-role registry.
-  - [ ] **slice-callouts:** Migrate callouts first.
-  - [ ] **slice-cards:** Migrate cards.
-  - [ ] **slice-typed-pages:** Migrate typed pages.
-  - [ ] **slice-labels:** Migrate labels and their translated strings.
-  - [ ] **slice-code:** Migrate code interfaces.
-  - [ ] **slice-text:** Migrate emphasis and worksheet blanks.
-  - [ ] **slice-exercises:** Migrate exercises.
-  - [ ] **slice-grading:** Migrate grading.
-  - [ ] **slice-numbering:** Migrate numbering.
-  - [ ] **slice-mathematics:** Migrate mathematics commands.
-  - [ ] **slice-summaries:** Migrate summaries.
-  - [ ] **slice-course-sequence:** Migrate course meetings and outlines.
-  - [ ] **slice-interaction:** Migrate interactive commands.
-  - [ ] **slice-headline:** Migrate Beamer headlines.
-  - [ ] **slice-beamer-helpers:** Migrate Beamer presentation helpers.
-  - [ ] Migrate or retire each exported base command according to the source inventory.
-- [ ] Migrate every residual file owned by a non-feature layer. Each child task updates delivery paths and passes the applicable gates.
-  - [ ] **core-mechanics:** Migrate shared package mechanisms into `core/`.
-  - [ ] **neutral-theme:** Move the built-in theme tokens, renderers and icon assets into `themes/neutral/`.
-  - [ ] **article-adapter:** Migrate global article integration into the article adapter.
-  - [ ] **beamer-adapter:** Migrate global Beamer integration, including saved `enumerate` behavior, into the Beamer adapter.
-  - [ ] **core-entry:** Keep `scholia.sty` responsible only for reading flags and composing layers.
-- [ ] Audit the final tree for unassigned source and class calls outside adapters. Verify that adapters import no neutral-theme module.
+- [ ] **static-checks:** Add the static boundary checks. Plant an allowed case and a rejected case for every scan row and bypass case.
+- [ ] **slice-semeia:** Build `semeia` before `slice-blocks`, because the skins of `scholia-classic` draw icons, badges and arrows with it.
+  - [ ] Add the base file of `semeia`, which defines `\semeiasetup`, and load it from both modules.
+  - [ ] Move every icon file with a registered name into `semeia-icons`, with `\semeiaDeclareIcon` and `\semeiaicon`. Reject a file name with an error that names `\semeiaDeclareIcon`.
+  - [ ] Add the inline arrow `\semeiaarrow` to `semeia-shapes`, which reproduces `\scholiaArrow`. Add the tapered arrow as a TikZ `pic`, which reproduces `\diakosmosTaperArrow`. Map the colour argument of `\scholiaArrow` and the coordinate arguments of the taper onto keys.
+  - [ ] Add `\semeiahalo`, which reproduces `\fadedoval`.
+  - [ ] Add the icon badge and the circled number, which the headline, the typed pages, the summaries, the cards and the course list draw today in separate copies.
+  - [ ] State in the package overview which primitives `semeia` holds: graphic primitives without meaning or house values, placed among content or inside figures.
+- [ ] **core:** Build `scholia-core`.
+  - [ ] Add the registry mechanism, with entries holding a colour, an icon name and a label string, and for a role an optional counter name. Add the adapter registry with `\scholiaDeclareAdapter`.
+  - [ ] Add `\scholiasetup` with one subtree per component, `engine/<engine>` groups, one warning per document for a group addressed to an inactive engine, and an error on any other unknown key. Choose the key engine, and fix the closed list of portable keys.
+  - [ ] Add the string lookup, which runs at `\begin{document}`. Detect the language from `\languagename`, fall back to English, and accept the key `language` as an override. Check the alias table against the installed babel `.ldf` and polyglossia `.gloss` files.
+  - [ ] Add the skin interface with its record accessor, themes that assign skins to forms and roles, the key `theme` with its error when several themes are loaded without it, the resolution order of the skin of an instance, and a minimal test skin.
+- [ ] **slice-blocks:** Build `scholia-blocks`, `scholia-fallback`, `scholia-math` and the block skins of `scholia-classic`, with the callout roles as the first instances.
+  - [ ] Add the block grammar, the neutral roles, the portable keys `provisional` and `number`, and the declaration command `\scholiaDeclareRole` for the forms `<role>box`, `<role>mark` and `<role>tag`. Define the names at the end of the preamble, and raise an error with the renaming key when a name is taken. Check that a body name defined there survives a `\renewenvironment` or a `\let` in a consumer preamble. Fill the title slot `number` from the counter of a role.
+  - [ ] Implement the fallback skins of the block, mark, tag and badge forms, without a box engine, TikZ or icons. Each skin prints the label of the role.
+  - [ ] Implement the skins of `scholia-classic` on `tcolorbox`: title bar, attached title, floating label with badge, title-only mark, inline tag and badge. Draw icons and badges with `semeia`, and render `provisional` in every skin. Reproduce the current rendering of each role.
+  - [ ] Declare the roles `definition`, `theorem`, `proof` and `notation` in `scholia-math`. Assign to the roles `summary`, `proof`, `example` and `idea` the skins of `scholia-classic` that reproduce their current look. The card is the skin of the role `idea`, so `ideacard` becomes `ideabox`.
+- [ ] **slice-sequence:** Build `scholia-sequence`, with a plain list as the fallback skin of both forms, and the list and diagram skins of `scholia-classic`. The diagram skin reads the position of each step and the path of each link from the group `engine/tikz`. Decide whether a document declares several named sequences.
+- [ ] **naming:** Before `slice-paideia`, apply the [rule of one name per concept](docs/internals/source-boundary.md#^one-name).
+  - [ ] Rename the resource type `notion` to `knowledge`.
+  - [ ] Settle the names of the resource type `autocheck`, of the label of the resource type `diagnostic`, of the role `correction` against the resource type `solution`, and of the procedure item against the sequence step.
+- [ ] **slice-paideia:** Build the `paideia` features on the grammar, with their fallback skins and the skins of `scholia-classic` for their forms.
+  - [ ] Declare the resource-type registry in `paideia`, and the eleven resource types in `paideia-defaults`, which `\usepackage{paideia}` loads unless a load key omits it. Add `\paideiaresource{<type>}`, the one tag command of every resource type, which replaces the ten label commands and `\summaryRef`.
+  - [ ] Declare the roles `objective`, `instruction` and `error` in `paideia`.
+  - [ ] Move typed pages and their page style with their current rendering. Replace `\newTypedPage`, `summarypage` and `keypointpage` with one typed-page environment that takes a `type` key.
+  - [ ] Add the `exercise` block with the keys `kind` and `level`, `autonomous` as the default kind, and the `correction` block. The role `exercise` names its counter. Test the clash error with `xsim` loaded before and after `paideia`. Replace `extwocol` with an environment that groups exercises in columns.
+  - [ ] Declare the role `approach` with a counter that restarts at each question item and each correction. Its mark form `\approachmark` replaces `\approachHint` and its starred form. Add the skin `run-in` to `scholia-classic`, and assign it to the role `approach`.
+  - [ ] Add `\paideiaDeclareItem`, one numbered-item mechanism with a `marker` key and reset relations, and declare the items `question` and `subquestion`. Build the mechanism without `enumitem`, or load `enumitem` from the article adapter only, and record the choice.
+  - [ ] Declare the table form, move grading onto it with an inline points mark for `\gradeq` and `\gradesubq`, and delete the duplicate grading commands.
+  - [ ] Add the disclosure command `\answer` with its `policy` key, whose values are `hidden`, `blank` and `shown`, and the document-level `policy` default, which a predefined `\ForceSolutions` sets to `shown`.
+  - [ ] Replace the fixtures `test-interactive.tex` and `test-interactive-beamer.tex` with disclosure fixtures that cover each policy, and update their entries in `build.lua`.
+  - [ ] Declare the course sequence in the module `paideia-courses`, which a document loads on request.
+  - [ ] Move the competency grid into `paideia-defaults` and the resource index into `paideia-resources`, both on the table form.
+  - [ ] Register the skins of `scholia-classic` for the forms of `paideia` through `\AddToHook{package/paideia/after}`.
+  - [ ] Move `\setobjective` into the Beamer adapter of `paideia`. Connect it to the banner of the outer theme of SlateFlow through the package hook of that theme, and test it with a test outer theme loaded before and after `paideia`. Declare the adapters of `paideia` with `\scholiaDeclareAdapter`.
+- [ ] **slateflow-transfer:** Hand SlateFlow over to a repository of its own, which owns its task list. Delete each item below from this repository after the SlateFlow repository holds it:
+  - [ ] the headline modes of `beamer/scholia-headline.sty`, as an outer theme that a presentation loads alone, in which each mode sets the templates of `headline`, `frametitle` and `footline`, and the mode `objective` becomes `banner`;
+  - [ ] the deck look of `base/scholia-beamer.sty`, as a plain colour theme and a plain font theme;
+  - [ ] `\titlebackground`;
+  - [ ] the fixture `test-beamer-headline.tex`, the headline frames of `test-beamer-lists.tex`, and the task `repair-objective-wrap`.
+
+  The repository of SlateFlow keeps the card style and its adapter module, inventories the current public surface of SlateFlow, classifies its theme files as adapters, plans the progress circle, sets the title font through `\setbeamerfont` without a new key, and checks its name on CTAN.
+- [ ] **repair-typedpage-style:** In a separate reviewed change, install the typed-page style only inside typed pages, and update the cards baseline. Outside typed pages, the header now prints `Ref.:` without a value, and the footer prints a lone metadata comma and labels the first physical page as page 2.
+- [ ] **repair-objective-wrap:** In a separate reviewed change, keep a two-line objective on the page, and update the affected baseline. The current banner grows upward from its centred 8 mm box, and the top edge of the page clips its first line. Task `slateflow-transfer` hands this repair to the repository of SlateFlow.
+- [ ] **deletions:** Delete every interface without a reason to persist, as the public-surface inventory assigns.
+  - [ ] Delete the interactive module with `\Hide`, the mathematical helpers, the unread strings, the icons without a registered name and the load-time options. Replace the fixtures `test-noicons.tex` and `test-noicons-beamer.tex` with fixtures of the fallback skins.
+  - [ ] Remove the document typography, the page geometry, the section formats and numbering, the `enumitem` load and the saved Beamer `enumerate`. Each consumer's preamble sets its typography, its section-title format, its page geometry and its section numbering.
+  - [ ] Remove the code-listing commands and `\StackRel`, which serve one consumer.
+- [ ] **user-documentation:** Update the user documentation within each slice that changes a documented interface. The user documentation consists of:
+  - the [user guides](docs/guide/);
+  - the [repository overview](README.md);
+  - the [manual](doc/scholia-manual.tex).
+- [ ] **package-split:** Make `semeia`, `scholia`, `scholia-classic` and `paideia` standalone l3build modules with their own `ctanpkg`, under a root driver script that installs all four. Install the modules of `scholia` as one CTAN package. Then move `semeia`, `scholia-classic` and `paideia`, each with its history, to a repository of its own, together with their fixtures, visual baselines and coverage entries; this repository keeps `scholia`. Make each package find its strings in its own installed folder, and `semeia` its icons. Until this task, each slice updates the current `build.lua`, as the delivery gate states.
+- [ ] **rewrites:** Write a script that applies every mechanical rewrite that the [public-surface inventory](docs/internals/public-surface-inventory.md) codes `rewrite`. The script also replaces each icon file name of the registered set with its icon name, and each duplicate of the deletion registry with its replacement. Maintained documents run it when they migrate. Give the script its name in the [migration guide](docs/guide/migration.md).
+- [ ] **first-release:** Check with CTAN that the names `semeia`, `scholia`, `scholia-classic` and `paideia` are free. Make each consumer load the packages by bare name, from an installed tree or through `TEXINPUTS`, because the package hooks match bare names only. Release the packages in the same change set in which maintained documents migrate. In the [migration guide](docs/guide/migration.md), replace each target marked *(name open)* with its name, delete the warning on the unpublished release, and link the guide from the repository overview. In the [installation guide](docs/guide/installation.md), describe how to install the four packages.
+- [ ] Audit the final tree for unassigned source and class calls outside adapters. Verify that adapters import no skin module.
 - [ ] Run `l3build manifest` after the final slice and commit the regenerated [package manifest](MANIFEST.md) with the source-boundary closure.
 - [x] Create the contribution guide referenced by the repository overview ✅ 2026-10-29
 - [x] Fit the Beamer headline banner inside its box. ✅ 2026-10-29
   - [x] Derive the text width from `\paperwidth`, both margins, the icon and the 6 pt gap.
   - [x] Remove the overfull `\hbox` reported in every frame using `objective` or `frametitle` mode. Reproduce and measure the excess in the Scholia fixture before changing the geometry.
-  - [x] Inspect the changed right edge in the rendered headline regression fixture and the affected Mixture pages. Do not create a new baseline as part of this repair.
-- [ ] Keep a wrapped Beamer banner on the page. When the banner text needs two lines, the banner grows upward from its centred 8 mm box, and the top edge of the page clips the first line. TeX reports no box for this defect.
+  - [x] Inspect the changed right edge in the rendered headline regression fixture and the affected consumer pages. Do not create a new baseline as part of this repair.
+- [ ] Repair `exauto` with an omitted difficulty and define the `modelisation` type that `exmodel` reads, only if a release precedes the package split. The keyed `exercise` block replaces both environments. The title at `exercises/scholia-exercises.sty:206` passes the macro `\currentexodiff` to the blank test at line 193, so the test reads the macro instead of its value.

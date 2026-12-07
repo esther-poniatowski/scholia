@@ -1,118 +1,254 @@
 # Source boundary
 
-**Status:** Accepted.
+**Status:** Accepted on 2026-12-05, and amended on 2026-12-06 after an independent review of the record. This version replaces the record accepted at commit `afcfa2b`.
 
-Scholia defines pedagogical document structures and renders them through a neutral theme. Current source files mix pedagogical rules, drawing code and document-class policy. This record assigns one owner to each choice. Scholia retains one repository, one release and one public package entry point.
+This record assigns each functionality of the Scholia repository to one owner and fixes the interfaces between owners. The repository ships four packages, and each package admits its members by one rule:
+
+- `semeia` provides graphic primitives without meaning or house values, which a document places among its content or inside figures: icons, arrows, halos, icon badges and circled numbers;
+- `scholia` provides semantic blocks and sequences for any document, with a neutral rendering;
+- `scholia-classic` provides one look for the forms of `scholia` and `paideia`: the look of the current repository;
+- `paideia` provides the teaching concepts and mechanisms common to teachers, with a default configuration that a document can omit or override.
+
+SlateFlow, a Beamer theme, leaves this repository for a repository of its own, because it serves presentations without Scholia. The packages `semeia`, `scholia-classic` and `paideia` also move to repositories of their own, because each package is published for its own users, with its own releases and issues. This repository keeps `scholia`.
 
 ## Criteria
 
-The source boundary must satisfy five criteria:
+The source boundary must satisfy these criteria:
 
-- Each governing choice has one owner.
-- Dependencies point from concrete code toward declared contracts.
-- A feature can be tested with a theme made only for tests.
-- The existing public commands keep their documented behavior.
-- The package remains useful without a private checkout.
-
-A change may propagate to downstream layers. For example, a new pedagogical role may require a renderer and an adapter binding. The layer that defines the role still owns the governing choice.
+- Each functionality has one owner, chosen by the concern that it implements, not by the file that holds it today.
+- Two variants that differ only by data share one command, and a registry entry or a key distinguishes them.
+- Dependencies point from concrete code toward declared interfaces, and the dependency graph is acyclic.
+- A package holds concepts or a look, never both. A feature can be tested with a skin made only for tests, and no package of concepts loads a box engine, a drawing package or an icon.
+- Each name of `semeia` and `scholia` reads as native in a document of another domain, such as a business presentation for a name born in teaching.
+- A document or a theme changes a default through a key, a registry entry or a skin registration, without new package code.
+- A package may ship a default configuration drawn from one consumer, as a module that a document can omit or override, once the configuration serves other users.
+- An interface persists only under the [persistence rule](#^persistence-rule). Current use by a document is not a reason to persist.
+- Each package remains usable without a private checkout, without Diakosmos and without SlateFlow.
 
 ## Alternatives
 
-The strongest alternative extracts only visual tokens. Colors and icons would move into a theme. Fonts and dimensions would move with them, while each feature would retain its renderer. This route costs less. The token-only route also limits visual drift. However, it cannot replace feature geometry. Therefore, the feature files would keep visual policy.
+The former plan gave each feature family its own contract and its own renderer, with 17 contracts and 16 renderers in all. Under that plan, a theme that restyles every block implements every renderer, and a new block type costs a contract, a renderer and a fixture. The plan wins only if a theme must draw some family outside a box. None of the observed families requires such a geometry: callouts, labels, cards, exercise frames, grade boxes and summaries differ by colour, icon, title and a small set of box layouts.
 
-Instead, Scholia uses renderer contracts. Each feature declares semantic inputs and renderer actions. The selected theme supplies the renderer. The selected adapter connects that renderer to one document-class interface. This route moves more source. However, a second theme can replace both tokens and geometry. Therefore, renderer contracts satisfy the boundary criteria.
+Instead, Scholia uses one block grammar. A block combines a role and a skin, and it appears in one of three forms. A skin implements a form through an interface that names no box engine. A theme is a set of skins, so one skin restyles every role. The current look is one such theme, `scholia-classic`, and each package of concepts ships a fallback skin for each of its forms, so that a document renders without any theme. This route requires the grammar before any source moves, and the first implementation tests the skin interface on one engine only.
 
-## Layers
+## Owners
 
-One owner test assigns each choice.
+Each concern has one owner. A concern that serves the documents of one consumer belongs to that consumer.
+
+| Concern | Owner |
+| --- | --- |
+| graphic primitives without meaning or house values, placed among content or inside figures: icons, arrows, halos, icon badges and circled numbers | `semeia` |
+| registries, keys, string lookup, the skin interface and the adapter registry | `scholia`, core module |
+| semantic blocks: roles, forms and their declaration, with the neutral roles | `scholia`, blocks module |
+| roles of mathematical exposition | `scholia`, mathematics module |
+| ordered sequences of steps with one current step | `scholia`, sequence module |
+| neutral rendering of each form, without a box engine, TikZ or icons | the package that declares the form, in its fallback skins |
+| the current look: skins, colour values and drawing of icons for the forms of `scholia` and `paideia` | `scholia-classic` |
+| teaching mechanisms: the resource-type registry, typed pages, numbered items with reset relations, grading marks and disclosure of solutions | `paideia` |
+| teaching concepts common to teachers: learning objective, instructions, common error, exercise, correction, question item, approach and grade | `paideia` |
+| default teaching configuration: eleven resource types and the competency grid | `paideia`, default module |
+| course sequences | `paideia`, course module, loaded on request |
+| frame chrome of Beamer slides: headline modes, progress, title band and the plain deck look | SlateFlow, in its own repository |
+| typography, page geometry and section numbering of a consumer's documents | the consumer's preamble |
+| commands that serve the documents of one consumer: short aliases, code-listing styles, special symbols and names that only select a variant offered through a key | the consumer's preamble |
+| behavior that a standard package already provides | that package |
+
+^owners
+
+A primitive belongs to `semeia` when it carries no meaning and no house value, whether a document places it among its content or inside a figure. Figure elements of a discipline, page composition and house-tuned values stay with their owners. Thus Diakosmos keeps its three-dimensional axes, its page canvas, the layered shadow of its panels and its tuned styles, and its tapered arrow moves to `semeia`.
+
+## Packages and modules
+
+| Package | Module | Owns | Requires |
+| --- | --- | --- | --- |
+| `semeia` | `semeia-icons` | the icon set, the icon-name registry, `\semeiaDeclareIcon` and `\semeiaicon` | `graphicx`; neither Scholia nor Diakosmos |
+| `semeia` | `semeia-shapes` | the inline arrow `\semeiaarrow`, the halo, the icon badge, the circled number, and the tapered arrow as a TikZ `pic` | TikZ; `semeia-icons` for the badge; neither Scholia nor Diakosmos |
+| `scholia` | `scholia-core` | the registry mechanism, the adapter registry, `\scholiasetup`, string lookup, the skin interface | no box engine and no drawing package |
+| `scholia` | `scholia-blocks` | the block grammar, the neutral roles, the portable keys `provisional` and `number`, the declaration command | `scholia-core` |
+| `scholia` | `scholia-fallback` | the fallback skins of the block, mark, tag and badge forms | `scholia-core` |
+| `scholia` | `scholia-math` | the roles of mathematical exposition | `scholia-blocks` |
+| `scholia` | `scholia-sequence` | declared steps, the current step and step states, with a plain list as the fallback skin of both sequence forms | `scholia-core` |
+| `scholia-classic` | its skin modules | the skins of the current look for the forms of `scholia` and `paideia`, the colour values, the drawing of icons and the sequence diagram | `scholia-core`, `tcolorbox`, TikZ, `semeia` |
+| `paideia` | its feature modules | the teaching mechanisms and concepts listed under [owners](#^owners), each declared on the block grammar, with fallback skins for the forms of `paideia` | `scholia` |
+| `paideia` | `paideia-defaults` | the eleven resource types and the competency grid | the feature modules of `paideia` |
+| `paideia` | `paideia-courses` | the course sequence | `paideia`, `scholia-sequence` |
+
+A base file of `semeia` defines `\semeiasetup`, and both modules load it and take their defaults from it. Both modules belong to the skins layer, because `semeia` holds no semantic state.
+
+`\usepackage{scholia}` loads `scholia-core`, `scholia-blocks` and `scholia-fallback`, so a document renders every block without a theme. A document loads `scholia-math`, `scholia-sequence` and `paideia-courses` separately when it uses them. `\usepackage{paideia}` loads `scholia`, the teaching features and `paideia-defaults`. A load key of `paideia` omits `paideia-defaults`, and a document redeclares any entry of that module with the declaration command.
+
+`\usepackage{scholia-classic}` loads the current look. The package registers the skins of the forms of `scholia-sequence` and `paideia` through the hooks `package/scholia-sequence/after` and `package/paideia/after`. Thus the load order does not matter, and neither package depends on the look.
+
+A look whose owner also serves documents without Scholia stays usable without Scholia, as the cards of SlateFlow and Diakosmos do. A separate adapter module of the look's package registers it as a skin of `scholia` through `\AddToHook{package/scholia-core/after}`. The hook runs when `scholia-core` loads, and immediately when `scholia-core` loaded earlier, so the skin takes effect in either load order. SlateFlow keeps its adapter module in its own repository, and Diakosmos follows the same pattern for its card.
+
+The repository of SlateFlow receives the frame chrome that this repository holds today. The headline modes form an outer theme, which a presentation loads alone with `\useoutertheme`. The deck look of `base/scholia-beamer.sty` forms a plain colour theme and a plain font theme. `\usetheme{SlateFlow}` composes these themes with the SlateFlow look. Each headline mode sets the templates of the three Beamer elements `headline`, `frametitle` and `footline`, and the theme option of the outer theme selects the mode. The mode `objective` becomes the neutral mode `banner`, which draws an icon and a statement. The banner takes its icon from a Beamer template, which is empty by default.
+
+The learning objective is a concept of `paideia`. The Beamer adapter of `paideia` defines `\setobjective`, which fills the banner with its statement and with the badge form of the role `objective`. The adapter connects `\setobjective` to the banner through the package hook of the outer theme, so the command takes effect when a presentation loads that theme, in either load order.
+
+Inside each package, the code falls into four layers. One owner test assigns each choice.
 
 | Layer | Owner test | Owns | Must not own |
 | --- | --- | --- | --- |
-| Core | How does the package compose components? | loaders, registries, hook mechanics and asset lookup | pedagogical or visual policy |
-| Features | What does a pedagogical structure mean and do? | public commands, state, behavior and renderer contracts | concrete rendering or class calls |
-| Theme | How does a semantic role look? | visual tokens, assets and renderer implementations | pedagogical state or class calls |
-| Adapter | How does Scholia use one document class? | calls the `article` or `beamer` interface | semantic roles or theme values |
+| Core | How do the parts compose? | registries, keys, lookup and the skin interface | semantic or visual policy |
+| Features | What does a structure mean and do? | public commands, state, behavior and registry entries | rendering or class calls |
+| Skins | How does a form look? | visual tokens, assets and implementations of the skin interface | semantic state or class calls |
+| Adapters | How does a feature use one document class? | calls to the `article` or `beamer` interface | semantic roles or visual values |
 
-The core parses load-time flags and dispatches their values. The flag map assigns each value to its semantic owner.
+## Interfaces
 
-| Flag | Semantic owner | Contract |
-| --- | --- | --- |
-| `english`, `french` | features | choose translated pedagogical labels |
-| `solutions` | exercises feature | expose or conceal solutions |
-| `interactive` | interactive feature | enable hide-and-reveal behavior |
-| `noicons` | theme | render without icon assets |
-| `beamer` | adapter selector | choose the Beamer adapter; a loaded Beamer class may choose it automatically |
-| `minimal` | core composition profile | omit optional components and request the theme's icon-free mode |
-| `draft` | core compatibility surface | accept as a no-op, warn that it is deprecated, then remove it at the next breaking release |
+### Registries
+
+The core provides one registry mechanism. The packages declare these entries:
+
+- `scholia` declares the neutral roles `example`, `idea`, `method`, `question`, `remark`, `summary`, `tip` and `warning`, and its fallback skins;
+- `scholia-math` declares the roles of mathematical exposition: `definition`, `theorem`, `proof` and `notation`;
+- `paideia` declares its own roles `objective`, `instruction`, `error`, `exercise`, `correction`, `approach` and `grade` in the same block-role registry;
+- `paideia` declares the resource-type registry, and `paideia-defaults` declares eleven resource types in it.
+
+A role of `scholia` passes one test: its name and its label read as native in a document of another domain, such as a business presentation. The roles of mathematical exposition serve mathematical documents of research and of teaching alike, so they form a module of `scholia` rather than a part of `paideia`.
+
+A role entry holds a colour name, an icon name and a label string. A resource-type entry holds the same three properties. Each entry carries one icon for every form, and a document overrides the icon by key.
+
+Each registry owns its entries, and no entry reuses the colour name or the forms of an entry in another registry. Each registry also derives its names by its own pattern, so a role and a resource type of the same name, such as `method` or `exercise`, never produce the same name:
+
+- a role entry names its colour `<package>-<role>`, such as `scholia-warning` and `paideia-exercise`, and its forms `<role>box`, `<role>mark` and `<role>tag`;
+- a resource-type entry names its colour `<package>-resource-<type>`, such as `paideia-resource-knowledge` and `paideia-resource-exercise`, and produces no command of its own: the single command `\paideiaresource{<type>}` draws the tag form of every resource type, with the keys `number`, `title` and `arrow`.
+
+The resource types differ only by data, so one command with the type as argument serves all of them, as the criteria require. A look defines the value of each colour name that its skins read, and a document redefines a name after loading the look to apply its own palette. A fallback skin reads no colour.
+
+A role entry may also name a counter. The core steps that counter at each block, mark or tag of the role, and fills the title slot `number` with the counter value. The portable key `number` replaces that value for one block, mark or tag. A package resets the counter of a role with the standard command `\counterwithin*`.
+
+### Blocks
+
+A block combines two axes:
+
+- the *role* states what the block means, and selects its colour, icon and label;
+- the *skin* selects how the block is drawn.
+
+A positive or a negative variant of content is a role of its own, such as `improvement` or `failure`. A document or a package declares such a role with the declaration command. The portable key `provisional` marks content that is not final, such as a draft, a pending task, an open question or a hypothesis. Every skin renders it, for example with a dashed border.
+
+A block appears in one of three forms: a *block* environment, a title-only *mark* and an inline *tag*. By default, the declaration command names the block form `<role>box`, the mark form `<role>mark` and the tag form `<role>tag`. A declaration may give an explicit name instead: `paideia` declares the roles `exercise` and `correction` with the environment names `exercise` and `correction`. Kind, level, skin and colour are keys with defaults, never parts of a name. For example, an exercise is `\begin{exercise}[kind=guided, level=2]`, and `autonomous` is the default kind. A consumer that wants a shorter name declares it in its own preamble with the same declaration command.
+
+### Skin interface
+
+A *form* is a type of rendered output, such as a block or an inline tag. Each form declares its own record of fields. Two packages declare forms:
+
+- `scholia`: block, mark, tag, badge, sequence list and sequence diagram;
+- `paideia`: typed-page frame, typed-page banner, table, item marker and disclosure placeholder.
+
+The table form of `paideia` draws the grading tables, the competency grid and the resource index.
+
+Each package that declares a form ships a fallback skin for that form, written without a box engine, TikZ or icons. The fallback skin of the block, mark and tag forms prints the label of the role, so that the role remains legible without colour or icon. The fallback skin of both sequence forms is a plain list.
+
+A package or a theme registers each skin with a name, the name of its engine and the forms that the skin implements. A registered skin serves any instance that names it with the key `skin`. A *theme*, such as `scholia-classic`, also assigns skins: one skin to each form that it draws, and optionally one skin to a role. An adapter module that only registers a skin, such as the card of SlateFlow, assigns nothing.
+
+A document that loads one theme uses it. A document that loads several themes lists them in the key `theme` of `\scholiasetup`, in order of preference. Without that key, the core raises an error at `\begin{document}`, which names the key. The load order never decides between two themes.
+
+The core resolves the skin of each instance in this order:
+
+1. the key `skin` of the instance, whose default a document may set for a role with `\scholiasetup`;
+2. the first theme, in the order of the key `theme`, that assigns a skin to the instance's role or to its form; within that theme, the skin assigned to the role precedes the skin assigned to the form;
+3. the fallback skin of the form.
+
+The core resolves each instance before it calls the skin. The skin reads the resolved record through an accessor. The record of the block, mark and tag forms holds these fields:
+
+- the role properties: colour name, icon name and localized label;
+- the title slots `label`, `number`, `title` and `extras`, each possibly empty;
+- the form;
+- the portable keys given on the instance, such as `color`, `width`, `breakable`, `provisional` and `number`;
+- the option group addressed to the skin's engine.
+
+The skin decides where and in which order the title slots appear. A block skin supplies begin code and end code, and TeX typesets the body between them. The skin never receives the body as a macro argument, so verbatim content remains valid inside a block. A mark or tag skin implements one inline command that returns a horizontal box.
+
+A skin reads the data that only its drawing uses from the option group addressed to its engine. Thus the sequence diagram of `scholia-classic` reads the position of each step and the path of each link from the group `engine/tikz` of the step or the link, and the list fallback ignores that group.
+
+### Keys
+
+Each package takes its defaults from one setup command: `\semeiasetup`, `\scholiasetup`, `\paideiasetup` and a command of `scholia-classic` whose exact name remains open. A setup command sets defaults under one subtree per component, `<component>/<key>`. An instance option uses the same key name as its default. An instance accepts three kinds of keys:
+
+- portable keys: every skin maps them onto its engine;
+- `engine/<engine>={…}` groups: only a skin of that engine reads them;
+- any other key: the core raises an error.
+
+The core ignores a group addressed to an engine without an active skin, and it issues one warning per document.
+
+### Names
+
+The public names follow one convention, so that each name states its object:
+
+- a declaration command takes the name `\<package>Declare<Object>`, such as `\semeiaDeclareIcon`, `\scholiaDeclareRole`, `\scholiaDeclareAdapter`, `\paideiaDeclareResourceType` and `\paideiaDeclareItem`;
+- a command that draws a declared object from its name carries the package prefix, such as `\semeiaicon`, `\scholiasequence` and `\paideiaresource`;
+- every command of `semeia` carries the package prefix, such as `\semeiaarrow` and `\semeiahalo`, because graphics packages also define these common words, as `tikz-cd` defines `\arrow`;
+- a name used in the body of a document states its object without a prefix, such as `exercise`, `correction`, `typedpage` and `\answer`;
+- a key consists of lowercase words separated by spaces, such as `title align` and `step width`.
+
+The convention names new interfaces and rewrite targets but renames no persisting interface.
+
+One name denotes one concept, and one concept takes one name. The resource type `notion` holds theoretical contents, in contrast with practical methods, so it becomes `knowledge`. Task `naming` settles the remaining names before `slice-paideia`: the resource type `autocheck`, the label of the resource type `diagnostic`, the role `correction` against the resource type `solution`, and the procedure item against the sequence step.
+
+^one-name
+
+A package defines the body names of its declarations at the end of the preamble, after checking each name. A taken name raises an error, which names the form and its renaming key, such as `exercise/block name` or `disclosure/name`. The check runs after every package has loaded, so it detects a clash in either load order. Two clashes are known: the environment `exercise` of `xsim`, unless `xsim` is loaded with its option `blank`, and the command `\answer` of several exam-sheet packages.
+
+### Strings and language
+
+Each package owns its string table, and the core owns the lookup. By default, the lookup reads `\languagename`, which babel and polyglossia both define, at `\begin{document}`, so that a language selected in the preamble after loading still applies. The lookup maps the language to a table through an alias list. An unknown language falls back to English with one information message. The key `language` sets the language explicitly and overrides the detected value, and one key per string overrides that string.
+
+### Icons
+
+A registered icon name is the interface. `semeia-icons` declares the names of its icon set, and `\semeiaDeclareIcon` registers or overrides a name. `\semeiaicon` draws the icon of a registered name. A file name raises an error that names `\semeiaDeclareIcon`. A role entry or a resource-type entry holds an icon name. A skin of a look draws the icon with `\semeiaicon`, and a fallback skin draws no icon. The rewrite script replaces `\scholiaicon` with `\semeiaicon`, and each file name of the registered set with its icon name.
+
+### Adapters
+
+The core holds an adapter registry. A package declares each of its adapter modules with `\scholiaDeclareAdapter{<class>}{<module>}`, and the core loads the modules declared for the loaded class. Thus `paideia` declares `paideia-article` and `paideia-beamer`, and no file of `scholia` names a file of `paideia`.
+
+## Load-time options
+
+Each former load-time option of `scholia.sty` becomes a key or disappears:
+
+| Former option | Replacement |
+| --- | --- |
+| `english`, `french` | automatic detection; the key `language` overrides it |
+| `solutions` | the document-level default of the disclosure `policy` key; a `\ForceSolutions` defined before loading still sets it to `shown`, because builds select solutions through that macro |
+| `interactive` | deleted; the disclosure command of `paideia` takes a `policy` key: `hidden`, `blank` or `shown` |
+| `noicons` | deleted; no maintained document uses it, and the fallback skins draw no icon |
+| `beamer` | deleted; the adapter registry loads the adapters declared for the loaded class |
+| `minimal` | deleted; a document loads only the modules that it uses |
+| `draft` | deleted |
 
 ^flag-map
 
-The `minimal` profile may combine choices, but it does not take ownership from their layers. The core expands the profile, then each selected component interprets its own value.
+## Public boundary
 
-## Dependency direction
+The public entry points are `\usepackage{semeia-icons}`, `\usepackage{semeia-shapes}`, `\usepackage{scholia}`, `\usepackage{scholia-math}`, `\usepackage{scholia-sequence}`, `\usepackage{scholia-classic}`, `\usepackage{paideia}` and `\usepackage{paideia-courses}`. No umbrella package remains. Maintained documents migrate in the same change set as the release that introduces the packages. A document that stays at an earlier release keeps its behavior there.
 
-The package entry point loads the layers in this order:
+An interface persists only for one of three reasons:
 
-1. Core mechanisms establish registries and composition hooks.
-2. Feature modules declare public behavior and renderer contracts.
-3. The selected theme registers implementations of those renderer contracts.
-4. The selected adapter binds class commands to the registered interfaces.
+- the name is used in maintained documents, and no mechanical rewrite can migrate those documents;
+- the behavior is wired into a consumer's build;
+- another interface that persists requires the behavior.
 
-The dependencies remain acyclic:
+^persistence-rule
 
-```text
-feature modules  ──> core mechanisms
-theme            ──> feature renderer contracts + core registries
-adapter          ──> document-class API + core integration contracts
-scholia.sty      ──> composes one theme and one adapter
-```
-
-An adapter may consume abstract values through a core registry. The adapter may not import the neutral theme. Likewise, a feature may invoke its renderer contract but may not import a theme or adapter.
-
-The target directories express the same boundary:
-
-| Directory | Purpose |
-| --- | --- |
-| `core/` | provides composition mechanisms |
-| `features/` | defines pedagogical interfaces and renderer contracts |
-| `themes/neutral/` | provides the built-in visual policy |
-| `adapters/` | connects Scholia to supported document classes |
-
-Translated labels belong to their features. Built-in icons belong to the neutral theme, although release files may retain a separate asset directory.
-
-## Public and repository boundaries
-
-The public entry point remains `\usepackage{scholia}`. Documented educational commands retain their contracts. Internal module paths remain private.
+The split deletes every interface without such a reason, including commands with no known use, unread strings, icons with no registered name and duplicate definitions. Internal module paths remain private.
 
 The supported adapters are `article` and `beamer`, because both have regression fixtures. Fallback code for other paged classes does not add those classes to the supported set.
 
-A generic visual command remains public only when it serves a stated educational contract. The source audit must classify every exported command before moving source. A helper without such a contract becomes private or enters a separate deprecation process.
-
-Scholia retains its public license, neutral theme and independent release. The current split adds no private build or runtime dependency. In particular, Scholia does not require Diakosmos.
-
-The current workspace rule treats the TeX color layer as the source. Chromata may take that role only when public contributors can run it under compatible terms. Source-drift checks must also cover the generated output. The present source split leaves that route open.
-
-This work creates no additional repository.
-
-| Owner | Retained concern |
-| --- | --- |
-| Projects | authored contents and forms prepared for venues |
-| Diakosmos | house-style policy |
-| Chromata | algorithms that derive palettes |
+Until task `package-split`, the repository holds the four packages, so that a change to a shared interface lands in one commit. That task moves `semeia`, `scholia-classic` and `paideia`, each with its history, to their repositories. SlateFlow moves, with its adapter module, to a repository of its own. No package of this repository requires Diakosmos, SlateFlow or a private build tool.
 
 ## Acceptance gates
 
-Before source moves, the audit must assign every exported command and load-time flag. Afterward, every slice must pass four gates.
+Before source moves, the [public-surface inventory](public-surface-inventory.md) must assign every exported command and load-time option to an owner or to deletion. Afterward, every slice must pass four gates.
 
 ### Contract gate
 
-A minimal test theme must render each feature without importing a value from the neutral theme. Tests must also show that the adapter imports no neutral-theme module.
+A minimal test skin must render each feature without importing a value from a look. Tests must also show that no adapter imports a skin module.
 
 ### Static gate
 
 The source inventory assigns every production `.sty` and `.tex` file to a layer. The checker discards text after an unescaped `%`, then scans the remaining token stream. The scan includes every macro body. The scan also includes the right side of `\let`, so a local wrapper does not hide a forbidden token.
 
-Feature files reject the following detectable syntax:
+Core and feature files reject the following detectable syntax:
 
 | Class | Rejected syntax |
 | --- | --- |
@@ -155,13 +291,13 @@ Files outside adapters reject the following detectable syntax:
 | Page geometry | `\geometry`, `\newgeometry` or `\restoregeometry` |
 | Import | `beamer`, `fancyhdr`, `titlesec` or `geometry` in a package import |
 
-Only three cases bypass these scans. Tests and examples lie outside the production-file inventory. A renderer contract may name semantic slots, but it may contain no rejected syntax. Finally, the core selector may call `\@ifclassloaded{beamer}` only to choose an adapter.
+Only three cases bypass these scans. Tests and examples lie outside the production-file inventory. The skin interface may name record fields, and the key scheme may declare portable key names such as `breakable`, but neither may contain other rejected syntax. Finally, the adapter registry of the core may call `\@ifclassloaded` only to load the declared adapters.
 
-Code that builds a control-sequence name at runtime requires an explicit allowlist entry. The entry must name a declared core or feature contract. Every other `\csname` in feature files fails the check. For each table row and bypass case, a test must plant matching source and confirm the expected result.
+Code that builds a control-sequence name at runtime requires an explicit allowlist entry. The entry must name a declared core or feature interface. Every other `\csname` in core and feature files fails the check. For each table row and bypass case, a test must plant matching source and confirm the expected result.
 
 ### Behavior and visual gate
 
-The existing examples must compile through the public entry point. Article and Beamer fixtures must pass with the neutral theme.
+The examples must compile through the public entry points. Article and Beamer fixtures must pass with `scholia-classic`, and with the fallback skins alone. `scholia-classic` reproduces the current rendering of each role and form, so a slice that moves a role shows no visual change. A change that alters the rendering on purpose is a separate reviewed change.
 
 Visual baseline files live below `tests/visual-baselines/<family>/<adapter>/`. The [visual-baseline protocol](visual-baselines.md) defines their capture, comparison and upgrade workflow. Each family records these fields in `baseline.yaml`:
 
@@ -178,14 +314,22 @@ The coverage registry classifies every target unit as visual or assigns it to a 
 
 Reviewers inspect every committed page for its pedagogical role and visual layout. A non-zero comparison fails the boundary slice. When authors intentionally alter a rendered page, they submit a separate reviewed change. That change updates the images and `baseline.yaml`.
 
-The cards baseline records the typed-page style outside typed pages. That style prints empty metadata and labels physical page 1 as page 2. A separate repair must update the affected baseline. The horizontal Beamer headline overflow was repaired in commit `4121fd4`. The regression fixture covers the headline and currently has no registered visual baseline.
+The cards baseline records the typed-page style outside typed pages. That style prints empty metadata and labels physical page 1 as page 2. A separate repair must update the affected baseline.
 
 ### Delivery gate
 
-Each vertical feature slice must update `sourcefiles` and `tdsdirs` in `build.lua`. The slice must also update the TeX directory layout. Then, `l3build check` must pass its installed-use smoke test against the staged package rather than the source tree. After the final slice, `l3build manifest` regenerates the [package manifest](../../MANIFEST.md) in the same change.
+Each package is a standalone l3build module with its own `ctanpkg`. Until the package split, a driver script at the repository root installs the four packages for build tools. From the split onward, each repository builds, checks and releases its own package. Before its checks, the repository installs the packages that its package requires. The repository of `scholia-classic` checks the skins for the forms of `paideia` with `paideia` installed as a test dependency, so `paideia` never depends on `scholia-classic`. A release runs `l3build ctan` in each repository. The modules of `scholia` install as one CTAN package. Each slice must update `sourcefiles` and `tdsdirs` in the `build.lua` of its package, together with the TeX directory layout. Then, `l3build check` must pass its installed-use smoke test against the staged package rather than the source tree. A slice that closes before the package split updates the current `build.lua` instead, and the gate applies in full from the split onward. Each package finds its strings in its own installed folder, and `semeia` finds its icons in its own. Each module loads its dependencies by bare package name, so that package hooks such as `package/scholia-core/after` match. After the final slice, `l3build manifest` regenerates the [package manifest](../../MANIFEST.md) in the same change.
+
+^delivery-gate
 
 ## Consequences
 
-The source moves by feature family rather than by horizontal directory. Each slice completes one feature across every layer and gate. Callouts form the first slice because they exercise semantic roles, icons and box geometry without requiring every other feature.
+The source moves in five slices:
 
-The split adds internal interfaces and tests. In return, pedagogical code no longer fixes one visual grammar, and a future optional Diakosmos theme can implement the same contracts without becoming a Scholia dependency.
+1. the `semeia` primitives, because the skins of `scholia-classic` draw icons, badges and arrows with them;
+2. the core, the block grammar, the fallback skins, `scholia-math` and the block skins of `scholia-classic`, with the callout roles as the first instances, because they exercise roles, icons and box geometry together;
+3. the sequence module with its list fallback, and the sequence skins of `scholia-classic`;
+4. the `paideia` features, `paideia-defaults` and `paideia-courses`, with their fallback skins and the skins of `scholia-classic` for their forms;
+5. the transfer of the headline modes and the deck look to the repository of SlateFlow, and their deletion from this repository.
+
+Each slice deletes each replaced interface that has no reason to persist. In return for the up-front design of the grammar, a new role costs one declaration. A new theme restyles every block through one to three skins.

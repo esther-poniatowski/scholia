@@ -17,4 +17,4 @@ images:
   path: page-001.png
   sha256: 29a6443aca204783ddd2d4a167026365b67ebcf91db0ac876c767e9a79f6dd6e
   target-units:
-  - renderer-cards
+  - skin-card

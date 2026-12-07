@@ -23,7 +23,7 @@ class VisualBaselineTest < Minitest::Test
         {
           "page" => 1,
           "path" => "page-001.png",
-          "target-units" => ["renderer-cards"]
+          "target-units" => ["skin-card"]
         }
       ]
     }

@@ -1,142 +1,130 @@
 schema: 1
 targets:
-  - id: package-entry
+  - id: semeia-base
+    gate: behavior
+    evidence: the setup tests of semeia
+    reason: The setup command stores the defaults that both modules read and draws nothing.
+  - id: semeia-icons
+    gate: delivery
+    evidence: the icon fixture, the asset checker and the installed-use smoke test
+    reason: The delivery gate checks that every registered name resolves to a shipped file; skin baselines sample the icons.
+  - id: semeia-shapes
+    gate: visual
+  - id: scholia-entry
     gate: delivery
     evidence: all regression fixtures and the installed-use smoke test
-    reason: The entry point composes components without defining their rendered form.
-  - id: core-loader-hooks
+    reason: The entry point loads modules without defining a rendered form.
+  - id: core-registry
     gate: behavior
-    evidence: core contract tests
-    reason: Loader and hook mechanics have no rendered state.
-  - id: core-asset-lookup
-    gate: delivery
-    evidence: the asset checker and installed-use fixture
-    reason: The delivery gate checks whether every requested asset resolves.
-  - id: feature-role-registry
+    evidence: the core contract tests
+    reason: Registry mechanics have no rendered state.
+  - id: core-keys
     gate: behavior
-    evidence: the role-registry contract test
-    reason: The theme owns the rendered form of each declared role.
-  - id: theme-neutral-policy
-    gate: visual
-  - id: theme-neutral-assets
-    gate: delivery
-    evidence: the asset checker and installed-use fixture
-    reason: Renderer baselines sample icons, while the delivery gate covers all 77 files.
-  - id: adapter-article
-    gate: visual
-  - id: adapter-beamer
-    gate: visual
-  - id: feature-code
+    evidence: the key contract tests
+    reason: Key resolution, engine groups and unknown-key errors have no rendered state.
+  - id: core-strings
     gate: behavior
-    evidence: the code contract fixture
-    reason: The theme owns the rendered code form.
-  - id: renderer-code
-    gate: visual
-  - id: feature-text
+    evidence: the locale tests
+    reason: String lookup and language detection produce text that the skins render.
+  - id: core-skin-interface
     gate: behavior
-    evidence: the text contract fixture
-    reason: The theme owns the rendered blank form.
-  - id: renderer-text
-    gate: visual
-  - id: feature-labels
+    evidence: the contract-gate test skin
+    reason: The interface passes a resolved record to a skin without drawing.
+  - id: blocks-grammar
     gate: behavior
-    evidence: the label contract fixture
-    reason: The theme owns the rendered label form.
-  - id: renderer-labels
+    evidence: the callout fixture rendered with the contract-gate test skin
+    reason: The grammar resolves roles, keys and forms; the skins own the rendered form.
+  - id: blocks-roles
     gate: visual
-  - id: feature-callouts
-    gate: behavior
-    evidence: the callout contract fixture
-    reason: The theme owns the rendered callout form.
-  - id: renderer-callouts
+  - id: math-roles
     gate: visual
-  - id: feature-cards
-    gate: behavior
-    evidence: the card contract fixture
-    reason: The theme owns the rendered card form.
-  - id: renderer-cards
+  - id: scholia-fallback
     gate: visual
-  - id: feature-typed-pages
-    gate: behavior
-    evidence: the typed-page contract fixture
-    reason: The theme owns the rendered typed-page form.
-  - id: renderer-typed-pages
-    gate: visual
-  - id: feature-exercises
-    gate: behavior
-    evidence: the exercise contract fixture
-    reason: The theme owns the rendered exercise form.
-  - id: renderer-exercises
-    gate: visual
-  - id: feature-grading
-    gate: behavior
-    evidence: the grading contract fixture
-    reason: The theme owns the rendered grading form.
-  - id: renderer-grading
-    gate: visual
-  - id: feature-numbering
-    gate: behavior
-    evidence: the numbering contract fixture
-    reason: The theme owns the rendered counter marks.
-  - id: renderer-numbering
-    gate: visual
-  - id: feature-mathematics
-    gate: behavior
-    evidence: the mathematics contract fixture
-    reason: The theme owns the drawn mathematical stack.
-  - id: renderer-mathematics
-    gate: visual
-  - id: compat-replacement-facade
-    gate: compatibility
-    evidence: the boundary-compat decision and its focused fixture
-    reason: The package cannot preserve rendered behavior because the current helper defines none.
-  - id: compat-replacement-renderer
-    gate: compatibility
-    evidence: the boundary-compat decision and its focused fixture
-    reason: The package cannot preserve rendered behavior because the current helper defines none.
-  - id: feature-summaries
-    gate: behavior
-    evidence: the summary contract fixture
-    reason: The theme owns the rendered summary form.
-  - id: renderer-summaries
-    gate: visual
-  - id: feature-course-sequence
-    gate: behavior
-    evidence: the course-sequence contract fixture
-    reason: The theme owns the rendered course order.
-  - id: renderer-course-sequence
-    gate: visual
-  - id: feature-outline
-    gate: behavior
-    evidence: the outline contract fixture
-    reason: The theme owns the rendered outline form.
-  - id: renderer-outline
-    gate: visual
-  - id: feature-interaction
-    gate: behavior
-    evidence: article and Beamer interactive fixtures
-    reason: Decoded pixels cannot verify click and reveal behavior.
-  - id: renderer-interaction
-    gate: visual
-  - id: feature-headline
-    gate: behavior
-    evidence: the headline-mode contract fixture
-    reason: The theme owns the rendered headline form.
-  - id: renderer-headline
-    gate: visual
-  - id: renderer-beamer-helpers
-    gate: visual
-  - id: adapter-beamer-helpers
-    gate: visual
-  - id: compat-structural-markers
-    gate: visual
-  - id: compat-generic-theme
-    gate: visual
-  - id: compat-article-theme
-    gate: visual
-  - id: compat-beamer-theme
-    gate: visual
-  - id: compat-dormant-locales
+  - id: scholia-strings
     gate: locale-parity
     evidence: the locale-key parity check
-    reason: No current renderer uses the dormant locale entries.
+    reason: String tables hold text; parity checks that every locale defines every key.
+  - id: sequence-model
+    gate: behavior
+    evidence: the sequence fixture rendered with the contract-gate test skin
+    reason: The model holds steps and their states; the layouts own the rendered form.
+  - id: sequence-fallback
+    gate: visual
+  - id: classic-entry
+    gate: visual
+  - id: classic-palette
+    gate: visual
+  - id: skin-titlebar
+    gate: visual
+  - id: skin-attached
+    gate: visual
+  - id: skin-card
+    gate: visual
+  - id: skin-mark
+    gate: visual
+  - id: skin-tag
+    gate: visual
+  - id: skin-run-in
+    gate: visual
+  - id: skin-sequence-list
+    gate: visual
+  - id: skin-sequence-diagram
+    gate: visual
+  - id: skin-pages
+    gate: visual
+  - id: skin-tables
+    gate: visual
+  - id: skin-numbering
+    gate: visual
+  - id: skin-disclosure
+    gate: visual
+  - id: skin-exercises
+    gate: visual
+  - id: paideia-entry
+    gate: delivery
+    evidence: the teaching fixture and the installed-use smoke test
+    reason: The entry point loads packages without defining a rendered form.
+  - id: paideia-resources
+    gate: behavior
+    evidence: the label fixture rendered with the contract-gate test skin
+    reason: The resource-type registry holds data; the skins own the rendered form.
+  - id: paideia-defaults
+    gate: visual
+  - id: paideia-roles
+    gate: visual
+  - id: paideia-strings
+    gate: locale-parity
+    evidence: the locale-key parity check
+    reason: String tables hold text; parity checks that every locale defines every key.
+  - id: paideia-pages
+    gate: behavior
+    evidence: test-typedpages.tex rendered with the contract-gate test skin
+    reason: Typed pages declare content and metadata; the page skin owns the rendered form.
+  - id: paideia-exercises
+    gate: behavior
+    evidence: the exercise fixture rendered with the contract-gate test skin
+    reason: The exercise roles resolve keys; the skins own the rendered form.
+  - id: paideia-numbering
+    gate: behavior
+    evidence: the numbering fixture rendered with the contract-gate test skin
+    reason: The item mechanism counts and declares items; the numbering skin owns the markers.
+  - id: paideia-grading
+    gate: behavior
+    evidence: the grading fixture rendered with the contract-gate test skin
+    reason: Grading computes points; the tables skin owns the rendered form.
+  - id: paideia-disclosure
+    gate: behavior
+    evidence: the disclosure fixture for both adapters rendered with the contract-gate test skin
+    reason: The disclosure policy decides visibility; the disclosure skin owns the placeholders.
+  - id: paideia-courses
+    gate: behavior
+    evidence: the sequence fixture for both adapters rendered with the contract-gate test skin
+    reason: The course sequence declares steps on the sequence module; the layouts own the rendered form.
+  - id: paideia-fallback
+    gate: visual
+  - id: paideia-article
+    gate: visual
+  - id: paideia-beamer
+    gate: behavior
+    evidence: the Beamer fixture with a test outer theme, loaded before and after paideia
+    reason: The adapter passes the objective to the banner of a theme and draws nothing itself.

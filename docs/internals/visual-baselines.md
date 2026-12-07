@@ -1,6 +1,6 @@
 # Visual baselines
 
-The protocol protects rendered Scholia interfaces while their source moves between layers. Pixel checks detect visual changes. Contract tests exercise behavior. Compatibility gates keep public interfaces unchanged. Locale checks compare key sets. Delivery checks verify installed files.
+The protocol protects the rendering of Scholia while its source moves into the packages of the [source boundary](source-boundary.md). The protocol implements the pixel comparison of the behavior and visual gate. The record defines that gate and the other acceptance gates.
 
 ## Coverage model
 
@@ -73,7 +73,7 @@ An intentional rendering change uses capture in a separate reviewed change. The 
 
 A toolchain upgrade also uses a separate change. That change updates all affected baselines together. The new records identify each changed tool exactly and give new external-input digests. Reviewers inspect every regenerated image, including images whose decoded pixels remain equal.
 
-The first cards baseline intentionally preserves the typed-page style outside a typed page. Therefore, the page shows empty metadata and labels physical page 1 as page 2. Task `boundary-effects` owns the separate repair.
+The first cards baseline intentionally preserves the typed-page style outside a typed page. Therefore, the page shows empty metadata and labels physical page 1 as page 2. Task `repair-typedpage-style` owns the separate repair.
 
 ## Build gate
 

@@ -6,11 +6,11 @@ Contributors must serve one authorized repository outcome. This repository is th
 
 Install the maintainer prerequisites stated in the [installation guide](docs/guide/installation.md). Then, select a task from the [task list](TODO.md).
 
-Read the [source-work policy](docs/internals/refactoring-priority.md) before changing a production file. The policy distinguishes focused package work from the paused architecture programme. Apply every Scholia edit in this checkout rather than through a consumer repository or an installed package tree.
+Read the [source boundary](docs/internals/source-boundary.md) before changing a production file. The record assigns each functionality to its package, module and layer. Apply every Scholia edit in this checkout rather than through a consumer repository or an installed package tree.
 
 ## Change scope
 
-Each change must serve one stated outcome. Preserve the package entry point `\usepackage{scholia}` and every public interface outside the authorized change.
+Each change must serve one stated outcome. Preserve every public interface outside the authorized change. The [public-surface inventory](docs/internals/public-surface-inventory.md) states which interfaces the package split replaces or deletes.
 
 A focused fixture must exercise the changed behavior. Add each new regression fixture to `regression_test_files` in [the build configuration](build.lua). A rendering change covered by an existing baseline record must also follow the [visual-baseline protocol](docs/internals/visual-baselines.md).
 

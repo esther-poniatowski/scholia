@@ -1,179 +1,220 @@
 # Public surface inventory
 
-This inventory maps every public interface to a target contract or temporary compatibility route. Names containing `@` remain internal. The [source inventory](source-inventory.md) classifies the effects of Scholia on standard LaTeX commands.
+This inventory assigns each exported interface to its target form, to another owner, or to deletion. Names containing `@` remain internal and are not listed. The [source inventory](source-inventory.md) assigns the files that define these interfaces.
 
-Source moves preserve every documented interface. A separate reviewed change must notify users and state the removal release before retiring an interface.
+## Reading rule
 
-## Retained feature contracts
+The [persistence rule](source-boundary.md#^persistence-rule) of the source boundary keeps an interface only for three reasons. The reason column of each table uses the codes below.
 
-The target contract states what each family means and does. The neutral theme owns its rendered form. An adapter owns calls to a document-class interface.
+| Code | Meaning |
+| --- | --- |
+| `generated` | the declaration command produces the name from a registry entry that persists; an entry persists when at least one name that it produces meets the code `unmigratable`, `build` or `required` |
+| `unmigratable` | the name is used in maintained documents, and the target design holds no other interface to which a mechanical rewrite could carry those uses |
+| `build` | the behavior is wired into a consumer's build |
+| `required` | another interface that persists requires the behavior |
+| `rewrite` | a mechanical rewrite carries the maintained uses to the target form, and the old name is deleted |
+| `moved` | the source boundary assigns the name or the behavior to another owner, which the row names |
 
-| Family | Target contract | Coverage |
-| --- | --- | --- |
-| code | formats source code and selects a language | missing |
-| emphasis and blanks | marks emphasis and worksheet blanks; exercises supply the solution state | missing |
-| callouts | assigns semantic roles to full and compact callouts | partial |
-| cards | declares card roles and their contents | cards fixture |
-| typed pages | stores page roles, metadata and references | typed-page fixture |
-| labels | applies shared content roles to inline labels | missing |
-| exercises | controls exercise structure, steps and solutions | partial |
-| grading | stores criteria and computes point totals | missing |
-| numbering | advances semantic item counters | missing |
-| summaries | structures summaries and reads shared content roles | partial |
-| course sequence | stores the current course index and its ordered items | missing |
-| outline | stores outline nodes and relations | missing |
-| interaction | hides and reveals content; the adapter interprets Beamer overlay ranges for `\Hide` | article and Beamer fixtures |
-| headline | stores the objective and selects a headline mode | headline fixture |
-| mathematics | places one mathematical symbol over another | missing |
+The codes `unmigratable`, `build` and `required` are the three reasons of the persistence rule. When several codes apply, a row gives the first one in table order. A count in parentheses gives the uses in maintained documents. A count is evidence for the code, and it never decides persistence by itself.
 
-The following registry gives the exact names in each retained family:
+The [owners table](source-boundary.md#^owners) assigns to the consumer's preamble each command that serves the documents of one consumer, including a name that only selects a variant offered through a key.
+
+Each name appears in one place. The tables list every name that persists, changes form or moves to another owner. A target may leave open only its exact name. The [deletion registry](#^deleted-interfaces) lists every name with no known use and every duplicate, and it names the replacement of each duplicate.
+
+## Blocks of `scholia`
+
+| Current name | Definition | Target | Reason |
+| --- | --- | --- | --- |
+| `warningbox`, `tipbox`, `methodbox`, `remarkbox`, `questionbox` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced as `<role>box` by the declarations of the neutral roles of `scholia` | `generated` |
+| `\warningmark`, `\tipmark`, `\methodmark`, `\remarkmark`, `\questionmark` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced as `<role>mark` | `generated` |
+| `definitionbox`, `notationbox`, `theorembox`, `\definitionmark`, `\notationmark`, `\theoremmark` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced by the declarations of `scholia-math` | `generated` |
+| `summarybox`, `\summarymark` | `callouts/scholia-callouts-types.sty:73-96` | produced for the role `summary`; `scholia-classic` assigns to the role the skin that reproduces its dotted frame | `generated` |
+| `proofbox`, `\proofmark` | `callouts/scholia-callouts-types.sty:109-153` | produced for the role `proof` of `scholia-math`; `scholia-classic` assigns the attached-title skin to the role | `generated` |
+| `exampleillustration` | `callouts/scholia-callouts-types.sty:183-201` | `examplebox` of a role `example`, to which `scholia-classic` assigns the attached-title skin | `rewrite` (25) |
+| `methodconcise` | `callouts/scholia-callouts-types.sty:101-103` | `methodbox` with the portable key `title row=false`, which omits the title row | `rewrite` (45) |
+| `ideacard` | `cards/scholia-cards-types.sty:27` | `ideabox` of a role `idea`, to which `scholia-classic` assigns the card skin | `rewrite` (11) |
+
+## Teaching features of `paideia`
+
+### Teaching roles
+
+| Current name | Definition | Target | Reason |
+| --- | --- | --- | --- |
+| `objectivebox`, `errorbox`, `instructionbox`, `\objectivemark`, `\errormark`, `\instructionmark` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced by the declarations of the teaching roles of `paideia` | `generated` |
+
+### Resource types and labels
+
+| Current name | Definition | Target | Reason |
+| --- | --- | --- | --- |
+| `\notionlabel`, `\exerciselabel`, `\solutionlabel`, `\methodlabel`, `\assessmentlabel`, `\autochecklabel`, `\keypointlabel`, `\researchlabel`, `\summarylabel`, `\diagnosticlabel`, with their starred forms | `labels/scholia-labels.sty:35-44` | `\paideiaresource{<type>}`, the tag form of the resource type of the same name, such as `\paideiaresource{knowledge}` for `\notionlabel`; a starred form becomes the key `arrow` | `rewrite` (43, in five of the ten names) |
+| the type key `notion`, as an argument of `\newTypedPage`, `indexTypeTable` and `\summaryRef` | `typedpages/scholia-typedpages-types.sty:52-62` | the type `knowledge` of `paideia-defaults` | `rewrite` |
+| `\summaryRef` | `summary/scholia-summary.sty:135-138` | `\paideiaresource{<type>}` with the keys `number` and `title` | `rewrite` (23) |
+
+### Typed pages
+
+| Current name | Definition | Target | Reason |
+| --- | --- | --- | --- |
+| `\newTypedPage` | `typedpages/scholia-typedpages-framework.sty:198-209` | `paideia`: the environment `typedpage` with keys for the type, the reference, the chapter title and the topic; the rewrite closes each page before the next page or the end of the document | `rewrite` (179) |
+| `summarypage`, `keypointpage` | `typedpages/scholia-typedpages-types.sty:85-109` | `paideia`: the environment `typedpage` with the key `type`; `keypointpage` also sets `rules=false`, which keeps its header and footer without rules | `rewrite` (39, 30) |
+| `\Author`, `\Year` | `typedpages/scholia-typedpages-framework.sty:30-31` | `paideia`: the keys `typedpage/author` and `typedpage/year` of `\paideiasetup`, which the footer reads | `rewrite` (261, 258) |
+
+### Exercises
+
+| Current name | Definition | Target | Reason |
+| --- | --- | --- | --- |
+| `exauto` | `exercises/scholia-exercises.sty:198-211` | `exercise`, the explicit name of the `paideia` role `exercise`; the default kind is `autonomous`, and the second optional argument becomes the key `level` | `rewrite` (442) |
+| `exguided`, `exsemiguided`, `exmodel` | `exercises/scholia-exercises.sty:150-233` | `exercise` with `kind=guided`, `kind=semiguided` or `kind=modeling` | `rewrite` (10, 2, 8) |
+| `excorrection` | `exercises/scholia-exercises.sty:344-363` | `correction`, the explicit name of the `paideia` role `correction` | `rewrite` (74) |
+| `extwocol` | `exercises/scholia-exercises.sty:285-299` | `paideia`: an environment that groups exercises in two columns, with a key for the dotted column rule | `rewrite` (66) |
+| `\methodHint`, `\approachHint` | `callouts/scholia-callouts-types.sty:217-248` | the mark form with the skin `run-in` of `scholia-classic`, which draws a labelled tag followed by text in the role colour; `\methodHint` becomes `\methodmark[skin=run-in]`; `\approachHint` and its starred form become `\approachmark` of the `paideia` role `approach`, to which `scholia-classic` assigns the skin `run-in`, numbered by a counter that restarts at each question item and each correction | `rewrite` (131, 10) |
+| `\qstatement` | `exercises/scholia-exercises.sty:375-384` | `paideia`: the key `statement` of the item `question` | `rewrite` (225) |
+| `hint` | `exercises/scholia-exercises.sty:254-256` | `paideia`: the same form as `\methodHint` | `rewrite` (4) |
+
+### Numbered items
+
+| Current name | Definition | Target | Reason |
+| --- | --- | --- | --- |
+| `question` and `\question`; `subquestion` | `numbering/scholia-numbering.sty:273-276` | `paideia`: the item `question` and its sub-item, declared with the circled marker and a renaming key | `required` (1492, 248) |
+| `step` and `\step` | `numbering/scholia-numbering.sty:258-259` | the consumer preamble, declared on the item mechanism of `paideia` with the squared marker | `moved` (176) |
+| `\q`, `\subq`, `\s` | `numbering/scholia-numbering.sty:262`, `:279-280` | the consumer preamble, declared on the same mechanism | `moved` (151, 19, 3) |
+| `\exstep` | `exercises/scholia-exercises.sty:247-252` | the consumer preamble, declared on the same mechanism with a letter marker | `moved` (9) |
+| `stepnum` | `numbering/scholia-numbering.sty:267-268` | the consumer preamble, with `step` | `moved` (20) |
+
+The approach counter and the key `statement` read the item `question`, so `paideia` owns that item. An item declaration states which items reset its counter, so `paideia` reads no name declared by a consumer.
+
+The base names `squareditem`, `circleditem` and their marks have no known use. One item mechanism of `paideia` with a `marker` key replaces both systems, and `\paideiaDeclareItem` declares each item.
+
+### Grading
+
+| Current name | Definition | Target | Reason |
+| --- | --- | --- | --- |
+| `gradebox` | `grading/scholia-grading.sty:55-65` | the same name, produced as `<role>box` for the `paideia` role `grade` | `generated` |
+| `\gradeq` | `grading/scholia-grading.sty:144-146` | `paideia`: an inline points mark of the role `grade`, aligned at the right margin | `rewrite` (203) |
+| `\gradeitem`, `\gradetotal` | `grading/scholia-grading.sty:68-78` | `paideia`: rows of the table form inside the grade box | `rewrite` (9, 3) |
+| `graderubric` | `grading/scholia-grading.sty:204-231` | `paideia`: the table form | `rewrite` (1) |
+
+### Disclosure
+
+| Current name | Definition | Target | Reason |
+| --- | --- | --- | --- |
+| `\solutionBlank`, `\solutionDotsBlank` | `base/scholia-text.sty:61-62` | `\answer`, the disclosure command of `paideia`, with the keys `policy` and `placeholder` | `rewrite` (477, 256) |
+| `\dotsBlank` | `base/scholia-text.sty:46-55` | `paideia`: `\answer[placeholder=dots, policy=blank]{}`, so that the dots remain when the document default is `shown` | `rewrite` (32) |
+| `\ForceSolutions` | `exercises/scholia-exercises.sty:27-29` | unchanged; a definition before loading sets the document-level default of `policy` to `shown` | `build` |
+| `\solutionstrue` | `exercises/scholia-exercises.sty:19-24` | the document-level default `policy=shown`, set with `\paideiasetup` | `rewrite` (6) |
+
+### Competency grids, resource index and course sequences
+
+| Current name | Definition | Target | Reason |
+| --- | --- | --- | --- |
+| `summaryTable`, `\summarySection`, `\summaryCompetenceStar` | `summary/scholia-summary.sty:69-121` | `paideia-defaults`: the environment of the competency grid on the table form; `\summarySection` becomes its group row, and `\summaryCompetenceStar` its competency row, whose star becomes a key for the empty checkbox | `rewrite` (20, 56, 237) |
+| `indexTypeTable`, `\indexEntry` | `summary/scholia-summary.sty:164-225` | `paideia`: the environment of the resource index, with the key `type` and a key for the header row in place of the star; `\indexEntry` becomes its entry row | `rewrite` (63, 184) |
+| `sessionList`, `\sessionItem` | `progression/scholia-progression.sty:49-94` | `paideia-courses`: the sequence `course`, declared on the sequence module with one step per session, which `\scholiasequence` draws | `rewrite` (37, 22) |
+
+## Sequences of `scholia`
+
+| Current name | Definition | Target | Reason |
+| --- | --- | --- | --- |
+| `\outlineStep`, `\outlineArrow` | `progression/scholia-outline.sty:117-153` | `scholia-sequence`: `\scholiaDeclareStep` and `\scholiaDeclareLink`; the position of a step and the path of a link move into the group `engine/tikz`, which the diagram skin of `scholia-classic` reads to draw each link as an arrow | `rewrite` (28, 23) |
+| `\outlineRender` | `progression/scholia-outline.sty:272-281` | `scholia-sequence`: `\scholiasequence`, the class-independent command that draws a declared sequence | `rewrite` (5) |
+| `\outlineFrame` | `progression/scholia-outline.sty:286-292` | a Beamer frame that holds `\scholiasequence`; the rewrite writes the current frame title into the frame | `rewrite` (13) |
+| `\outlineSet` | `progression/scholia-outline.sty:96` | the setup command of `scholia-classic`, with the `sequence` subtree | `rewrite` (3) |
+
+## Core interfaces of `scholia`
+
+The source boundary defines the new interfaces of the core: `\scholiasetup`, the declaration command, the portable keys, the `engine/<engine>` groups and the adapter registry.
+
+## Marks of `semeia`
+
+These names move to `semeia`, which a document loads without Scholia. The [source inventory](source-inventory.md#^icon-assets) lists the registered icon names.
+
+| Current name | Definition | Target | Reason |
+| --- | --- | --- | --- |
+| `\scholiaicon` | `base/scholia-graphics.sty:107-119` | `\semeiaicon`, with a registered name; a file name raises an error that names `\semeiaDeclareIcon`, and the rewrite replaces each file name of the registered set with its name | `rewrite` (32) |
+| `/scholia/icon`: `height` | `base/scholia-graphics.sty:73-77` | the key `height` of `\semeiaicon`, whose default `\semeiasetup` sets | `rewrite` (8) |
+| `\scholiaArrow` | `base/scholia-graphics.sty:193-239` | `\semeiaarrow`, the inline arrow; the tapered arrow is a separate TikZ `pic` | `rewrite` (4) |
+| `/scholia/arrow`: `direction`, `length`, `width`, `shaft`, `head`, `opacity`, `border`, `border width` | `base/scholia-graphics.sty:172-183` | keys of `\semeiaarrow` | `rewrite` |
+| `\fadedoval` | `beamer/scholia-utilities.sty:103-105` | `\semeiahalo` | `rewrite` (13) |
+| `/scholia/fadedoval`: `color`, `horizontal radius`, `vertical radius`, `text width`, `inner tint`, `outer tint`, `baseline skip` | `beamer/scholia-utilities.sty:62-71` | keys of `\semeiahalo` | `rewrite` |
+
+## Interfaces that leave `scholia`
+
+| Current name | Definition | Target | Reason |
+| --- | --- | --- | --- |
+| `\setobjective` | `beamer/scholia-headline.sty:38` | unchanged, in the Beamer adapter of `paideia`, which fills the banner of the outer theme of SlateFlow | `moved` (59) |
+| `\scholiaBeamerSetup` | `beamer/scholia-headline.sty:79` | the outer theme of SlateFlow, whose theme option selects the mode, and `\setbeamercolor`; SlateFlow has no setup command | `rewrite` (9) |
+| `\titlebackground` | `beamer/scholia-utilities.sty:25-31` | unchanged, in the repository of SlateFlow | `moved` (4) |
+| `\bottomtext` | `beamer/scholia-utilities.sty:42` | the consumer preamble | `moved` (1) |
+| `\code`; listing styles `scholiaCode`, `python`, `inlinecode` | `base/scholia-code.sty:29-113` | the consumer preamble | `moved` (550) |
+| `\StackRel` | `math/scholia-math.sty:14-28` | the consumer preamble | `moved` (8) |
+| `\tikzmarknode` | `math/scholia-math.sty:36-39` | the TikZ library `tikzmark`, which defines the same command | `moved` (7) |
+| `\highlight` | `base/scholia-text.sty:28-32` | `\hl` of the package `soul` | `moved` (4) |
+
+## Keys and styles
+
+| Current interface | Definition | Target | Reason |
+| --- | --- | --- | --- |
+| `/scholia/card`: `title` | `cards/scholia-cards-framework.sty:53` | the title slot `title` of `ideabox` | `rewrite` (11) |
+| `tcolorbox` key `box icon` | `base/scholia-factories.sty:95-99` | the portable key `icon`, with a registered name | `rewrite` (3) |
+| raw `tcolorbox` keys on boxes and marks | `base/scholia-factories.sty:115-122`; `callouts/scholia-callouts-framework.sty:217-225` | the group `engine/tcolorbox={…}`; a colour key that restates one base colour becomes `color` | `rewrite` |
+| `tcolorbox` style `centered` | `callouts/scholia-callouts-framework.sty:204-206` | the portable key `title align=center`, which every block skin reads | `rewrite` (53) |
+| `/scholia/outline`: `box width`, `box height`, `box font`, `scale` | `progression/scholia-outline.sty:72-93` | the keys `step width`, `step height`, `step font` and `scale` of the sequence-diagram skin, in the `sequence` subtree of the setup command of `scholia-classic` | `rewrite` (3, 3, 1, 1) |
+| `/scholia/outline`: `frame title` | `progression/scholia-outline.sty:78`, `:90` | the frame title that the rewrite of `\outlineFrame` writes into the frame | `rewrite` (1) |
+| `/scholia/beamer`: `headline mode` with the values `objective`, `frametitle` and `progressbar`; `frametitle underline color`; `progress color` | `beamer/scholia-headline.sty:54-64` | the outer theme of SlateFlow: the modes `banner`, `frametitle` and `progressbar`, each of which sets the templates of the Beamer elements `headline`, `frametitle` and `footline`, selected by the theme option; the Beamer colours `frametitle underline` and `progress bar` | `rewrite` |
+
+The value `objective` has no explicit use, because it is the default mode. The value becomes the neutral mode `banner`, which `\setobjective` fills.
+
+## Colour names
+
+No maintained document names a Scholia colour, so a renamed colour breaks no maintained document. A role entry holds a colour name, and `scholia-classic` defines its value. A document redefines the name after loading the look.
+
+| Current name | Definition | Target | Reason |
+| --- | --- | --- | --- |
+| `scholia-warning`, `scholia-definition`, `scholia-tip`, `scholia-method`, `scholia-notation`, `scholia-theorem`, `scholia-remark`, `scholia-question`, `scholia-proof` | `base/scholia-colors.sty:24`, `:34-44` | the colour names `scholia-<role>` of the role entries of `scholia` and `scholia-math` | `required` |
+| `scholia-objective`, `scholia-error`, `scholia-instruction` | `base/scholia-colors.sty:34-44` | the colour names `paideia-<role>` of the teaching roles of `paideia` | `required` |
+| `scholia-summary-light` | `base/scholia-colors.sty:52` | a visual token of the skin that `scholia-classic` assigns to the role `summary`, which reproduces its light frame | `required` |
+| `scholia-idea` | `base/scholia-colors.sty:55` | the colour name of the role `idea` | `required` |
+| `scholia-notion`, `scholia-exercise`, `scholia-solution`, `scholia-assessment`, `scholia-autocheck`, `scholia-keypoint`, `scholia-research`, `scholia-summary`, `scholia-presentation`, `scholia-diagnostic` | `base/scholia-colors.sty:21-31` | `paideia-resource-<type>` for the resource types of `paideia-defaults`, such as `paideia-resource-method`, with `paideia-resource-knowledge` in place of `scholia-notion` | `required` |
+| `codebackground`, `codebg`, `keywordcolor`, `stringcolor`, `commentcolor`, `functioncolor`, `numbercolor`, `operatorcolor`, `identifiercolor` | `base/scholia-code.sty:14-21`, `:99` | the consumer preamble, with the listing styles | `moved` |
+
+Today `scholia-method` colours both the role `method` and the resource type `method` (`base/scholia-colors.sty:24`). The role keeps the name, and the resource type takes `paideia-resource-method`, because each registry owns its entries and derives its names by its own pattern. For the same reason, the role `exercise` takes `paideia-exercise`, and the resource type `exercise` takes `paideia-resource-exercise`.
+
+## Load-time options
+
+The [flag map](source-boundary.md#^flag-map) assigns each former load-time option to a key or to deletion. The [source inventory](source-inventory.md#^load-time-options) names the unit that reads each replacement.
+
+## Deleted interfaces
+
+The registry lists every deleted name, grouped by reason. A duplicate maps to the name that replaces it. Task `deletions` removes the names.
 
 ```yaml
-code:
-  commands: [\code]
-  environments: [scholialisting, pythonlisting]
-  listing_styles: [scholiaCode, python, inlinecode]
-emphasis_and_blanks:
-  commands: [\highlight, \dotsBlank, \fillBlank, \blankLine, \solutionBlank, \solutionDotsBlank]
-callouts:
-  environments: [warningbox, definitionbox, tipbox, methodbox, notationbox, objectivebox, theorembox, remarkbox, errorbox, instructionbox, questionbox]
-  marks: [\warningmark, \definitionmark, \tipmark, \methodmark, \notationmark, \objectivemark, \theoremmark, \remarkmark, \errormark, \instructionmark, \questionmark]
-  special: [summarybox, \summarymark, methodconcise, proofbox, \proofmark, exampleillustration, \methodHint, \approachHint]
-cards:
-  commands: [\NewScholiaCardType]
-  environments: [cardbox, ideacard]
-typed_pages:
-  commands: [\Author, \Year, \newTypedPage, \typedPageLabel, \typedPageRef]
-  environments: [typedpagefull, summarypage, keypointpage]
-labels:
-  commands: [\notionlabel, \exerciselabel, \solutionlabel, \methodlabel, \assessmentlabel, \autochecklabel, \keypointlabel, \researchlabel, \summarylabel, \diagnosticlabel]
-exercises:
-  commands: [\resetexsteps, \exstep, \qstatement]
-  environments: [exguided, exsemiguided, exauto, exmodel, hint, furtherreading, extwocol, excorrection]
-grading:
-  commands: [\gradeitem, \gradetotal, \graderow, \graderowtotal, \gradeinline, \gradeinlinestar, \gradeq, \gradesubq, \gradedetailedrow, \gradedetailedrowlist, \gradecompetency, \resetgradepoints, \addgradepoints, \showgradetotal, \gradeitemtracked]
-  environments: [gradebox, gradetable, gradesummary, graderubric]
-numbering:
-  commands: [\squaremark, \squaresubmark, \circmark, \circsubmark]
-  environments: [squareditem, squaredsubitem, circleditem, circledsubitem]
-  compatibility_commands: [\s, \subs, \q, \subq]
-  compatibility_environments: [step, substep, question, subquestion]
-  compatibility_counter: [stepnum]
-summaries:
-  commands: [\summarySection, \summaryCompetence, \summaryCompetenceStar, \summaryRef, \indexEntry]
-  environments: [summaryTable, indexTypeTable]
-course_sequence:
-  commands: [\currentSession, \sessionItem]
-  environments: [sessionList]
-outline:
-  commands: [\outlineSet, \outlineStep, \outlineArrow, \outlineRender, \outlineFrame]
-interaction:
-  commands: [\hide, \hideNoUnderline, \Hide]
-headline:
-  commands: [\currentobjective, \setobjective, \scholiaBeamerSetup]
-mathematics:
-  commands: [\StackRel]
+no_known_use:
+  blocks: [cardbox, \NewScholiaCardType]
+  typed_pages: [typedpagefull, \typedPageLabel, \typedPageRef]
+  exercises: [furtherreading, \resetexsteps]
+  numbering: [squareditem, squaredsubitem, circleditem, circledsubitem, \squaremark, \squaresubmark, \circmark, \circsubmark, substep, \subs, \thestepnum]
+  grading: [gradetable, \graderow, \graderowtotal, \gradeinline, gradesummary, \gradedetailedrow, \gradedetailedrowlist, \resetgradepoints, \addgradepoints, \showgradetotal, \gradeitemtracked]
+  disclosure: [\fillBlank, \blankLine, \hide, \hideNoUnderline, \Hide, \revealAll, \hideAll, \ifsolutions, \solutionsfalse]
+  summaries: [\summaryCompetence]
+  slides: [\currentobjective, \ObjectiveIconPath]
+  code: [scholialisting, pythonlisting]
+  layout: [\chapterBlock, \sectionBlock, \notionLine, \inlineframebox, \annotationBox]
+  math: [\ReplacementArrow, ReplacementPicture]
+  icon_keys: [raise, fallback]
+  card_keys: [icon, color, box options, fill tint, border tint, badge tint, label fill, label border tint, badge size, badge xshift, label xshift, top padding, icon height]
+  outline_keys: [arrow style, vspace top]
+  beamer_keys: [objective icon, progress background color, progress thickness, show frame number]
+  summary_values: [\summaryHeaderBgColor, \summaryHeaderTextColor, \summarySectionBgColor, \summarySectionFrameColor, \summaryDefaultRuleColor, \summaryRowColor]
+  summary_commands: [\summarySetRowColor, \summaryResetRowColor, \summaryCheckEmpty, \summaryCheckDone]
+  tcolorbox_styles: [inlineframe, callout layout, callout titleonly, exo_base, exo_guide, exo_semiguide, exo_autonome, exo_modelisation, exo_correction, bareme_box_style]
+  tikz_styles: [icon, callout tikznode, example tikznode, defnode, theoremnode, warningnode, tipnode, exnode, smallexnode, session-circle-base, session-circle-current, session-circle-other, scholia outline box, scholia outline active, scholia outline neutral, scholia outline dimmed, scholia outline arrow]
+  colours: [exotitle, questionenoncebg, bareme-color, scholia-highlight, scholia-hide-placeholder, scholia-hide-revealed, scholia-hide-reveal, scholia-hide-underline]
+  state: [exonum, \theexonum, \currentexonum, \currentexotitle, \currentexodiff, exoitem, \exocolsep, baremePoints, \ifsummaryColoredRows, \summaryColoredRowstrue, \summaryColoredRowsfalse, \currentIndexType, \currentSession, \sessionindex, \sessioncircle, \sessiontextcolor]
+duplicate_of:
+  \gradesubq: \gradeq
+  \gradeinlinestar: \gradeinline
+  \gradecompetency: \gradedetailedrow
 ```
 
-The callout factory also publishes six TikZ style aliases:
+^deleted-interfaces
 
-```yaml
-callout_tikz_styles: [defnode, theoremnode, warningnode, tipnode, exnode, smallexnode]
-```
-
-The aliases remain available while the neutral theme takes ownership of their geometry.
-
-## Compatibility surfaces
-
-These interfaces expose visual inputs directly. The compatibility period continues while feature consumers move to semantic renderer contracts.
-
-```yaml
-graphics_facades: [\scholiaicon, \scholiaArrow]
-box_facades: [\inlineframebox, \annotationBox]
-structural_markers: [\chapterBlock, \sectionBlock, \notionLine]
-beamer_utilities: [\titlebackground, \bottomtext, \fadedoval]
-summary_theme_values: [\summaryHeaderBgColor, \summaryHeaderTextColor, \summarySectionBgColor, \summarySectionFrameColor, \summaryDefaultRuleColor, \summaryRowColor]
-summary_theme_commands: [\summarySetRowColor, \summaryResetRowColor, \summaryCheckEmpty, \summaryCheckDone]
-headline_theme_values: [\ObjectiveIconPath]
-```
-
-The graphics and box commands become facades of the neutral theme. The structural markers require a separate choice between a pedagogical contract and removal. The Beamer helper commands remain behind the Beamer adapter until a separate review settles their public status. The summary and headline values remain available until a theme configuration interface replaces them.
-
-The generic icon filename accepted by `\scholiaicon` keeps every installed icon potentially reachable. Therefore, Scholia must settle this facade before removing any icon.
-
-Several unprefixed names expose implementation state without a documented contract:
-
-```yaml
-exercise_state: [\ifsolutions, \solutionstrue, \solutionsfalse, \ForceSolutions, exonum, exoitem, \exocolsep, \currentexonum, \currentexotitle, \currentexodiff]
-grading_state: [baremePoints]
-numbering_state: [\thestepnum, stepnum]
-summary_state: [\ifsummaryColoredRows, \summaryColoredRowstrue, \summaryColoredRowsfalse, \currentIndexType]
-progression_state: [\sessionindex, \sessioncircle, \sessiontextcolor]
-```
-
-Task `boundary-state` must search consumers before the source split internalizes any name. An external consumer requires a separately reviewed compatibility period. `\ForceSolutions` currently selects the same feature state as the `solutions` package flag. Therefore, the split retains `\ForceSolutions`.
-
-## Configuration and named theme surfaces
-
-The public commands accept these named keys and styles:
-
-```yaml
-icon_keys:
-  namespace: /scholia/icon
-  names: [height, raise, fallback]
-arrow_keys:
-  namespace: /scholia/arrow
-  names: [direction, length, width, shaft, head, opacity, border, border width]
-card_keys:
-  namespace: /scholia/card
-  names: [title, icon, color, fill tint, border tint, badge tint, label fill, label border tint, badge size, badge xshift, label xshift, top padding, icon height, box options]
-faded_oval_keys:
-  namespace: /scholia/fadedoval
-  names: [color, horizontal radius, vertical radius, text width, inner tint, outer tint, baseline skip]
-headline_keys:
-  namespace: /scholia/beamer
-  names: [headline mode, objective icon, progress color, progress background color, progress thickness, frametitle underline color, show frame number]
-outline_keys:
-  namespace: /scholia/outline
-  names: [box width, box height, box font, scale, frame title, arrow style, vspace top]
-tikz_styles: [icon, defnode, theoremnode, warningnode, tipnode, exnode, smallexnode, callout tikznode, example tikznode, session-circle-base, session-circle-current, session-circle-other, scholia outline box, scholia outline active, scholia outline neutral, scholia outline dimmed, scholia outline arrow]
-tcolorbox_keys: [box icon, centered]
-tcolorbox_styles: [inlineframe, callout layout, callout titleonly, exo_base, exo_guide, exo_semiguide, exo_autonome, exo_modelisation, exo_correction, bareme_box_style]
-```
-
-Callout boxes and marks also forward raw `tcolorbox` keys. The card interface forwards raw keys through `box options`. These extension points remain available during the source split. Task `boundary-compat` must select the stable theme contracts. The same task must assign every other name a compatibility-removal schedule.
-
-The neutral theme also publishes these color names:
-
-```yaml
-semantic_colors: [scholia-notion, scholia-exercise, scholia-solution, scholia-method, scholia-assessment, scholia-autocheck, scholia-keypoint, scholia-research, scholia-summary, scholia-presentation, scholia-diagnostic, scholia-warning, scholia-definition, scholia-tip, scholia-notation, scholia-objective, scholia-theorem, scholia-remark, scholia-error, scholia-instruction, scholia-question, scholia-proof, scholia-highlight, scholia-summary-light, scholia-idea, scholia-hide-placeholder, scholia-hide-revealed]
-feature_colors: [codebackground, codebg, keywordcolor, stringcolor, commentcolor, functioncolor, numbercolor, operatorcolor, identifiercolor, exotitle, questionenoncebg, bareme-color, scholia-hide-reveal, scholia-hide-underline]
-```
-
-The source split preserves every color name. The neutral theme takes ownership of the semantic colors. Each applicable renderer in the neutral theme takes ownership of its feature colors.
-
-## Defective or uncertain surfaces
-
-Scholia must choose the behavior of these interfaces before their source moves:
-
-```yaml
-replacement_helpers: [\ReplacementArrow, ReplacementPicture, \tikzmarknode]
-global_reveal_commands: [\revealAll, \hideAll]
-factories_with_visual_inputs: [\NewScholiaCardType]
-mixed_key_interfaces: [\scholiaBeamerSetup, \outlineSet]
-```
-
-The replacement helpers are incomplete or nonfunctional. First, a focused fixture must expose their current behavior. Then, a reviewed change must repair them under a mathematical contract or retire them in a breaking release.
-
-The global reveal commands currently report that they provide no behavior. Scholia must choose one route:
-
-- implement the behavior, then cover it with a fixture;
-- retire both commands in a breaking release.
-
-The card factory accepts raw theme values. Its facade remains available during the split. The feature must declare the role, and the neutral theme must supply the visual values.
-
-The two key interfaces mix semantic data with visual values. Their facades remain available during the split. Feature or adapter code must accept the semantic keys. The neutral theme must accept the visual keys.
-
-## Load-time flags
-
-The [source-boundary flag map](source-boundary.md#^flag-map) defines all load-time flags. These inventories do not restate their semantics.
+The 86 calls of `\gradesubq` migrate, like `\gradeq`, to the inline points mark. The surviving names `\gradeinline` and `\gradedetailedrow` have no known use, so they are deleted as well. The two names in `math` are also nonfunctional (`math/scholia-math.sty:33`). No maintained document uses `\Hide`, so its overlay behavior is deleted with it and with the option `interactive` of the [flag map](source-boundary.md#^flag-map).
