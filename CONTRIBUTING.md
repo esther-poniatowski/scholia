@@ -1,10 +1,10 @@
 # Contributing
 
-Contributors must serve one authorized repository outcome without expanding the paused source-boundary programme. This repository is the sole development checkout for Scholia.
+Contributors must serve one authorized repository outcome. This repository is the sole development checkout for Scholia.
 
 ## Before editing
 
-Install the maintainer prerequisites stated in the [installation guide](docs/guide/installation.md). Then, select an authorized task from the [task list](TODO.md). An unchecked architecture task records possible work but does not authorize that work.
+Install the maintainer prerequisites stated in the [installation guide](docs/guide/installation.md). Then, select a task from the [task list](TODO.md).
 
 Read the [source-work policy](docs/internals/refactoring-priority.md) before changing a production file. The policy distinguishes focused package work from the paused architecture programme. Apply every Scholia edit in this checkout rather than through a consumer repository or an installed package tree.
 
