@@ -28,29 +28,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ### Icons Used
 
-The following Lucide icons are included in this package:
-
-| Icon Name | Usage |
-|-----------|-------|
-| `triangle-alert` | Attention callouts |
-| `lightbulb` | Hint callouts |
-| `book-marked` | Definition callouts, Notions fiches |
-| `crosshair` | Objective callouts |
-| `cog` | Method callouts |
-| `pencil-line` | Exercise fiches |
-| `check` | Correction fiches |
-| `clipboard-check` | Auto-evaluation fiches |
-| `goal` | Evaluation fiches |
-| `library-big` | Summary fiches |
-| `star` | Key points fiches |
-| `search` | Research fiches |
-| `megaphone` | Presentation fiches |
-| `ban` | Fail callouts |
-| `compass` | Notation callouts |
-| `component` | Proposition callouts |
-| `flag` | Remark callouts |
-
-Icons have been modified (recolored) for integration with the package color schemes.
+Each icon with a drawing source in `icons/svg/` is a Lucide icon. The shipped files carry colors adapted to the color schemes of the package.
 
 ### Distribution Format
 
@@ -62,22 +40,9 @@ The package uses PDF icons by default for crisp vector rendering at any size.
 
 ## Minimalist Theme Icons
 
-The following flat-style icons were imported from the standalone "minimalist" beamer
-theme (original work by Esther Poniatowski). They are stored with a `minimalist-`
-filename prefix to distinguish them from the Lucide icon set.
-
-| Icon Name | Usage |
-|-----------|-------|
-| `minimalist-light-bulb` | Idea card badge, compatibility symbol |
-| `minimalist-observation` | Compatibility symbol (magnifying glass) |
-| `minimalist-bi-arrow-horizontal` | Compatibility symbol |
-| `minimalist-down-arrow-black` | Compatibility symbol |
-| `minimalist-down-arrow-white` | Compatibility symbol |
-| `minimalist-right-curve-arrow` | Compatibility symbol |
-| `minimalist-paper-1` | Compatibility symbol |
-| `minimalist-paper-2` | Compatibility symbol (variant) |
-| `minimalist-paper-3` | Compatibility symbol (variant) |
-| `minimalist-paper-4` | Compatibility symbol (variant) |
+The icons with the file-name prefix `minimalist-` were imported from the standalone "minimalist" beamer
+theme (original work by Esther Poniatowski). Unlike the Lucide icons, these icons have no drawing
+source in `icons/svg/`.
 
 ## Beamer Theme
 
@@ -95,4 +60,4 @@ The following individuals have contributed code or ideas to this package:
 
 ## Fonts
 
-This package does not bundle any fonts. It uses system fonts via `fontspec` when compiled with XeLaTeX or LuaLaTeX.
+This package does not bundle or load any font. Scholia selects the sans-serif family of the fonts loaded by the document.
