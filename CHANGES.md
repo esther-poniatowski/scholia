@@ -178,16 +178,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
-
-### Planned
-
-- CTAN submission
-- Comprehensive user manual (PDF)
-- XeLaTeX and LuaLaTeX testing
-- Additional callout types
-- Beamer theme integration
-
----
-
 *Maintained by Esther Poniatowski <esther.poniatowski@ens.psl.eu>*
