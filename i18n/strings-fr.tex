@@ -1,4 +1,4 @@
-%% common/i18n/strings-fr.tex
+%% i18n/strings-fr.tex
 %% Copyright 2025 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
 %
 % This work may be distributed and/or modified under the
@@ -25,8 +25,9 @@
 %   This enables internationalization (i18n) by abstracting hardcoded strings.
 %
 % USAGE:
-%   Load this file in master.tex after packages but before other macros.
-%   To create a new language, copy this file and translate all \def commands.
+%   scholia.sty loads this file by default, unless the package option english is given.
+%   To add a language, copy this file, translate each \def command, and add a package
+%   option that selects the new file.
 %
 % NAMING CONVENTION:
 %   \scholia@str@<system>@<identifier>
