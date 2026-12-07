@@ -1,0 +1,203 @@
+# Migration to the four packages
+
+This guide migrates a maintained document from `\usepackage{scholia}` to the packages `semeia`, `scholia`, `scholia-classic` and `paideia`. With `scholia-classic`, the blocks, marks and sequences of the migrated document keep their rendering.
+
+> [!WARNING] Unpublished release
+> The release that introduces the four packages is not yet published. A target marked *(name open)* or *(syntax open)* receives its exact form before that release.
+
+## Prerequisites
+
+The migration starts from three states:
+
+- the document compiles with the last release of the single package `scholia`;
+- a PDF of the document, built with that release, is kept for the comparison of step 5;
+- the four packages are installed, and the theme SlateFlow as well for a presentation that uses the headline modes.
+
+A historical document does not migrate. Its build keeps the last release of the single package, for example through a Git submodule fixed at that release.
+
+## Terms
+
+The new packages name five concepts that the former commands did not expose:
+
+- **role:** the meaning of a block, such as `warning`, `definition` or `exercise`; each role produces the block `<role>box` and the mark `\<role>mark`;
+- **skin:** the drawing of a block, a mark or another form; the key `skin` selects one skin for one instance, such as `skin=run-in`;
+- **look:** a package that assigns a skin to each form, such as `scholia-classic`; without a look, each block prints the label of its role, without colour, frame or icon;
+- **icon name:** a name registered in `semeia`, such as the name of each icon of the former icon set, which replaces an icon file name;
+- **engine group:** the key `engine/<engine>={…}`, which passes options to one drawing engine, such as `engine/tcolorbox` or `engine/tikz`.
+
+A look of Scholia differs from a Beamer theme. The Beamer theme SlateFlow sets the frames of a presentation and assigns no skin.
+
+## Step 1: replace the loading lines
+
+Each loading line provides one group of features, so the preamble keeps only the lines whose features the document uses:
+
+| Features used by the document | Loading line |
+| --- | --- |
+| blocks and marks of the roles `example`, `idea`, `method`, `question`, `remark`, `summary`, `tip` and `warning` | `\usepackage{scholia}` |
+| the current look | `\usepackage{scholia-classic}` |
+| blocks and marks of the roles `definition`, `theorem`, `proof` and `notation` | `\usepackage{scholia-math}` |
+| teaching features: blocks and marks of the roles `objective`, `instruction` and `error`, exercises, corrections, approach marks, typed pages, resource tags, grading, answers, the items `question` and `subquestion` | `\usepackage{paideia}`, which also loads `scholia` |
+| the session list | `\usepackage{paideia-courses}` |
+| the outline diagram | `\usepackage{scholia-sequence}` |
+| icons that the document draws itself, without blocks | `\usepackage{semeia-icons}` |
+| inline arrows and halos | `\usepackage{semeia-shapes}` |
+
+The package `scholia-classic` may load before or after the other packages. Each setup command follows the loading line of its package.
+
+The load-time options of `scholia` disappear:
+
+| Former option | Replacement |
+| --- | --- |
+| `english`, `french` | the language of `babel` or `polyglossia`, which the preamble loads; the key `language` of `\scholiasetup` overrides it, and English applies when neither is set |
+| `solutions` | `\paideiasetup{disclosure/policy=shown}`; a `\ForceSolutions` defined before loading still shows the solutions |
+| `interactive` | none: the clickable reveal disappears; the command `\answer` takes the key `policy`, with the values `hidden`, `blank` and `shown` |
+| `beamer` | none: the packages detect the class |
+| `noicons` | none; the document omits `\usepackage{scholia-classic}` |
+| `minimal`, `draft` | none |
+
+The following preamble of an exercise sheet shows the change:
+
+```latex
+% Before
+\usepackage[french,solutions]{scholia}
+
+% After
+\usepackage[french]{babel}
+\usepackage{paideia}
+\usepackage{scholia-classic}
+\paideiasetup{disclosure/policy=shown}
+```
+
+Two cases require one more key:
+
+- If the preamble also loads `xsim`, or a package of exam sheets that defines `\answer`, the names `exercise` or `\answer` are taken. The renaming keys `exercise/block name` and `disclosure/name` of `\paideiasetup` select free names.
+- If the document loads a second look besides `scholia-classic`, the key `theme` of `\scholiasetup` lists the looks, the preferred one first. Without that key, Scholia raises an error at `\begin{document}`.
+
+## Step 2: run the rewrite script
+
+The rewrite script of the release *(name open)* replaces each renamed command, environment and key, in the preamble and in the body. The script also closes each typed page before the next page or the end of the document. The tables below list these replacements.
+
+The names of the blocks and marks of the roles remain unchanged, such as `warningbox` and `\tipmark`. The items `question` and `subquestion` and the command `\ForceSolutions` also remain unchanged.
+
+### Blocks and marks
+
+| Former name | Replacement |
+| --- | --- |
+| `exampleillustration` | `examplebox` |
+| `methodconcise` | `methodbox` with the key `title row=false` |
+| `ideacard` | `ideabox` |
+| key `title` of a card | the title of `ideabox` |
+| `\methodHint` | `\methodmark[skin=run-in]` |
+| `\approachHint`, `\approachHint*` | `\approachmark` |
+| environment `hint` | the run-in form of `\methodHint` *(syntax open)* |
+| style `centered` | key `title align=center` |
+| key `box icon` | key `icon`, with an icon name |
+| a raw `tcolorbox` key | the same key inside `engine/tcolorbox={…}`; a colour key that restates one base colour becomes `color` |
+
+### Resource tags and typed pages
+
+| Former name | Replacement |
+| --- | --- |
+| `\<type>label`, such as `\exerciselabel` | `\paideiaresource{<type>}`, such as `\paideiaresource{exercise}` |
+| starred form `\<type>label*` | key `arrow` of `\paideiaresource` |
+| `\notionlabel`, type `notion` | `\paideiaresource{knowledge}`, type `knowledge` |
+| `\summaryRef` | `\paideiaresource{<type>}` with the keys `number` and `title` |
+| `\newTypedPage` | environment `typedpage`, with the key `type` and keys for the reference, the chapter title and the topic *(names open)* |
+| `summarypage`, `keypointpage` | environment `typedpage` with the key `type`; `keypointpage` also sets `rules=false` |
+| `\Author`, `\Year` | `\paideiasetup{typedpage/author=…, typedpage/year=…}` |
+
+### Exercises, grading and answers
+
+| Former name | Replacement |
+| --- | --- |
+| `exauto` | `exercise`; the second optional argument becomes the key `level` |
+| `exguided`, `exsemiguided`, `exmodel` | `exercise` with `kind=guided`, `kind=semiguided` or `kind=modeling` |
+| `excorrection` | `correction` |
+| `extwocol` | the environment that sets exercises in two columns *(name open)* |
+| `\qstatement` | key `statement` of the item `question` |
+| `\gradeq`, `\gradesubq` | the inline points mark *(name open)* |
+| `\gradeitem`, `\gradetotal` | rows of the grading table *(name open)* inside `gradebox` |
+| `graderubric` | the grading table *(name open)* |
+| `\solutionBlank`, `\solutionDotsBlank` | `\answer`, with the keys `policy` and `placeholder` |
+| `\dotsBlank` | `\answer[placeholder=dots, policy=blank]{}` |
+| `\solutionstrue` | `\paideiasetup{disclosure/policy=shown}` |
+
+### Summaries, indexes and sequences
+
+| Former name | Replacement |
+| --- | --- |
+| `summaryTable`, `\summarySection`, `\summaryCompetenceStar` | the competency grid *(name open)*, with a group row and a competency row; the star becomes a key for the empty checkbox |
+| `indexTypeTable`, `\indexEntry` | the resource index *(name open)*, with the key `type`, a key for the header row and an entry row |
+| `sessionList`, `\sessionItem` | the sequence `course`, drawn by `\scholiasequence` |
+| `\outlineStep`, `\outlineArrow` | `\scholiaDeclareStep`, `\scholiaDeclareLink`; the position and the path move into `engine/tikz={…}` |
+| `\outlineRender` | `\scholiasequence` |
+| `\outlineFrame` | a frame that holds `\scholiasequence`, with the former frame title |
+| `\outlineSet`, keys `box width`, `box height`, `box font`, `scale` | the setup command of `scholia-classic` *(name open)*, subtree `sequence`, keys `step width`, `step height`, `step font`, `scale` |
+
+### Icons and drawings
+
+| Former name | Replacement |
+| --- | --- |
+| `\scholiaicon{<file>}` | `\semeiaicon{<icon name>}`, for each file of the former icon set |
+| key `height` of `/scholia/icon` | key `height` of `\semeiaicon` |
+| `\scholiaArrow` | `\semeiaarrow` |
+| keys of `/scholia/arrow` | the keys of the same names of `\semeiaarrow` |
+| `\fadedoval` | `\semeiahalo` |
+| keys of `/scholia/fadedoval` | the keys of the same names of `\semeiahalo` |
+
+### Beamer headline
+
+| Former interface | Replacement |
+| --- | --- |
+| `\scholiaBeamerSetup{headline mode=…}` | the outer theme of SlateFlow *(name open)*, with the theme option `frametitle` or `progressbar` |
+| keys `frametitle underline color`, `progress color` | `\setbeamercolor` on the Beamer colours `frametitle underline` and `progress bar` |
+
+## Step 3: define what the packages no longer provide
+
+Some commands served the documents of one project, so the packages no longer define them. The preamble provides each such command that the document uses:
+
+| Former provision | Preamble replacement |
+| --- | --- |
+| typography, page geometry, section formats and section numbering | the packages `geometry` and `titlesec`, or the preamble of the project |
+| the load of `enumitem` | `\usepackage{enumitem}`, when the document uses its keys |
+| the items `step`, `\step`, `\q`, `\subq`, `\s` and the counter `stepnum` | declarations with `\paideiaDeclareItem` and the squared marker *(syntax open)* |
+| the item `\exstep` | a declaration with `\paideiaDeclareItem` and a letter marker *(syntax open)* |
+| `\code`, the listing styles and their colours | their definitions in `base/scholia-code.sty` of the last release |
+| `\StackRel` | its definition in `math/scholia-math.sty` of the last release |
+| `\bottomtext` | its definition in `beamer/scholia-utilities.sty` of the last release |
+| `\tikzmarknode` | `\usetikzlibrary{tikzmark}` |
+| `\highlight` | `\hl` of the package `soul` |
+| an icon file outside the former icon set | a name declared with `\semeiaDeclareIcon` |
+
+If the document redefines a Scholia colour, the redefinition uses the colour name of the new release:
+
+- the roles `objective`, `error` and `instruction` take the names `paideia-<role>`, and the other roles keep `scholia-<role>`;
+- each resource type takes the name `paideia-resource-<type>`, and `scholia-notion` becomes `paideia-resource-knowledge`;
+- the light frame colour `scholia-summary-light` belongs to the skin of `summarybox` and has no colour name anymore.
+
+Each redefinition must follow `\usepackage{scholia-classic}`, which sets the colour values.
+
+The [deletion registry](../internals/public-surface-inventory.md#^deleted-interfaces) lists the names that no package defines anymore. Most of them have no known use. Each duplicate has a replacement, which the registry names. If the document uses a name without known use, its preamble defines a replacement.
+
+## Step 4: replace the Beamer headline and deck look
+
+The Beamer theme SlateFlow provides the headline modes, the title background and the deck look. SlateFlow does not require Scholia. Step 2 already rewrote the headline setup. The presentation author performs four further actions:
+
+| Former interface | Replacement |
+| --- | --- |
+| the deck look of `\usepackage[beamer]{scholia}` | the plain colour theme and the plain font theme of SlateFlow *(names open)* |
+| the default headline mode `objective` | the theme option `banner` of the outer theme of SlateFlow |
+| `\setobjective` | unchanged, when the presentation loads `paideia` and the outer theme of SlateFlow, in either order |
+| `\titlebackground` | `\titlebackground` of SlateFlow |
+
+The command `\Hide` and its overlay disappear. The overlay specifications of Beamer, such as `\uncover<2->`, reveal content across slides.
+
+## Step 5: compile and compare
+
+The package `scholia-classic` reproduces the former rendering of every block, mark and sequence. Therefore, each page of the migrated document matches the same page of the kept PDF, with three expected differences:
+
+- the clickable reveal of the option `interactive` is gone;
+- the definitions moved into the preamble render as the preamble defines them;
+- a defect of the former rendering that the release repairs, as its change log states.
+
+If a page differs otherwise, the difference is a defect of the release, to report to the maintainers of Scholia.
