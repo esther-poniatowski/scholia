@@ -50,7 +50,7 @@ The resulting digest remains equal when the same TeX files occupy different abso
 
 The capture form `scripts/visual-baseline capture <record>` builds the fixture in a clean build directory. Candidate images and a candidate record go to the ignored build tree. A maintainer inspects every candidate image before running the promote form.
 
-The promote form `scripts/visual-baseline promote <record>` replaces the declared record with its last captured candidate. A temporary copy and a backup make an interrupted replacement recoverable. Maintainers run this form only after visual review.
+The promote form `scripts/visual-baseline promote <record>` replaces the declared record with its last captured candidate. First, it builds the fixture from the current sources and renders each declared page again. Each candidate image must equal its page as rendered now. The recorded digest covers only the external TeX inputs. Therefore, a change to a repository source leaves every recorded check of a prior candidate intact. Only the pages rendered now reveal a stale candidate. A stale candidate fails. Then, the command lists each differing page with its count of unequal pixels. The command writes one diff image per page under `build/visual-baselines/promotions/`. A temporary copy and a backup make an interrupted replacement recoverable. Maintainers run this form only after visual review.
 
 The check form `scripts/visual-baseline check <record>` reads without writing. The command follows four steps:
 

@@ -253,4 +253,62 @@ class VisualBaselineTest < Minitest::Test
       assert_predicate diff, :file?
     end
   end
+
+  # Stand-ins for the build, toolchain, rasterizer and comparator of a
+  # promotion; `unequal` is the pixel count that the fresh rendering differs by.
+  def promotion_service(unequal)
+    toolchain_ids = {
+      "ruby" => "ruby", "psych" => "psych", "latexmk" => "latexmk", "engine" => "pdflatex",
+      "texlive" => "texlive", "page-inspector" => "pdfinfo", "rasterizer" => "pdftoppm",
+      "comparator" => "magick", "external-tex-inputs-sha256" => "0" * 64
+    }
+    builder = Object.new
+    builder.define_singleton_method(:build) { |_record| BuildResult.new(pdf: "fixture.pdf", tex_inputs_sha256: "0" * 64) }
+    toolchain = Toolchain.new
+    toolchain.define_singleton_method(:identities) { |_digest| toolchain_ids }
+    rasterizer = Object.new
+    rasterizer.define_singleton_method(:page_count) { |_pdf| 1 }
+    rasterizer.define_singleton_method(:validate_pages!) { |_pages, _count| nil }
+    rasterizer.define_singleton_method(:render) { |_pdf, _page, _dpi, output| output.write("fresh") }
+    comparator = Object.new
+    comparator.define_singleton_method(:verify_hash!) { |_image, _sha| nil }
+    comparator.define_singleton_method(:compare) { |_baseline, _candidate, _diff| unequal }
+    [Service.new(builder: builder, toolchain: toolchain, rasterizer: rasterizer, comparator: comparator), toolchain_ids]
+  end
+
+  def with_promotion_candidate(unequal)
+    Dir.mktmpdir("promote-", BASELINE_ROOT.to_s) do |directory|
+      record_path = Pathname.new(directory).join("article", "baseline.yaml")
+      FileUtils.mkdir_p(record_path.dirname)
+      record_path.write(YAML.dump(draft_data))
+      service, toolchain_ids = promotion_service(unequal)
+      candidate = service.candidate_directory(BaselineRecord.load(record_path, capture: true))
+      FileUtils.rm_rf(candidate)
+      FileUtils.mkdir_p(candidate)
+      candidate.join("page-001.png").write("captured")
+      images = [draft_data.fetch("images").first.merge("sha256" => "0" * 64)]
+      candidate.join("baseline.yaml").write(YAML.dump(draft_data.merge("toolchain" => toolchain_ids, "images" => images)))
+      yield service, record_path
+    ensure
+      FileUtils.rm_rf(candidate) if candidate
+    end
+  end
+
+  def test_promotion_rejects_stale_candidate
+    with_promotion_candidate(7) do |service, record_path|
+      before = record_path.read
+      error = assert_raises(Error) { service.promote(record_path) }
+      assert_includes error.message, "candidate is stale"
+      assert_includes error.message, "page 1: 7 unequal pixels"
+      assert_equal before, record_path.read
+    end
+  end
+
+  def test_promotion_accepts_fresh_candidate
+    with_promotion_candidate(0) do |service, record_path|
+      service.promote(record_path)
+      assert_includes record_path.read, "external-tex-inputs-sha256"
+      assert_equal "captured", record_path.dirname.join("page-001.png").read
+    end
+  end
 end

@@ -631,6 +631,7 @@ module ScholiaVisualBaseline
         end
         @comparator.verify_hash!(candidate_image, image.fetch("sha256"))
       end
+      verify_fresh_candidate!(candidate_record, candidate)
 
       destination = record.path.dirname
       staging = destination.dirname.join(".#{destination.basename}.promote-#{SecureRandom.hex(6)}")
@@ -693,6 +694,29 @@ module ScholiaVisualBaseline
     end
 
     private
+
+    # A candidate is fresh when a build of the current sources renders the
+    # same images with the same toolchain. The recorded digest covers only the
+    # external TeX inputs, so a candidate captured before a repository source
+    # changed passes every recorded check; only a new rendering exposes it.
+    def verify_fresh_candidate!(candidate_record, candidate)
+      build = @builder.build(candidate_record)
+      @toolchain.verify!(candidate_record.toolchain, @toolchain.identities(build.tex_inputs_sha256))
+      @rasterizer.validate_pages!(candidate_record.pages, @rasterizer.page_count(build.pdf))
+      output = BUILD_ROOT.join("promotions", candidate_record.key)
+      FileUtils.rm_rf(output)
+      FileUtils.mkdir_p(output)
+      stale = candidate_record.images.map do |image|
+        fresh = output.join(image.fetch("path"))
+        diff = output.join("diff-#{image.fetch('path')}")
+        @rasterizer.render(build.pdf, image.fetch("page"), candidate_record.dpi, fresh)
+        unequal = @comparator.compare(candidate.join(image.fetch("path")), fresh, diff)
+        "page #{image.fetch('page')}: #{unequal} unequal pixels; diff #{diff}" unless unequal.zero?
+      end.compact
+      return if stale.empty?
+
+      raise Error, "candidate is stale against the current sources; capture it again\n#{stale.join("\n")}"
+    end
 
     def validate_record_targets!(record)
       record.target_ids.each do |id|
