@@ -72,10 +72,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   type name was centred over the icon circle, and the topic box started
   10 mm after the centre of the circle with a width of 0.88 of the text
   width. A name wider than the circle therefore pushed the banner past the
-  right margin, by 10.29 pt for "Student Record", and a name wider than
-  about 51 pt also crossed the topic box. The topic box now starts 3 mm
-  after the circle and the name, and ends at the right margin, inside the
-  frame of `typedpagefull` as on a plain page
+  right margin, by 10.29 pt for the English label of the type `diagnostic`,
+  and a name wider than about 51 pt also crossed the topic box. The topic
+  box now starts 3 mm after the circle and the name, and ends at the right
+  margin, inside the frame of `typedpagefull` as on a plain page
 
 ---
 
