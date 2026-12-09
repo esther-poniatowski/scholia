@@ -12,7 +12,7 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   - [x] Extend each row to every member of its class, with the expl3 forms, and add the class-call row that the bypass of the adapter registry presupposes. ✅ 2026-12-09
   - [x] Run the static gate first in `l3build check`. ✅ 2026-12-09
 - [x] **shared-records:** Make `scripts/visual_baseline.rb` read the source inventory and its YAML records through `scripts/scholia_records.rb`, and delete its own copies of these readers. ✅ 2026-12-09
-- [ ] **slice-semeia:** Build `semeia` before `slice-blocks`, because the skins of `scholia-classic` draw icons, badges and arrows with it.
+- [x] **slice-semeia:** Build `semeia` before `slice-blocks`, because the skins of `scholia-classic` draw icons, badges and arrows with it. ✅ 2026-12-09
   - [x] Add the base file of `semeia`, which defines `\semeiasetup`, and load it from both modules. ✅ 2026-12-09
   - [x] Move every icon file with a registered name into `semeia-icons`, with `\semeiaDeclareIcon` and `\semeiaicon`. Reject a file name with an error that names `\semeiaDeclareIcon`. ✅ 2026-12-09
   - [x] Add the inline arrow `\semeiaarrow` to `semeia-shapes`, which reproduces `\scholiaArrow`. Add the tapered arrow as a TikZ `pic`, which reproduces `\diakosmosTaperArrow`. Map the colour argument of `\scholiaArrow` and the coordinate arguments of the taper onto keys. ✅ 2026-12-09
