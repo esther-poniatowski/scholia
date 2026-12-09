@@ -5,7 +5,11 @@
 
 \documentclass[11pt,a4paper]{article}
 
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
 \usepackage{scholia}
+% A paragraph that holds long typewriter names, which do not hyphenate, may stretch its spaces.
+\setlength{\emergencystretch}{1.5em}
 
 % Additional packages for documentation
 \usepackage{hyperref}
@@ -29,7 +33,8 @@
 \newcommand{\cmd}[1]{\texttt{\textbackslash#1}}
 \newcommand{\env}[1]{\texttt{#1}}
 \newcommand{\opt}[1]{\texttt{#1}}
-\newcommand{\scholia}{\textsc{scholia}\xspace}
+% The sans family has no small caps, so the name takes them from the roman family.
+\newcommand{\scholia}{\textrm{\textsc{scholia}}\xspace}
 
 % Code listing style
 \lstset{
@@ -47,7 +52,7 @@
 }
 
 % Document metadata
-\title{\Huge\bfseries\textsc{scholia}\\[0.5em]
+\title{\Huge\bfseries\textrm{\textsc{scholia}}\\[0.5em]
   \Large Structured Visual Components for \LaTeX{} Documents}
 \author{Esther Poniatowski\\
   \texttt{esther.poniatowski@ens.psl.eu}}
@@ -226,7 +231,7 @@ The \opt{french} and \opt{english} options select the appropriate string set.
 \midrule
 Exercise label & Exercice & Exercise \\
 Definition & D\'efinition & Definition \\
-Step & \'Etape & Step \\
+Exercise hint & Indication. & Hint. \\
 Total & Total & Total \\
 \bottomrule
 \end{tabular}
