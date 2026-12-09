@@ -213,7 +213,7 @@
 
 % --- Language Strings ---
 \InputIfFileExists{i18n/strings-\scholia@language.tex}{%
-  \input{i18n/strings-\scholia@language.tex}%
+  % \InputIfFileExists inputs the file itself, after this branch.
 }{%
   \PackageError{scholia}{Missing localization file 'i18n/strings-\scholia@language.tex'}{%
     Check that the Scholia package tree is complete and readable.%
