@@ -48,7 +48,7 @@ Each name appears in one place. The tables list every name that persists, change
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `\newTypedPage` | `typedpages/scholia-typedpages-framework.sty:224-235` | `paideia`: the environment `typedpage` with keys for the type, the reference, the chapter title and the topic; the rewrite closes each page before the next page or the end of the document | `rewrite` (179) |
+| `\newTypedPage` | `typedpages/scholia-typedpages-framework.sty:232-244` | `paideia`: the environment `typedpage` with keys for the type, the reference, the chapter title and the topic; the rewrite closes each page before the next page or the end of the document | `rewrite` (179) |
 | `summarypage`, `keypointpage` | `typedpages/scholia-typedpages-types.sty:85-109` | `paideia`: the environment `typedpage` with the key `type`; `keypointpage` also sets `rules=false`, which keeps its header and footer without rules | `rewrite` (39, 30) |
 | `\Author`, `\Year` | `typedpages/scholia-typedpages-framework.sty:30-31` | `paideia`: the keys `typedpage/author` and `typedpage/year` of `\paideiasetup`, which the footer reads | `rewrite` (261, 258) |
 

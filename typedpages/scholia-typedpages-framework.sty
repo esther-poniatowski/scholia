@@ -190,28 +190,36 @@
 
 
 % ============================================================================
-% HEADER AND FOOTER CONFIGURATION
-% PURPOSE: Setup gray separators and relative page numbering
+% TYPED-PAGE STYLE (internal)
+% PURPOSE: Header with the reference and the chapter title, footer with the
+% metadata and the relative page number, both with gray rules
+%
+% Typed pages select this style; every other page keeps the page style of
+% the document.
 % ============================================================================
 
-% Redefine header and footer rules as gray
-\renewcommand{\headrule}{{\color{gray!50}\hrule width\headwidth height\headrulewidth \vskip-\headrulewidth}}
-\renewcommand{\footrule}{{\color{gray!50}\hrule width\headwidth height\footrulewidth \vskip-\footrulewidth}}
+% Author and year, with a comma only between two non-empty values
+\newcommand{\scholia@typedpage@metadata}{%
+  \Author\ifdefempty{\Author}{}{\ifdefempty{\Year}{}{, }}\Year%
+}
 
-% Header configuration
-\renewcommand{\headrulewidth}{0.4pt}
-\fancyhead[L]{\small\color{gray!80} \scholia@str@typedpage@refprefix\scholia@typedpage@reference}
-\fancyhead[C]{}
-\fancyhead[R]{\small\color{gray!80} \scholia@typedpage@chaptertitle}
+\fancypagestyle{scholia@typedpage}{%
+  \fancyhf{}%
+  \renewcommand{\headrule}{{\color{gray!50}\hrule width\headwidth height\headrulewidth \vskip-\headrulewidth}}%
+  \renewcommand{\footrule}{{\color{gray!50}\hrule width\headwidth height\footrulewidth \vskip-\footrulewidth}}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\footrulewidth}{0.4pt}%
+  \fancyhead[L]{\small\color{gray!80} \scholia@str@typedpage@refprefix\scholia@typedpage@reference}%
+  \fancyhead[R]{\small\color{gray!80} \scholia@typedpage@chaptertitle}%
+  \fancyfoot[L]{\small\color{gray!80} \scholia@typedpage@metadata}%
+  \fancyfoot[R]{\small\color{gray!80} \scholia@str@typedpage@page\ \thescholia@typedpage@pagenum}%
+}
 
-% Footer configuration with relative page number
-\renewcommand{\footrulewidth}{0.4pt}
-\fancyfoot[L]{\small\color{gray!80} \Author, \Year}
-\fancyfoot[C]{}
-\fancyfoot[R]{\small\color{gray!80} \scholia@str@typedpage@page\ \thescholia@typedpage@pagenum}
-
-% NOTE: Page number is calculated dynamically via \thescholia@typedpage@pagenum
-% No everypage hook needed
+% The same header and footer without rules
+\fancypagestyle{scholia@typedpage@norules}[scholia@typedpage]{%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
 
 
 % ============================================================================
@@ -228,6 +236,7 @@
   % #4 = specific topic
   %
   \clearpage%
+  \pagestyle{scholia@typedpage}%
   \renewcommand{\scholia@typedpage@reference}{#1}%
   \scholia@typedpage@resetpagecounter%
   \scholia@typedpage@createbanner{#2}{#3}{#4}%
@@ -288,11 +297,10 @@
   \scholia@typedpage@norulesfalse
   \ifstrequal{#1}{norules}{\scholia@typedpage@norulestrue}{}
   %
-  % Apply page style based on options
+  % Apply page style based on options; the group of the environment
+  % restores the page style of the document at its end
   \ifscholia@typedpage@norules
-    \pagestyle{fancy}%
-    \renewcommand{\headrulewidth}{0pt}%
-    \renewcommand{\footrulewidth}{0pt}%
+    \pagestyle{scholia@typedpage@norules}%
   \else
     \pagestyle{empty}%
   \fi
@@ -364,10 +372,6 @@
 }{%
   \end{tcolorbox}
   \clearpage
-  % Restore normal page style with rules
-  \pagestyle{fancy}%
-  \renewcommand{\headrulewidth}{0.4pt}%
-  \renewcommand{\footrulewidth}{0.4pt}%
 }
 
 

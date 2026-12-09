@@ -11,11 +11,11 @@ toolchain:
   page-inspector: pdfinfo 26.09.0
   rasterizer: pdftoppm 26.09.0
   comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
-  external-tex-inputs-sha256: 53b96fdbc7f511e8c2ce7c9874a880d97df260506459077e3bf2abb4c706f3d0
+  external-tex-inputs-sha256: 0aaef28711c3381b5514cc6601b0eaa0f4624e710d54c06d925cdf95009efcf3
 images:
 - page: 1
   path: page-001.png
-  sha256: e83a8b64e985c9d1ab60758a39cfa712831db84af42a9c90a2f0f29a58db66bb
+  sha256: 9102841ea305df981e9b4304c5434a11fb79d689ab1dbc0faf6b630a28230164
   target-units:
   - skin-exercises
   - skin-attached

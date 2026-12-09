@@ -77,8 +77,6 @@ An intentional rendering change uses capture in a separate reviewed change. The 
 
 A toolchain upgrade also uses a separate change. That change updates all affected baselines together. The new records identify each changed tool exactly and give new external-input digests. Reviewers inspect every regenerated image, including images whose decoded pixels remain equal.
 
-The first cards baseline intentionally preserves the typed-page style outside a typed page. Therefore, the page shows empty metadata and labels physical page 1 as page 2. Task `repair-typedpage-style` owns the separate repair.
-
 ## Build gate
 
 The file `build.lua` registers every focused fixture under `regression_test_files`. Therefore, `l3build` compiles each fixture independently of the visual command. The two interaction fixtures use a fixed document date before entering the baseline set.

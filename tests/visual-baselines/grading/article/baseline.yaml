@@ -15,7 +15,7 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: 4756168c97384b68762abbda245ed2dcac0a2ecbac721d9d821317cf896496f4
+  sha256: 1d501fb84c374c7e44feab54353254c525c2bca0d5a3d8440d3f1e5c780eec56
   target-units:
   - skin-titlebar
   - skin-tables
@@ -23,7 +23,7 @@ images:
   - classic-palette
 - page: 2
   path: page-002.png
-  sha256: 3a8c25a0a0e8b44212a788f65cffe25ccbf33ccad82683a07d57977f02d611f3
+  sha256: 3dcedfe5a319ae43ce4bdaa0fe2019c3ee5266c8c33d3ad143da3b20d2713ca6
   target-units:
   - skin-tables
   - classic-entry

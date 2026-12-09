@@ -74,7 +74,7 @@ One check on ctan.org remains before the first release: the names `semeia`, `sch
 | Hold the mapping from each former name to its replacement in one data file. The rewrite script reads the file, and a generator writes from it the rename tables of the migration guide and the target column of the public-surface inventory. | The tables of the guide repeated the targets of the inventory, so two copies kept by hand could drift. |
 
 > [!WARNING] Preserved defects
-> A regression fixture covers the headline. No registered visual baseline covers it. The regression gate compiles every fixture without rejecting its boxes. The cards baseline does not cover the headline. The typed-page global page-style defect remains open in the `repair-typedpage-style` task.
+> A regression fixture covers the headline. No registered visual baseline covers it. The regression gate compiles every fixture without rejecting its boxes. The cards baseline does not cover the headline.
 >
 > One article fixture reports an overfull `\hbox`: `test-interactive.tex`, at lines 186–189, by 464.55 pt. It does not load the headline.
 >

@@ -76,6 +76,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and a name wider than about 51 pt also crossed the topic box. The topic
   box now starts 3 mm after the circle and the name, and ends at the right
   margin, inside the frame of `typedpagefull` as on a plain page
+- The typed-page header and footer appear only on typed pages. Loading
+  Scholia in an article set the page style `fancy` for the whole document
+  and filled it with the typed-page fields, so every other page printed
+  `Ref.:` without a value, a lone metadata comma and a page number one
+  higher than the physical page. Other pages now keep the page style of
+  the document. The footer of a typed page prints the comma only between
+  a non-empty author and a non-empty year
 
 ---
 
