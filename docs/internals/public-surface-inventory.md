@@ -25,8 +25,8 @@ Each name appears in one place. The tables list every name that persists, change
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `warningbox`, `tipbox`, `methodbox`, `remarkbox`, `questionbox` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced as `<role>box` by the declarations of the neutral roles of `scholia` | `generated` |
-| `\warningmark`, `\tipmark`, `\methodmark`, `\remarkmark`, `\questionmark` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced as `<role>mark` | `generated` |
+| `warningbox`, `tipbox`, `methodbox`, `remarkbox`, `questionbox`, `objectivebox`, `errorbox`, `instructionbox` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced as `<role>box` by the declarations of the neutral roles of `scholia` | `generated` |
+| `\warningmark`, `\tipmark`, `\methodmark`, `\remarkmark`, `\questionmark`, `\objectivemark`, `\errormark`, `\instructionmark` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced as `<role>mark` | `generated` |
 | `definitionbox`, `notationbox`, `theorembox`, `\definitionmark`, `\notationmark`, `\theoremmark` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced by the declarations of `scholia-math` | `generated` |
 | `summarybox`, `\summarymark` | `callouts/scholia-callouts-types.sty:73-96` | produced for the role `summary`; `scholia-classic` assigns to the role the skin that reproduces its dotted frame | `generated` |
 | `proofbox`, `\proofmark` | `callouts/scholia-callouts-types.sty:109-153` | produced for the role `proof` of `scholia-math`; `scholia-classic` assigns the attached-title skin to the role | `generated` |
@@ -35,12 +35,6 @@ Each name appears in one place. The tables list every name that persists, change
 | `ideacard` | `cards/scholia-cards-types.sty:27` | `ideabox` of a role `idea`, to which `scholia-classic` assigns the card skin | `rewrite` (11) |
 
 ## Teaching features of `paideia`
-
-### Teaching roles
-
-| Current name | Definition | Target | Reason |
-| --- | --- | --- | --- |
-| `objectivebox`, `errorbox`, `instructionbox`, `\objectivemark`, `\errormark`, `\instructionmark` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced by the declarations of the teaching roles of `paideia` | `generated` |
 
 ### Resource types and labels
 
@@ -99,8 +93,8 @@ The base names `squareditem`, `circleditem` and their marks have no known use. O
 | --- | --- | --- | --- |
 | `\solutionBlank`, `\solutionDotsBlank` | `base/scholia-text.sty:61-62` | `\answer`, the disclosure command of `paideia`, with the keys `policy` and `placeholder` | `rewrite` (477, 256) |
 | `\dotsBlank` | `base/scholia-text.sty:46-55` | `paideia`: `\answer[placeholder=dots, policy=blank]{}`, so that the dots remain when the document default is `shown` | `rewrite` (32) |
-| `\ForceSolutions` | `exercises/scholia-exercises.sty:27-29` | unchanged; a definition before loading sets the document-level default of `policy` to `shown` | `build` |
-| `\solutionstrue` | `exercises/scholia-exercises.sty:19-24` | the document-level default `policy=shown`, set with `\paideiasetup` | `rewrite` (6) |
+| `\ForceSolutions` | `exercises/scholia-exercises.sty:27-29` | unchanged; a definition before loading sets the document-level default `disclosure/policy` to `shown` | `build` |
+| `\solutionstrue` | `exercises/scholia-exercises.sty:19-24` | `\paideiasetup{disclosure/policy=shown}` | `rewrite` (6) |
 
 ### Competency grids, resource index and course sequences
 
@@ -140,7 +134,7 @@ These names move to `semeia`, which a document loads without Scholia. The [sourc
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `\setobjective` | `beamer/scholia-headline.sty:38` | unchanged, in the Beamer adapter of `paideia`, which fills the banner of the outer theme of SlateFlow | `moved` (59) |
+| `\setobjective` | `beamer/scholia-headline.sty:38` | the banner command of SlateFlow, whose name the repository of SlateFlow fixes. The rewrite skips a document that loads a package or a preamble file listed in an option of the script. The migration of the first consumer lists its preamble file, which defines `\setobjective` on that command. | `rewrite` (59) |
 | `\scholiaBeamerSetup` | `beamer/scholia-headline.sty:79` | the outer theme of SlateFlow, whose theme option selects the mode, and `\setbeamercolor`; SlateFlow has no setup command | `rewrite` (9) |
 | `\titlebackground` | `beamer/scholia-utilities.sty:25-31` | unchanged, in the repository of SlateFlow | `moved` (4) |
 | `\bottomtext` | `beamer/scholia-utilities.sty:42` | the consumer preamble | `moved` (1) |
@@ -161,7 +155,7 @@ These names move to `semeia`, which a document loads without Scholia. The [sourc
 | `/scholia/outline`: `frame title` | `progression/scholia-outline.sty:78`, `:90` | the frame title that the rewrite of `\outlineFrame` writes into the frame | `rewrite` (1) |
 | `/scholia/beamer`: `headline mode` with the values `objective`, `frametitle` and `progressbar`; `frametitle underline color`; `progress color` | `beamer/scholia-headline.sty:54-64` | the outer theme of SlateFlow: the modes `banner`, `frametitle` and `progressbar`, each of which sets the templates of the Beamer elements `headline`, `frametitle` and `footline`, selected by the theme option; the Beamer colours `frametitle underline` and `progress bar` | `rewrite` |
 
-The value `objective` has no explicit use, because it is the default mode. The value becomes the neutral mode `banner`, which `\setobjective` fills.
+The value `objective` has no explicit use, because it is the default mode. The value becomes the neutral mode `banner`, whose statement the banner command of SlateFlow sets.
 
 ## Colour names
 
@@ -169,8 +163,7 @@ No maintained document names a Scholia colour, so a renamed colour breaks no mai
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `scholia-warning`, `scholia-definition`, `scholia-tip`, `scholia-method`, `scholia-notation`, `scholia-theorem`, `scholia-remark`, `scholia-question`, `scholia-proof` | `base/scholia-colors.sty:24`, `:34-44` | the colour names `scholia-<role>` of the role entries of `scholia` and `scholia-math` | `required` |
-| `scholia-objective`, `scholia-error`, `scholia-instruction` | `base/scholia-colors.sty:34-44` | the colour names `paideia-<role>` of the teaching roles of `paideia` | `required` |
+| `scholia-warning`, `scholia-definition`, `scholia-tip`, `scholia-method`, `scholia-notation`, `scholia-theorem`, `scholia-remark`, `scholia-question`, `scholia-proof`, `scholia-objective`, `scholia-error`, `scholia-instruction` | `base/scholia-colors.sty:24`, `:34-44` | the colour names `scholia-<role>` of the role entries of `scholia` and `scholia-math` | `required` |
 | `scholia-summary-light` | `base/scholia-colors.sty:52` | a visual token of the skin that `scholia-classic` assigns to the role `summary`, which reproduces its light frame | `required` |
 | `scholia-idea` | `base/scholia-colors.sty:55` | the colour name of the role `idea` | `required` |
 | `scholia-notion`, `scholia-exercise`, `scholia-solution`, `scholia-assessment`, `scholia-autocheck`, `scholia-keypoint`, `scholia-research`, `scholia-summary`, `scholia-presentation`, `scholia-diagnostic` | `base/scholia-colors.sty:21-31` | `paideia-resource-<type>` for the resource types of `paideia-defaults`, such as `paideia-resource-method`, with `paideia-resource-knowledge` in place of `scholia-notion` | `required` |

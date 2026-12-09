@@ -38,7 +38,7 @@ targets:
     gate: visual
   - id: math-roles
     gate: visual
-  - id: scholia-fallback
+  - id: scholia-plain
     gate: visual
   - id: scholia-strings
     gate: locale-parity
@@ -48,7 +48,7 @@ targets:
     gate: behavior
     evidence: the sequence fixture rendered with the contract-gate test skin
     reason: The model holds steps and their states; the layouts own the rendered form.
-  - id: sequence-fallback
+  - id: sequence-plain
     gate: visual
   - id: classic-entry
     gate: visual
@@ -90,8 +90,6 @@ targets:
     reason: The resource-type registry holds data; the skins own the rendered form.
   - id: paideia-defaults
     gate: visual
-  - id: paideia-roles
-    gate: visual
   - id: paideia-strings
     gate: locale-parity
     evidence: the locale-key parity check
@@ -120,11 +118,7 @@ targets:
     gate: behavior
     evidence: the sequence fixture for both adapters rendered with the contract-gate test skin
     reason: The course sequence declares steps on the sequence module; the layouts own the rendered form.
-  - id: paideia-fallback
+  - id: paideia-plain
     gate: visual
   - id: paideia-article
     gate: visual
-  - id: paideia-beamer
-    gate: behavior
-    evidence: the Beamer fixture with a test outer theme, loaded before and after paideia
-    reason: The adapter passes the objective to the banner of a theme and draws nothing itself.

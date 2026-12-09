@@ -33,16 +33,16 @@ Each loading line provides one group of features, so the preamble keeps only the
 
 | Features used by the document | Loading line |
 | --- | --- |
-| blocks and marks of the roles `example`, `idea`, `method`, `question`, `remark`, `summary`, `tip` and `warning` | `\usepackage{scholia}` |
+| blocks and marks of the roles `error`, `example`, `idea`, `instruction`, `method`, `objective`, `question`, `remark`, `summary`, `tip` and `warning` | `\usepackage{scholia}` |
 | the current look | `\usepackage{scholia-classic}` |
 | blocks and marks of the roles `definition`, `theorem`, `proof` and `notation` | `\usepackage{scholia-math}` |
-| teaching features: blocks and marks of the roles `objective`, `instruction` and `error`, exercises, corrections, approach marks, typed pages, resource tags, grading, answers, the items `question` and `subquestion` | `\usepackage{paideia}`, which also loads `scholia` |
+| teaching features: exercises, corrections, approach marks, typed pages, resource tags, grading, answers, the items `question` and `subquestion` | `\usepackage{paideia}`, which also loads `scholia` |
 | the session list | `\usepackage{paideia-courses}` |
 | the outline diagram | `\usepackage{scholia-sequence}` |
 | icons that the document draws itself, without blocks | `\usepackage{semeia-icons}` |
 | inline arrows and halos | `\usepackage{semeia-shapes}` |
 
-The package `scholia-classic` may load before or after the other packages. Each setup command follows the loading line of its package.
+If a preamble loads the former package by a path, such as `\usepackage{common/scholia/scholia}`, it loads each new package by its bare name from an installed tree. The packages connect through hooks, and a hook matches a bare name only. The package `scholia-classic` may load before or after the other packages. Each setup command follows the loading line of its package.
 
 The load-time options of `scholia` disappear:
 
@@ -150,6 +150,7 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | Former interface | Replacement |
 | --- | --- |
 | `\scholiaBeamerSetup{headline mode=…}` | the outer theme of SlateFlow *(name open)*, with the theme option `frametitle` or `progressbar` |
+| `\setobjective{<statement>}` | the command of SlateFlow that sets the statement of the banner *(name open)*. An option of the script *(syntax open)* lists the packages or preamble files that define `\setobjective`, such as a shared preamble of a project. The script leaves the command unchanged in a document that loads one of them. |
 | keys `frametitle underline color`, `progress color` | `\setbeamercolor` on the Beamer colours `frametitle underline` and `progress bar` |
 
 ## Step 3: define what the packages no longer provide
@@ -171,7 +172,7 @@ Some commands served the documents of one project, so the packages no longer def
 
 If the document redefines a Scholia colour, the redefinition uses the colour name of the new release:
 
-- the roles `objective`, `error` and `instruction` take the names `paideia-<role>`, and the other roles keep `scholia-<role>`;
+- each role keeps the name `scholia-<role>`;
 - each resource type takes the name `paideia-resource-<type>`, and `scholia-notion` becomes `paideia-resource-knowledge`;
 - the light frame colour `scholia-summary-light` belongs to the skin of `summarybox` and has no colour name anymore.
 
@@ -181,13 +182,13 @@ The [deletion registry](../internals/public-surface-inventory.md#^deleted-interf
 
 ## Step 4: replace the Beamer headline and deck look
 
-The Beamer theme SlateFlow provides the headline modes, the title background and the deck look. SlateFlow does not require Scholia. Step 2 already rewrote the headline setup. The presentation author performs four further actions:
+The Beamer theme SlateFlow provides the headline modes, the title background and the deck look. SlateFlow does not require Scholia. Step 2 already rewrote the headline setup and `\setobjective`. The presentation author performs four further actions:
 
 | Former interface | Replacement |
 | --- | --- |
 | the deck look of `\usepackage[beamer]{scholia}` | the plain colour theme and the plain font theme of SlateFlow *(names open)* |
 | the default headline mode `objective` | the theme option `banner` of the outer theme of SlateFlow |
-| `\setobjective` | unchanged, when the presentation loads `paideia` and the outer theme of SlateFlow, in either order |
+| the icon that `\setobjective` drew in the banner | the banner icon template of SlateFlow *(name open)*, set with `\setbeamertemplate` to `\semeiaicon{<icon name>}` |
 | `\titlebackground` | `\titlebackground` of SlateFlow |
 
 The command `\Hide` and its overlay disappear. The overlay specifications of Beamer, such as `\uncover<2->`, reveal content across slides.
