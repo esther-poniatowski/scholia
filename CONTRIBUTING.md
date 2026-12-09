@@ -24,9 +24,10 @@ The standard package gate scans the production files for the syntax that their l
 l3build check
 ```
 
-Changes to the implementation of the static gate or of the visual-baseline gate must also pass the Ruby tests of that gate:
+Changes to the implementation of the static gate, of the visual-baseline gate or of the record readers that both gates share (`scripts/scholia_records.rb`) must also pass the Ruby tests of the changed unit:
 
 ```sh
+ruby tests/test_scholia_records.rb
 ruby tests/test_static_boundary.rb
 ruby tests/test_visual_baseline.rb
 ```

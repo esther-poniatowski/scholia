@@ -8,19 +8,20 @@ require "psych"
 require "securerandom"
 require "yaml"
 
+require_relative "scholia_records"
+
 module ScholiaVisualBaseline
-  class Error < StandardError; end
+  Error = ScholiaRecords::Error
   class MismatchError < Error; end
 
-  ROOT = Pathname.new(__dir__).parent.realpath
+  YamlFile = ScholiaRecords::YamlFile
+  ROOT = ScholiaRecords::ROOT
+  TEXT_ENCODING = ScholiaRecords::TEXT_ENCODING
+  TARGET_ID = ScholiaRecords::TARGET_ID
   BASELINE_ROOT = ROOT.join("tests/visual-baselines")
   COVERAGE_PATH = BASELINE_ROOT.join("coverage.yaml")
-  INVENTORY_PATH = ROOT.join("docs/internals/source-inventory.md")
   TASK_LIST_PATH = ROOT.join("TODO.md")
   BUILD_ROOT = ROOT.join("build/visual-baselines")
-  # Text inputs are UTF-8 whatever the locale of the calling process, such as l3build.
-  TEXT_ENCODING = "UTF-8"
-  TARGET_ID = /\A[a-z][a-z0-9]*(?:-[a-z0-9]+)*\z/
   SHA256 = /\A[0-9a-f]{64}\z/
   ALLOWED_GATES = %w[visual behavior delivery compatibility locale-parity].freeze
 
@@ -71,43 +72,6 @@ module ScholiaVisualBaseline
       raise Error, "#{context} escapes its declared root" unless expanded.to_s.start_with?(prefix)
 
       path.cleanpath.to_s
-    end
-  end
-
-  class YamlFile
-    class << self
-      def load(path)
-        content = path.binread
-        reject_duplicate_keys!(Psych.parse_stream(content), path.to_s)
-        data = YAML.safe_load(
-          content,
-          permitted_classes: [],
-          permitted_symbols: [],
-          aliases: false
-        )
-        Validation.mapping(data, path.to_s)
-      rescue Psych::Exception => e
-        raise Error, "invalid YAML in #{path}: #{e.message}"
-      end
-
-      private
-
-      def reject_duplicate_keys!(node, context)
-        case node
-        when Psych::Nodes::Mapping
-          keys = {}
-          node.children.each_slice(2) do |key, value|
-            raise Error, "#{context} uses a non-scalar mapping key" unless key.is_a?(Psych::Nodes::Scalar)
-            raise Error, "#{context} repeats YAML key #{key.value.inspect}" if keys[key.value]
-
-            keys[key.value] = true
-            reject_duplicate_keys!(value, context)
-          end
-        else
-          children = node.children if node.respond_to?(:children)
-          children.each { |child| reject_duplicate_keys!(child, context) } if children
-        end
-      end
     end
   end
 
@@ -166,35 +130,6 @@ module ScholiaVisualBaseline
       @by_id.fetch(id).fetch("gate") == "visual"
     rescue KeyError
       raise Error, "baseline names unregistered target #{id}"
-    end
-  end
-
-  class Inventory
-    def self.target_ids(path = INVENTORY_PATH)
-      parse(path.each_line(encoding: TEXT_ENCODING))
-    end
-
-    def self.parse(lines)
-      in_table = false
-      ids = []
-      lines.each do |line|
-        if line.start_with?("| Target identifier |")
-          in_table = true
-          next
-        end
-        next unless in_table
-        break if line.strip.empty?
-        next if line.start_with?("| ---")
-
-        match = line.match(/^\| `([^`]+)` \|/)
-        raise Error, "malformed source-inventory target row: #{line.strip}" unless match
-
-        ids << Validation.target_id(match[1], "source inventory target identifier")
-      end
-      raise Error, "source inventory target table has no identifiers" if ids.empty?
-      raise Error, "source inventory repeats a target identifier" unless ids.uniq.length == ids.length
-
-      ids
     end
   end
 
@@ -632,7 +567,7 @@ module ScholiaVisualBaseline
       records.each { |record| validate_record_targets!(record) }
       pending = CoverageAudit.new(
         registry: @registry,
-        inventory_ids: Inventory.target_ids,
+        inventory_ids: ScholiaRecords::SourceInventory.load.targets.map(&:id),
         covered_ids: records.flat_map(&:target_ids).uniq,
         open_task_ids: TaskList.open_task_ids
       ).verify!

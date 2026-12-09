@@ -268,16 +268,9 @@ class StaticBoundaryTest < Minitest::Test
     end
   end
 
-  def test_inventory_matches_target_path_patterns
-    assert_equal "scholia-strings", INVENTORY.target_for("scholia/i18n/strings-fr.tex").id
-    assert_nil INVENTORY.target_for("scholia/i18n/extra/strings-fr.tex")
-  end
-
-  def test_repository_inventory_and_gate_load
-    inventory = ScholiaRecords::SourceInventory.load
-    Gate.load(inventory: inventory)
-    assert_equal "core", inventory.target("core-keys").layer
-    assert inventory.current_file?("scholia.sty")
+  def test_repository_gate_loads
+    gate = Gate.load(inventory: ScholiaRecords::SourceInventory.load)
+    assert_equal %w[core-registry], gate.adapter_registries
   end
 
   FakeChecker = Struct.new(:result) do

@@ -113,6 +113,7 @@ module ScholiaRecords
       @current_files = current_files.freeze
       @targets = targets.freeze
       ids = targets.map(&:id)
+      raise Error, "source inventory holds no target unit" if ids.empty?
       raise Error, "source inventory repeats a target identifier" unless ids.uniq.length == ids.length
       raise Error, "source inventory repeats a current file" unless current_files.uniq.length == current_files.length
     end

@@ -33,15 +33,6 @@ class VisualBaselineTest < Minitest::Test
     BASELINE_ROOT.join(name, "article", "baseline.yaml")
   end
 
-  def test_yaml_loader_rejects_duplicate_keys
-    Dir.mktmpdir do |directory|
-      path = Pathname.new(directory).join("duplicate.yaml")
-      path.write("schema: 1\nschema: 2\n")
-      error = assert_raises(Error) { YamlFile.load(path) }
-      assert_includes error.message, "repeats YAML key"
-    end
-  end
-
   def test_record_rejects_unknown_schema_key
     data = draft_data.merge("unexpected" => true)
     error = assert_raises(Error) { BaselineRecord.new(record_path, data, capture: true) }
@@ -129,16 +120,13 @@ class VisualBaselineTest < Minitest::Test
     assert_equal ["slice-plain"], TaskList.parse(text.each_line)
   end
 
-  def test_text_readers_ignore_the_locale_encoding
+  def test_task_list_reader_ignores_the_locale_encoding
     previous = Encoding.default_external
     Dir.mktmpdir do |directory|
       tasks = Pathname.new(directory).join("TODO.md")
       tasks.write("- [x] **done-task:** Done. \u2705 2026-12-07\n- [ ] **slice-plain:** Build it.\n", encoding: "UTF-8")
-      inventory = Pathname.new(directory).join("inventory.md")
-      inventory.write("| Target identifier | Target unit |\n| --- | --- |\n| `skin-card` | card \u2013 skin |\n\n", encoding: "UTF-8")
       Encoding.default_external = Encoding::US_ASCII
       assert_equal ["slice-plain"], TaskList.open_task_ids(tasks)
-      assert_equal ["skin-card"], Inventory.target_ids(inventory)
     end
   ensure
     Encoding.default_external = previous
@@ -164,12 +152,6 @@ class VisualBaselineTest < Minitest::Test
     )
     error = assert_raises(Error) { audit(covered_ids: ["skin-card"], registry: registry) }
     assert_includes error.message, "lack committed images: package-plain"
-  end
-
-  def test_inventory_rejects_malformed_target_row
-    text = "| Target identifier | Target unit |\n| --- | --- |\n| missing-code-span | unit |\n\n"
-    error = assert_raises(Error) { Inventory.parse(text.each_line) }
-    assert_includes error.message, "malformed source-inventory target row"
   end
 
   def test_external_input_digest_ignores_repository_source

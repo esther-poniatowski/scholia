@@ -11,7 +11,7 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
 - [x] **static-checks:** Add the static boundary checks. Plant an allowed case and a rejected case for every scan row and bypass case. ✅ 2026-12-09
   - [x] Extend each row to every member of its class, with the expl3 forms, and add the class-call row that the bypass of the adapter registry presupposes. ✅ 2026-12-09
   - [x] Run the static gate first in `l3build check`. ✅ 2026-12-09
-- [ ] **shared-records:** Make `scripts/visual_baseline.rb` read the source inventory and its YAML records through `scripts/scholia_records.rb`, and delete its own copies of these readers.
+- [x] **shared-records:** Make `scripts/visual_baseline.rb` read the source inventory and its YAML records through `scripts/scholia_records.rb`, and delete its own copies of these readers. ✅ 2026-12-09
 - [ ] **slice-semeia:** Build `semeia` before `slice-blocks`, because the skins of `scholia-classic` draw icons, badges and arrows with it.
   - [ ] Add the base file of `semeia`, which defines `\semeiasetup`, and load it from both modules.
   - [ ] Move every icon file with a registered name into `semeia-icons`, with `\semeiaDeclareIcon` and `\semeiaicon`. Reject a file name with an error that names `\semeiaDeclareIcon`.
