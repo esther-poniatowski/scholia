@@ -18,7 +18,7 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   - [x] Add the inline arrow `\semeiaarrow` to `semeia-shapes`, which reproduces `\scholiaArrow`. Add the tapered arrow as a TikZ `pic`, which reproduces `\diakosmosTaperArrow`. Map the colour argument of `\scholiaArrow` and the coordinate arguments of the taper onto keys. ✅ 2026-12-09
   - [x] Add `\semeiahalo`, which reproduces `\fadedoval`. ✅ 2026-12-09
   - [x] Add the icon badge and the circled number, which the headline, the typed pages, the summaries, the cards and the course list drew in separate copies. ✅ 2026-12-09
-  - [ ] State in the package overview which primitives `semeia` holds: graphic primitives without meaning or house values, placed among content or inside figures.
+  - [x] State in the package overview which primitives `semeia` holds: graphic primitives without meaning or house values, placed among content or inside figures. ✅ 2026-12-09
   - [x] Make the asset check of `semeia-icons` reject a PDF icon that declares a page transparency group that its drawing does not use. Commit `9fd5d8e` removed the group from every icon except `minimalist-light-bulb`, whose drawing uses transparency. ✅ 2026-12-09
   - [x] Make the icon set monochrome, with the key `color` of `\semeiaicon` and the key `icon color` of the badge. Strip the colours of each file with `scripts/semeia-strip-colors`, reject a colour operator in the asset check, and move the former colours into the house colours of `\scholiaicon`. ✅ 2026-12-09
   - [x] Draw `minimalist-light-bulb`, the icon of the role `idea`, in the colour of its role, like the other role icons, and promote the baseline of the cards. ✅ 2026-12-09
