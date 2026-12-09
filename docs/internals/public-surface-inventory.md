@@ -123,9 +123,10 @@ These names move to `semeia`, which a document loads without Scholia. The [sourc
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `\scholiaicon` | `base/scholia-graphics.sty:95-108` | `\semeiaicon`, with a registered name; a file name raises an error that names `\semeiaDeclareIcon`, and the rewrite replaces each file name of the registered set with its name | `rewrite` (32) |
-| `/scholia/icon`: `height` | `base/scholia-graphics.sty:61-65` | the key `height` of `\semeiaicon`, whose default `\semeiasetup` sets | `rewrite` (8) |
-| `\scholiaArrow` | `base/scholia-graphics.sty:129` | `\semeiaarrow`, the inline arrow; the tapered arrow is a separate TikZ `pic` | `rewrite` (4) |
+| `\scholiaicon` | `base/scholia-graphics.sty:126-143` | `\semeiaicon`, with a registered name; a file name raises an error that names `\semeiaDeclareIcon`, and the rewrite replaces each file name of the registered set with its name | `rewrite` (32) |
+| `/scholia/icon`: `height` | `base/scholia-graphics.sty:61-67` | the key `height` of `\semeiaicon`, whose default `\semeiasetup` sets | `rewrite` (8) |
+| `/scholia/icon`: `color` | `base/scholia-graphics.sty:65`, defaults at `:83-108` | the key `color` of `\semeiaicon`; the house colour of a role icon becomes the colour of its registry entry | `rewrite` |
+| `\scholiaArrow` | `base/scholia-graphics.sty:176` | `\semeiaarrow`, the inline arrow; the tapered arrow is a separate TikZ `pic` | `rewrite` (4) |
 | `/scholia/arrow`: `direction`, `length`, `width`, `shaft`, `head`, `opacity`, `border`, `border width` | `semeia/semeia-shapes.sty:47-58`, the keys of `\semeiaarrow`, which `\scholiaArrow` passes on | keys of `\semeiaarrow` | `rewrite` |
 | `\fadedoval` | `beamer/scholia-utilities.sty:65` | `\semeiahalo` | `rewrite` (13) |
 | `/scholia/fadedoval`: `color`, `horizontal radius`, `vertical radius`, `text width`, `inner tint`, `outer tint`, `baseline skip` | `semeia/semeia-shapes.sty:211-220`, the keys of `\semeiahalo`, which `\fadedoval` passes on | keys of `\semeiahalo` | `rewrite` |

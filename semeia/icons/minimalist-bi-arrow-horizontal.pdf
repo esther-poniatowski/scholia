@@ -1,78 +1,36 @@
 %PDF-1.5
 %âãÏÓ
 1 0 obj
-<< /Type /Pages
-   /Kids [ 2 0 R ]
-   /Count 1
->>
+<< /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Page % 1
-   /Parent 1 0 R
-   /MediaBox [ 0 0 232.371597 104.947598 ]
-   /Contents 4 0 R
-   
-   /Resources 3 0 R
-   /StructParents 0
->>
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
 endobj
 3 0 obj
-<<
+<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 232.371597 104.947598 ] /Resources <<
    /ExtGState <<
       /a0 << /CA 1 /ca 1 >>
    >>
->>
+>> /Contents 4 0 R >>
 endobj
 4 0 obj
-<< /Length 5 0 R
-   /Filter /FlateDecode
->>
+<< /Length 336 /Filter /FlateDecode >>
 stream
-xœeRËm1¼»
-xÄ`0v)!Z)Éaß!IÿR0şä­´ò3Ù¿ù²`ÓŞàz¦¯”#ôı/o>~Rc$Vh„ÆOX¸+ªãûàY	ZF²êE90C?:,Ø”\`Å»u¿ñ÷YÀ<¿OÈfP‹Î|Vñô‚Õß«·æÍ(Âj¨Ö’ÓTç®e8ú^~”2z¢p©£ñ(ãQ™M®Ñf	+w¸Ó`ÁVà‘±°sÌHÅ„ø_[ £9¿¥]±{Ù	ô¨}í +š£H½‹ÔÿóÁåM]W+R›iÃ"m³¤Ê˜{Û¨¡êT8lgnX½Ø²à.92–A\‹Ñ6oÃcëºHÛq.&ÍQDysvkPN¯jÄ÷$ï`HÆ{Ô)óY…£p.Khœìm:†Í][0í]¼NÂZÖ>ÿ­ï{zM¿³v“z
+xÚeRËm1¼»
+xÄ`0v)!Z)Éaß!JÿR0şäğ´ÒÊc03dÿä?Ê‚]L{ƒë™~¼}døúM‘X¡<aá®¨ïƒ;f%hÉªcä\Àıè°`SNpgé~ãï³€y~ŸÍ ù¬âé«¿W/nÍÉ(Âj¨Ö’‹V×¬e8x/?JGœ(\Aê e<*“ä4#HX¹Ã†
+¶Œ…]“`æ@*vZˆÿµd4×·zWì^v‚=j_;ÈŠfÃ(Rg‘úz1üã(—h´Ôu1‘jHÜ2Hi[$UÆÜÛî€ê˜¥Î‡ëÌ«[ÜÀ%GÆò‡c1ÚŞmx\]iÎ…Â£9‰(o®nÍÉåUøä
+ÉxO:EÂ|6át8w%zœìe:~ÍU[0íU¼NÂÚÕ¾_¶÷3½§?îã‘‘
 endstream
 endobj
-5 0 obj
-340
-endobj
-6 0 obj
-[
-]
-endobj
-8 0 obj
-16
-endobj
-10 0 obj
-<< /Producer (cairo 1.18.0 (https://cairographics.org))
-   /Creator (Inkscape 1.4 \(https://inkscape.org\))
-   /CreationDate (D:20241103162317+01'00)
->>
-endobj
-11 0 obj
-<< /Type /Catalog
-   /Pages 1 0 R
->>
-endobj
-12 0 obj
-308
-endobj
 xref
-0 13
+0 5
 0000000000 65535 f 
 0000000015 00000 n 
-0000000080 00000 n 
-0000000240 00000 n 
-0000000312 00000 n 
-0000000729 00000 n 
-0000000748 00000 n 
-0000000000 65535 f 
-0000000767 00000 n 
-0000000000 65535 f 
-0000000785 00000 n 
-0000000954 00000 n 
-0000001007 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000292 00000 n 
 trailer
-<< /Size 13 /Root 11 0 R /Info 10 0 R >>
+<< /Size 5 /Root 1 0 R >>
 startxref
-1027
+700
 %%EOF

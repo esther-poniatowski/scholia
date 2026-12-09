@@ -476,6 +476,28 @@ local function pdf_uses_transparency(texts)
   return false
 end
 
+-- A drawing sets a colour through an operator that sets a colour or a colour
+-- space: rg, RG, g, G, k, K, sc, SC, scn, SCN, cs or CS. An icon without these
+-- operators takes the colour in force where \semeiaicon draws it.
+local function pdf_sets_color(texts)
+  local patterns = {
+    "[%d%.]%s+[rR][gG]%s",
+    "[%d%.]%s+[kK]%s",
+    "[%d%.]%s+[gG]%s",
+    "%s[sS][cC][nN]?%s",
+    "/[%w%-]+%s+[cC][sS]%s",
+  }
+  for _, text in ipairs(texts) do
+    local padded = " " .. text .. " "
+    for _, pattern in ipairs(patterns) do
+      if padded:find(pattern) then
+        return true
+      end
+    end
+  end
+  return false
+end
+
 local function pdf_has_page_group(texts)
   for _, text in ipairs(texts) do
     if text:find("/Transparency", 1, true) then
@@ -488,9 +510,10 @@ end
 -- semeia-icons registers each file of its icon set with \semeiaDeclareIcon.
 -- The audit checks that each registered file is shipped, that each shipped
 -- icon is registered, that each icon file named by a module of Scholia has a
--- registered name, that no module names a PNG icon, and that no icon declares
--- a page transparency group that its drawing does not use: pdfTeX warns when
--- one page includes several files with a page group.
+-- registered name, that no module names a PNG icon, that no icon sets a
+-- colour, and that no icon declares a page transparency group that its drawing
+-- does not use: pdfTeX warns when one page includes several files with a page
+-- group.
 local function audit_runtime_icons()
   local registry = "semeia/semeia-icons.sty"
   local registered_names = {}
@@ -514,6 +537,9 @@ local function audit_runtime_icons()
       report("registered icon file missing: " .. file)
     else
       local texts = pdf_texts(file)
+      if pdf_sets_color(texts) then
+        report("icon sets a colour; run scripts/semeia-strip-colors on it: " .. file)
+      end
       if pdf_has_page_group(texts) and not pdf_uses_transparency(texts) then
         report("icon declares a page transparency group that its drawing does not use: " .. file)
       end

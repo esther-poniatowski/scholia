@@ -28,7 +28,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ### Icons Used
 
-Each icon with a drawing source in `semeia/svg/` or `icons/svg/` is a Lucide icon. The shipped files carry colors adapted to the color schemes of the package.
+Each icon with a drawing source in `semeia/svg/` or `icons/svg/` is a Lucide icon. The shipped PDF files set no color, so each icon takes the color that the document gives it.
 
 ### Distribution Format
 

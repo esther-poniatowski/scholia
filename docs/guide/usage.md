@@ -55,7 +55,7 @@ Available callout types:
 The `box icon` key replaces the icon of a standard callout box. Pass it with the tcolorbox keys in the second optional argument. The value is a PDF filename accepted by `\scholiaicon`.
 
 ```latex
-\begin{questionbox}[How do the two levels relate?][box icon=message-circle-question-mark-black.pdf]
+\begin{questionbox}[How do the two levels relate?][box icon=telescope.pdf]
 ...
 \end{questionbox}
 ```

@@ -251,6 +251,7 @@
 %   padding       space between the icon and the circle   (default: 3pt)
 %   size          minimum diameter                         (default: 0pt)
 %   icon height   height of the icon, inline command only  (default: 1em)
+%   icon color    colour of the icon, inline command only  (default: .)
 % ============================================================================
 
 \pgfkeys{
@@ -259,6 +260,7 @@
   padding/.initial     = 3pt,
   size/.initial        = 0pt,
   icon height/.initial = 1em,
+  icon color/.initial  = .,
 }
 
 \tikzset{
@@ -279,7 +281,8 @@
     \pgfkeys{/semeia/badge/.cd, #1}%
     \tikz[baseline={([yshift=-0.5ex]semeia-badge.center)}]
       \node[semeia badge] (semeia-badge)
-        {\semeiaicon[height=\pgfkeysvalueof{/semeia/badge/icon height}]{#2}};%
+        {\semeiaicon[height=\pgfkeysvalueof{/semeia/badge/icon height},
+                     color=\pgfkeysvalueof{/semeia/badge/icon color}]{#2}};%
   \endgroup
 }
 

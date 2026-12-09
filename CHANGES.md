@@ -13,13 +13,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The package `semeia`, which provides graphic primitives without meaning or
   house values. A document loads it without Scholia:
-  - `semeia-icons` registers the icon set. `\semeiaicon[height=...]{<name>}`
-    draws an icon by its name, the stem of its file, and
+  - `semeia-icons` registers the icon set. `\semeiaicon[height=..., color=...]{<name>}`
+    draws an icon by its name, the stem of its file, in the colour of its key
+    `color`, by default the colour in force. No icon file sets a colour, and
+    the script `scripts/semeia-strip-colors` removes the colours of a new icon.
     `\semeiaDeclareIcon{<name>}{<file>}` registers or overrides a name. A file
     name raises an error that names `\semeiaDeclareIcon`
   - `semeia-shapes` draws the inline arrow `\semeiaarrow`, the tapered arrow
     `\pic {semeia taper arrow={...}}`, the halo `\semeiahalo`, the icon badge
-    (`\semeiabadge` and the TikZ style `semeia badge`) and the circled number
+    (`\semeiabadge`, whose key `icon color` colours its icon, and the TikZ style
+    `semeia badge`) and the circled number
     (`\semeiacircled` and the TikZ style `semeia circled number`)
   - `\semeiasetup{<component>/<key>=<value>}` sets the defaults of both modules
 
@@ -36,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   draws an icon with `\includegraphics{lightbulb.pdf}` draws it with
   `\semeiaicon{lightbulb}`
 - The TikZ style `icon`, which no module used
+- The icon `message-circle-question-mark-black`. A document draws
+  `message-circle-question-mark` with the key `color=black`
 
 ### Changed
 
@@ -52,6 +57,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `\scholiaArrow` draws `\semeiaarrow`, `\fadedoval` draws `\semeiahalo`, and the
   banners, cards, typed pages, summaries and course lists draw their badges and
   circled numbers with `semeia-shapes`. Every page renders as before
+- The icon files set no colour. `\scholiaicon` draws each icon in its house
+  colour, the colour that its file carried, and its new key `color` overrides
+  it. Every page renders as before, except the icon `minimalist-light-bulb`,
+  whose black outline and yellow fill take the colour of its role `idea`
+- The icons `minimalist-down-arrow-black` and `minimalist-down-arrow-white` are
+  renamed `minimalist-down-arrow` and `minimalist-down-arrow-outline`, after
+  their drawings, a filled arrow and an outlined one
 
 ### Fixed
 

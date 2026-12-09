@@ -42,7 +42,7 @@
 %   Uses zero raise for icons embedded inside TikZ nodes or boxed layouts.
 %
 % Public helper:
-%   \scholiaicon[height=<length>, raise=<length>, fallback={<text>}]{<filename>}
+%   \scholiaicon[height=<length>, raise=<length>, color=<colour>, fallback={<text>}]{<filename>}
 %   Key-driven interface for documents and user-defined macros.
 % ============================================================================
 
@@ -62,6 +62,7 @@
   /scholia/icon/.cd,
   height/.store in   = \scholia@icon@opt@height,
   raise/.store in    = \scholia@icon@opt@raise,
+  color/.store in    = \scholia@icon@opt@color,
   fallback/.store in = \scholia@icon@opt@fallback,
 }
 
@@ -71,11 +72,41 @@
     /scholia/icon/.cd,
     height   = \scholia@icon@height,
     raise    = -0.15em,
+    color    = {},
     fallback = {},
   }%
 }
 
 \scholia@icon@setdefaults
+
+
+% ============================================================================
+% ICON COLOURS
+% PURPOSE: The house colour of each icon that \scholiaicon draws
+%
+% The icons of semeia set no colour. \scholiaicon draws an icon in its house
+% colour, declared below, or in black when no colour is declared; the key
+% `color' overrides it. The colour of a role icon is the colour of its role,
+% except the cog of `proof', which is darker than the role.
+%   \scholia@icon@declarecolor{<icon name>}{<colour>}
+% ============================================================================
+
+\newcommand{\scholia@icon@declarecolor}[2]{%
+  \expandafter\def\csname scholia@icon@color@#1\endcsname{#2}%
+}
+
+\scholia@icon@declarecolor{book-marked}{scholia-definition}
+\scholia@icon@declarecolor{component}{scholia-notation}
+\scholia@icon@declarecolor{lightbulb}{scholia-tip}
+\scholia@icon@declarecolor{message-circle-question-mark}{scholia-question}
+\scholia@icon@declarecolor{minimalist-light-bulb}{scholia-idea}
+\scholia@icon@declarecolor{pencil}{scholia-method}
+\scholia@icon@declarecolor{pin}{scholia-theorem}
+\scholia@icon@declarecolor{search}{scholia-remark}
+\scholia@icon@declarecolor{triangle-alert}{scholia-warning}
+\scholia@icon@declarecolor{cog}{rgb,255:red,112;green,112;blue,112}
+\scholia@icon@declarecolor{minimalist-down-arrow-outline}{rgb,255:red,159;green,159;blue,159}
+\scholia@icon@declarecolor{star}{rgb,255:red,250;green,190;blue,25}
 
 % --- Public command ---
 % \scholiaicon[keyvals]{filename}
@@ -86,6 +117,7 @@
 % Keys:
 %   height   = <length>   (default: \scholia@icon@height = 1.1em)
 %   raise    = <length>   (default: -0.15em)
+%   color    = <colour>   (default: the house colour of the icon, else black)
 %   fallback = {<text>}   (default: empty)
 %
 % Examples:
@@ -100,8 +132,12 @@
       \scholia@icon@opt@fallback
     \else
       \scholia@icon@stem{#2}%
+      \ifx\scholia@icon@opt@color\@empty
+        \scholia@icon@housecolor
+      \fi
       \raisebox{\scholia@icon@opt@raise}{%
-        \semeiaicon[height=\scholia@icon@opt@height]{\scholia@icon@name}%
+        \semeiaicon[height=\scholia@icon@opt@height,
+                    color=\scholia@icon@opt@color]{\scholia@icon@name}%
       }%
     \fi
   \endgroup
@@ -116,6 +152,18 @@
     \expandafter\scholia@icon@strip\scholia@icon@name.pdf\@nil}%
 }
 \def\scholia@icon@strip#1.pdf#2\@nil{#1}
+
+% \scholia@icon@housecolor stores in \scholia@icon@opt@color the house colour of
+% the icon \scholia@icon@name, or black.
+\newcommand{\scholia@icon@housecolor}{%
+  \ifcsname scholia@icon@color@\scholia@icon@name\endcsname
+    \edef\scholia@icon@opt@color{%
+      \unexpanded\expandafter\expandafter\expandafter{%
+        \csname scholia@icon@color@\scholia@icon@name\endcsname}}%
+  \else
+    \def\scholia@icon@opt@color{black}%
+  \fi
+}
 
 
 % ============================================================================

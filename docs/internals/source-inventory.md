@@ -135,10 +135,9 @@ A registered icon name is the interface. `semeia-icons` ships every file that ha
 | `pin` | role `theorem` |
 | `search` | role `remark`; maintained documents |
 | `triangle-alert` | role `warning`; maintained documents |
-| `message-circle-question-mark-black` | maintained documents |
 | `minimalist-bi-arrow-horizontal` | maintained documents |
-| `minimalist-down-arrow-black` | maintained documents |
-| `minimalist-down-arrow-white` | maintained documents |
+| `minimalist-down-arrow` | maintained documents |
+| `minimalist-down-arrow-outline` | maintained documents |
 | `minimalist-observation` | maintained documents |
 | `minimalist-paper-1` | maintained documents |
 | `minimalist-right-curve-arrow` | maintained documents |

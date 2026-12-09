@@ -62,7 +62,7 @@ A primitive belongs to `semeia` when it carries no meaning and no house value, w
 
 | Package | Module | Owns | Requires |
 | --- | --- | --- | --- |
-| `semeia` | `semeia-icons` | the icon set, the icon-name registry, `\semeiaDeclareIcon` and `\semeiaicon` | `graphicx` and `pgfkeys`; neither Scholia nor Diakosmos |
+| `semeia` | `semeia-icons` | the icon set, the icon-name registry, `\semeiaDeclareIcon` and `\semeiaicon` | `graphicx`, `xcolor` and `pgfkeys`; neither Scholia nor Diakosmos |
 | `semeia` | `semeia-shapes` | the inline arrow `\semeiaarrow`, the halo, the icon badge, the circled number, and the tapered arrow as a TikZ `pic` | TikZ; `semeia-icons` for the badge; neither Scholia nor Diakosmos |
 | `scholia` | `scholia-core` | the registry mechanism, the adapter registry, `\scholiasetup`, string lookup, the skin interface | no box engine and no drawing package |
 | `scholia` | `scholia-blocks` | the block grammar, the neutral roles, the portable keys `provisional` and `number`, the declaration command | `scholia-core` |

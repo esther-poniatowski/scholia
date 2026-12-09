@@ -12,14 +12,19 @@
 \ProvidesPackage{semeia-icons}[2026/12/09 v0.1.0 Icon set and icon-name registry]
 
 \RequirePackage{graphicx}
+\RequirePackage{xcolor}
 \input{semeia-base.tex}
 
 % ============================================================================
 % KEYS
 %   icon/height   height of the drawn icon (default: 1em)
+%   icon/color    colour of the drawn icon (default: ., the colour in force)
 % ============================================================================
 
-\pgfkeys{/semeia/icon/height/.initial = 1em}
+\pgfkeys{
+  /semeia/icon/height/.initial = 1em,
+  /semeia/icon/color/.initial  = .,
+}
 
 % ============================================================================
 % REGISTRY
@@ -37,15 +42,17 @@
 % ============================================================================
 % DRAWING
 %   \semeiaicon[<keys>]{<name>}
-% The icon sits on the baseline, at the height of the key `height'. A name
-% without a declaration, such as a file name, raises an error that names
-% \semeiaDeclareIcon.
+% The icon sits on the baseline, at the height of the key `height', in the
+% colour of the key `color'. A declared file whose drawing sets its own
+% colours keeps them. A name without a declaration, such as a file name,
+% raises an error that names \semeiaDeclareIcon.
 % ============================================================================
 
 \NewDocumentCommand{\semeiaicon}{O{} m}{%
   \begingroup
     \pgfkeys{/semeia/icon/.cd, #1}%
     \ifcsname semeia@icon@file@#2\endcsname
+      \color{\pgfkeysvalueof{/semeia/icon/color}}%
       \includegraphics[height=\pgfkeysvalueof{/semeia/icon/height}]%
         {\csname semeia@icon@file@#2\endcsname}%
     \else
@@ -61,7 +68,9 @@
 % ============================================================================
 % ICON SET
 % Each icon of the set takes its file stem as its name. The files sit in the
-% folder icons/ of semeia, which every installed layout keeps.
+% folder icons/ of semeia, which every installed layout keeps. No file sets a
+% colour, so each icon takes the colour in force where it is drawn; the script
+% scripts/semeia-strip-colors removes the colour operators of a new icon.
 % ============================================================================
 
 \semeiaDeclareIcon{ban}{semeia/icons/ban.pdf}
@@ -82,10 +91,9 @@
 \semeiaDeclareIcon{map-pin-plus}{semeia/icons/map-pin-plus.pdf}
 \semeiaDeclareIcon{megaphone}{semeia/icons/megaphone.pdf}
 \semeiaDeclareIcon{message-circle-question-mark}{semeia/icons/message-circle-question-mark.pdf}
-\semeiaDeclareIcon{message-circle-question-mark-black}{semeia/icons/message-circle-question-mark-black.pdf}
 \semeiaDeclareIcon{minimalist-bi-arrow-horizontal}{semeia/icons/minimalist-bi-arrow-horizontal.pdf}
-\semeiaDeclareIcon{minimalist-down-arrow-black}{semeia/icons/minimalist-down-arrow-black.pdf}
-\semeiaDeclareIcon{minimalist-down-arrow-white}{semeia/icons/minimalist-down-arrow-white.pdf}
+\semeiaDeclareIcon{minimalist-down-arrow}{semeia/icons/minimalist-down-arrow.pdf}
+\semeiaDeclareIcon{minimalist-down-arrow-outline}{semeia/icons/minimalist-down-arrow-outline.pdf}
 \semeiaDeclareIcon{minimalist-light-bulb}{semeia/icons/minimalist-light-bulb.pdf}
 \semeiaDeclareIcon{minimalist-observation}{semeia/icons/minimalist-observation.pdf}
 \semeiaDeclareIcon{minimalist-paper-1}{semeia/icons/minimalist-paper-1.pdf}

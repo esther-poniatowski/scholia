@@ -1,78 +1,34 @@
 %PDF-1.5
 %âãÏÓ
 1 0 obj
-<< /Type /Pages
-   /Kids [ 2 0 R ]
-   /Count 1
->>
+<< /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Page % 1
-   /Parent 1 0 R
-   /MediaBox [ 0 0 18 18 ]
-   /Contents 4 0 R
-   
-   /Resources 3 0 R
-   /StructParents 0
->>
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
 endobj
 3 0 obj
-<<
+<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 18 18 ] /Resources <<
    /ExtGState <<
       /a0 << /CA 1 /ca 1 >>
    >>
->>
+>> /Contents 4 0 R >>
 endobj
 4 0 obj
-<< /Length 5 0 R
-   /Filter /FlateDecode
->>
+<< /Length 189 /Filter /FlateDecode >>
 stream
-xœeOË
-1¼ç+æŒM÷ÕıAğ°zRA=,ü}ÓdÕ)Í4“™0=Ñ"	ùN#£¶+,ç	7x’`­÷Jûœ¨Æ#ÄÄ^Õ-‘uMÃ)â	Š	=§®Ç­´m×¨”ıB!]32È6ø²:–."±D±®ŠµÖV¹w-ŒÏ]›qù²Ã@ÿa[ıY_‚–‡T,µ|Àg5§fjd&5I&{¸dº×¬3­ùg«zÏùNQ2ô[¨Mw
+xÚeOË
+1¼ç+æŒM÷Ñö‹Gñ Ù=ˆß´ÙÕ)i’™08=Qˆ<Ñƒ°=;\Ÿ$ÜáE‚Ş;Opìp¡{< Õg¨.ñ¬ö£ÇqÊ‰cHKÙ‡¾P£İ/•¦ifC¦ºÀv,Á#²x©Uã[Å^{–ÍM›qûMrÀ@ÿY{ıX*9ËC–V>d³J-Çn.d%­’Lõa’YhŞj]i«µ*YÎ%EÉ8Ğ¾ØKÎ
 endstream
 endobj
-5 0 obj
-194
-endobj
-6 0 obj
-[
-]
-endobj
-8 0 obj
-16
-endobj
-10 0 obj
-<< /Producer (cairo 1.18.0 (https://cairographics.org))
-   /Creator (Inkscape 1.4.2 \(https://inkscape.org\))
-   /CreationDate (D:20260131134156+01'00)
->>
-endobj
-11 0 obj
-<< /Type /Catalog
-   /Pages 1 0 R
->>
-endobj
-12 0 obj
-299
-endobj
 xref
-0 13
+0 5
 0000000000 65535 f 
 0000000015 00000 n 
-0000000080 00000 n 
-0000000224 00000 n 
-0000000296 00000 n 
-0000000567 00000 n 
-0000000586 00000 n 
-0000000000 65535 f 
-0000000605 00000 n 
-0000000000 65535 f 
-0000000623 00000 n 
-0000000794 00000 n 
-0000000847 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000276 00000 n 
 trailer
-<< /Size 13 /Root 11 0 R /Info 10 0 R >>
+<< /Size 5 /Root 1 0 R >>
 startxref
-867
+537
 %%EOF

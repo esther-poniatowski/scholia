@@ -1,0 +1,130 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Rewrite each single-page PDF icon given on the command line without its
+# colour operators, so that the icon takes the colour in force where
+# \semeiaicon draws it.
+#
+#   scripts/semeia-strip-colors semeia/icons/<name>.pdf ...
+#
+# The rewrite keeps the media box, the resources, the transparency group and
+# the drawing of the page. It removes the operators that set a colour or a
+# colour space (rg, RG, g, G, k, K, cs, CS, sc, SC, scn, SCN), then writes a
+# new file with one page and one content stream. A second run leaves a file
+# unchanged. The tool refuses a page whose resources reference other objects,
+# such as fonts, images or patterns, which this rewrite would not copy.
+
+require "zlib"
+
+module SemeiaStripColors
+  COLOR_OPERATORS = %r{
+    (?<![^\s])
+    (?:
+      (?:-?\d*\.?\d+\s+){4}[kK]
+    | (?:-?\d*\.?\d+\s+){3}(?:rg|RG)
+    | (?:-?\d*\.?\d+\s+)[gG]
+    | (?:(?:-?\d*\.?\d+|/\S+)\s+)+(?:scn|SCN|sc|SC)
+    | /\S+\s+(?:cs|CS)
+    )
+    (?=\s|\z)
+  }x
+
+  module_function
+
+  def objects(data)
+    table = {}
+    data.scan(/(\d+) 0 obj(.*?)endobj/m).each { |num, body| table[num.to_i] = body }
+    table.values.grep(%r{/Type\s*/ObjStm}).each do |body|
+      text = Zlib::Inflate.inflate(stream_bytes(body))
+      first = body[%r{/First (\d+)}, 1].to_i
+      pairs = text[0...first].split.map(&:to_i).each_slice(2).to_a
+      pairs.each_with_index do |(num, offset), index|
+        stop = pairs[index + 1] ? pairs[index + 1][1] : text.size - first
+        table[num] = text[first + offset, stop - offset]
+      end
+    end
+    table
+  end
+
+  def stream_bytes(body)
+    body[/stream\r?\n(.*?)\r?\nendstream/m, 1] || body[/stream\r?\n(.*?)endstream/m, 1]
+  end
+
+  def dictionary(text, key)
+    start = text.index(%r{/#{key}\s*<<}) or return nil
+    open = text.index("<<", start)
+    depth = 0
+    index = open
+    while index < text.size
+      if text[index, 2] == "<<" then depth += 1; index += 2
+      elsif text[index, 2] == ">>"
+        depth -= 1
+        index += 2
+        return text[open...index] if depth.zero?
+      else index += 1
+      end
+    end
+    raise "unbalanced dictionary for /#{key}"
+  end
+
+  def content(objects, page)
+    refs = page[%r{/Contents\s+(\[[^\]]*\]|\d+ 0 R)}, 1] or raise "page without /Contents"
+    refs.scan(/(\d+) 0 R/).flatten.map(&:to_i).map do |num|
+      body = objects.fetch(num)
+      bytes = stream_bytes(body)
+      body =~ %r{/FlateDecode} ? Zlib::Inflate.inflate(bytes) : bytes
+    end.join("\n")
+  end
+
+  def rewrite(path)
+    data = File.binread(path)
+    table = objects(data)
+    page = table.values.find { |body| body =~ %r{/Type\s*/Page\b} } or raise "no page"
+    media_box = page[%r{/MediaBox\s*(\[[^\]]*\])}, 1] or raise "no /MediaBox"
+    resources = dictionary(page, "Resources")
+    if resources.nil?
+      ref = page[%r{/Resources\s+(\d+) 0 R}, 1] or raise "no /Resources"
+      resources = table.fetch(ref.to_i).strip
+    end
+    raise "resources reference other objects" if resources =~ /\d+ \d+ R/
+    group = dictionary(page, "Group")
+    drawing = content(table, page).gsub(COLOR_OPERATORS, "").gsub(/[ \t]+$/, "").gsub(/\n{2,}/, "\n")
+    write(path, media_box, resources, group, drawing)
+  end
+
+  def write(path, media_box, resources, group, drawing)
+    stream = Zlib::Deflate.deflate(drawing, Zlib::BEST_COMPRESSION)
+    page = "<< /Type /Page /Parent 2 0 R /MediaBox #{media_box} /Resources #{resources}"
+    page += " /Group #{group}" if group
+    page += " /Contents 4 0 R >>"
+    bodies = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      page,
+      "<< /Length #{stream.bytesize} /Filter /FlateDecode >>\nstream\n#{stream}\nendstream"
+    ]
+    out = +"%PDF-1.5\n%\xE2\xE3\xCF\xD3\n".b
+    offsets = bodies.each_with_index.map do |body, index|
+      offset = out.bytesize
+      out << "#{index + 1} 0 obj\n".b << body.b << "\nendobj\n".b
+      offset
+    end
+    xref = out.bytesize
+    out << "xref\n0 #{bodies.size + 1}\n0000000000 65535 f \n"
+    offsets.each { |offset| out << format("%010d 00000 n \n", offset) }
+    out << "trailer\n<< /Size #{bodies.size + 1} /Root 1 0 R >>\nstartxref\n#{xref}\n%%EOF\n"
+    File.binwrite(path, out)
+  end
+end
+
+if ARGV.empty?
+  warn "usage: scripts/semeia-strip-colors <icon.pdf> ..."
+  exit 2
+end
+ARGV.each do |path|
+  SemeiaStripColors.rewrite(path)
+  puts "rewrote #{path}"
+rescue StandardError => e
+  warn "#{path}: #{e.message}"
+  exit 1
+end

@@ -274,10 +274,13 @@ files sit in \texttt{semeia/icons/}, and \cmd{semeiaicon} draws each icon by its
 name, the stem of its file. The public icon command of Scholia is
 \cmd{scholiaicon}, which accepts the file name or the icon name and draws the icon
 through \cmd{semeiaicon}; frameworks such as callouts, cards, exercises, typed
-pages, summaries, and Beamer banners reuse the same rendering path.
+pages, summaries, and Beamer banners reuse the same rendering path. The icon
+files set no colour: \cmd{scholiaicon} draws each icon in its house colour, such
+as the colour of its role, or in black, and the key \texttt{color} overrides it.
 
 \begin{lstlisting}
 \scholiaicon[height=1.2em, fallback={[idea]}]{lightbulb.pdf}
+\scholiaicon[color=scholia-theorem]{goal.pdf}
 \end{lstlisting}
 
 The \opt{noicons} option disables icon loading package-wide and uses text-only
