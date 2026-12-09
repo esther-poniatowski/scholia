@@ -1,0 +1,37 @@
+% FILE: tests/test-labels.tex
+% ==================================================================================================
+% Visual fixture of the inline forms: the semantic labels with and without their arrow, the
+% coloured frame box, the annotation box and the flat arrow in its four directions. The baseline
+% record tests/visual-baselines/labels/article/baseline.yaml lists the target units of its page.
+
+\documentclass[10pt,a4paper]{article}
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
+\usepackage[english]{scholia}
+
+\begin{document}
+
+\section*{Semantic labels}
+
+\notionlabel{Notion} \exerciselabel{Exercise} \solutionlabel{Solution} \methodlabel{Method}
+\assessmentlabel{Assessment}
+
+\autochecklabel{Self-check} \keypointlabel{Key point} \researchlabel{Research}
+\summarylabel{Summary} \diagnosticlabel{Diagnostic}
+
+\notionlabel*{Notion with arrow} \exerciselabel*{Exercise with arrow}
+
+\section*{Frame boxes}
+
+\inlineframebox[scholia-method]{Framed text} \inlineframebox[scholia-warning]*{Starred frame}
+
+\annotationBox{scholia-tip}{An annotation box holds a short comment.}
+
+\section*{Flat arrows}
+
+\scholiaArrow{scholia-method}
+\scholiaArrow[direction=up]{scholia-warning}
+\scholiaArrow[direction=left, opacity=0.7]{black!60}
+\scholiaArrow[direction=right, length=1cm, width=0.30cm, head=0.45cm, border=black]{scholia-tip}
+
+\end{document}

@@ -1,0 +1,90 @@
+% FILE: tests/test-callouts.tex
+% ==================================================================================================
+% Visual fixture of the callout forms: one box per role, the title-only marks, and the special
+% forms with an attached title or without a title row. The baseline record
+% tests/visual-baselines/callouts/article/baseline.yaml lists the target units of each page.
+
+\documentclass[10pt,a4paper]{article}
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
+\usepackage[english]{scholia}
+
+\begin{document}
+
+\section*{Boxes with a title bar}
+
+\begin{warningbox}[Warning]
+  The role \texttt{warning} draws its colour and its icon.
+\end{warningbox}
+
+\begin{tipbox}[Tip]
+  The role \texttt{tip} draws its colour and its icon.
+\end{tipbox}
+
+\begin{methodbox}[Method]
+  The role \texttt{method} draws its colour and its icon.
+\end{methodbox}
+
+\begin{objectivebox}[Objective]
+  The role \texttt{objective} draws its colour and its icon.
+\end{objectivebox}
+
+\begin{remarkbox}[Remark]
+  The role \texttt{remark} draws its colour and its icon.
+\end{remarkbox}
+
+\begin{errorbox}[Error]
+  The role \texttt{error} draws its colour and its icon.
+\end{errorbox}
+
+\begin{instructionbox}[Instruction]
+  The role \texttt{instruction} draws its colour and its icon.
+\end{instructionbox}
+
+\begin{questionbox}[Question]
+  The role \texttt{question} draws its colour and its icon.
+\end{questionbox}
+
+\begin{definitionbox}[Definition]
+  The role \texttt{definition} draws its colour and its icon.
+\end{definitionbox}
+
+\begin{theorembox}[Theorem]
+  The role \texttt{theorem} draws its colour and its icon.
+\end{theorembox}
+
+\begin{notationbox}[Notation]
+  The role \texttt{notation} draws its colour and its icon.
+\end{notationbox}
+
+\clearpage
+\section*{Marks and special forms}
+
+\warningmark{Warning mark}
+\tipmark{Tip mark}
+\definitionmark{Definition mark}
+\theoremmark{Theorem mark}
+\summarymark{Summary mark}
+\proofmark{Proof mark}
+
+\begin{warningbox}
+  A box without a title keeps the icon of its role.
+\end{warningbox}
+
+\begin{summarybox}[Summary]
+  The summary box draws a title row and a frame in the light summary colour.
+\end{summarybox}
+
+\begin{proofbox}[Proof]
+  The proof box attaches its title to the frame.
+\end{proofbox}
+
+\begin{exampleillustration}
+  The example attaches an italic title to a dotted frame.
+\end{exampleillustration}
+
+\begin{methodconcise}
+  The concise method box has no title row.
+\end{methodconcise}
+
+\end{document}

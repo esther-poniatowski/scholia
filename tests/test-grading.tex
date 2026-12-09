@@ -1,0 +1,54 @@
+% FILE: tests/test-grading.tex
+% ==================================================================================================
+% Visual fixture of the grading forms: the grading box, the grading table, the inline and
+% question indicators, the grading summary, the rubric and the tracked points. The baseline
+% record tests/visual-baselines/grading/article/baseline.yaml lists the target units of each page.
+
+\documentclass[10pt,a4paper]{article}
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
+\usepackage[english]{scholia}
+
+\begin{document}
+
+\section*{Grading box and table}
+
+\begin{gradebox}[Exercise 1]
+  \gradeitem{Question 1}{2 points}
+  \gradeitem{Question 2}{3 points}
+  \gradetotal{5 points}
+\end{gradebox}
+
+\begin{gradetable}{Exercise 2}
+  \graderow{Method}{The method is stated and justified.}{2 pts}
+  \graderow{Result}{The result is exact.}{3 pts}
+  \graderowtotal{5 pts}
+\end{gradetable}
+
+\section*{Indicators}
+
+An inline indicator closes the line. \gradeinline{2 pts}
+
+A question indicator prints brackets. \gradeq{3 pts}
+
+A subquestion indicator prints brackets. \gradesubq{1 pt}
+
+\resetgradepoints
+\gradeitemtracked{Question 1}{The first item adds its points.}{2}
+\gradeitemtracked{Question 2}{The second item adds its points.}{3}
+\showgradetotal
+
+\begin{gradesummary}
+  The grading summary draws a frame in the grading colour.
+\end{gradesummary}
+
+\clearpage
+\section*{Rubric}
+
+\begin{graderubric}
+  \gradedetailedrow{Question 1.a}{The definition is stated.}{1}
+  \gradedetailedrowlist{Question 1.b}{\begin{itemize}\item The method is named.\item The result is exact.\end{itemize}}{2}
+  \gradecompetency{Reasoning}{The argument is complete.}{3}
+\end{graderubric}
+
+\end{document}

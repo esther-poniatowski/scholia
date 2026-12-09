@@ -1,0 +1,47 @@
+% FILE: tests/test-sequence-beamer.tex
+% ==================================================================================================
+% Visual fixture of the sequence layouts in Beamer: the session list with one current session, the
+% outline diagram with one highlighted step and with none, and the halo. Scholia loads these
+% layouts only in Beamer mode. The baseline record
+% tests/visual-baselines/sequence/beamer/baseline.yaml lists the target units of each frame.
+
+\documentclass{beamer}
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
+\usepackage[beamer,english]{scholia}
+% The outline draws its arrows with the tip Stealth of arrows.meta, which Scholia does not load.
+\usetikzlibrary{arrows.meta}
+% The headline and the frame number belong to the headline module, which SlateFlow takes over,
+% so the frames draw neither.
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{}
+
+\outlineStep{1}{0}{0}{scholia-method}{Model}{Microscopic\\dynamics}
+\outlineStep{2}{4.2}{0}{scholia-tip}{Reduction}{Pattern\\decomposition}
+\outlineStep{3}{8.4}{0}{scholia-warning}{Analysis}{Fixed points}
+\outlineArrow{s1}{s2}{}
+\outlineArrow{s2}{s3}{}
+
+\begin{document}
+
+\begin{frame}
+  \begin{sessionList}{2}
+    \sessionItem{1}{The first session is past.}
+    \sessionItem{2}{The second session is current.}
+    \sessionItem{3}{The third session is ahead.}
+  \end{sessionList}
+\end{frame}
+
+\begin{frame}
+  \outlineRender{2}
+\end{frame}
+
+\begin{frame}
+  \outlineRender{0}
+\end{frame}
+
+\begin{frame}
+  \fadedoval[color=scholia-method, horizontal radius=3cm]{The halo shades an ellipse behind its text.}
+\end{frame}
+
+\end{document}

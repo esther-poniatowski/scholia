@@ -1,0 +1,38 @@
+% FILE: tests/test-disclosure.tex
+% ==================================================================================================
+% Visual fixture of the disclosure placeholders: dots, dotted line and blank line, and the
+% conditional placeholders with solutions hidden and shown. The baseline record
+% tests/visual-baselines/disclosure/article/baseline.yaml lists the target units of its page.
+
+\documentclass[10pt,a4paper]{article}
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
+% The placeholder \fillBlank uses \dotuline, which Scholia loads only with its option interactive.
+\usepackage[normalem]{ulem}
+\usepackage[english]{scholia}
+
+\begin{document}
+
+\section*{Placeholders}
+
+Dots: \dotsBlank{3}
+
+Dotted line: \fillBlank{4cm}
+
+Blank line: \blankLine{4cm}
+
+\section*{Solutions hidden}
+
+\solutionsfalse
+The capital of France is \solutionBlank{3cm}{Paris}.
+
+The answer is \solutionDotsBlank{4}{42}.
+
+\section*{Solutions shown}
+
+\solutionstrue
+The capital of France is \solutionBlank{3cm}{Paris}.
+
+The answer is \solutionDotsBlank{4}{42}.
+
+\end{document}

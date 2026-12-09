@@ -1,0 +1,70 @@
+% FILE: tests/test-exercises.tex
+% ==================================================================================================
+% Visual fixture of the exercise forms: the guided, semi-guided, autonomous and correction
+% environments, the steps, hints and further reading, the difficulty stars, the two-column group,
+% the run-in hints and the shaded statement. The baseline record
+% tests/visual-baselines/exercises/article/baseline.yaml lists the target units of each page.
+%
+% The environment exmodel is absent: it reads an undefined type and stops the build, as the task
+% list records. Each autonomous exercise states its difficulty, because an omitted difficulty is
+% the other recorded defect of the module.
+
+\documentclass[10pt,a4paper]{article}
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
+% The group extwocol uses multicols and \SetMCRule, which Scholia does not load itself.
+\usepackage{multicol}
+\usepackage{multicolrule}
+\usepackage[english]{scholia}
+
+\begin{document}
+
+\section*{Exercise environments}
+
+\begin{exguided}[Guided exercise]
+  \exstep Read the statement.
+  \exstep[Optional] Draw a figure.
+  \begin{hint}
+    The hint sets its body in italic after a bold label.
+  \end{hint}
+  \begin{furtherreading}
+    The further reading follows the same pattern.
+  \end{furtherreading}
+\end{exguided}
+
+\begin{exsemiguided}[Semi-guided exercise]
+  \qstatement{The first statement sits on a shaded background.}
+  \qstatement{The second statement takes the next circled number.}
+\end{exsemiguided}
+
+\begin{exauto}[Autonomous exercise][1]
+  One star marks the first difficulty level.
+\end{exauto}
+
+\begin{exauto}[Autonomous exercise][3]
+  Three stars mark the third difficulty level.
+\end{exauto}
+
+\begin{excorrection}{Correction}
+  The correction takes the next exercise number.
+\end{excorrection}
+
+\section*{Run-in hints}
+
+\approachHint{The first approach prints its number after the label.}
+\approachHint*{The starred form prints the second approach.}
+\methodHint{The method hint prints its label in the colour of the role.}
+
+\section*{Two-column group}
+
+\begin{extwocol}[separator]
+  \begin{exauto}[Left column][2]
+    The separator draws a dotted rule between the columns.
+  \end{exauto}
+  \columnbreak
+  \begin{exauto}[Right column][2]
+    The second column holds the next exercise.
+  \end{exauto}
+\end{extwocol}
+
+\end{document}

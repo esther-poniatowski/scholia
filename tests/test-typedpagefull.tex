@@ -1,0 +1,25 @@
+% FILE: tests/test-typedpagefull.tex
+% ==================================================================================================
+% Visual fixture of the full-page typed page, with and without its header and footer rules. The
+% baseline record tests/visual-baselines/typedpagefull/article/baseline.yaml lists the target
+% units of each page.
+
+\documentclass[11pt,a4paper]{article}
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
+\usepackage[english]{scholia}
+
+\renewcommand{\Author}{Scholia Package Tests}
+\renewcommand{\Year}{2025--2026}
+
+\begin{document}
+
+\begin{typedpagefull}{chapter-1-keypoint-1}{keypoint}{Functions}{Key points}
+  The full-page frame surrounds the content of the typed page.
+\end{typedpagefull}
+
+\begin{typedpagefull}[norules]{chapter-1-summary-1}{summary}{Functions}{Summary}
+  The option norules removes the header and footer rules.
+\end{typedpagefull}
+
+\end{document}

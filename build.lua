@@ -14,11 +14,18 @@ module = "scholia"
 local regression_test_files = {
   "test-beamer-headline.tex",
   "test-beamer-lists.tex",
+  "test-callouts.tex",
   "test-cards.tex",
+  "test-disclosure.tex",
+  "test-exercises.tex",
+  "test-grading.tex",
   "test-interactive.tex",
   "test-interactive-beamer.tex",
+  "test-labels.tex",
   "test-noicons.tex",
   "test-noicons-beamer.tex",
+  "test-sequence-beamer.tex",
+  "test-typedpagefull.tex",
   "test-typedpages.tex",
 }
 
