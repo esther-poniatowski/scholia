@@ -21,7 +21,7 @@ These constraints keep each slice within the record:
 - Delete an interface only when the public-surface inventory marks it as deleted.
 - Pass the contract, static, visual and delivery gates of the source boundary before closing a slice.
 - Make `scholia-classic` reproduce the current rendering of each role. Submit a change that alters the rendering on purpose as a separate reviewed change.
-- Repair either preserved visual defect only in a separate reviewed change.
+- Repair a preserved visual defect only in a separate reviewed change.
 - Release the packages in the same change set in which maintained documents migrate. No umbrella package bridges the two layouts.
 
 ## Open questions
@@ -82,7 +82,4 @@ One check on ctan.org remains before the first release: the names `semeia`, `sch
 > - `test-interactive.tex`, lines 186–189: 464.55 pt;
 > - `test-typedpagefull.tex`: 5.35 pt and 1.68 pt, one empty box at the end of each full-page frame.
 >
-> The visual baselines preserve two further defects:
->
-> - Two boxes set `frame style={dotted}` and draw a solid frame: the summary box, at `callouts/scholia-callouts-types.sty:73-86`, and the grading summary, at `grading/scholia-grading.sty:160-185`.
-> - `\gradeitemtracked` never prints its second argument. The comment of the command calls that argument the description.
+> The visual baselines preserve one further defect: `\gradeitemtracked` never prints its second argument. The comment of the command calls that argument the description.

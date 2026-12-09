@@ -24,7 +24,7 @@ images:
   - skin-titlebar
 - page: 2
   path: page-002.png
-  sha256: fd2f23839380dfc0320a5f3a68af5534dacbc112eeced935418bff0be69c2772
+  sha256: e9bf450e60764083b6362a987cff73aff1d9f12f6b7dcb6df5f7a5d305c3154f
   target-units:
   - blocks-roles
   - math-roles

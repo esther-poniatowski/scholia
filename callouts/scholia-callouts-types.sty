@@ -78,7 +78,12 @@
     colbacktitle=scholia-summary-light!5,
     coltitle=black,
     boxrule=1pt,
-    frame style={dotted},
+    % tcolorbox fills its frame, and a fill ignores a dash pattern: hide
+    % the frame, then stroke a dotted line over the ring it leaves and over
+    % the title rule, which is the frame showing between title and body.
+    frame hidden,
+    borderline={1pt}{0pt}{tcbcolframe,dotted},
+    titlerule style={tcbcolframe,dotted},
     title={\scholia@callout@title{\scholia@callout@icon@summary}{#1}},
     #2%
   ]%

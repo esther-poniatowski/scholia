@@ -63,6 +63,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with `direction=right` an arrow that points right. Both directions were
   swapped: TikZ rotates counterclockwise, and the code turned the downward
   arrow by 90° for `left`
+- `summarybox` and `gradesummary` draw the dotted frame that they request.
+  tcolorbox fills its frame, and a fill ignores the dash pattern of
+  `frame style={dotted}`, so both boxes drew a solid frame. Each box now
+  hides its frame and strokes a dotted border line and a dotted title rule
+  in the frame colour
 
 ---
 

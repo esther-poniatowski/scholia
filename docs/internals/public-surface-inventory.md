@@ -28,10 +28,10 @@ Each name appears in one place. The tables list every name that persists, change
 | `warningbox`, `tipbox`, `methodbox`, `remarkbox`, `questionbox`, `objectivebox`, `errorbox`, `instructionbox` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced as `<role>box` by the declarations of the neutral roles of `scholia` | `generated` |
 | `\warningmark`, `\tipmark`, `\methodmark`, `\remarkmark`, `\questionmark`, `\objectivemark`, `\errormark`, `\instructionmark` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced as `<role>mark` | `generated` |
 | `definitionbox`, `notationbox`, `theorembox`, `\definitionmark`, `\notationmark`, `\theoremmark` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced by the declarations of `scholia-math` | `generated` |
-| `summarybox`, `\summarymark` | `callouts/scholia-callouts-types.sty:73-96` | produced for the role `summary`; `scholia-classic` assigns to the role the skin that reproduces its dotted frame | `generated` |
-| `proofbox`, `\proofmark` | `callouts/scholia-callouts-types.sty:109-153` | produced for the role `proof` of `scholia-math`; `scholia-classic` assigns the attached-title skin to the role | `generated` |
-| `exampleillustration` | `callouts/scholia-callouts-types.sty:183-201` | `examplebox` of a role `example`, to which `scholia-classic` assigns the attached-title skin | `rewrite` (25) |
-| `methodconcise` | `callouts/scholia-callouts-types.sty:101-103` | `methodbox` with the portable key `title row=false`, which omits the title row | `rewrite` (45) |
+| `summarybox`, `\summarymark` | `callouts/scholia-callouts-types.sty:73-101` | produced for the role `summary`; `scholia-classic` assigns to the role the skin that reproduces its dotted frame | `generated` |
+| `proofbox`, `\proofmark` | `callouts/scholia-callouts-types.sty:114-158` | produced for the role `proof` of `scholia-math`; `scholia-classic` assigns the attached-title skin to the role | `generated` |
+| `exampleillustration` | `callouts/scholia-callouts-types.sty:188-206` | `examplebox` of a role `example`, to which `scholia-classic` assigns the attached-title skin | `rewrite` (25) |
+| `methodconcise` | `callouts/scholia-callouts-types.sty:106-108` | `methodbox` with the portable key `title row=false`, which omits the title row | `rewrite` (45) |
 | `ideacard` | `cards/scholia-cards-types.sty:27` | `ideabox` of a role `idea`, to which `scholia-classic` assigns the card skin | `rewrite` (11) |
 
 ## Teaching features of `paideia`
@@ -60,7 +60,7 @@ Each name appears in one place. The tables list every name that persists, change
 | `exguided`, `exsemiguided`, `exmodel` | `exercises/scholia-exercises.sty:150-233` | `exercise` with `kind=guided`, `kind=semiguided` or `kind=modeling` | `rewrite` (10, 2, 8) |
 | `excorrection` | `exercises/scholia-exercises.sty:344-363` | `correction`, the explicit name of the `paideia` role `correction` | `rewrite` (74) |
 | `extwocol` | `exercises/scholia-exercises.sty:285-299` | `paideia`: an environment that groups exercises in two columns, with a key for the dotted column rule | `rewrite` (66) |
-| `\methodHint`, `\approachHint` | `callouts/scholia-callouts-types.sty:217-248` | the mark form with the skin `run-in` of `scholia-classic`, which draws a labelled tag followed by text in the role colour; `\methodHint` becomes `\methodmark[skin=run-in]`; `\approachHint` and its starred form become `\approachmark` of the `paideia` role `approach`, to which `scholia-classic` assigns the skin `run-in`, numbered by a counter that restarts at each question item and each correction | `rewrite` (131, 10) |
+| `\methodHint`, `\approachHint` | `callouts/scholia-callouts-types.sty:222-253` | the mark form with the skin `run-in` of `scholia-classic`, which draws a labelled tag followed by text in the role colour; `\methodHint` becomes `\methodmark[skin=run-in]`; `\approachHint` and its starred form become `\approachmark` of the `paideia` role `approach`, to which `scholia-classic` assigns the skin `run-in`, numbered by a counter that restarts at each question item and each correction | `rewrite` (131, 10) |
 | `\qstatement` | `exercises/scholia-exercises.sty:375-384` | `paideia`: the key `statement` of the item `question` | `rewrite` (225) |
 | `hint` | `exercises/scholia-exercises.sty:254-256` | `paideia`: the same form as `\methodHint` | `rewrite` (4) |
 
@@ -85,7 +85,7 @@ The base names `squareditem`, `circleditem` and their marks have no known use. O
 | `gradebox` | `grading/scholia-grading.sty:55-65` | the same name, produced as `<role>box` for the `paideia` role `grade` | `generated` |
 | `\gradeq` | `grading/scholia-grading.sty:144-146` | `paideia`: an inline points mark of the role `grade`, aligned at the right margin | `rewrite` (203) |
 | `\gradeitem`, `\gradetotal` | `grading/scholia-grading.sty:68-78` | `paideia`: rows of the table form inside the grade box | `rewrite` (9, 3) |
-| `graderubric` | `grading/scholia-grading.sty:204-231` | `paideia`: the table form | `rewrite` (1) |
+| `graderubric` | `grading/scholia-grading.sty:209-236` | `paideia`: the table form | `rewrite` (1) |
 
 ### Disclosure
 
