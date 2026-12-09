@@ -59,6 +59,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The title of `excorrection` separates the exercise number from the title
   with an en dash, as the titles of the other exercise environments do. The
   title printed an em dash before
+- `\scholiaArrow` with `direction=left` draws an arrow that points left, and
+  with `direction=right` an arrow that points right. Both directions were
+  swapped: TikZ rotates counterclockwise, and the code turned the downward
+  arrow by 90° for `left`
 
 ---
 

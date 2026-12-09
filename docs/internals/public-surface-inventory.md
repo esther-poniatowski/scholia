@@ -125,7 +125,7 @@ These names move to `semeia`, which a document loads without Scholia. The [sourc
 | --- | --- | --- | --- |
 | `\scholiaicon` | `base/scholia-graphics.sty:107-119` | `\semeiaicon`, with a registered name; a file name raises an error that names `\semeiaDeclareIcon`, and the rewrite replaces each file name of the registered set with its name | `rewrite` (32) |
 | `/scholia/icon`: `height` | `base/scholia-graphics.sty:73-77` | the key `height` of `\semeiaicon`, whose default `\semeiasetup` sets | `rewrite` (8) |
-| `\scholiaArrow` | `base/scholia-graphics.sty:193-239` | `\semeiaarrow`, the inline arrow; the tapered arrow is a separate TikZ `pic` | `rewrite` (4) |
+| `\scholiaArrow` | `base/scholia-graphics.sty:193-240` | `\semeiaarrow`, the inline arrow; the tapered arrow is a separate TikZ `pic` | `rewrite` (4) |
 | `/scholia/arrow`: `direction`, `length`, `width`, `shaft`, `head`, `opacity`, `border`, `border width` | `base/scholia-graphics.sty:172-183` | keys of `\semeiaarrow` | `rewrite` |
 | `\fadedoval` | `beamer/scholia-utilities.sty:103-105` | `\semeiahalo` | `rewrite` (13) |
 | `/scholia/fadedoval`: `color`, `horizontal radius`, `vertical radius`, `text width`, `inner tint`, `outer tint`, `baseline skip` | `beamer/scholia-utilities.sty:62-71` | keys of `\semeiahalo` | `rewrite` |

@@ -11,7 +11,7 @@ The following items locate completed and pending work:
 - **Visual gate:** The [visual-baseline protocol](visual-baselines.md), its command and the cards pilot are committed in commit `8727fc9`. Every state drawn by the current source now has a baseline, and `l3build check` runs the visual check. The targets of the plain skins name their slice as a pending task, because no source draws them yet.
 - **Static gate:** Commit `208ceb4` adds the static gate of the [source boundary](source-boundary.md#static-gate), its command `scripts/static-boundary` and its record `tests/static-boundary/gate.yaml`, and `l3build check` runs it first. The gate reports each current file as pending its move, so it scans no file until the first slice adds one.
 - **Source tree:** Production files remain in their existing directories.
-- **Next work:** The [task list](../../TODO.md) orders the slices. The task `core` precedes every slice of `scholia`, `scholia-classic` and `paideia`, because these slices depend on the registries, the keys and the skin interface. The task `slice-semeia` does not depend on `core` and precedes `slice-blocks`; the task `repair-arrow-direction` precedes `slice-semeia`. The task `naming` precedes `slice-paideia`.
+- **Next work:** The [task list](../../TODO.md) orders the slices. The task `core` precedes every slice of `scholia`, `scholia-classic` and `paideia`, because these slices depend on the registries, the keys and the skin interface. The task `slice-semeia` does not depend on `core` and precedes `slice-blocks`. The task `naming` precedes `slice-paideia`.
 
 ## Active constraints
 
@@ -82,8 +82,7 @@ One check on ctan.org remains before the first release: the names `semeia`, `sch
 > - `test-interactive.tex`, lines 186–189: 464.55 pt;
 > - `test-typedpagefull.tex`: 5.35 pt and 1.68 pt, one empty box at the end of each full-page frame.
 >
-> The visual baselines preserve three further defects:
+> The visual baselines preserve two further defects:
 >
 > - Two boxes set `frame style={dotted}` and draw a solid frame: the summary box, at `callouts/scholia-callouts-types.sty:73-86`, and the grading summary, at `grading/scholia-grading.sty:160-185`.
-> - `\scholiaArrow` swaps its horizontal directions: `direction=left` draws an arrow that points right, and `direction=right` one that points left. The code at `base/scholia-graphics.sty:193-239` rotates the downward arrow by 90° for `left`. No consumer passes a horizontal direction.
 > - `\gradeitemtracked` never prints its second argument. The comment of the command calls that argument the description.

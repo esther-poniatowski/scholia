@@ -207,15 +207,16 @@
     \edef\scholia@arrow@op{\scholia@arrow@get{opacity}}%
     \edef\scholia@arrow@bw{\scholia@arrow@get{border width}}%
     \edef\scholia@arrow@bd{\scholia@arrow@get{border}}%
-    % Choose rotation per direction (down = 0 deg, others rotate the down arrow)
+    % Choose rotation per direction (down = 0 deg, others rotate the down arrow).
+    % TikZ rotates counterclockwise, so -90 deg turns the downward tip to the left.
     \def\scholia@arrow@rot{0}%
     \ifx\scholia@arrow@dir\scholia@arrow@dirdown
     \else\ifx\scholia@arrow@dir\scholia@arrow@dirup
       \def\scholia@arrow@rot{180}%
     \else\ifx\scholia@arrow@dir\scholia@arrow@dirleft
-      \def\scholia@arrow@rot{90}%
-    \else\ifx\scholia@arrow@dir\scholia@arrow@dirright
       \def\scholia@arrow@rot{-90}%
+    \else\ifx\scholia@arrow@dir\scholia@arrow@dirright
+      \def\scholia@arrow@rot{90}%
     \fi\fi\fi\fi
     % Render
     \begin{tikzpicture}[baseline=-0.5ex, rotate=\scholia@arrow@rot,

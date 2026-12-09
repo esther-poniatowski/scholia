@@ -15,7 +15,7 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: 7b4fdf5517f04f461fa14aff788c7c86db2eddcd3ef4c0be14c51bd072919c3d
+  sha256: 3d711c76601cc48ad94db4ee0838f7e0651b1107369aaa9b5e6a5a3109e7613d
   target-units:
   - skin-tag
   - semeia-shapes
