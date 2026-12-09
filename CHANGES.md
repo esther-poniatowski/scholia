@@ -44,6 +44,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the banner started at the left page edge instead of the left text margin.
   The regression test `test-beamer-headline.tex` measured the excess at
   48.24 pt in objective mode and 57.86 pt in frametitle mode
+- `scholia.sty` loads the string file of the document language once.
+  Previously, `\InputIfFileExists` read the file, and its first branch read it
+  a second time. The defined strings and the rendered output are unchanged
+- The PDF icons no longer declare a page transparency group. A page holds one
+  such group, so pdfTeX warned when a page included more than one icon. No icon
+  uses transparency, and the drawing commands of each icon are unchanged.
+  Rendered alone, each icon is identical pixel for pixel. Inside a document,
+  Poppler renders a few edge pixels of some badges differently
+- The manual loads the T1 font encoding. The manual now prints the bold italic
+  of exercise titles and the backslash of command names without substituting a
+  font. The title page sets the package name in small capitals, as the source
+  intended
+- The title of `excorrection` separates the exercise number from the title
+  with an en dash, as the titles of the other exercise environments do. The
+  title printed an em dash before
 
 ---
 
