@@ -68,6 +68,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `frame style={dotted}`, so both boxes drew a solid frame. Each box now
   hides its frame and strokes a dotted border line and a dotted title rule
   in the frame colour
+- The banner of a typed page spans the line width for every type name. The
+  type name was centred over the icon circle, and the topic box started
+  10 mm after the centre of the circle with a width of 0.88 of the text
+  width. A name wider than the circle therefore pushed the banner past the
+  right margin, by 10.29 pt for "Student Record", and a name wider than
+  about 51 pt also crossed the topic box. The topic box now starts 3 mm
+  after the circle and the name, and ends at the right margin, inside the
+  frame of `typedpagefull` as on a plain page
 
 ---
 

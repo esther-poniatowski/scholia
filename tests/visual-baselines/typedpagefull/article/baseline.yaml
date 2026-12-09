@@ -15,7 +15,7 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: 1c25e7091d47e5d15e0561d1fcdac1789d887e852f8c717aef0563fb5eb6b12c
+  sha256: 59b9d05196443a771a136bfb91a6779fe32ef5dc4ab417476611bbfccb598c09
   target-units:
   - skin-pages
   - semeia-shapes
@@ -25,7 +25,7 @@ images:
   - classic-palette
 - page: 2
   path: page-002.png
-  sha256: 39d4f04dddec8c5305b28bcfef69719c00743c83b477a861044b26f642f913f8
+  sha256: 668247b9f34d5c797606bac75afc168b4d79d2857b809a6b45fe3d2f749924f9
   target-units:
   - skin-pages
   - semeia-shapes

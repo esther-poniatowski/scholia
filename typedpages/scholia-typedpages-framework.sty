@@ -96,7 +96,19 @@
 % Visual structure:
 % - Left: Circled icon with type name curved above
 % - Right: Rectangular box with chapter and topic titles
+%
+% The left column is the bounding box of the circle and the type name. The
+% topic box starts one gap after that column and ends at the right margin,
+% so the banner spans the line width whatever the width of the type name.
 % ============================================================================
+
+\newlength{\scholia@typedpage@gap}          % Gap between the left column and the topic box
+\setlength{\scholia@typedpage@gap}{3mm}
+\newlength{\scholia@typedpage@padding}      % Horizontal padding inside the topic box
+\setlength{\scholia@typedpage@padding}{2.5mm}
+\newlength{\scholia@typedpage@boxrule}      % Stroke width of the topic box
+\setlength{\scholia@typedpage@boxrule}{0.55pt}
+\newlength{\scholia@typedpage@boxwidth}     % Width of the topic box, set per banner
 
 \newcommand{\scholia@typedpage@createbanner}[3]{%
   % #1 = page type key (e.g., "concepts")
@@ -128,26 +140,40 @@
       };
     \fi
 
-    % Type name above circle
+    % Type name above circle; no horizontal padding, so that the left column
+    % ends at the last glyph of the name
     \node[
       anchor=south,
+      inner xsep=0pt,
       font=\sffamily\bfseries\fontseries{b}\selectfont\small,
       text=\scholia@typedpage@currentcolor
     ] at ([yshift=0.3em]icon.north) {\scholia@typedpage@currenttype};
 
-    % Right section: Chapter and topic box
+    % Right section: Chapter and topic box, from the gap after the left
+    % column to the right margin; the anchors of the box lie on the outer
+    % edge of its stroke, so the stroke adds its width to the border width
+    \pgfpointanchor{current bounding box}{west}%
+    \pgfgetlastxy{\scholia@typedpage@west}{\scholia@typedpage@unused}%
+    \pgfpointanchor{current bounding box}{east}%
+    \pgfgetlastxy{\scholia@typedpage@east}{\scholia@typedpage@unused}%
+    \pgfpointanchor{icon}{north}%
+    \pgfgetlastxy{\scholia@typedpage@unused}{\scholia@typedpage@north}%
+    \setlength{\scholia@typedpage@boxwidth}{\dimexpr\linewidth
+      -\scholia@typedpage@east+\scholia@typedpage@west
+      -\scholia@typedpage@gap-\scholia@typedpage@boxrule\relax}%
     \node[
       rectangle,
       rounded corners=3mm,
       fill=white,
       draw=\scholia@typedpage@currentcolor!60,
-      line width=0.55pt,
+      line width=\scholia@typedpage@boxrule,
       inner sep=0pt,
-      minimum width=0.88\textwidth,
+      minimum width=\scholia@typedpage@boxwidth,
       minimum height=1.8cm,
       anchor=north west
-    ] (topicbox) at ([xshift=10mm, yshift=1em]icon.north) {%
-      \begin{minipage}[t]{0.85\textwidth}
+    ] (topicbox) at (\dimexpr\scholia@typedpage@east+\scholia@typedpage@gap\relax,
+                     \dimexpr\scholia@typedpage@north+1em\relax) {%
+      \begin{minipage}[t]{\dimexpr\scholia@typedpage@boxwidth-2\scholia@typedpage@padding\relax}
         \raggedright
         \vspace{0.4cm}
         % Chapter title (gray, smaller)

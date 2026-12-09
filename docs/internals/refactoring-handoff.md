@@ -76,10 +76,6 @@ One check on ctan.org remains before the first release: the names `semeia`, `sch
 > [!WARNING] Preserved defects
 > A regression fixture covers the headline. No registered visual baseline covers it. The regression gate compiles every fixture without rejecting its boxes. The cards baseline does not cover the headline. The typed-page global page-style defect remains open in the `repair-typedpage-style` task.
 >
-> Three article fixtures report overfull `\hbox` boxes. None loads the headline:
->
-> - `test-typedpages.tex` and the installed smoke test: 10.29 pt. The type label "Student Record" is wider than the column of the badge, so it overlaps the frame of the banner and pushes the frame past the right margin. The typed-page baseline preserves both effects;
-> - `test-interactive.tex`, lines 186–189: 464.55 pt;
-> - `test-typedpagefull.tex`: 5.35 pt and 1.68 pt, one empty box at the end of each full-page frame.
+> One article fixture reports an overfull `\hbox`: `test-interactive.tex`, at lines 186–189, by 464.55 pt. It does not load the headline.
 >
 > The visual baselines preserve one further defect: `\gradeitemtracked` never prints its second argument. The comment of the command calls that argument the description.
