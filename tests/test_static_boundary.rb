@@ -1,0 +1,300 @@
+# frozen_string_literal: true
+
+require "minitest/autorun"
+require "open3"
+require "pathname"
+require "stringio"
+require "tmpdir"
+
+require_relative "../scripts/static_boundary"
+
+class StaticBoundaryTest < Minitest::Test
+  include ScholiaStaticBoundary
+
+  Target = ScholiaRecords::SourceInventory::Target
+  SOURCE_BOUNDARY = ScholiaRecords::ROOT.join("docs/internals/source-boundary.md")
+
+  INVENTORY = ScholiaRecords::SourceInventory.new(
+    current_files: ["legacy.sty"],
+    targets: [
+      Target.new("core-registry", "core", ["scholia/core/scholia-core.sty"]),
+      Target.new("core-keys", "core", ["scholia/core/scholia-core-keys.tex"]),
+      Target.new("core-skin-interface", "core", ["scholia/core/scholia-core-skins.tex"]),
+      Target.new("blocks-grammar", "features", ["scholia/blocks/scholia-blocks.sty"]),
+      Target.new("scholia-strings", "features", ["scholia/i18n/strings-*.tex"]),
+      Target.new("skin-card", "skins", ["scholia-classic/skins/scholia-classic-card.tex"]),
+      Target.new("paideia-article", "adapters", ["paideia/adapters/paideia-article.sty"])
+    ]
+  )
+
+  EXPL_ON = "\\ExplSyntaxOn "
+  EXPL_OFF = " \\ExplSyntaxOff"
+
+  # For each row: source that the row rejects, and a near neighbour that it admits.
+  ROW_CASES = {
+    "core and features: Color definition" => ["\\colorlet{a}{b}", "\\colorletter{a}"],
+    "core and features: Color use" => ["\\textcolor{scholia-warning}{x}", "\\colorful"],
+    "core and features: Length" => ["x=.5em", "\\setcounter{x}{2} page 2 included 2\\baselineskip"],
+    "core and features: Horizontal spacing" => ["\\hskip\\fill", "\\kernel"],
+    "core and features: Vertical spacing" => ["\\raisebox{\\depth}{x}", "\\vspacing"],
+    "core and features: Drawing command" => ["\\tcbset{}", "\\mytikzstyle"],
+    "core and features: Drawing environment" => ["\\begin{tikzpicture}\\end{tikzpicture}", "\\begin{tikzcd}a\\end{tikzcd}"],
+    "core and features: Box constructor A" => ["\\newtcolorbox{x}{}", "\\newtcolorboxlist"],
+    "core and features: Box constructor B" => ["\\renewtcbox{\\x}{}", "\\newtcboxes"],
+    "core and features: Box color key" => ["colback=white", "mycolback=white, colback"],
+    "core and features: Box rule key" => ["[sharp corners]", "arcs \\arc"],
+    "core and features: Box spacing key A" => ["top=\\z@", "leftmargin=x, \\left= , top level"],
+    "core and features: Box spacing key B" => ["lefttitle = \\z@", "bottomline=x"],
+    "core and features: Box skin key" => ["boxed title style={}", "unbreakable, boxed title"],
+    "core and features: Table color" => ["\\cellcolor{x}", "\\cellcolorname"],
+    "core and features: Font family" => ["\\sffamily", "\\familydefault"],
+    "core and features: Font series" => ["\\bfseries", "\\seriesdefault"],
+    "core and features: Font shape" => ["\\scshape", "\\shapedefault"],
+    "core and features: Font selector" => ["\\fontseries{b}", "\\fontname"],
+    "core and features: Font size" => ["\\footnotesize", "\\tinyurl"],
+    "core and features: Asset command" => ["\\input{icons/arrow}", "\\input{myicons/arrow}\\scholiaicon{arrow}"],
+    "core and features: Asset suffix" => ["{logo.svg}", "logo.pdfx \\pdfoutput"],
+    "core and features: Import" => ["\\RequirePackage[table]{amsmath, xcolor}", "\\RequirePackage{tikz-cd}"],
+    "core and features: Runtime name" => [
+      "#{EXPL_ON}\\cs_new:cpn {x} {}#{EXPL_OFF}",
+      "\\endcsname #{EXPL_ON}\\cs_new:Npn \\x: {}#{EXPL_OFF}"
+    ],
+    "outside adapters: Beamer" => ["\\setbeamertemplate{x}{}", "\\mybeamer"],
+    "outside adapters: Page style" => ["\\fancyhead{}", "\\pagestylename"],
+    "outside adapters: Section style" => ["\\titleformat{\\section}{}{}{}{}", "\\titleformats"],
+    "outside adapters: Page geometry" => ["\\newgeometry{}", "\\geometryname"],
+    "outside adapters: Class call" => ["\\@ifclassloaded{beamer}{}{}", "\\@ifpackageloaded{beamer}{}{}"],
+    "outside adapters: Import" => ["\\usepackage{geometry}", "\\usepackage{amsmath}"]
+  }.freeze
+
+  # A layer inside the scope of each table, and a layer outside it.
+  SCOPE_TARGETS = {
+    CORE_AND_FEATURES => { inside: %w[core-registry blocks-grammar], outside: %w[skin-card paideia-article] },
+    OUTSIDE_ADAPTERS => { inside: %w[core-registry blocks-grammar skin-card], outside: %w[paideia-article] }
+  }.freeze
+
+  def gate(name_builders: [])
+    Gate.new(inventory: INVENTORY, outside_production: %w[doc/ examples/ tests/],
+             key_name_declarers: %w[core-keys core-skin-interface], adapter_registries: %w[core-registry],
+             name_builders: name_builders)
+  end
+
+  def scan(text, target_id, gate: self.gate)
+    Scanner.new(gate: gate).scan(text, target: INVENTORY.target(target_id), path: "planted.sty")
+  end
+
+  def rows(text, target_id, gate: self.gate)
+    scan(text, target_id, gate: gate).findings.map(&:rule)
+  end
+
+  # The rows of the two tables of the static gate, each with the code spans of its
+  # rejected syntax, apart from the `=` that follows a key.
+  def documented_rows
+    lines = SOURCE_BOUNDARY.read(encoding: ScholiaRecords::TEXT_ENCODING).lines
+    { "Core and feature files reject" => CORE_AND_FEATURES, "Files outside adapters reject" => OUTSIDE_ADAPTERS }
+      .flat_map do |lead, scope|
+        start = lines.index { |line| line.start_with?(lead) }
+        ScholiaRecords::MarkdownTable.rows(lines[start..-1], "Class").map do |row|
+          ["#{scope}: #{row.fetch('Class')}", ScholiaRecords::MarkdownTable.code_spans(row.fetch("Rejected syntax")) - ["="]]
+        end
+      end.to_h
+  end
+
+  def documented_font_sizes
+    text = SOURCE_BOUNDARY.read(encoding: ScholiaRecords::TEXT_ENCODING)
+    text[/Font-size commands match[^`]*```text\n([^\n]+)\n```/, 1].split("|")
+  end
+
+  def test_rules_cover_every_documented_row
+    undocumented = ["#{CORE_AND_FEATURES}: Font size", "#{CORE_AND_FEATURES}: Runtime name"]
+    assert_equal documented_rows.keys.sort, (RULES.map(&:id) - undocumented).sort
+    RULES.each do |rule|
+      next if undocumented.include?(rule.id)
+
+      assert_equal documented_rows.fetch(rule.id).sort, rule.literals.sort, rule.id
+    end
+    assert_equal documented_font_sizes, FONT_SIZES
+  end
+
+  def test_every_rule_has_planted_cases
+    assert_equal RULES.map(&:id).sort, ROW_CASES.keys.sort
+  end
+
+  def inside_targets(rule)
+    SCOPE_TARGETS.fetch(rule.scope).fetch(:inside).reject { |target| gate.exempt?(rule, target) }
+  end
+
+  def test_each_row_rejects_its_planted_case_inside_its_scope
+    RULES.each do |rule|
+      rejected = ROW_CASES.fetch(rule.id).first
+      inside_targets(rule).each do |target|
+        assert_includes rows(rejected, target), rule.id, "#{rule.id} in #{target}"
+      end
+    end
+  end
+
+  def test_each_row_rejects_every_member_of_its_class
+    RULES.each do |rule|
+      refute_empty rule.plants, rule.id
+      rule.plants.each do |plant|
+        assert_includes rows(plant, inside_targets(rule).first), rule.id, "#{rule.id}: #{plant}"
+      end
+    end
+  end
+
+  def test_each_row_admits_its_planted_case_outside_its_scope
+    RULES.each do |rule|
+      rejected = ROW_CASES.fetch(rule.id).first
+      SCOPE_TARGETS.fetch(rule.scope).fetch(:outside).each do |target|
+        refute_includes rows(rejected, target), rule.id, "#{rule.id} in #{target}"
+      end
+    end
+  end
+
+  def test_each_row_admits_its_near_neighbour
+    RULES.each do |rule|
+      admitted = ROW_CASES.fetch(rule.id).last
+      SCOPE_TARGETS.fetch(rule.scope).fetch(:inside).each do |target|
+        refute_includes rows(admitted, target), rule.id, "#{rule.id} near neighbour in #{target}"
+      end
+    end
+  end
+
+  def test_scan_discards_comments_but_not_escaped_percent_signs
+    assert_empty rows("% \\color{red}", "core-registry")
+    assert_includes rows("100\\%\\color{red}", "core-registry"), "#{CORE_AND_FEATURES}: Color use"
+    assert_empty rows("\\\\% \\color{red}", "core-registry")
+  end
+
+  def test_scan_includes_macro_bodies_and_the_right_side_of_let
+    body = "\\newcommand\\scholiawarn[1]{\\textcolor{scholia-warning}{#1}}"
+    assert_includes rows(body, "blocks-grammar"), "#{CORE_AND_FEATURES}: Color use"
+    finding = scan("\\ProvidesPackage{x}\n\\let\\localcolor\\color\n", "core-registry").findings.first
+    assert_equal [2, "\\color"], [finding.line, finding.text]
+  end
+
+  def test_key_name_declarers_may_name_keys_but_hold_no_other_rejected_syntax
+    key_rows = RULES.select { |rule| rule.exempt_role == :key_name_declarers }.map(&:id)
+    %w[core-keys core-skin-interface].each do |target|
+      assert_empty rows("breakable, colback=, sharp corners", target)
+      assert_includes rows("breakable, \\color{red}", target), "#{CORE_AND_FEATURES}: Color use"
+    end
+    assert_equal ["#{CORE_AND_FEATURES}: Box skin key"], rows("breakable", "core-registry") & key_rows
+  end
+
+  def test_adapter_registries_may_call_class_tests_but_hold_no_other_rejected_syntax
+    class_call = "#{OUTSIDE_ADAPTERS}: Class call"
+    assert_empty rows("\\@ifclassloaded{beamer}{\\RequirePackage{paideia-beamer}}{}", "core-registry")
+    assert_includes rows("\\@ifclassloaded{beamer}{}{}\\setbeamertemplate{x}{}", "core-registry"),
+                    "#{OUTSIDE_ADAPTERS}: Beamer"
+    %w[core-keys blocks-grammar skin-card].each do |target|
+      assert_includes rows("\\IfClassLoadedTF{beamer}{}{}", target), class_call, target
+    end
+    assert_empty rows("\\@ifclassloaded{beamer}{}{}", "paideia-article")
+  end
+
+  def allowance(interface = "\\scholiaDeclareRole", target: "core-registry")
+    Allowance.new(target, interface, "builds the names of each declared role")
+  end
+
+  def test_runtime_names_pass_only_inside_an_allowlisted_interface
+    text = "\\newcommand\\scholiaDeclareRole[1]{\\expandafter\\def\\csname #1box\\endcsname{}}\n" \
+           "\\def\\other{\\@nameuse{x}}\n"
+    result = scan(text, "core-registry", gate: gate(name_builders: [allowance]))
+    assert_equal [[2, "\\@nameuse"]], result.findings.map { |finding| [finding.line, finding.text] }
+    assert_equal [allowance], result.used_allowances
+    assert_equal 2, scan(text, "core-registry").findings.length
+    assert_empty rows(text, "skin-card")
+  end
+
+  def test_allowlist_rejects_entries_outside_core_and_features
+    error = assert_raises(Error) { gate(name_builders: [allowance(target: "skin-card")]) }
+    assert_match(/layer skins/, error.message)
+  end
+
+  FakeFiles = Struct.new(:paths)
+
+  def check_files(files, gate: self.gate)
+    Dir.mktmpdir do |directory|
+      root = Pathname.new(directory)
+      files.each do |path, text|
+        root.join(path).dirname.mkpath
+        root.join(path).write(text)
+      end
+      Checker.new(inventory: INVENTORY, gate: gate, root: root, files: FakeFiles.new(files.keys)).check
+    end
+  end
+
+  def test_allowlist_rejects_undefined_unused_and_fileless_interfaces
+    defined_unused = { "scholia/core/scholia-core.sty" => "\\newcommand\\scholiaDeclareRole{}" }
+    undefined = { "scholia/core/scholia-core.sty" => "\\newcommand\\other{}" }
+    {
+      defined_unused => /encloses no runtime name/,
+      undefined => /is not defined in target core-registry/,
+      {} => /has no production file/
+    }.each do |files, message|
+      error = assert_raises(Error) { check_files(files, gate: gate(name_builders: [allowance])) }
+      assert_match message, error.message
+    end
+  end
+
+  def git(root, *arguments)
+    _, status = Open3.capture2e("git", *arguments, chdir: root.to_s)
+    assert status.success?, "git #{arguments.join(' ')}"
+  end
+
+  def test_tests_and_examples_lie_outside_the_production_files
+    Dir.mktmpdir do |directory|
+      root = Pathname.new(directory)
+      git(root, "init", "--quiet")
+      {
+        "tests/test-callouts.tex" => "\\color{red}",
+        "examples/demo.tex" => "\\color{red}",
+        "legacy.sty" => "\\color{red}",
+        "scholia/core/scholia-core.sty" => "\\color{red}"
+      }.each do |path, text|
+        root.join(path).dirname.mkpath
+        root.join(path).write(text)
+      end
+      checker = Checker.new(inventory: INVENTORY, gate: gate, root: root)
+      result = checker.check
+      assert_equal ["scholia/core/scholia-core.sty"], result.scanned
+      assert_equal ["legacy.sty"], result.pending
+      assert_equal ["scholia/core/scholia-core.sty"], result.findings.map(&:path)
+
+      root.join("stray.sty").write("")
+      error = assert_raises(Error) { checker.check }
+      assert_match(/does not assign: stray\.sty/, error.message)
+    end
+  end
+
+  def test_inventory_matches_target_path_patterns
+    assert_equal "scholia-strings", INVENTORY.target_for("scholia/i18n/strings-fr.tex").id
+    assert_nil INVENTORY.target_for("scholia/i18n/extra/strings-fr.tex")
+  end
+
+  def test_repository_inventory_and_gate_load
+    inventory = ScholiaRecords::SourceInventory.load
+    Gate.load(inventory: inventory)
+    assert_equal "core", inventory.target("core-keys").layer
+    assert inventory.current_file?("scholia.sty")
+  end
+
+  FakeChecker = Struct.new(:result) do
+    def check
+      result
+    end
+  end
+
+  def test_cli_reports_findings_and_fails
+    finding = Finding.new("a.sty", 3, "#{CORE_AND_FEATURES}: Color use", "\\color")
+    out = StringIO.new
+    status = CLI.new(out: out, err: StringIO.new, checker: FakeChecker.new(Result.new(["a.sty"], [], [finding]))).run(["check"])
+    assert_equal 1, status
+    assert_equal "a.sty:3: core and features: Color use: \\color\n" \
+                 "static boundary: 1 production file(s) scanned, 0 pending their move, 1 finding(s)\n", out.string
+    clean = CLI.new(out: StringIO.new, err: StringIO.new, checker: FakeChecker.new(Result.new([], ["b.sty"], [])))
+    assert_equal 0, clean.run(["check"])
+    assert_equal 2, CLI.new(out: StringIO.new, err: StringIO.new).run([])
+  end
+end

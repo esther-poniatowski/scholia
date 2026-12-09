@@ -1,0 +1,18 @@
+# Record of the static gate; docs/internals/source-boundary.md, section "Static gate",
+# defines the gate, and scripts/static-boundary checks it.
+schema: 1
+# Folders whose TeX files are not production files: the manual, the examples and the tests.
+outside-production:
+  - doc/
+  - examples/
+  - tests/
+# Core targets that may name record fields and declare portable key names, such as `breakable`.
+key-name-declarers:
+  - core-keys
+  - core-skin-interface
+# Core targets that may test the document class, only to load the declared adapters.
+adapter-registries:
+  - core-registry
+# Each entry admits the runtime names built inside the body of one interface of a core or
+# feature target: {target: <identifier>, interface: <command or environment>, reason: <text>}.
+name-builders: []

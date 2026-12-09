@@ -18,15 +18,16 @@ Update the applicable user guide when public behavior changes. Record a user-vis
 
 ## Verification
 
-The standard package gate compiles every regression fixture, audits runtime assets, tests an installed package tree and checks every visual baseline:
+The standard package gate scans the production files for the syntax that their layer rejects, compiles every regression fixture, audits runtime assets, tests an installed package tree and checks every visual baseline:
 
 ```sh
 l3build check
 ```
 
-Changes to the visual-baseline implementation must also pass its Ruby tests:
+Changes to the implementation of the static gate or of the visual-baseline gate must also pass the Ruby tests of that gate:
 
 ```sh
+ruby tests/test_static_boundary.rb
 ruby tests/test_visual_baseline.rb
 ```
 

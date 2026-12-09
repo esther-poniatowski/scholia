@@ -535,8 +535,19 @@ local function run_visual_baseline_check()
   return run(".", "ruby scripts/visual-baseline check")
 end
 
+-- The static gate scans each production file for the syntax that its layer
+-- must not hold; it needs no TeX run, so it runs first.
+local function run_static_boundary_check()
+  return run(".", "ruby scripts/static-boundary check")
+end
+
 function checkinit_hook()
-  local errorlevel = typeset_regression_documents()
+  local errorlevel = run_static_boundary_check()
+  if errorlevel ~= 0 then
+    return errorlevel
+  end
+
+  errorlevel = typeset_regression_documents()
   if errorlevel ~= 0 then
     return errorlevel
   end

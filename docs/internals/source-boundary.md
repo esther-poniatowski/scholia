@@ -252,32 +252,32 @@ A minimal test skin must render each feature without importing a value from a lo
 
 The source inventory assigns every production `.sty` and `.tex` file to a layer. The checker discards text after an unescaped `%`, then scans the remaining token stream. The scan includes every macro body. The scan also includes the right side of `\let`, so a local wrapper does not hide a forbidden token.
 
-Core and feature files reject the following detectable syntax:
+Core and feature files reject the following detectable syntax. Each row names one class, and lists every member that the checker rejects, including the expl3 forms:
 
 | Class | Rejected syntax |
 | --- | --- |
-| Color definition | `\definecolor`, `\providecolor`, `\colorlet` |
-| Color use | `\color`, `\textcolor`, `\colorbox`, `\fcolorbox` |
-| Length | a numeric value followed by a TeX unit; `\newlength`, `\setlength`, `\addtolength` |
-| Horizontal spacing | `\hspace`, `\hskip`, `\kern`, `\mkern` |
-| Vertical spacing | `\vspace`, `\vskip`, `\raisebox` |
-| Drawing command | a control sequence beginning with `\tikz`, `\pgf` or `\tcb` |
-| Drawing environment | `tikzpicture` or `tcolorbox` |
-| Box constructor A | `\newtcolorbox`, `\renewtcolorbox`, `\providetcolorbox` |
-| Box constructor B | `\newtcbox`, `\renewtcbox`, `\tcbox` |
-| Box color key | `colback`, `colframe`, `coltext`, `coltitle` followed by `=` |
-| Box rule key | `boxrule`, `arc`, `outer arc`, `sharp corners` |
-| Box spacing key A | `boxsep`, `left`, `right`, `top` followed by `=` |
-| Box spacing key B | `bottom`, `lefttitle`, `righttitle` followed by `=` |
-| Box skin key | `enhanced`, `breakable`, `boxed title style`, `attach boxed title` |
-| Table color | `\rowcolor`, `\arrayrulecolor`, `\cellcolor` |
-| Font family | `\rmfamily`, `\sffamily`, `\ttfamily` |
-| Font series | `\mdseries`, `\bfseries` |
-| Font shape | `\upshape`, `\itshape`, `\slshape`, `\scshape` |
-| Font selector | `\fontfamily`, `\fontseries`, `\fontshape`, `\fontsize` |
-| Asset command | `\includegraphics`; a path starting with `icons/` |
-| Asset suffix | a path ending in `.pdf`, `.png` or `.svg` |
-| Import | `xcolor`, `tikz`, `tcolorbox` or `graphicx` in a package import |
+| Color definition | `\definecolor`, `\providecolor`, `\colorlet`, `\definecolors`, `\providecolors`, `\definecolorset`, `\providecolorset`, `\definecolorseries`; a control sequence beginning with `\color_set` or `\color_model_new` |
+| Color use | `\color`, `\textcolor`, `\colorbox`, `\fcolorbox`, `\pagecolor`, `\nopagecolor`, `\normalcolor`; a control sequence beginning with `\color_select`, `\color_fill` or `\color_stroke` |
+| Length | a numeric value followed by a TeX unit; `\newlength`, `\setlength`, `\addtolength`, `\newdimen`, `\newskip`, `\settowidth`, `\settoheight`, `\settodepth`, `\settototalheight`; a control sequence beginning with `\dim_new`, `\dim_set`, `\dim_gset`, `\dim_const`, `\dim_add`, `\dim_gadd`, `\dim_sub`, `\dim_gsub`, `\skip_new`, `\skip_set`, `\skip_gset`, `\skip_const`, `\skip_add`, `\skip_gadd`, `\skip_sub` or `\skip_gsub` |
+| Horizontal spacing | `\hspace`, `\hskip`, `\kern`, `\mkern`, `\quad`, `\qquad`, `\enskip`, `\enspace`, `\thinspace`, `\negthinspace`, `\hfill`, `\hfil`, `\hss`, `\hglue`, `\hphantom`, `\mskip`, `\,`, `\;`, `\!`; a control sequence beginning with `\skip_horizontal`, `\tex_hskip` or `\tex_kern` |
+| Vertical spacing | `\vspace`, `\vskip`, `\raisebox`, `\smallskip`, `\medskip`, `\bigskip`, `\vfill`, `\vfil`, `\vss`, `\vglue`, `\addvspace`, `\vphantom`, `\raise`, `\lower`; a control sequence beginning with `\skip_vertical`, `\tex_vskip`, `\box_move_up` or `\box_move_down` |
+| Drawing command | `\rule`, `\hrule`, `\vrule`, `\hrulefill`, `\dotfill`, `\leaders`, `\fbox`, `\framebox`; a control sequence beginning with `\tikz`, `\pgf`, `\tcb` or `\draw_` |
+| Drawing environment | `tikzpicture`, `tcolorbox` or `picture` |
+| Box constructor A | `\newtcolorbox`, `\renewtcolorbox`, `\providetcolorbox`, `\DeclareTColorBox`, `\NewTColorBox`, `\RenewTColorBox`, `\ProvideTColorBox`, `\DeclareTotalTColorBox`, `\NewTotalTColorBox`, `\RenewTotalTColorBox`, `\ProvideTotalTColorBox` |
+| Box constructor B | `\newtcbox`, `\renewtcbox`, `\tcbox`, `\DeclareTCBox`, `\NewTCBox`, `\RenewTCBox`, `\ProvideTCBox`, `\DeclareTotalTCBox`, `\NewTotalTCBox`, `\RenewTotalTCBox`, `\ProvideTotalTCBox` |
+| Box color key | `colback`, `colframe`, `coltext`, `coltitle`, `colbacktitle`, `colupper`, `collower`, `colbacklower`, `opacityback`, `opacityframe` followed by `=` |
+| Box rule key | `boxrule`, `arc`, `outer arc`, `sharp corners`, `leftrule`, `rightrule`, `toprule`, `bottomrule`, `titlerule` |
+| Box spacing key A | `boxsep`, `left`, `right`, `top`, `before skip`, `after skip` followed by `=` |
+| Box spacing key B | `bottom`, `lefttitle`, `righttitle`, `toptitle`, `bottomtitle`, `leftupper`, `rightupper`, `leftlower`, `rightlower` followed by `=` |
+| Box skin key | `enhanced`, `breakable`, `boxed title style`, `attach boxed title`, `frame hidden`, `drop shadow`, `borderline` |
+| Table color | `\rowcolor`, `\arrayrulecolor`, `\cellcolor`, `\rowcolors`, `\columncolor`, `\doublerulesepcolor` |
+| Font family | `\rmfamily`, `\sffamily`, `\ttfamily`, `\textrm`, `\textsf`, `\texttt` |
+| Font series | `\mdseries`, `\bfseries`, `\textmd`, `\textbf`, `\boldmath`, `\unboldmath` |
+| Font shape | `\upshape`, `\itshape`, `\slshape`, `\scshape`, `\textup`, `\textit`, `\textsl`, `\textsc` |
+| Font selector | `\fontfamily`, `\fontseries`, `\fontshape`, `\fontsize`, `\selectfont`, `\usefont`, `\normalfont`, `\fontspec`, `\setmainfont`, `\setsansfont`, `\setmonofont`, `\newfontfamily` |
+| Asset command | `\includegraphics`, `\includepdf`, `\pdfximage`, `\pdfrefximage`, `\saveimageresource`, `\useimageresource`, `\XeTeXpicfile`, `\XeTeXpdffile`; a control sequence beginning with `\graphics_include`; a path starting with `icons/` |
+| Asset suffix | a path ending in `.pdf`, `.png`, `.svg`, `.jpg`, `.jpeg` or `.eps` |
+| Import | `xcolor`, `color`, `tikz`, `pgf`, `pgfplots`, `tcolorbox`, `graphicx`, `graphics` or `l3draw` in a package import; `\usetikzlibrary`, `\usepgflibrary`, `\usepgfplotslibrary`, `\tcbuselibrary` |
 
 Font-size commands match this regular-expression alternative:
 
@@ -289,15 +289,18 @@ Files outside adapters reject the following detectable syntax:
 
 | Class | Rejected syntax |
 | --- | --- |
-| Beamer | a control sequence beginning with `\beamer`, `\setbeamer`, `\usebeamer` or `\insertframe` |
-| Page style | `\pagestyle`, `\thispagestyle` or a control sequence beginning with `\fancy` |
-| Section style | `\titleformat` or `\titlespacing` |
-| Page geometry | `\geometry`, `\newgeometry` or `\restoregeometry` |
-| Import | `beamer`, `fancyhdr`, `titlesec` or `geometry` in a package import |
+| Beamer | `\frametitle`, `\framesubtitle`, `\pause`, `\onslide`, `\only`, `\uncover`, `\visible`, `\invisible`, `\alt`, `\temporal`, `\againframe`, `\mode`, `\usetheme`, `\usecolortheme`, `\usefonttheme`, `\useinnertheme`, `\useoutertheme`, `\AtBeginSection`, `\AtBeginSubsection`; a control sequence beginning with `\beamer`, `\setbeamer`, `\usebeamer`, `\insertframe`, `\insertshort`, `\insertsection`, `\insertsubsection`, `\inserttitle`, `\insertsubtitle`, `\insertauthor`, `\insertdate`, `\insertinstitute`, `\insertpagenumber` or `\inserttotal` |
+| Page style | `\pagestyle`, `\thispagestyle`, `\markboth`, `\markright`, `\lhead`, `\chead`, `\rhead`, `\lfoot`, `\cfoot`, `\rfoot`; a control sequence beginning with `\fancy` or `\ps@` |
+| Section style | `\titleformat`, `\titlespacing`, `\titlelabel`, `\titlecontents`, `\@startsection`, `\@seccntformat`, `\allsectionsfont`, `\sectionfont`, `\subsectionfont` |
+| Page geometry | `\geometry`, `\newgeometry`, `\restoregeometry`, `\savegeometry`, `\loadgeometry`, `\enlargethispage`, `\typearea`, `\areaset` |
+| Class call | `\@ifclassloaded`, `\@ifclasswith`, `\@ifclasslater`; a control sequence beginning with `\IfClassLoaded` or `\IfClassAtLeast` |
+| Import | `beamer`, `beamerarticle`, `fancyhdr`, `scrlayer-scrpage`, `titlesec`, `titletoc`, `titleps`, `sectsty`, `geometry` or `typearea` in a package import |
 
-Only three cases bypass these scans. Tests and examples lie outside the production-file inventory. The skin interface may name record fields, and the key scheme may declare portable key names such as `breakable`, but neither may contain other rejected syntax. Finally, the adapter registry of the core may call `\@ifclassloaded` only to load the declared adapters.
+Only three cases bypass these scans. Tests and examples lie outside the production-file inventory. The skin interface may name record fields, and the key scheme may declare portable key names such as `breakable`, but neither may contain other rejected syntax. Finally, the adapter registry of the core may use the class calls only to load the declared adapters.
 
 Code that builds a control-sequence name at runtime requires an explicit allowlist entry. The entry must name a declared core or feature interface. Every other `\csname` in core and feature files fails the check. For each table row and bypass case, a test must plant matching source and confirm the expected result.
+
+The command `scripts/static-boundary check` runs this gate. It reads the layers from the target units of the [source inventory](source-inventory.md), and it reports each current file of that inventory as pending its move. The record `tests/static-boundary/gate.yaml` holds the folders outside the production files, the core targets that may declare key names or call class tests, and the allowlist of interfaces that build control-sequence names.
 
 ### Behavior and visual gate
 
