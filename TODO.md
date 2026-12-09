@@ -8,7 +8,10 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   - [x] Implement and test the strict visual-baseline command.
   - [x] Capture and inspect every declared visual state. ✅ 2026-12-07
   - [x] Connect the read-only check to `l3build check` after the coverage audit closes. ✅ 2026-12-07
-- [ ] **static-checks:** Add the static boundary checks. Plant an allowed case and a rejected case for every scan row and bypass case.
+- [x] **static-checks:** Add the static boundary checks. Plant an allowed case and a rejected case for every scan row and bypass case. ✅ 2026-12-09
+  - [x] Extend each row to every member of its class, with the expl3 forms, and add the class-call row that the bypass of the adapter registry presupposes. ✅ 2026-12-09
+  - [x] Run the static gate first in `l3build check`. ✅ 2026-12-09
+- [ ] **shared-records:** Make `scripts/visual_baseline.rb` read the source inventory and its YAML records through `scripts/scholia_records.rb`, and delete its own copies of these readers.
 - [ ] **slice-semeia:** Build `semeia` before `slice-blocks`, because the skins of `scholia-classic` draw icons, badges and arrows with it.
   - [ ] Add the base file of `semeia`, which defines `\semeiasetup`, and load it from both modules.
   - [ ] Move every icon file with a registered name into `semeia-icons`, with `\semeiaDeclareIcon` and `\semeiaicon`. Reject a file name with an error that names `\semeiaDeclareIcon`.
@@ -16,11 +19,14 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   - [ ] Add `\semeiahalo`, which reproduces `\fadedoval`.
   - [ ] Add the icon badge and the circled number, which the headline, the typed pages, the summaries, the cards and the course list draw today in separate copies.
   - [ ] State in the package overview which primitives `semeia` holds: graphic primitives without meaning or house values, placed among content or inside figures.
+  - [ ] Make the asset check of `semeia-icons` reject a PDF icon that declares a page transparency group, which commit `9fd5d8e` removed from every icon.
 - [ ] **core:** Build `scholia-core`.
   - [ ] Add the registry mechanism, with entries holding a colour, an icon name and a label string, and for a role an optional counter name. Add the adapter registry with `\scholiaDeclareAdapter`.
   - [ ] Add `\scholiasetup` with one subtree per component, `engine/<engine>` groups, one warning per document for a group addressed to an inactive engine, and an error on any other unknown key. Choose the key engine, and fix the closed list of portable keys.
   - [ ] Add the string lookup, which runs at `\begin{document}`. Detect the language from `\languagename`, fall back to English, and accept the key `language` as an override. Check the alias table against the installed babel `.ldf` and polyglossia `.gloss` files.
   - [ ] Add the skin interface with its record accessor, themes that assign skins to forms and roles, the key `theme` with its error when several themes are loaded without it, the resolution order of the skin of an instance, and a minimal test skin.
+  - [ ] Add the check of the contract gate that rejects an adapter that imports a skin module.
+  - [ ] Enter each core interface that builds control-sequence names at runtime in the allowlist of `tests/static-boundary/gate.yaml`, with its reason.
 - [ ] **slice-blocks:** Build `scholia-blocks`, `scholia-plain`, `scholia-math` and the block skins of `scholia-classic`, with the callout roles as the first instances.
   - [ ] Add the block grammar, the neutral roles, the portable keys `provisional` and `number`, and the declaration command `\scholiaDeclareRole` for the forms `<role>box`, `<role>mark` and `<role>tag`. Define the names at the end of the preamble, and raise an error with the renaming key when a name is taken. Check that a body name defined there survives a `\renewenvironment` or a `\let` in a consumer preamble. Fill the title slot `number` from the counter of a role.
   - [ ] Implement the plain skins of the block, mark, tag and badge forms, without a box engine, TikZ or icons. Each skin prints the label of the role.
@@ -53,6 +59,10 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   The repository of SlateFlow keeps the card style without a bridge to `scholia`, inventories the current public surface of SlateFlow, classifies its theme files as adapters, plans the progress circle, sets the title font through `\setbeamerfont` without a new key, and checks its name on CTAN. The repository of Diakosmos receives the bridge that registers the card as a skin of `scholia`.
 - [ ] **repair-typedpage-style:** In a separate reviewed change, install the typed-page style only inside typed pages, and update the cards baseline. Outside typed pages, the header now prints `Ref.:` without a value, and the footer prints a lone metadata comma and labels the first physical page as page 2.
 - [ ] **repair-objective-wrap:** In a separate reviewed change, keep a two-line objective on the page, and update the affected baseline. The current banner grows upward from its centred 8 mm box, and the top edge of the page clips its first line. Task `slateflow-transfer` hands this repair to the repository of SlateFlow.
+- [ ] **repair-dotted-frames:** In a separate reviewed change, draw the dotted frame that the summary box (`callouts/scholia-callouts-types.sty:73-86`) and the grading summary (`grading/scholia-grading.sty:160-185`) request, and update the affected baselines. Both boxes set `frame style={dotted}` and draw a solid frame.
+- [ ] **repair-arrow-direction:** Before `slice-semeia`, in a separate reviewed change, make `direction=left` of `\scholiaArrow` draw an arrow that points left, and `direction=right` one that points right, and update the affected baseline. The code at `base/scholia-graphics.sty:193-239` swaps both directions. No consumer passes a horizontal direction.
+- [ ] **repair-tracked-grade:** In a separate reviewed change, make `\gradeitemtracked` print its second argument, the description, and update the grading baseline.
+- [ ] **repair-typedpage-overflow:** In a separate reviewed change, remove the overfull boxes of the typed pages, and update the affected baselines. The type label "Student Record" is wider than the column of the badge, so the banner frame passes the right margin by 10.29 pt. Each full-page frame ends with an empty box of 5.35 pt or 1.68 pt.
 - [ ] **declare-dependencies:** Make each module load the packages used by its interfaces. Three interfaces use a package not loaded by Scholia:
   - `extwocol` calls `multicols` and `\SetMCRule` of `multicolrule`;
   - `\fillBlank` calls `\dotuline` of `ulem` without the option `interactive`;
@@ -72,7 +82,7 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   - [ ] Hold the mapping from each former name to its replacement in one data file, and make the script read that file. Generate from that file the rename tables of the [migration guide](docs/guide/migration.md) and the target column of the [public-surface inventory](docs/internals/public-surface-inventory.md).
   - [ ] Give the script an option that lists the packages or preamble files that define `\setobjective`, and leave `\setobjective` unchanged in a document that loads one of them. Before the migration of the first consumer, define `\setobjective` on the banner command in its shared preamble, then run the script with that preamble file in the option.
 - [ ] **first-release:** Check with CTAN that the names `semeia`, `scholia`, `scholia-classic` and `paideia` are free. Make each consumer load the packages by bare name, from an installed tree or through `TEXINPUTS`, because the package hooks match bare names only. Release the packages in the same change set in which maintained documents migrate. In the [migration guide](docs/guide/migration.md), replace each target marked *(name open)* with its name, delete the warning on the unpublished release, and link the guide from the repository overview. In the [installation guide](docs/guide/installation.md), describe how to install the four packages.
-- [ ] Audit the final tree for unassigned source and class calls outside adapters. Verify that adapters import no skin module.
+- [ ] **boundary-closure:** After the final slice, check that `scripts/static-boundary check` reports no file pending its move and no finding.
 - [ ] Run `l3build manifest` after the final slice and commit the regenerated [package manifest](MANIFEST.md) with the source-boundary closure.
 - [x] Create the contribution guide referenced by the repository overview ✅ 2026-10-29
 - [x] Fit the Beamer headline banner inside its box. ✅ 2026-10-29
