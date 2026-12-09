@@ -1,0 +1,35 @@
+---
+schema: 1
+fixture: tests/test-typedpagefull.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: 982f213aac355b4b5ee3ef6c885d0e3e6b134a0f0a4128fa0fdd8723429fdc1f
+images:
+- page: 1
+  path: page-001.png
+  sha256: 1c25e7091d47e5d15e0561d1fcdac1789d887e852f8c717aef0563fb5eb6b12c
+  target-units:
+  - skin-pages
+  - semeia-shapes
+  - paideia-defaults
+  - paideia-article
+  - classic-entry
+  - classic-palette
+- page: 2
+  path: page-002.png
+  sha256: 39d4f04dddec8c5305b28bcfef69719c00743c83b477a861044b26f642f913f8
+  target-units:
+  - skin-pages
+  - semeia-shapes
+  - paideia-defaults
+  - paideia-article
+  - classic-entry
+  - classic-palette

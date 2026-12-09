@@ -1,0 +1,26 @@
+---
+schema: 1
+fixture: tests/test-exercises.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: 53b96fdbc7f511e8c2ce7c9874a880d97df260506459077e3bf2abb4c706f3d0
+images:
+- page: 1
+  path: page-001.png
+  sha256: e83a8b64e985c9d1ab60758a39cfa712831db84af42a9c90a2f0f29a58db66bb
+  target-units:
+  - skin-exercises
+  - skin-attached
+  - skin-run-in
+  - skin-numbering
+  - skin-tag
+  - classic-entry
+  - classic-palette

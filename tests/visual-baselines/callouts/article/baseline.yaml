@@ -1,0 +1,35 @@
+---
+schema: 1
+fixture: tests/test-callouts.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: 77a8a0f9ea1f090b486de16d0c6a7db593dc4d924c42cf3c8fd6acb21e62e230
+images:
+- page: 1
+  path: page-001.png
+  sha256: f71cb8005ba63b6ab450237ffa4177960496a8e51445dacf71dbda377b478d94
+  target-units:
+  - blocks-roles
+  - math-roles
+  - classic-entry
+  - classic-palette
+  - skin-titlebar
+- page: 2
+  path: page-002.png
+  sha256: fd2f23839380dfc0320a5f3a68af5534dacbc112eeced935418bff0be69c2772
+  target-units:
+  - blocks-roles
+  - math-roles
+  - classic-entry
+  - classic-palette
+  - skin-titlebar
+  - skin-mark
+  - skin-attached

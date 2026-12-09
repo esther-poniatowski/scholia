@@ -18,7 +18,7 @@ Update the applicable user guide when public behavior changes. Record a user-vis
 
 ## Verification
 
-The standard package gate compiles every regression fixture, audits runtime assets and tests an installed package tree:
+The standard package gate compiles every regression fixture, audits runtime assets, tests an installed package tree and checks every visual baseline:
 
 ```sh
 l3build check

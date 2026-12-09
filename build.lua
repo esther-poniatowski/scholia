@@ -529,6 +529,12 @@ local function run_installed_smoke_check()
   return 0
 end
 
+-- The read-only form runs the coverage audit, then rebuilds each baseline
+-- fixture and compares its pages with the committed images.
+local function run_visual_baseline_check()
+  return run(".", "ruby scripts/visual-baseline check")
+end
+
 function checkinit_hook()
   local errorlevel = typeset_regression_documents()
   if errorlevel ~= 0 then
@@ -545,7 +551,12 @@ function checkinit_hook()
     return errorlevel
   end
 
-  return run_installed_smoke_check()
+  errorlevel = run_installed_smoke_check()
+  if errorlevel ~= 0 then
+    return errorlevel
+  end
+
+  return run_visual_baseline_check()
 end
 
 local function list_runtime_install_files()

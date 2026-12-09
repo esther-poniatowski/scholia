@@ -4,10 +4,10 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
 
 - [x] Ratify the [source boundary](docs/internals/source-boundary.md). ✅ 2026-12-05
 - [x] Create the [source inventory](docs/internals/source-inventory.md) and [public-surface inventory](docs/internals/public-surface-inventory.md). Assign every production file, exported interface and load-time option to an owner or to deletion. ✅ 2026-12-05
-- [ ] **boundary-visual:** Implement the visual-baseline protocol. Name the fixture and page list for every target unit.
+- [x] **boundary-visual:** Implement the visual-baseline protocol. Name the fixture and page list for every target unit. ✅ 2026-12-07
   - [x] Implement and test the strict visual-baseline command.
-  - [ ] Capture and inspect every declared visual state.
-  - [ ] Connect the read-only check to `l3build check` after the coverage audit closes.
+  - [x] Capture and inspect every declared visual state. ✅ 2026-12-07
+  - [x] Connect the read-only check to `l3build check` after the coverage audit closes. ✅ 2026-12-07
 - [ ] **static-checks:** Add the static boundary checks. Plant an allowed case and a rejected case for every scan row and bypass case.
 - [ ] **slice-semeia:** Build `semeia` before `slice-blocks`, because the skins of `scholia-classic` draw icons, badges and arrows with it.
   - [ ] Add the base file of `semeia`, which defines `\semeiasetup`, and load it from both modules.
@@ -53,6 +53,12 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   The repository of SlateFlow keeps the card style without a bridge to `scholia`, inventories the current public surface of SlateFlow, classifies its theme files as adapters, plans the progress circle, sets the title font through `\setbeamerfont` without a new key, and checks its name on CTAN. The repository of Diakosmos receives the bridge that registers the card as a skin of `scholia`.
 - [ ] **repair-typedpage-style:** In a separate reviewed change, install the typed-page style only inside typed pages, and update the cards baseline. Outside typed pages, the header now prints `Ref.:` without a value, and the footer prints a lone metadata comma and labels the first physical page as page 2.
 - [ ] **repair-objective-wrap:** In a separate reviewed change, keep a two-line objective on the page, and update the affected baseline. The current banner grows upward from its centred 8 mm box, and the top edge of the page clips its first line. Task `slateflow-transfer` hands this repair to the repository of SlateFlow.
+- [ ] **declare-dependencies:** Make each module load the packages used by its interfaces. Three interfaces use a package not loaded by Scholia:
+  - `extwocol` calls `multicols` and `\SetMCRule` of `multicolrule`;
+  - `\fillBlank` calls `\dotuline` of `ulem` without the option `interactive`;
+  - `\outlineRender` draws each declared arrow with the tip `Stealth` of the TikZ library `arrows.meta`.
+
+  Add a fixture that loads only Scholia and uses these three interfaces. Then remove these package loads from the visual fixtures, and check that every baseline stays equal.
 - [ ] **deletions:** Delete every interface without a reason to persist, as the public-surface inventory assigns.
   - [ ] Delete the interactive module with `\Hide`, the mathematical helpers, the unread strings, the icons without a registered name and the load-time options. Replace the fixtures `test-noicons.tex` and `test-noicons-beamer.tex` with fixtures of the plain skins.
   - [ ] Remove the document typography, the page geometry, the section formats and numbering, the `enumitem` load and the saved Beamer `enumerate`. Each consumer's preamble sets its typography, its section-title format, its page geometry and its section numbering.

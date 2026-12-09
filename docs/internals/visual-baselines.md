@@ -6,11 +6,15 @@ The protocol protects the rendering of Scholia while its source moves into the p
 
 Each target unit receives a persistent identifier in the [source inventory](source-inventory.md). The coverage registry assigns one gate to each identifier. Visual identifiers must occur in committed image records. Nonvisual entries name their governing checks. Their reasons explain why pixels cannot test the contract.
 
-The command rejects three incomplete states:
+However, a visual state may have no source yet, such as a plain skin before its slice. The identifier of such a state holds the key `pending`. Its value names the task of the [task list](../../TODO.md) that creates the source. That task must capture the baseline of the identifier in the change that creates the source. The same change must delete the key `pending`.
+
+The command rejects five states:
 
 - an inventory identifier absent from the coverage registry;
 - a registry identifier absent from the inventory;
-- a visual identifier absent from every committed image record.
+- a visual identifier absent from every committed image record and without the key `pending`;
+- a pending identifier whose task is not open in the task list;
+- a pending identifier that occurs in a committed image record.
 
 One rendered page may cover two or more visual identifiers. One identifier may also require two or more pages or states. Therefore, each image record lists the exact identifiers exercised by its page.
 
@@ -57,7 +61,7 @@ The check form `scripts/visual-baseline check <record>` reads without writing. T
 
 One unequal pixel fails the check. The report gives both image hashes, the unequal-pixel count and the diff path.
 
-The audit form `scripts/visual-baseline audit` compares the source inventory, coverage registry and committed image records. The audit succeeds after each target has one gate and each visual target has an image.
+The audit form `scripts/visual-baseline audit` compares the source inventory, coverage registry and committed image records. The audit succeeds after each target has one gate and each visual target has an image or an open pending task. The report lists each pending identifier with its task.
 
 The command admits only the engine `pdflatex` and owns its fixed invocation templates. Records name each tool and its release. Records never store shell commands. Every path remains relative to its declared repository area. The parser rejects these inputs:
 
@@ -79,9 +83,4 @@ The first cards baseline intentionally preserves the typed-page style outside a 
 
 The file `build.lua` registers every focused fixture under `regression_test_files`. Therefore, `l3build` compiles each fixture independently of the visual command. The two interaction fixtures use a fixed document date before entering the baseline set.
 
-The read-only visual check joins `l3build check` only when:
-
-- the coverage audit succeeds;
-- every committed page has received visual review.
-
-Until then, maintainers check each completed record explicitly.
+After compiling the fixtures, `l3build check` runs the check form without a record. That form first runs the audit and then checks every committed record. Therefore, a failed audit or one unequal pixel fails the build. The check also fails when the toolchain of the machine differs from the recorded toolchain. Therefore, a toolchain upgrade must update the records first, in a [separate change](#baseline-changes).

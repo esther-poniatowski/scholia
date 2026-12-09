@@ -1,0 +1,42 @@
+---
+schema: 1
+fixture: tests/test-sequence-beamer.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: 49cc9b10c4335f09c8c001a3421b49bd8c5a03c0985801b5fa17746b249165a8
+images:
+- page: 1
+  path: page-001.png
+  sha256: 3ea4881c2a1d5fd94cfbf96ab2335aab8630201fe4b4847d6df3ef047cba0abf
+  target-units:
+  - skin-sequence-list
+  - semeia-shapes
+  - classic-entry
+- page: 2
+  path: page-002.png
+  sha256: 80c340dba08b1f775e0ad02fa69b43a6ecd5639d20b299e53856043f06bd4efc
+  target-units:
+  - skin-sequence-diagram
+  - classic-entry
+  - classic-palette
+- page: 3
+  path: page-003.png
+  sha256: 7f3e6b54f49775abc5aeecb59e4eba528a48c6a4a07ff33834ed61ddc48b368b
+  target-units:
+  - skin-sequence-diagram
+  - classic-entry
+  - classic-palette
+- page: 4
+  path: page-004.png
+  sha256: 9848f801d31c5063598d56ad4eb66e44400d2e1248c180708e7ada984021be00
+  target-units:
+  - semeia-shapes
+  - classic-palette

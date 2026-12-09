@@ -90,6 +90,82 @@ class VisualBaselineTest < Minitest::Test
     end
   end
 
+  def registry_from(yaml_text)
+    Dir.mktmpdir do |directory|
+      path = Pathname.new(directory).join("coverage.yaml")
+      path.write(yaml_text)
+      return CoverageRegistry.load(path)
+    end
+  end
+
+  def pending_registry
+    registry_from(
+      "schema: 1\ntargets:\n  - id: skin-card\n    gate: visual\n" \
+      "  - id: package-plain\n    gate: visual\n    pending: slice-plain\n"
+    )
+  end
+
+  def audit(covered_ids:, open_task_ids: ["slice-plain"], registry: pending_registry)
+    CoverageAudit.new(
+      registry: registry,
+      inventory_ids: %w[skin-card package-plain],
+      covered_ids: covered_ids,
+      open_task_ids: open_task_ids
+    ).verify!
+  end
+
+  def test_coverage_rejects_pending_task_on_nonvisual_target
+    error = assert_raises(Error) do
+      registry_from(
+        "schema: 1\ntargets:\n  - id: package-entry\n    gate: behavior\n" \
+        "    evidence: the smoke test\n    reason: Loads modules.\n    pending: slice-plain\n"
+      )
+    end
+    assert_includes error.message, "unknown key(s): pending"
+  end
+
+  def test_task_list_keeps_only_open_top_level_tasks
+    text = "- [ ] **slice-plain:** Build it.\n  - [ ] **nested-task:** Not a task.\n- [x] **done-task:** Done. \n- [ ] A task without identifier.\n"
+    assert_equal ["slice-plain"], TaskList.parse(text.each_line)
+  end
+
+  def test_text_readers_ignore_the_locale_encoding
+    previous = Encoding.default_external
+    Dir.mktmpdir do |directory|
+      tasks = Pathname.new(directory).join("TODO.md")
+      tasks.write("- [x] **done-task:** Done. \u2705 2026-12-07\n- [ ] **slice-plain:** Build it.\n", encoding: "UTF-8")
+      inventory = Pathname.new(directory).join("inventory.md")
+      inventory.write("| Target identifier | Target unit |\n| --- | --- |\n| `skin-card` | card \u2013 skin |\n\n", encoding: "UTF-8")
+      Encoding.default_external = Encoding::US_ASCII
+      assert_equal ["slice-plain"], TaskList.open_task_ids(tasks)
+      assert_equal ["skin-card"], Inventory.target_ids(inventory)
+    end
+  ensure
+    Encoding.default_external = previous
+  end
+
+  def test_audit_accepts_pending_target_of_open_task
+    assert_equal({ "package-plain" => "slice-plain" }, audit(covered_ids: ["skin-card"]))
+  end
+
+  def test_audit_rejects_pending_target_of_closed_task
+    error = assert_raises(Error) { audit(covered_ids: ["skin-card"], open_task_ids: []) }
+    assert_includes error.message, "package-plain (slice-plain)"
+  end
+
+  def test_audit_rejects_pending_target_with_images
+    error = assert_raises(Error) { audit(covered_ids: %w[skin-card package-plain]) }
+    assert_includes error.message, "remove their pending task: package-plain"
+  end
+
+  def test_audit_rejects_visual_target_without_images_or_task
+    registry = registry_from(
+      "schema: 1\ntargets:\n  - id: skin-card\n    gate: visual\n  - id: package-plain\n    gate: visual\n"
+    )
+    error = assert_raises(Error) { audit(covered_ids: ["skin-card"], registry: registry) }
+    assert_includes error.message, "lack committed images: package-plain"
+  end
+
   def test_inventory_rejects_malformed_target_row
     text = "| Target identifier | Target unit |\n| --- | --- |\n| missing-code-span | unit |\n\n"
     error = assert_raises(Error) { Inventory.parse(text.each_line) }

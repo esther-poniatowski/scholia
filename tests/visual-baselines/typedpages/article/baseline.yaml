@@ -1,0 +1,38 @@
+---
+schema: 1
+fixture: tests/test-typedpages.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: 443468023983a7f04b38bb43869e21560d6256649624f224daf5f255b56f1634
+images:
+- page: 1
+  path: page-001.png
+  sha256: e4f7f3581ea70131c8f583eba67edc0ac4b6225248f09448224b6d28a29e637c
+  target-units:
+  - skin-pages
+  - skin-tag
+  - skin-tables
+  - semeia-shapes
+  - paideia-defaults
+  - paideia-article
+  - classic-entry
+  - classic-palette
+- page: 2
+  path: page-002.png
+  sha256: 973488fe824f3bcc09b3794ad53c89f35626ba5604dccfe3ce77e2980ba8c39b
+  target-units:
+  - skin-pages
+  - skin-tag
+  - semeia-shapes
+  - paideia-defaults
+  - paideia-article
+  - classic-entry
+  - classic-palette

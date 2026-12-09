@@ -16,7 +16,10 @@ module ScholiaVisualBaseline
   BASELINE_ROOT = ROOT.join("tests/visual-baselines")
   COVERAGE_PATH = BASELINE_ROOT.join("coverage.yaml")
   INVENTORY_PATH = ROOT.join("docs/internals/source-inventory.md")
+  TASK_LIST_PATH = ROOT.join("TODO.md")
   BUILD_ROOT = ROOT.join("build/visual-baselines")
+  # Text inputs are UTF-8 whatever the locale of the calling process, such as l3build.
+  TEXT_ENCODING = "UTF-8"
   TARGET_ID = /\A[a-z][a-z0-9]*(?:-[a-z0-9]+)*\z/
   SHA256 = /\A[0-9a-f]{64}\z/
   ALLOWED_GATES = %w[visual behavior delivery compatibility locale-parity].freeze
@@ -121,8 +124,11 @@ module ScholiaVisualBaseline
         context = "#{path} target #{index + 1}"
         item = Validation.mapping(raw, context)
         gate = item["gate"]
-        allowed = gate == "visual" ? %w[id gate] : %w[id gate evidence reason]
-        Validation.exact_keys(item, allowed, context)
+        if gate == "visual"
+          Validation.exact_keys(item, %w[id gate pending], context, required: %w[id gate])
+        else
+          Validation.exact_keys(item, %w[id gate evidence reason], context)
+        end
         id = Validation.target_id(item["id"], "#{context} id")
         raise Error, "#{path} repeats target #{id}" if seen[id]
         raise Error, "#{context} has unsupported gate #{gate.inspect}" unless ALLOWED_GATES.include?(gate)
@@ -130,6 +136,7 @@ module ScholiaVisualBaseline
           Validation.nonempty_string(item["evidence"], "#{context} evidence")
           Validation.nonempty_string(item["reason"], "#{context} reason")
         end
+        Validation.target_id(item["pending"], "#{context} pending task") if item.key?("pending")
 
         seen[id] = true
         item
@@ -150,6 +157,11 @@ module ScholiaVisualBaseline
       targets.select { |target| target.fetch("gate") == "visual" }.map { |target| target.fetch("id") }
     end
 
+    # Maps each visual target that no current source draws to the task that creates it.
+    def pending_tasks
+      targets.select { |target| target.key?("pending") }.to_h { |target| [target.fetch("id"), target.fetch("pending")] }
+    end
+
     def visual?(id)
       @by_id.fetch(id).fetch("gate") == "visual"
     rescue KeyError
@@ -159,7 +171,7 @@ module ScholiaVisualBaseline
 
   class Inventory
     def self.target_ids(path = INVENTORY_PATH)
-      parse(path.each_line)
+      parse(path.each_line(encoding: TEXT_ENCODING))
     end
 
     def self.parse(lines)
@@ -183,6 +195,53 @@ module ScholiaVisualBaseline
       raise Error, "source inventory repeats a target identifier" unless ids.uniq.length == ids.length
 
       ids
+    end
+  end
+
+  class TaskList
+    TASK_LINE = /\A- \[([ x])\] \*\*([a-z0-9-]+):\*\*/
+
+    def self.open_task_ids(path = TASK_LIST_PATH)
+      parse(path.each_line(encoding: TEXT_ENCODING))
+    end
+
+    # Reads the identifier of each top-level task and keeps the open ones.
+    def self.parse(lines)
+      lines.map { |line| line.match(TASK_LINE) }.compact.select { |match| match[1] == " " }.map { |match| match[2] }
+    end
+  end
+
+  AuditResult = Struct.new(:record_count, :pending_tasks)
+
+  # Decides whether every target has a gate and every visual target has images or an open task.
+  class CoverageAudit
+    def initialize(registry:, inventory_ids:, covered_ids:, open_task_ids:)
+      @registry = registry
+      @inventory_ids = inventory_ids
+      @covered_ids = covered_ids
+      @open_task_ids = open_task_ids
+    end
+
+    def verify!
+      missing = @inventory_ids - @registry.ids
+      extra = @registry.ids - @inventory_ids
+      raise Error, "coverage registry lacks inventory target(s): #{missing.join(', ')}" unless missing.empty?
+      raise Error, "coverage registry has unknown target(s): #{extra.join(', ')}" unless extra.empty?
+
+      pending = @registry.pending_tasks
+      drawn = pending.keys & @covered_ids
+      raise Error, "pending target(s) have committed images; remove their pending task: #{drawn.join(', ')}" unless drawn.empty?
+
+      closed = pending.reject { |_id, task| @open_task_ids.include?(task) }
+      unless closed.empty?
+        listed = closed.map { |id, task| "#{id} (#{task})" }.join(", ")
+        raise Error, "pending target(s) name a task that the task list does not hold open: #{listed}"
+      end
+
+      missing_visual = @registry.visual_ids - @covered_ids - pending.keys
+      raise Error, "visual target(s) lack committed images: #{missing_visual.join(', ')}" unless missing_visual.empty?
+
+      pending
     end
   end
 
@@ -434,7 +493,7 @@ module ScholiaVisualBaseline
     def tex_inputs_digest(recorder, build_directory)
       texmf_root = Pathname.new(@runner.run!("kpsewhich", "--var-value=TEXMFROOT").first.strip).realpath
       entries = []
-      recorder.each_line do |line|
+      recorder.each_line(encoding: TEXT_ENCODING) do |line|
         next unless line.start_with?("INPUT ")
 
         raw = line.delete_prefix("INPUT ").strip
@@ -569,19 +628,15 @@ module ScholiaVisualBaseline
     end
 
     def audit!
-      inventory_ids = Inventory.target_ids
-      missing = inventory_ids - @registry.ids
-      extra = @registry.ids - inventory_ids
-      raise Error, "coverage registry lacks inventory target(s): #{missing.join(', ')}" unless missing.empty?
-      raise Error, "coverage registry has unknown target(s): #{extra.join(', ')}" unless extra.empty?
-
       records = record_paths.map { |path| BaselineRecord.load(path) }
-      covered = records.flat_map(&:target_ids).uniq
       records.each { |record| validate_record_targets!(record) }
-      missing_visual = @registry.visual_ids - covered
-      raise Error, "visual target(s) lack committed images: #{missing_visual.join(', ')}" unless missing_visual.empty?
-
-      records.length
+      pending = CoverageAudit.new(
+        registry: @registry,
+        inventory_ids: Inventory.target_ids,
+        covered_ids: records.flat_map(&:target_ids).uniq,
+        open_task_ids: TaskList.open_task_ids
+      ).verify!
+      AuditResult.new(records.length, pending)
     end
 
     def capture(record_path)
@@ -728,8 +783,9 @@ module ScholiaVisualBaseline
       case command
       when "audit"
         return usage unless args.empty?
-        count = @service.audit!
-        @out.puts "visual baseline coverage is complete across #{count} record(s)"
+        result = @service.audit!
+        @out.puts "visual baseline coverage is complete across #{result.record_count} record(s)"
+        result.pending_tasks.each { |id, task| @out.puts "pending: #{id} until task #{task}" }
       when "capture"
         return usage unless args.length == 1
         @out.puts "candidate written to #{@service.capture(args.fetch(0))}"

@@ -1,0 +1,30 @@
+---
+schema: 1
+fixture: tests/test-grading.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: 815d5be60ce6ed9cec0de93b4847d21a730db6ea64256a1fe2f9193bb9074e43
+images:
+- page: 1
+  path: page-001.png
+  sha256: 9a0a16555fa19125ee0b734951d53dc8b01093b69b6ff7ebc07342f165484490
+  target-units:
+  - skin-titlebar
+  - skin-tables
+  - classic-entry
+  - classic-palette
+- page: 2
+  path: page-002.png
+  sha256: 3a8c25a0a0e8b44212a788f65cffe25ccbf33ccad82683a07d57977f02d611f3
+  target-units:
+  - skin-tables
+  - classic-entry
+  - classic-palette

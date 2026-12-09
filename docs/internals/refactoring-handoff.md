@@ -8,9 +8,9 @@ The following items locate completed and pending work:
 
 - **Design:** The [source boundary](source-boundary.md) defines the four packages, their modules and their interfaces. The [source inventory](source-inventory.md) and the [public-surface inventory](public-surface-inventory.md) assign each current file and each exported interface to its target, or mark it as deleted.
 - **Evidence:** The [third architecture review](../_audits/scholia-architecture-3.md) holds the findings behind the record of 2026-12-05. An independent review of 2026-12-06 holds the findings behind the amendment; its report is not yet in the audit folder. The audit folder is not tracked.
-- **Visual gate:** The [visual-baseline protocol](visual-baselines.md), its command and the cards pilot are committed in commit `8727fc9`.
+- **Visual gate:** The [visual-baseline protocol](visual-baselines.md), its command and the cards pilot are committed in commit `8727fc9`. Every state drawn by the current source now has a baseline, and `l3build check` runs the visual check. The targets of the plain skins name their slice as a pending task, because no source draws them yet.
 - **Source tree:** Production files remain in their existing directories.
-- **Next work:** The [task list](../../TODO.md) orders the slices. The task `boundary-visual` must capture the baselines before any feature moves. The task `static-checks` precedes `core`, and `core` precedes every slice of `scholia`, `scholia-classic` and `paideia`, because these slices depend on the registries, the keys and the skin interface. The task `slice-semeia` depends on neither and precedes `slice-blocks`. The task `naming` precedes `slice-paideia`.
+- **Next work:** The [task list](../../TODO.md) orders the slices. The task `static-checks` precedes `core`, and `core` precedes every slice of `scholia`, `scholia-classic` and `paideia`, because these slices depend on the registries, the keys and the skin interface. The task `slice-semeia` depends on neither and precedes `slice-blocks`. The task `naming` precedes `slice-paideia`.
 
 ## Active constraints
 
@@ -75,7 +75,14 @@ One check on ctan.org remains before the first release: the names `semeia`, `sch
 > [!WARNING] Preserved defects
 > A regression fixture covers the headline. No registered visual baseline covers it. The regression gate compiles every fixture without rejecting its boxes. The cards baseline does not cover the headline. The typed-page global page-style defect remains open in the `repair-typedpage-style` task.
 >
-> Two article fixtures still report one overfull `\hbox` each. Neither loads the headline:
+> Three article fixtures report overfull `\hbox` boxes. None loads the headline:
 >
-> - `test-typedpages.tex` and the installed smoke test: 10.29 pt;
-> - `test-interactive.tex`, lines 184–187: 473.27 pt.
+> - `test-typedpages.tex` and the installed smoke test: 10.29 pt. The type label "Student Record" is wider than the column of the badge, so it overlaps the frame of the banner and pushes the frame past the right margin. The typed-page baseline preserves both effects;
+> - `test-interactive.tex`, lines 186–189: 464.55 pt;
+> - `test-typedpagefull.tex`: 5.35 pt and 1.68 pt, one empty box at the end of each full-page frame.
+>
+> The visual baselines preserve three further defects:
+>
+> - Two boxes set `frame style={dotted}` and draw a solid frame: the summary box, at `callouts/scholia-callouts-types.sty:73-86`, and the grading summary, at `grading/scholia-grading.sty:160-185`.
+> - `\scholiaArrow` swaps its horizontal directions: `direction=left` draws an arrow that points right, and `direction=right` one that points left. The code at `base/scholia-graphics.sty:193-239` rotates the downward arrow by 90° for `left`. No consumer passes a horizontal direction.
+> - `\gradeitemtracked` never prints its second argument. The comment of the command calls that argument the description.
