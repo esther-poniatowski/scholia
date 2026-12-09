@@ -59,50 +59,10 @@
 %   baseline skip      (default: 1.7em)
 % ============================================================================
 
-\pgfkeys{
-  /scholia/fadedoval/.cd,
-  color/.store in             = \scholia@fadedoval@color,
-  horizontal radius/.store in = \scholia@fadedoval@hradius,
-  vertical radius/.store in   = \scholia@fadedoval@vradius,
-  text width/.store in        = \scholia@fadedoval@textwidth,
-  inner tint/.store in        = \scholia@fadedoval@innertint,
-  outer tint/.store in        = \scholia@fadedoval@outertint,
-  baseline skip/.store in     = \scholia@fadedoval@baselineskip,
-}
+\RequirePackage{semeia-shapes}
 
-\newcommand{\scholia@fadedoval@setdefaults}{%
-  \pgfkeys{
-    /scholia/fadedoval/.cd,
-    color             = black,
-    horizontal radius = 3.5cm,
-    vertical radius   = 2cm,
-    text width        = 6cm,
-    inner tint        = 20,
-    outer tint        = 0,
-    baseline skip     = 1.7em,
-  }%
-}
-
-\scholia@fadedoval@setdefaults
-
-\newcommand{\scholia@fadedoval@render}[2]{%
-  \begingroup
-    \scholia@fadedoval@setdefaults
-    \pgfkeys{/scholia/fadedoval/.cd, #1}%
-    \begin{tikzpicture}
-      \shade[inner color=\scholia@fadedoval@color!\scholia@fadedoval@innertint,
-             outer color=\scholia@fadedoval@color!\scholia@fadedoval@outertint]
-        (0,0) ellipse [x radius=\scholia@fadedoval@hradius, y radius=\scholia@fadedoval@vradius];
-      \node[align=center, text width=\scholia@fadedoval@textwidth] at (0,0) {%
-        \setlength{\baselineskip}{\scholia@fadedoval@baselineskip}#2%
-      };
-    \end{tikzpicture}%
-  \endgroup
-}
-
-\NewDocumentCommand{\fadedoval}{O{} m}{%
-  \scholia@fadedoval@render{#1}{#2}%
-}
+% \fadedoval draws the halo of semeia-shapes, \semeiahalo, whose keys it takes.
+\NewDocumentCommand{\fadedoval}{O{} m}{\semeiahalo[#1]{#2}}
 
 
 \endinput

@@ -24,6 +24,7 @@ local regression_test_files = {
   "test-labels.tex",
   "test-noicons.tex",
   "test-noicons-beamer.tex",
+  "test-semeia.tex",
   "test-sequence-beamer.tex",
   "test-typedpagefull.tex",
   "test-typedpages.tex",
@@ -51,6 +52,9 @@ sourcefiles    = {
   "interactive/*.sty",
   "i18n/*.tex",
   "icons/pdf/*.pdf",
+  "semeia/*.sty",
+  "semeia/*.tex",
+  "semeia/icons/*.pdf",
 }
 
 checkfiles     = {}
@@ -58,8 +62,9 @@ testfiledir    = "tests"
 
 -- Installation files
 -- l3build unpacks installfiles into a flat temporary directory. Keep only the
--- root entry point there, then install the nested module tree with tdsdirs.
-installfiles   = {"scholia.sty"}
+-- root entry point and the modules of semeia there, which load by bare name,
+-- then install the nested module tree and the icons with tdsdirs.
+installfiles   = {"scholia.sty", "semeia-*.sty", "semeia-base.tex"}
 
 -- Documentation
 -- A documentation hook below stages the manual and the nested runtime tree.
@@ -80,6 +85,7 @@ textfiles      = {"LICENSE"}
 -- Exclude from distribution
 excludefiles   = {
   "icons/svg/*",    -- SVG sources not distributed
+  "semeia/svg/*",   -- SVG sources not distributed
   "build.lua",      -- Build script not distributed
 }
 
@@ -103,6 +109,9 @@ tdsdirs = {
   ["interactive"] = "tex/latex/scholia/interactive",
   ["i18n"] = "tex/latex/scholia/i18n",
   ["icons/pdf"] = "tex/latex/scholia/icons/pdf",
+  -- tdsdirs copies a folder with its subfolders, so the SVG sources of semeia
+  -- sit in semeia/svg/, outside the folder of the icons.
+  ["semeia/icons"] = "tex/latex/scholia/semeia/icons",
 }
 
 -- checkinit_hook below runs the standalone regression documents, recorder
@@ -220,6 +229,16 @@ local manifest_code_layout = {
     dir = "icons/pdf",
     files = {"*.pdf"},
   },
+  {
+    name = "Semeia modules (`semeia/`)",
+    dir = "semeia",
+    files = {"*.sty", "*.tex"},
+  },
+  {
+    name = "Semeia icon set (`semeia/icons/`)",
+    dir = "semeia/icons",
+    files = {"*.pdf"},
+  },
 }
 
 local manifest_doc_layout = {
@@ -260,6 +279,12 @@ local manifest_repo_only_layout = {
   {
     name = "SVG icon sources (`icons/svg/`)",
     dir = "icons/svg",
+    files = {"*.svg"},
+    exclude = {},
+  },
+  {
+    name = "Semeia SVG icon sources (`semeia/svg/`)",
+    dir = "semeia/svg",
     files = {"*.svg"},
     exclude = {},
   },
@@ -401,48 +426,133 @@ local function file_contains(path, fragment)
   return false
 end
 
+-- Inflate each Flate stream of a PDF file, so that a search also reaches the
+-- objects that an object stream compresses. Returns the raw bytes followed by
+-- each inflated stream.
+local function pdf_texts(path)
+  local data = read_file(path)
+  local texts = {data}
+  local position = 1
+  while true do
+    local first, last = data:find("stream\r?\n", position)
+    if not first then
+      break
+    end
+    local stop = data:find("endstream", last + 1, true)
+    if not stop then
+      break
+    end
+    if data:sub(math.max(1, first - 400), first):find("/FlateDecode", 1, true) then
+      local ok, inflated = pcall(zlib.decompress, data:sub(last + 1, stop - 1))
+      if ok and inflated then
+        texts[#texts + 1] = inflated
+      end
+    end
+    position = stop + 9
+  end
+  return texts
+end
+
+-- A drawing uses transparency through a constant alpha below 1, a soft mask
+-- or a blend mode other than Normal; only such a drawing needs a page group.
+local function pdf_uses_transparency(texts)
+  for _, text in ipairs(texts) do
+    for alpha in text:gmatch("/[cC][aA]%s+([%d%.]+)") do
+      if tonumber(alpha) and tonumber(alpha) < 1 then
+        return true
+      end
+    end
+    for rest in text:gmatch("/SMask%s*(/?%a*)") do
+      if rest ~= "/None" then
+        return true
+      end
+    end
+    for mode in text:gmatch("/BM%s*/(%a+)") do
+      if mode ~= "Normal" then
+        return true
+      end
+    end
+  end
+  return false
+end
+
+local function pdf_has_page_group(texts)
+  for _, text in ipairs(texts) do
+    if text:find("/Transparency", 1, true) then
+      return true
+    end
+  end
+  return false
+end
+
+-- semeia-icons registers each file of its icon set with \semeiaDeclareIcon.
+-- The audit checks that each registered file is shipped, that each shipped
+-- icon is registered, that each icon file named by a module of Scholia has a
+-- registered name, that no module names a PNG icon, and that no icon declares
+-- a page transparency group that its drawing does not use: pdfTeX warns when
+-- one page includes several files with a page group.
 local function audit_runtime_icons()
-  local pdf_icons = {}
-  for _, p in ipairs(tree(sourcefiledir, "icons/pdf/*.pdf")) do
-    local _, filename = splitpath(p.src)
-    pdf_icons[filename] = true
+  local registry = "semeia/semeia-icons.sty"
+  local registered_names = {}
+  local registered_files = {}
+  -- Each declaration of the icon set stands alone on its line.
+  for line in read_file(registry):gmatch("[^\n]+") do
+    local name, file = line:match("^\\semeiaDeclareIcon{([^}]*)}{([^}]*)}%s*$")
+    if name then
+      registered_names[name] = true
+      registered_files[file] = true
+    end
   end
 
-  local missing_pdf = {}
-  local png_refs = {}
+  local problems = {}
+  local function report(message)
+    problems[#problems + 1] = message
+  end
+
+  for file in pairs(registered_files) do
+    if not fileexists(file) then
+      report("registered icon file missing: " .. file)
+    else
+      local texts = pdf_texts(file)
+      if pdf_has_page_group(texts) and not pdf_uses_transparency(texts) then
+        report("icon declares a page transparency group that its drawing does not use: " .. file)
+      end
+    end
+  end
+  for _, p in ipairs(tree(sourcefiledir, "semeia/icons/*.pdf")) do
+    local file = string.gsub(p.src, "^%./", "")
+    if not registered_files[file] then
+      report("shipped icon without a registered name: " .. file)
+    end
+  end
+
   for _, file_glob in ipairs(sourcefiles) do
     if file_glob:match("%.sty$") then
       for _, p in ipairs(tree(sourcefiledir, file_glob)) do
-        local content = read_file(p.src)
-        for stem in string.gmatch(content, "([%w%-]+)%.png") do
-          png_refs[stem .. ".png"] = true
-        end
-        for stem in string.gmatch(content, "([%w%-]+)%.pdf") do
-          local filename = stem .. ".pdf"
-          if not pdf_icons[filename] then
-            missing_pdf[filename] = true
+        local file = string.gsub(p.src, "^%./", "")
+        if file ~= registry then
+          local content = read_file(p.src)
+          for stem in string.gmatch(content, "([%w%-]+)%.png") do
+            report("runtime PNG icon reference in " .. file .. ": " .. stem .. ".png")
+          end
+          -- A file name follows a brace, an equals sign or a space; this
+          -- leaves out macro names such as \scholia@icon@name.pdf.
+          for stem in string.gmatch(content, "[{=%s]([%w%-]+)%.pdf") do
+            if not registered_names[stem] then
+              report("icon file without a registered name in " .. file .. ": " .. stem .. ".pdf")
+            end
           end
         end
       end
     end
   end
 
-  local bad = false
-  for filename in pairs(png_refs) do
-    if not bad then
-      print("Unexpected runtime PNG icon reference(s):")
-      bad = true
+  if #problems > 0 then
+    table.sort(problems)
+    print("Icon audit failed:")
+    for _, message in ipairs(problems) do
+      print("  " .. message)
     end
-    print("  " .. filename)
-  end
-  for filename in pairs(missing_pdf) do
-    if not bad then
-      print("Missing PDF icon asset(s):")
-      bad = true
-    end
-    print("  " .. filename)
-  end
-  if bad then
     return 1
   end
   return 0
@@ -459,7 +569,8 @@ local function audit_noicons_recorders()
       return 1
     end
     for line in file:lines() do
-      if string.find(line, "icons/pdf/", 1, true) or string.find(line, "icons/png/", 1, true) then
+      if string.find(line, "semeia/icons/", 1, true) or string.find(line, "icons/pdf/", 1, true)
+          or string.find(line, "icons/png/", 1, true) then
         file:close()
         print("Icon asset load leaked into noicons recorder: " .. path)
         print("  " .. line)
@@ -488,6 +599,20 @@ local function write_installed_smoke_doc(dir, filename)
 \newTypedPage{installed-diagnostic-1}{diagnostic}{Functions}{Installed-path diagnostic}
 This page confirms that installed-use loading resolves package modules and icons from the generated TDS tree.
 
+\end{document}
+]])
+  file:close()
+end
+
+local function write_semeia_smoke_doc(dir, filename)
+  local file = assert(io.open(dir .. "/" .. filename, "w"))
+  file:write([[\documentclass{article}
+\usepackage{semeia-icons}
+\usepackage{semeia-shapes}
+
+\begin{document}
+Icon \semeiaicon{goal}, badge \semeiabadge{goal}, arrow \semeiaarrow,
+number \semeiacircled{3}.
 \end{document}
 ]])
   file:close()
@@ -522,9 +647,77 @@ local function run_installed_smoke_check()
     print("Installed smoke did not load scholia.sty from the generated TDS tree.")
     return 1
   end
-  if not file_contains(smoke_fls, "tds/tex/latex/scholia/icons/pdf/book-marked.pdf") then
+  if not file_contains(smoke_fls, "tds/tex/latex/scholia/semeia/icons/book-marked.pdf") then
     print("Installed smoke did not load packaged icon assets from the generated TDS tree.")
     return 1
+  end
+
+  -- semeia loads without Scholia, and finds its icons in its own folder.
+  local semeia_file = "semeia-installed-smoke.tex"
+  local semeia_fls = smoke_root .. "/semeia-installed-smoke.fls"
+  write_semeia_smoke_doc(smoke_root, semeia_file)
+  errorlevel = run(
+    smoke_root,
+    'TEXMFHOME="' .. abspath(smoke_tds) .. '" pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder "' .. semeia_file .. '"'
+  )
+  if errorlevel ~= 0 then
+    return errorlevel
+  end
+  if not file_contains(semeia_fls, "tds/tex/latex/scholia/semeia-shapes.sty") then
+    print("Installed smoke did not load semeia-shapes.sty from the generated TDS tree.")
+    return 1
+  end
+  if file_contains(semeia_fls, "scholia.sty") then
+    print("Installed smoke of semeia loaded Scholia.")
+    return 1
+  end
+  if not file_contains(semeia_fls, "tds/tex/latex/scholia/semeia/icons/goal.pdf") then
+    print("Installed smoke of semeia did not load its icon from the generated TDS tree.")
+    return 1
+  end
+  return 0
+end
+
+-- Each document below must fail, and its log must name the expected cause:
+-- semeia rejects a file name as an icon name, and an unknown setup key.
+local semeia_error_cases = {
+  {
+    file = "semeia-error-filename.tex",
+    body = [[\semeiaicon{goal.pdf}]],
+    expected = "\\semeiaDeclareIcon",
+  },
+  {
+    file = "semeia-error-key.tex",
+    body = [[\semeiasetup{icon/size=2em}]],
+    expected = "/semeia/icon/size",
+  },
+}
+
+local function run_semeia_error_checks()
+  local root = testdir .. "/semeia-errors"
+  local errorlevel = cleandir(root)
+  if errorlevel ~= 0 then
+    return errorlevel
+  end
+  mkdir(root)
+  for _, case in ipairs(semeia_error_cases) do
+    local file = assert(io.open(root .. "/" .. case.file, "w"))
+    file:write("\\documentclass{article}\n\\usepackage{semeia-shapes}\n\\begin{document}\n"
+      .. case.body .. "\n\\end{document}\n")
+    file:close()
+    local status = run(
+      root,
+      'TEXINPUTS="' .. abspath(".") .. '/semeia//:" pdflatex -interaction=nonstopmode -halt-on-error "' .. case.file .. '" > /dev/null'
+    )
+    if status == 0 then
+      print("Expected " .. case.file .. " to fail, but it compiled.")
+      return 1
+    end
+    local log = root .. "/" .. string.gsub(case.file, "%.tex$", ".log")
+    if not file_contains(log, case.expected) then
+      print("The log of " .. case.file .. " does not name " .. case.expected .. ".")
+      return 1
+    end
   end
   return 0
 end
@@ -563,6 +756,11 @@ function checkinit_hook()
   end
 
   errorlevel = run_installed_smoke_check()
+  if errorlevel ~= 0 then
+    return errorlevel
+  end
+
+  errorlevel = run_semeia_error_checks()
   if errorlevel ~= 0 then
     return errorlevel
   end

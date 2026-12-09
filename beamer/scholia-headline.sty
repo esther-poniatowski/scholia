@@ -11,6 +11,8 @@
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
 \ProvidesPackage{\@currpath\@currname}[2026/03/20 v0.2.0 Beamer headline modes]
 
+\RequirePackage{semeia-shapes}
+
 % ============================================================================
 % HEADLINE MODES
 %
@@ -134,10 +136,7 @@
       \else
         % Left: circular icon container
         \node[
-          circle,
-          fill=gray!15,
-          draw=none,
-          inner sep=3pt,
+          semeia badge={color=gray!15, padding=3pt},
           anchor=west
         ] (bannericon) at (0,0) {%
           \scholiaicon[height=1.2em, raise=0pt]{\ObjectiveIconPath}%
@@ -186,11 +185,8 @@
 
 % Circled number helper
 \newcommand{\scholia@beamer@circlednumber}[1]{%
-  \tikz[baseline=(char.base)]{%
-    \node[shape=circle, draw, inner sep=1pt,
-          draw=\scholia@beamer@underlinecolor, text=black]
-         (char) {\scriptsize#1};%
-  }%
+  \semeiacircled[color=\scholia@beamer@underlinecolor, text color=black,
+    padding=1pt]{\scriptsize#1}%
 }
 
 % Frametitle template: text with colored underline and optional circled number

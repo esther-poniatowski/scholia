@@ -11,23 +11,18 @@
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
 \ProvidesPackage{\@currpath\@currname}[2026/03/20 v0.2.0 Beamer progression tools]
 
+\RequirePackage{semeia-shapes}
+
 \tikzset{
-  session-circle-base/.style={
-    circle,
-    minimum size=1.6em,
-    inner sep=0pt,
-    font=\bfseries\sffamily\small,
-    thick,
-  },
   session-circle-current/.style={
-    session-circle-base,
-    draw=black,
-    text=black,
+    semeia circled number={color=black, text color=black, padding=0pt,
+      size=1.6em, line width=0.8pt},
+    font=\bfseries\sffamily\small,
   },
   session-circle-other/.style={
-    session-circle-base,
-    draw=black!30,
-    text=black!40,
+    semeia circled number={color=black!30, text color=black!40, padding=0pt,
+      size=1.6em, line width=0.8pt},
+    font=\bfseries\sffamily\small,
   },
 }
 

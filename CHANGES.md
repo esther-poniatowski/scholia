@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The package `semeia`, which provides graphic primitives without meaning or
+  house values. A document loads it without Scholia:
+  - `semeia-icons` registers the icon set. `\semeiaicon[height=...]{<name>}`
+    draws an icon by its name, the stem of its file, and
+    `\semeiaDeclareIcon{<name>}{<file>}` registers or overrides a name. A file
+    name raises an error that names `\semeiaDeclareIcon`
+  - `semeia-shapes` draws the inline arrow `\semeiaarrow`, the tapered arrow
+    `\pic {semeia taper arrow={...}}`, the halo `\semeiahalo`, the icon badge
+    (`\semeiabadge` and the TikZ style `semeia badge`) and the circled number
+    (`\semeiacircled` and the TikZ style `semeia circled number`)
+  - `\semeiasetup{<component>/<key>=<value>}` sets the defaults of both modules
+
 ### Removed
 
 - Legacy minimalist-theme compatibility APIs introduced in `0.2.0`:
@@ -18,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - summary alias keys such as `concepts`, `exercises`, and `diagnostics`
   - alias `\codeBox`
   - internal `\CommonPath` path-resolution branch in `scholia.sty`
+- The icon folder of Scholia in the search path of `graphicx`. A document that
+  draws an icon with `\includegraphics{lightbulb.pdf}` draws it with
+  `\semeiaicon{lightbulb}`
+- The TikZ style `icon`, which no module used
 
 ### Changed
 
@@ -29,6 +47,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - use `\begin{pythonlisting}...\end{pythonlisting}` or
     `\begin{scholialisting}[language=bash]...\end{scholialisting}` when you want
     Scholia's listing styles
+- The registered icons moved to `semeia/icons/`. `\scholiaicon` accepts the file
+  name or the icon name and draws the icon through `\semeiaicon`.
+  `\scholiaArrow` draws `\semeiaarrow`, `\fadedoval` draws `\semeiahalo`, and the
+  banners, cards, typed pages, summaries and course lists draw their badges and
+  circled numbers with `semeia-shapes`. Every page renders as before
 
 ### Fixed
 
@@ -47,9 +70,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `scholia.sty` loads the string file of the document language once.
   Previously, `\InputIfFileExists` read the file, and its first branch read it
   a second time. The defined strings and the rendered output are unchanged
-- The PDF icons no longer declare a page transparency group. A page holds one
-  such group, so pdfTeX warned when a page included more than one icon. No icon
-  uses transparency, and the drawing commands of each icon are unchanged.
+- The PDF icons no longer declare a page transparency group, except
+  `minimalist-light-bulb.pdf`, whose drawing uses transparency. A page holds one
+  such group, so pdfTeX warned when a page included more than one icon. The
+  drawing commands of each icon are unchanged.
   Rendered alone, each icon is identical pixel for pixel. Inside a document,
   Poppler renders a few edge pixels of some badges differently
 - The manual loads the T1 font encoding. The manual now prints the bold italic

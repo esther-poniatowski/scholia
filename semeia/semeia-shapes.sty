@@ -1,0 +1,334 @@
+%% semeia/semeia-shapes.sty
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\ProvidesPackage{semeia-shapes}[2026/12/09 v0.1.0 Arrows, halos, badges and circled numbers]
+
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+\RequirePackage{semeia-icons}
+\input{semeia-base.tex}
+
+% \semeia@value{<component>/<key>} expands, inside an \edef, to the stored
+% value of a key without expanding the value itself.
+\newcommand{\semeia@value}[1]{%
+  \unexpanded\expandafter\expandafter\expandafter{%
+    \csname pgfk@/semeia/#1\endcsname}%
+}
+
+% ============================================================================
+% INLINE ARROW
+%   \semeiaarrow[<keys>]
+% A filled arrow drawn as one closed path, centred on the math axis of the
+% line. Each width is measured from the spine, so it is a half-width.
+%
+% KEYS of arrow/
+%   direction     down | up | left | right                 (default: down)
+%   length        tip-to-tail length                       (default: 0.6cm)
+%   width         half-width of the head                   (default: 0.20cm)
+%   shaft         half-width of the shaft                  (default: 0.10cm)
+%   head          length of the head                       (default: 0.35cm)
+%   color         fill colour                              (default: black)
+%   opacity       fill opacity                             (default: 1.0)
+%   border        stroke colour; empty draws no stroke     (default: empty)
+%   border width  stroke width when border is set          (default: 0.4pt)
+%
+% The path describes a downward arrow centred on the origin; every other
+% direction rotates it.
+% ============================================================================
+
+\pgfkeys{
+  /semeia/arrow/.cd,
+  direction/.initial    = down,
+  length/.initial       = 0.6cm,
+  width/.initial        = 0.20cm,
+  shaft/.initial        = 0.10cm,
+  head/.initial         = 0.35cm,
+  color/.initial        = black,
+  opacity/.initial      = 1.0,
+  border/.initial       = ,
+  border width/.initial = 0.4pt,
+}
+
+\def\semeia@arrow@down{down}
+\def\semeia@arrow@up{up}
+\def\semeia@arrow@left{left}
+\def\semeia@arrow@right{right}
+
+\NewDocumentCommand{\semeiaarrow}{O{}}{%
+  \begingroup
+    \pgfkeys{/semeia/arrow/.cd, #1}%
+    \edef\semeia@arrow@dir{\pgfkeysvalueof{/semeia/arrow/direction}}%
+    \pgfkeysgetvalue{/semeia/arrow/length}\semeia@arrow@len
+    \pgfkeysgetvalue{/semeia/arrow/width}\semeia@arrow@wid
+    \pgfkeysgetvalue{/semeia/arrow/shaft}\semeia@arrow@sha
+    \pgfkeysgetvalue{/semeia/arrow/head}\semeia@arrow@hed
+    \pgfkeysgetvalue{/semeia/arrow/color}\semeia@arrow@col
+    \pgfkeysgetvalue{/semeia/arrow/opacity}\semeia@arrow@op
+    \pgfkeysgetvalue{/semeia/arrow/border}\semeia@arrow@bd
+    \pgfkeysgetvalue{/semeia/arrow/border width}\semeia@arrow@bw
+    % TikZ rotates counterclockwise, so -90 degrees turns the downward tip to
+    % the left.
+    \ifx\semeia@arrow@dir\semeia@arrow@down
+      \def\semeia@arrow@rot{0}%
+    \else\ifx\semeia@arrow@dir\semeia@arrow@up
+      \def\semeia@arrow@rot{180}%
+    \else\ifx\semeia@arrow@dir\semeia@arrow@left
+      \def\semeia@arrow@rot{-90}%
+    \else\ifx\semeia@arrow@dir\semeia@arrow@right
+      \def\semeia@arrow@rot{90}%
+    \else
+      \PackageError{semeia-shapes}{Unknown arrow direction
+        `\semeia@arrow@dir'}{The key `direction' takes down, up, left or
+        right. The arrow points down.}%
+      \def\semeia@arrow@rot{0}%
+    \fi\fi\fi\fi
+    \begin{tikzpicture}[baseline=-0.5ex, rotate=\semeia@arrow@rot,
+        every path/.style={fill opacity=\semeia@arrow@op}]
+      \pgfmathsetlengthmacro{\semeia@arrow@halflen}{0.5*\semeia@arrow@len}%
+      \pgfmathsetlengthmacro{\semeia@arrow@neck}{\semeia@arrow@halflen - \semeia@arrow@hed}%
+      \ifx\semeia@arrow@bd\@empty
+        \fill[color=\semeia@arrow@col]
+      \else
+        \filldraw[fill=\semeia@arrow@col, draw=\semeia@arrow@bd,
+          line width=\semeia@arrow@bw]
+      \fi
+        (-\semeia@arrow@sha,  \semeia@arrow@halflen) --
+        ( \semeia@arrow@sha,  \semeia@arrow@halflen) --
+        ( \semeia@arrow@sha,  \semeia@arrow@neck) --
+        ( \semeia@arrow@wid,  \semeia@arrow@neck) --
+        ( 0pt,               -\semeia@arrow@halflen) --
+        (-\semeia@arrow@wid,  \semeia@arrow@neck) --
+        (-\semeia@arrow@sha,  \semeia@arrow@neck) -- cycle;
+    \end{tikzpicture}%
+  \endgroup
+}
+
+% ============================================================================
+% TAPERED ARROW
+%   \pic {semeia taper arrow={<keys>}};
+% A filled arrow whose body tapers along a quadratic Bezier spine from its
+% tail to the neck of its head. Each width is measured from the spine.
+%
+% KEYS of taper/
+%   from          tail coordinate                          (default: (0,0))
+%   to            tip coordinate                           (default: (1,0))
+%   bend          offset of the spine midpoint, normal to the chord
+%                                                          (default: 0pt)
+%   tail width    half-width at the tail                   (default: 0.5pt)
+%   neck width    half-width at the neck                   (default: 3.5pt)
+%   head          length of the head                       (default: 7pt)
+%   width         half-width of the head                   (default: 9pt)
+%   color         fill colour                              (default: black)
+%   path options  further options of the filled path, such as a stroke
+%                                                          (default: empty)
+%
+% The coordinates are absolute: place the pic at the origin, the default.
+% ============================================================================
+
+\pgfkeys{
+  /semeia/taper/.cd,
+  from/.initial         = {(0,0)},
+  to/.initial           = {(1,0)},
+  bend/.initial         = 0pt,
+  tail width/.initial   = 0.5pt,
+  neck width/.initial   = 3.5pt,
+  head/.initial         = 7pt,
+  width/.initial        = 9pt,
+  color/.initial        = black,
+  path options/.initial = ,
+}
+
+\tikzset{
+  pics/semeia taper arrow/.style={code={\semeia@taper{#1}}},
+}
+
+\newcommand{\semeia@taper}[1]{%
+  \pgfkeys{/semeia/taper/.cd, #1}%
+  \edef\semeia@taper@args{%
+    {\semeia@value{taper/color}}{\semeia@value{taper/path options}}%
+    {\semeia@value{taper/from}}{\semeia@value{taper/to}}%
+    {\semeia@value{taper/bend}}{\semeia@value{taper/tail width}}%
+    {\semeia@value{taper/neck width}}{\semeia@value{taper/head}}%
+    {\semeia@value{taper/width}}}%
+  \expandafter\semeia@taper@draw\semeia@taper@args
+}
+
+% Arguments: fill, path options, tail, tip, bend, tail half-width, neck
+% half-width, head length, head half-width.
+\newcommand{\semeia@taper@draw}[9]{%
+  \path
+    let \p1 = ($#4-#3$), \n1 = {veclen(\x1,\y1)},
+        \p2 = (\x1/\n1, \y1/\n1),
+        \p3 = (-\y1/\n1, \x1/\n1)
+    in
+    coordinate (semeia-taper-tail) at #3
+    coordinate (semeia-taper-head) at #4
+    coordinate (semeia-taper-neck) at ($#4-#8*(\p2)$)
+    coordinate (semeia-taper-bend) at ($($#3!0.5!(semeia-taper-neck)$)+#5*(\p3)$)
+    coordinate (semeia-taper-tail-top) at ($#3+#6*(\p3)$)
+    coordinate (semeia-taper-tail-bottom) at ($#3-#6*(\p3)$)
+    coordinate (semeia-taper-neck-top) at ($(semeia-taper-neck)+#7*(\p3)$)
+    coordinate (semeia-taper-neck-bottom) at ($(semeia-taper-neck)-#7*(\p3)$)
+    coordinate (semeia-taper-control-top) at
+      ($(semeia-taper-bend)+0.5*#6*(\p3)+0.5*#7*(\p3)$)
+    coordinate (semeia-taper-control-bottom) at
+      ($(semeia-taper-bend)-0.5*#6*(\p3)-0.5*#7*(\p3)$)
+    coordinate (semeia-taper-wing-top) at ($(semeia-taper-neck)+#9*(\p3)$)
+    coordinate (semeia-taper-wing-bottom) at ($(semeia-taper-neck)-#9*(\p3)$);
+  \path[fill=#1,#2]
+    (semeia-taper-tail-top)
+    .. controls (semeia-taper-control-top) and (semeia-taper-control-top)
+    .. (semeia-taper-neck-top)
+    -- (semeia-taper-wing-top) -- (semeia-taper-head) -- (semeia-taper-wing-bottom)
+    -- (semeia-taper-neck-bottom)
+    .. controls (semeia-taper-control-bottom) and (semeia-taper-control-bottom)
+    .. (semeia-taper-tail-bottom) -- cycle;
+}
+
+% ============================================================================
+% HALO
+%   \semeiahalo[<keys>]{<content>}
+% An ellipse shaded from its centre outward, with centred content on top.
+%
+% KEYS of halo/
+%   color              shade colour                        (default: black)
+%   horizontal radius  radius along x                      (default: 3.5cm)
+%   vertical radius    radius along y                      (default: 2cm)
+%   text width         width of the content                (default: 6cm)
+%   inner tint         percentage of colour at the centre  (default: 20)
+%   outer tint         percentage of colour at the rim     (default: 0)
+%   baseline skip      baseline skip of the content        (default: 1.7em)
+% ============================================================================
+
+\pgfkeys{
+  /semeia/halo/.cd,
+  color/.initial             = black,
+  horizontal radius/.initial = 3.5cm,
+  vertical radius/.initial   = 2cm,
+  text width/.initial        = 6cm,
+  inner tint/.initial        = 20,
+  outer tint/.initial        = 0,
+  baseline skip/.initial     = 1.7em,
+}
+
+\NewDocumentCommand{\semeiahalo}{O{} m}{%
+  \begingroup
+    \pgfkeys{/semeia/halo/.cd, #1}%
+    \pgfkeysgetvalue{/semeia/halo/color}\semeia@halo@color
+    \pgfkeysgetvalue{/semeia/halo/inner tint}\semeia@halo@innertint
+    \pgfkeysgetvalue{/semeia/halo/outer tint}\semeia@halo@outertint
+    \begin{tikzpicture}
+      \shade[inner color=\semeia@halo@color!\semeia@halo@innertint,
+             outer color=\semeia@halo@color!\semeia@halo@outertint]
+        (0,0) ellipse [x radius=\pgfkeysvalueof{/semeia/halo/horizontal radius},
+                       y radius=\pgfkeysvalueof{/semeia/halo/vertical radius}];
+      \node[align=center, text width=\pgfkeysvalueof{/semeia/halo/text width}]
+        at (0,0) {%
+        \setlength{\baselineskip}{\pgfkeysvalueof{/semeia/halo/baseline skip}}#2%
+      };
+    \end{tikzpicture}%
+  \endgroup
+}
+
+% ============================================================================
+% ICON BADGE
+%   \node[semeia badge={<keys>}] {<icon>};
+%   \semeiabadge[<keys>]{<icon name>}
+% A filled circle around an icon, without a stroke. The node style draws the
+% circle around any content; the inline command draws the circle around a
+% registered icon, centred on the math axis of the line.
+%
+% KEYS of badge/
+%   color         fill colour                              (default: gray!15)
+%   padding       space between the icon and the circle   (default: 3pt)
+%   size          minimum diameter                         (default: 0pt)
+%   icon height   height of the icon, inline command only  (default: 1em)
+% ============================================================================
+
+\pgfkeys{
+  /semeia/badge/.cd,
+  color/.initial       = gray!15,
+  padding/.initial     = 3pt,
+  size/.initial        = 0pt,
+  icon height/.initial = 1em,
+}
+
+\tikzset{
+  semeia badge/.code={%
+    \pgfkeys{/semeia/badge/.cd, #1}%
+    \edef\semeia@badge@options{%
+      circle, draw=none,
+      fill={\semeia@value{badge/color}},
+      inner sep={\semeia@value{badge/padding}},
+      minimum size={\semeia@value{badge/size}}}%
+    \expandafter\tikzset\expandafter{\semeia@badge@options}%
+  },
+  semeia badge/.default=,
+}
+
+\NewDocumentCommand{\semeiabadge}{O{} m}{%
+  \begingroup
+    \pgfkeys{/semeia/badge/.cd, #1}%
+    \tikz[baseline={([yshift=-0.5ex]semeia-badge.center)}]
+      \node[semeia badge] (semeia-badge)
+        {\semeiaicon[height=\pgfkeysvalueof{/semeia/badge/icon height}]{#2}};%
+  \endgroup
+}
+
+% ============================================================================
+% CIRCLED NUMBER
+%   \node[semeia circled number={<keys>}] {<number>};
+%   \semeiacircled[<keys>]{<number>}
+% A stroked circle around a short text, such as a number. The inline command
+% aligns the text on the baseline of the line.
+%
+% KEYS of circled number/
+%   color         stroke colour                            (default: black)
+%   text color    colour of the text; empty keeps the colour of the
+%                 surrounding text                         (default: empty)
+%   padding       space between the text and the circle    (default: 1pt)
+%   size          minimum diameter                         (default: 0pt)
+%   line width    width of the stroke                      (default: 0.4pt)
+% ============================================================================
+
+\pgfkeys{
+  /semeia/circled number/.cd,
+  color/.initial      = black,
+  text color/.initial = ,
+  padding/.initial    = 1pt,
+  size/.initial       = 0pt,
+  line width/.initial = 0.4pt,
+}
+
+\tikzset{
+  semeia circled number/.code={%
+    \pgfkeys{/semeia/circled number/.cd, #1}%
+    \edef\semeia@circled@options{%
+      circle,
+      draw={\semeia@value{circled number/color}},
+      inner sep={\semeia@value{circled number/padding}},
+      minimum size={\semeia@value{circled number/size}},
+      line width={\semeia@value{circled number/line width}}}%
+    \expandafter\tikzset\expandafter{\semeia@circled@options}%
+    \pgfkeysgetvalue{/semeia/circled number/text color}\semeia@circled@text
+    \ifx\semeia@circled@text\@empty\else
+      \tikzset{text=\semeia@circled@text}%
+    \fi
+  },
+  semeia circled number/.default=,
+}
+
+\NewDocumentCommand{\semeiacircled}{O{} m}{%
+  \tikz[baseline=(semeia-circled.base)]
+    \node[semeia circled number={#1}] (semeia-circled) {#2};%
+}
+
+\endinput

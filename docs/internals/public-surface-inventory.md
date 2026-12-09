@@ -42,15 +42,15 @@ Each name appears in one place. The tables list every name that persists, change
 | --- | --- | --- | --- |
 | `\notionlabel`, `\exerciselabel`, `\solutionlabel`, `\methodlabel`, `\assessmentlabel`, `\autochecklabel`, `\keypointlabel`, `\researchlabel`, `\summarylabel`, `\diagnosticlabel`, with their starred forms | `labels/scholia-labels.sty:35-44` | `\paideiaresource{<type>}`, the tag form of the resource type of the same name, such as `\paideiaresource{knowledge}` for `\notionlabel`; a starred form becomes the key `arrow` | `rewrite` (43, in five of the ten names) |
 | the type key `notion`, as an argument of `\newTypedPage`, `indexTypeTable` and `\summaryRef` | `typedpages/scholia-typedpages-types.sty:52-62` | the type `knowledge` of `paideia-defaults` | `rewrite` |
-| `\summaryRef` | `summary/scholia-summary.sty:135-138` | `\paideiaresource{<type>}` with the keys `number` and `title` | `rewrite` (23) |
+| `\summaryRef` | `summary/scholia-summary.sty:137-140` | `\paideiaresource{<type>}` with the keys `number` and `title` | `rewrite` (23) |
 
 ### Typed pages
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `\newTypedPage` | `typedpages/scholia-typedpages-framework.sty:232-244` | `paideia`: the environment `typedpage` with keys for the type, the reference, the chapter title and the topic; the rewrite closes each page before the next page or the end of the document | `rewrite` (179) |
+| `\newTypedPage` | `typedpages/scholia-typedpages-framework.sty:233-245` | `paideia`: the environment `typedpage` with keys for the type, the reference, the chapter title and the topic; the rewrite closes each page before the next page or the end of the document | `rewrite` (179) |
 | `summarypage`, `keypointpage` | `typedpages/scholia-typedpages-types.sty:85-109` | `paideia`: the environment `typedpage` with the key `type`; `keypointpage` also sets `rules=false`, which keeps its header and footer without rules | `rewrite` (39, 30) |
-| `\Author`, `\Year` | `typedpages/scholia-typedpages-framework.sty:30-31` | `paideia`: the keys `typedpage/author` and `typedpage/year` of `\paideiasetup`, which the footer reads | `rewrite` (261, 258) |
+| `\Author`, `\Year` | `typedpages/scholia-typedpages-framework.sty:32-33` | `paideia`: the keys `typedpage/author` and `typedpage/year` of `\paideiasetup`, which the footer reads | `rewrite` (261, 258) |
 
 ### Exercises
 
@@ -100,9 +100,9 @@ The base names `squareditem`, `circleditem` and their marks have no known use. O
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `summaryTable`, `\summarySection`, `\summaryCompetenceStar` | `summary/scholia-summary.sty:69-121` | `paideia-defaults`: the environment of the competency grid on the table form; `\summarySection` becomes its group row, and `\summaryCompetenceStar` its competency row, whose star becomes a key for the empty checkbox | `rewrite` (20, 56, 237) |
-| `indexTypeTable`, `\indexEntry` | `summary/scholia-summary.sty:164-225` | `paideia`: the environment of the resource index, with the key `type` and a key for the header row in place of the star; `\indexEntry` becomes its entry row | `rewrite` (63, 184) |
-| `sessionList`, `\sessionItem` | `progression/scholia-progression.sty:49-94` | `paideia-courses`: the sequence `course`, declared on the sequence module with one step per session, which `\scholiasequence` draws | `rewrite` (37, 22) |
+| `summaryTable`, `\summarySection`, `\summaryCompetenceStar` | `summary/scholia-summary.sty:71-123` | `paideia-defaults`: the environment of the competency grid on the table form; `\summarySection` becomes its group row, and `\summaryCompetenceStar` its competency row, whose star becomes a key for the empty checkbox | `rewrite` (20, 56, 237) |
+| `indexTypeTable`, `\indexEntry` | `summary/scholia-summary.sty:166-224` | `paideia`: the environment of the resource index, with the key `type` and a key for the header row in place of the star; `\indexEntry` becomes its entry row | `rewrite` (63, 184) |
+| `sessionList`, `\sessionItem` | `progression/scholia-progression.sty:44-89` | `paideia-courses`: the sequence `course`, declared on the sequence module with one step per session, which `\scholiasequence` draws | `rewrite` (37, 22) |
 
 ## Sequences of `scholia`
 
@@ -123,19 +123,19 @@ These names move to `semeia`, which a document loads without Scholia. The [sourc
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `\scholiaicon` | `base/scholia-graphics.sty:107-119` | `\semeiaicon`, with a registered name; a file name raises an error that names `\semeiaDeclareIcon`, and the rewrite replaces each file name of the registered set with its name | `rewrite` (32) |
-| `/scholia/icon`: `height` | `base/scholia-graphics.sty:73-77` | the key `height` of `\semeiaicon`, whose default `\semeiasetup` sets | `rewrite` (8) |
-| `\scholiaArrow` | `base/scholia-graphics.sty:193-240` | `\semeiaarrow`, the inline arrow; the tapered arrow is a separate TikZ `pic` | `rewrite` (4) |
-| `/scholia/arrow`: `direction`, `length`, `width`, `shaft`, `head`, `opacity`, `border`, `border width` | `base/scholia-graphics.sty:172-183` | keys of `\semeiaarrow` | `rewrite` |
-| `\fadedoval` | `beamer/scholia-utilities.sty:103-105` | `\semeiahalo` | `rewrite` (13) |
-| `/scholia/fadedoval`: `color`, `horizontal radius`, `vertical radius`, `text width`, `inner tint`, `outer tint`, `baseline skip` | `beamer/scholia-utilities.sty:62-71` | keys of `\semeiahalo` | `rewrite` |
+| `\scholiaicon` | `base/scholia-graphics.sty:95-108` | `\semeiaicon`, with a registered name; a file name raises an error that names `\semeiaDeclareIcon`, and the rewrite replaces each file name of the registered set with its name | `rewrite` (32) |
+| `/scholia/icon`: `height` | `base/scholia-graphics.sty:61-65` | the key `height` of `\semeiaicon`, whose default `\semeiasetup` sets | `rewrite` (8) |
+| `\scholiaArrow` | `base/scholia-graphics.sty:129` | `\semeiaarrow`, the inline arrow; the tapered arrow is a separate TikZ `pic` | `rewrite` (4) |
+| `/scholia/arrow`: `direction`, `length`, `width`, `shaft`, `head`, `opacity`, `border`, `border width` | `semeia/semeia-shapes.sty:47-58`, the keys of `\semeiaarrow`, which `\scholiaArrow` passes on | keys of `\semeiaarrow` | `rewrite` |
+| `\fadedoval` | `beamer/scholia-utilities.sty:65` | `\semeiahalo` | `rewrite` (13) |
+| `/scholia/fadedoval`: `color`, `horizontal radius`, `vertical radius`, `text width`, `inner tint`, `outer tint`, `baseline skip` | `semeia/semeia-shapes.sty:211-220`, the keys of `\semeiahalo`, which `\fadedoval` passes on | keys of `\semeiahalo` | `rewrite` |
 
 ## Interfaces that leave `scholia`
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `\setobjective` | `beamer/scholia-headline.sty:38` | the banner command of SlateFlow, whose name the repository of SlateFlow fixes. The rewrite skips a document that loads a package or a preamble file listed in an option of the script. The migration of the first consumer lists its preamble file, which defines `\setobjective` on that command. | `rewrite` (59) |
-| `\scholiaBeamerSetup` | `beamer/scholia-headline.sty:79` | the outer theme of SlateFlow, whose theme option selects the mode, and `\setbeamercolor`; SlateFlow has no setup command | `rewrite` (9) |
+| `\setobjective` | `beamer/scholia-headline.sty:40` | the banner command of SlateFlow, whose name the repository of SlateFlow fixes. The rewrite skips a document that loads a package or a preamble file listed in an option of the script. The migration of the first consumer lists its preamble file, which defines `\setobjective` on that command. | `rewrite` (59) |
+| `\scholiaBeamerSetup` | `beamer/scholia-headline.sty:81` | the outer theme of SlateFlow, whose theme option selects the mode, and `\setbeamercolor`; SlateFlow has no setup command | `rewrite` (9) |
 | `\titlebackground` | `beamer/scholia-utilities.sty:25-31` | unchanged, in the repository of SlateFlow | `moved` (4) |
 | `\bottomtext` | `beamer/scholia-utilities.sty:42` | the consumer preamble | `moved` (1) |
 | `\code`; listing styles `scholiaCode`, `python`, `inlinecode` | `base/scholia-code.sty:29-113` | the consumer preamble | `moved` (550) |
@@ -147,13 +147,13 @@ These names move to `semeia`, which a document loads without Scholia. The [sourc
 
 | Current interface | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `/scholia/card`: `title` | `cards/scholia-cards-framework.sty:53` | the title slot `title` of `ideabox` | `rewrite` (11) |
+| `/scholia/card`: `title` | `cards/scholia-cards-framework.sty:55` | the title slot `title` of `ideabox` | `rewrite` (11) |
 | `tcolorbox` key `box icon` | `base/scholia-factories.sty:95-99` | the portable key `icon`, with a registered name | `rewrite` (3) |
 | raw `tcolorbox` keys on boxes and marks | `base/scholia-factories.sty:115-122`; `callouts/scholia-callouts-framework.sty:217-225` | the group `engine/tcolorbox={…}`; a colour key that restates one base colour becomes `color` | `rewrite` |
 | `tcolorbox` style `centered` | `callouts/scholia-callouts-framework.sty:204-206` | the portable key `title align=center`, which every block skin reads | `rewrite` (53) |
 | `/scholia/outline`: `box width`, `box height`, `box font`, `scale` | `progression/scholia-outline.sty:72-93` | the keys `step width`, `step height`, `step font` and `scale` of the sequence-diagram skin, in the `sequence` subtree of the setup command of `scholia-classic` | `rewrite` (3, 3, 1, 1) |
 | `/scholia/outline`: `frame title` | `progression/scholia-outline.sty:78`, `:90` | the frame title that the rewrite of `\outlineFrame` writes into the frame | `rewrite` (1) |
-| `/scholia/beamer`: `headline mode` with the values `objective`, `frametitle` and `progressbar`; `frametitle underline color`; `progress color` | `beamer/scholia-headline.sty:54-64` | the outer theme of SlateFlow: the modes `banner`, `frametitle` and `progressbar`, each of which sets the templates of the Beamer elements `headline`, `frametitle` and `footline`, selected by the theme option; the Beamer colours `frametitle underline` and `progress bar` | `rewrite` |
+| `/scholia/beamer`: `headline mode` with the values `objective`, `frametitle` and `progressbar`; `frametitle underline color`; `progress color` | `beamer/scholia-headline.sty:56-66` | the outer theme of SlateFlow: the modes `banner`, `frametitle` and `progressbar`, each of which sets the templates of the Beamer elements `headline`, `frametitle` and `footline`, selected by the theme option; the Beamer colours `frametitle underline` and `progress bar` | `rewrite` |
 
 The value `objective` has no explicit use, because it is the default mode. The value becomes the neutral mode `banner`, whose statement the banner command of SlateFlow sets.
 

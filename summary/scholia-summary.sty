@@ -11,6 +11,8 @@
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
 \ProvidesPackage{\@currpath\@currname}[2026/03/20 v0.2.0 Summary page layouts]
 
+\RequirePackage{semeia-shapes}
+
 \newcommand{\summaryHeaderBgColor}{black}
 \newcommand{\summaryHeaderTextColor}{white}
 
@@ -180,10 +182,7 @@
     \else
       % Colored circle with icon
       \node[
-        circle,
-        fill=\scholia@fiche@getcolor{#2}!20,
-        draw=none,
-        inner sep=3pt,
+        semeia badge={color=\scholia@fiche@getcolor{#2}!20, padding=3pt},
         anchor=west
       ] (icon) at (0,0) {%
         \scholiaicon[height=1.2em, raise=0pt]{\scholia@fiche@geticon{#2}}%

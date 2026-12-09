@@ -112,7 +112,9 @@
   \def\input@path{}%
 \fi
 \edef\scholia@existinginputpath{\input@path}%
-\edef\input@path{{\scholia@basepath/}\scholia@existinginputpath}%
+% The folder of semeia joins the path, so that its modules load by bare name
+% from a source tree as from an installed tree.
+\edef\input@path{{\scholia@basepath/}{\scholia@basepath/semeia/}\scholia@existinginputpath}%
 
 %% ==================================================================================================
 %% CLASS DETECTION

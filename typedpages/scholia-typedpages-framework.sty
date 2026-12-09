@@ -11,6 +11,8 @@
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
 \ProvidesPackage{\@currpath\@currname}[2026/03/20 v0.2.0 Typed page framework]
 
+\RequirePackage{semeia-shapes}
+
 \usetikzlibrary{decorations.text}
 
 % ============================================================================
@@ -128,12 +130,11 @@
     \ifscholia@noicons
       \coordinate (icon) at (0,0);
     \else
+      % The line width draws nothing, but it sets the outer separation that
+      % places the anchors.
       \node[
-        circle,
-        fill=\scholia@typedpage@currentcolor!25,
-        draw=none,
+        semeia badge={color=\scholia@typedpage@currentcolor!25, padding=4pt},
         line width=0.8pt,
-        inner sep=4pt,
         anchor=north west
       ] (icon) at (0,0) {%
         \scholiaicon[height=1.8em, raise=0pt]{\scholia@typedpage@currenticon}%

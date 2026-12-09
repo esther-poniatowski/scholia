@@ -28,13 +28,14 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ### Icons Used
 
-Each icon with a drawing source in `icons/svg/` is a Lucide icon. The shipped files carry colors adapted to the color schemes of the package.
+Each icon with a drawing source in `semeia/svg/` or `icons/svg/` is a Lucide icon. The shipped files carry colors adapted to the color schemes of the package.
 
 ### Distribution Format
 
 Icons are organized by format:
-- **`icons/pdf/`**: PDF files (vector) - used by default for high-quality output
-- **`icons/svg/`**: SVG source files - for regenerating icons in different formats or colors
+- **`semeia/icons/`**: the PDF files of the icon set of `semeia`, which `\semeiaicon` draws by name
+- **`semeia/svg/`**: the SVG drawing sources of these icons, for regenerating them in other formats or colors
+- **`icons/pdf/`** and **`icons/svg/`**: the files without a registered name, which no module reads and a later release removes
 
 The package uses PDF icons by default for crisp vector rendering at any size.
 
@@ -42,7 +43,7 @@ The package uses PDF icons by default for crisp vector rendering at any size.
 
 The icons with the file-name prefix `minimalist-` were imported from the standalone "minimalist" beamer
 theme (original work by Esther Poniatowski). Unlike the Lucide icons, these icons have no drawing
-source in `icons/svg/`.
+source in `semeia/svg/`.
 
 ## Beamer Theme
 

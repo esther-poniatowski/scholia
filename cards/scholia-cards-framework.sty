@@ -11,6 +11,8 @@
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
 \ProvidesPackage{\@currpath\@currname}[2026/03/20 v0.2.0 Card callout framework]
 
+\RequirePackage{semeia-shapes}
+
 % ============================================================================
 % CARD CALLOUTS
 %
@@ -122,9 +124,8 @@
       % --- Badge: circular icon node ---
       \ifscholia@noicons\else
         \scholia@ifmacroemptyTF{\scholia@card@icon}{}{%
-          \node[circle,
-                fill=\scholia@card@color!\scholia@card@badgetint,
-                minimum size=\scholia@card@badgesize,
+          \node[semeia badge={color=\scholia@card@color!\scholia@card@badgetint,
+                  size=\scholia@card@badgesize, padding=.3333em},
                 anchor=west,
                 xshift=\scholia@card@badgexshift,
                 yshift=2mm]

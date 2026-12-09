@@ -1,0 +1,72 @@
+% FILE: tests/test-semeia.tex
+% ==================================================================================================
+% Regression fixture of semeia without Scholia: the setup command, the icon registry and every
+% primitive of semeia-shapes. Each assertion stops the build when a key does not hold the value
+% that \semeiasetup or a declaration gave it.
+
+\documentclass[10pt,a4paper]{article}
+\usepackage{semeia-icons}
+\usepackage{semeia-shapes}
+
+% \AssertKey{<key path>}{<expected value>} stops the build when the key holds another value.
+\makeatletter
+\newcommand{\AssertKey}[2]{%
+  \edef\semeiatest@actual{\pgfkeysvalueof{#1}}%
+  \edef\semeiatest@expected{#2}%
+  \ifx\semeiatest@actual\semeiatest@expected\else
+    \PackageError{test-semeia}{#1 holds `\semeiatest@actual', expected `#2'}{}%
+  \fi
+}
+\makeatother
+
+% --- Setup: defaults before and after \semeiasetup ---
+\AssertKey{/semeia/icon/height}{1em}
+\AssertKey{/semeia/arrow/direction}{down}
+\semeiasetup{icon/height=1.2em, arrow/length=0.8cm, halo/color=blue}
+\AssertKey{/semeia/icon/height}{1.2em}
+\AssertKey{/semeia/arrow/length}{0.8cm}
+\AssertKey{/semeia/halo/color}{blue}
+\semeiasetup{icon/height=1em, arrow/length=0.6cm, halo/color=black}
+
+% --- Registry: a new name, and an override that stays local to its group ---
+\semeiaDeclareIcon{alert}{semeia/icons/triangle-alert.pdf}
+
+\begin{document}
+
+\section*{Icons}
+Default height: \semeiaicon{goal}\quad
+larger: \semeiaicon[height=2em]{goal}\quad
+declared name: \semeiaicon{alert}\quad
+{\semeiaDeclareIcon{goal}{semeia/icons/star.pdf}overridden in a group: \semeiaicon{goal}}\quad
+restored: \semeiaicon{goal}
+
+\section*{Inline arrows}
+\semeiaarrow\quad
+\semeiaarrow[direction=up, color=red]\quad
+\semeiaarrow[direction=left, opacity=0.7, color=black!60]\quad
+\semeiaarrow[direction=right, length=1cm, width=0.30cm, head=0.45cm, border=black, color=blue!40]
+
+\section*{Tapered arrows}
+\begin{tikzpicture}
+  \pic {semeia taper arrow};
+  \pic {semeia taper arrow={from={(1.5,0)}, to={(4.5,1)}, bend=0.4cm, tail width=1pt,
+    neck width=4pt, head=8pt, width=10pt, color=red!45,
+    path options={draw=black, line width=0.7pt}}};
+\end{tikzpicture}
+
+\section*{Halo}
+\semeiahalo[color=blue, horizontal radius=3cm, vertical radius=1cm]{A halo shades an ellipse
+behind its text.}
+
+\section*{Badges and circled numbers}
+Inline badge: \semeiabadge{goal}\quad
+\semeiabadge[color=red!20, padding=4pt, icon height=1.4em]{alert}\quad
+inline numbers: \semeiacircled{1}\quad \semeiacircled[color=blue, text color=blue]{2}
+
+\begin{tikzpicture}
+  \node[semeia badge] (a) at (0,0) {\semeiaicon{goal}};
+  \node[semeia badge={color=green!25, size=1.2cm}] (b) at (2,0) {\semeiaicon{alert}};
+  \node[semeia circled number={size=1.6em, padding=0pt, line width=0.8pt}] at (4,0) {3};
+\end{tikzpicture}
+
+\end{document}

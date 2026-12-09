@@ -1,0 +1,103 @@
+%% semeia/semeia-icons.sty
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\ProvidesPackage{semeia-icons}[2026/12/09 v0.1.0 Icon set and icon-name registry]
+
+\RequirePackage{graphicx}
+\input{semeia-base.tex}
+
+% ============================================================================
+% KEYS
+%   icon/height   height of the drawn icon (default: 1em)
+% ============================================================================
+
+\pgfkeys{/semeia/icon/height/.initial = 1em}
+
+% ============================================================================
+% REGISTRY
+% A registered icon name is the interface: \semeiaicon draws only a name that
+% \semeiaDeclareIcon has registered. A declaration registers a new name or
+% overrides the file of a registered one.
+%   \semeiaDeclareIcon{<name>}{<file>}
+% The file is any file that \includegraphics accepts.
+% ============================================================================
+
+\NewDocumentCommand{\semeiaDeclareIcon}{m m}{%
+  \expandafter\def\csname semeia@icon@file@#1\endcsname{#2}%
+}
+
+% ============================================================================
+% DRAWING
+%   \semeiaicon[<keys>]{<name>}
+% The icon sits on the baseline, at the height of the key `height'. A name
+% without a declaration, such as a file name, raises an error that names
+% \semeiaDeclareIcon.
+% ============================================================================
+
+\NewDocumentCommand{\semeiaicon}{O{} m}{%
+  \begingroup
+    \pgfkeys{/semeia/icon/.cd, #1}%
+    \ifcsname semeia@icon@file@#2\endcsname
+      \includegraphics[height=\pgfkeysvalueof{/semeia/icon/height}]%
+        {\csname semeia@icon@file@#2\endcsname}%
+    \else
+      \PackageError{semeia-icons}{`#2' is not a registered icon name}{%
+        \string\semeiaicon\space draws a registered name only. A file name,
+        such as goal.pdf, is not an icon name. Register a file with
+        \string\semeiaDeclareIcon{<name>}{<file>}, then draw it with
+        \string\semeiaicon{<name>}.}%
+    \fi
+  \endgroup
+}
+
+% ============================================================================
+% ICON SET
+% Each icon of the set takes its file stem as its name. The files sit in the
+% folder icons/ of semeia, which every installed layout keeps.
+% ============================================================================
+
+\semeiaDeclareIcon{ban}{semeia/icons/ban.pdf}
+\semeiaDeclareIcon{book-marked}{semeia/icons/book-marked.pdf}
+\semeiaDeclareIcon{clipboard-check}{semeia/icons/clipboard-check.pdf}
+\semeiaDeclareIcon{cog}{semeia/icons/cog.pdf}
+\semeiaDeclareIcon{compass}{semeia/icons/compass.pdf}
+\semeiaDeclareIcon{component}{semeia/icons/component.pdf}
+\semeiaDeclareIcon{file-stack}{semeia/icons/file-stack.pdf}
+\semeiaDeclareIcon{flag}{semeia/icons/flag.pdf}
+\semeiaDeclareIcon{goal}{semeia/icons/goal.pdf}
+\semeiaDeclareIcon{library-big}{semeia/icons/library-big.pdf}
+\semeiaDeclareIcon{lightbulb}{semeia/icons/lightbulb.pdf}
+\semeiaDeclareIcon{list-checks}{semeia/icons/list-checks.pdf}
+\semeiaDeclareIcon{loader}{semeia/icons/loader.pdf}
+\semeiaDeclareIcon{map-pin-check}{semeia/icons/map-pin-check.pdf}
+\semeiaDeclareIcon{map-pin-pen}{semeia/icons/map-pin-pen.pdf}
+\semeiaDeclareIcon{map-pin-plus}{semeia/icons/map-pin-plus.pdf}
+\semeiaDeclareIcon{megaphone}{semeia/icons/megaphone.pdf}
+\semeiaDeclareIcon{message-circle-question-mark}{semeia/icons/message-circle-question-mark.pdf}
+\semeiaDeclareIcon{message-circle-question-mark-black}{semeia/icons/message-circle-question-mark-black.pdf}
+\semeiaDeclareIcon{minimalist-bi-arrow-horizontal}{semeia/icons/minimalist-bi-arrow-horizontal.pdf}
+\semeiaDeclareIcon{minimalist-down-arrow-black}{semeia/icons/minimalist-down-arrow-black.pdf}
+\semeiaDeclareIcon{minimalist-down-arrow-white}{semeia/icons/minimalist-down-arrow-white.pdf}
+\semeiaDeclareIcon{minimalist-light-bulb}{semeia/icons/minimalist-light-bulb.pdf}
+\semeiaDeclareIcon{minimalist-observation}{semeia/icons/minimalist-observation.pdf}
+\semeiaDeclareIcon{minimalist-paper-1}{semeia/icons/minimalist-paper-1.pdf}
+\semeiaDeclareIcon{minimalist-right-curve-arrow}{semeia/icons/minimalist-right-curve-arrow.pdf}
+\semeiaDeclareIcon{pencil}{semeia/icons/pencil.pdf}
+\semeiaDeclareIcon{pencil-line}{semeia/icons/pencil-line.pdf}
+\semeiaDeclareIcon{pin}{semeia/icons/pin.pdf}
+\semeiaDeclareIcon{puzzle}{semeia/icons/puzzle.pdf}
+\semeiaDeclareIcon{search}{semeia/icons/search.pdf}
+\semeiaDeclareIcon{search-check}{semeia/icons/search-check.pdf}
+\semeiaDeclareIcon{star}{semeia/icons/star.pdf}
+\semeiaDeclareIcon{telescope}{semeia/icons/telescope.pdf}
+\semeiaDeclareIcon{triangle-alert}{semeia/icons/triangle-alert.pdf}
+
+\endinput

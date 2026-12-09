@@ -269,9 +269,12 @@ def square(x):
 
 \subsection{Icons}
 
-Runtime icons are loaded from PDF files in \texttt{icons/pdf/}. The public icon
-command is \cmd{scholiaicon}; frameworks such as callouts, cards, exercises,
-typed pages, summaries, and Beamer banners reuse the same rendering path.
+The icon set belongs to the package \texttt{semeia}, which Scholia loads. Its PDF
+files sit in \texttt{semeia/icons/}, and \cmd{semeiaicon} draws each icon by its
+name, the stem of its file. The public icon command of Scholia is
+\cmd{scholiaicon}, which accepts the file name or the icon name and draws the icon
+through \cmd{semeiaicon}; frameworks such as callouts, cards, exercises, typed
+pages, summaries, and Beamer banners reuse the same rendering path.
 
 \begin{lstlisting}
 \scholiaicon[height=1.2em, fallback={[idea]}]{lightbulb.pdf}

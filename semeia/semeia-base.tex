@@ -1,0 +1,26 @@
+%% semeia/semeia-base.tex
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Base file of semeia, read by semeia-icons and semeia-shapes. It defines the
+% key tree /semeia, which holds one subtree per component, and \semeiasetup,
+% which sets the defaults of every component:
+%   \semeiasetup{icon/height=1.2em, arrow/length=1cm}
+% Each module declares the keys of its components with their initial values.
+% An unknown key raises the error of pgfkeys, which names the full key path.
+\ifcsname semeia@base@loaded\endcsname\endinput\fi
+\expandafter\let\csname semeia@base@loaded\endcsname\relax
+
+\RequirePackage{pgfkeys}
+
+\pgfkeys{/semeia/.is family}
+
+\NewDocumentCommand{\semeiasetup}{m}{\pgfkeys{/semeia/.cd, #1}}
+
+\endinput

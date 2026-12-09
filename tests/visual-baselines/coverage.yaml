@@ -2,11 +2,11 @@ schema: 1
 targets:
   - id: semeia-base
     gate: behavior
-    evidence: the setup tests of semeia
+    evidence: the assertions of tests/test-semeia.tex and the error check of an unknown key in build.lua
     reason: The setup command stores the defaults that both modules read and draws nothing.
   - id: semeia-icons
     gate: delivery
-    evidence: the icon fixture, the asset checker and the installed-use smoke test
+    evidence: tests/test-semeia.tex, the icon audit of build.lua, the installed-use smoke test and the error check of a file name
     reason: The delivery gate checks that every registered name resolves to a shipped file; skin baselines sample the icons.
   - id: semeia-shapes
     gate: visual
