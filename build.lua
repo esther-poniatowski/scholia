@@ -985,9 +985,165 @@ local function core_cases()
   }
 end
 
+-- The string lookup of scholia-core selects the table of the document
+-- language. tests/support holds the test package stringprobe, whose English
+-- and French tables live in files. A case without an error prints three
+-- strings, or the information message of a fallback to English.
+local string_show = [[\AtBeginDocument{\typeout{S=[\scholiaString{stringprobe}{hello}|]]
+  .. [[\scholiaString{stringprobe}{question}]}}]]
+
+local function string_case(file, preamble, expected, absent)
+  return {
+    file = file,
+    outcome = "success",
+    preamble = preamble .. "\n" .. string_show,
+    expected = expected,
+    absent = absent,
+  }
+end
+
+local function string_error(file, preamble, body, expected)
+  return {
+    file = file,
+    outcome = "error",
+    preamble = "\\usepackage{stringprobe}\n" .. preamble,
+    body = body,
+    expected = expected,
+  }
+end
+
+local function string_cases()
+  return {
+    name = "core-strings",
+    head = "\\documentclass{article}\n",
+    texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/tests/support//:",
+    cases = {
+      string_case("strings-default.tex", [[\usepackage{stringprobe}]], "S=[Hello|Why?]",
+        "Package scholia-core Info"),
+      string_case("strings-french.tex", [[\usepackage[french]{babel}\usepackage{stringprobe}]],
+        "S=[Bonjour|Pourquoi ?]", "Package scholia-core Info"),
+      string_case("strings-before-babel.tex",
+        [[\usepackage{stringprobe}\usepackage[french]{babel}]], "S=[Bonjour|Pourquoi ?]"),
+      string_case("strings-british.tex", [[\usepackage[british]{babel}\usepackage{stringprobe}]],
+        "S=[Hello|Why?]", "Package scholia-core Info"),
+      string_case("strings-region.tex", [[\usepackage[french-ca]{babel}\usepackage{stringprobe}]],
+        "S=[Bonjour|Pourquoi ?]"),
+      string_case("strings-key.tex",
+        [[\usepackage[english]{babel}\usepackage{stringprobe}\scholiasetup{strings/language=french}]],
+        "S=[Bonjour|Pourquoi ?]"),
+      string_case("strings-override.tex",
+        [[\usepackage[french]{babel}\usepackage{stringprobe}\stringprobesetup{strings/hello=Salut}]],
+        "S=[Salut|Pourquoi ?]"),
+      string_case("strings-unknown.tex", [[\usepackage[ngerman]{babel}\usepackage{stringprobe}]],
+        "No strings for the language 'ngerman', so the"),
+      string_case("strings-partial.tex",
+        [[\usepackage[ngerman]{babel}\usepackage{stringprobe}\scholiaDeclareLanguage{de}{ngerman}]]
+          .. [[\scholiaDeclareStrings{stringprobe}{de}{hello=Hallo}]],
+        "The language 'de' lacks stringprobe/question,"),
+      string_case("strings-partial-value.tex",
+        [[\usepackage[ngerman]{babel}\usepackage{stringprobe}\scholiaDeclareLanguage{de}{ngerman}]]
+          .. [[\scholiaDeclareStrings{stringprobe}{de}{hello=Hallo}]],
+        "S=[Hallo|Why?]"),
+      string_error("string-unknown-override.tex", [[\stringprobesetup{strings/ghost=x}]], nil,
+        "The package 'stringprobe' declares no string"),
+      string_error("string-language-key.tex", [[\stringprobesetup{strings/language=fr}]], nil,
+        "The key strings/language belongs to"),
+      string_error("string-without-value.tex", [[\stringprobesetup{strings/hello}]], nil,
+        "The string 'hello' needs a value."),
+      string_error("string-component-alone.tex", [[\stringprobesetup{strings=x}]], nil,
+        "The key 'strings' of \\stringprobesetup names a"),
+      string_error("string-early.tex", [[\edef\x{\scholiaString{stringprobe}{hello}}]], nil,
+        "String 'hello' before document."),
+      string_error("string-reader.tex", "", [[\edef\x{\scholiaString{stringprobe}{ghost}}]],
+        "No string 'ghost' in"),
+      string_error("string-reserved-component.tex",
+        [[\scholiaDeclareComponent{stringprobe}{strings}{}]], nil,
+        "component 'strings', which the core reserves."),
+      string_error("string-named-language.tex",
+        [[\scholiaDeclareStrings{stringprobe}{en}{language=x}]], nil,
+        "No package declares a string 'language'"),
+      string_error("string-no-english.tex", [[\scholiaDeclareStringFiles{ghostpkg}{ghost-strings}]],
+        nil, "The package 'ghostpkg' has no English strings;"),
+    },
+  }
+end
+
+-- The aliases of the string lookup must map every name that the installed
+-- babel and polyglossia set for English and French, and name only installed
+-- languages. A name with a region, such as french-ca, maps by the part before
+-- its hyphen, as in scholia-core-strings.tex. Four installed names are exempt.
+local language_exemptions = {
+  french3 = "part of french.ldf, not a language option",
+  francais = "deprecated; fails to compile with babel 26.4",
+  frenchb = "deprecated; fails to compile with babel 26.4",
+  canadien = "deprecated; fails to compile with babel 26.4",
+}
+
+local function kpse_dir(file)
+  local handle = io.popen("kpsewhich " .. file)
+  local path = handle:read("*l")
+  handle:close()
+  return path and string.match(path, "^(.*)/[^/]*$")
+end
+
+local function declared_aliases()
+  local file = assert(io.open("scholia/core/scholia-core-strings.tex", "r"))
+  local text = string.gsub(file:read("*a"), "%%[^\n]*", "")
+  file:close()
+  local aliases = {}
+  for code, names in string.gmatch(text, "\\scholiaDeclareLanguage%s*{%s*([%w-]+)%s*}%s*(%b{})") do
+    aliases[code] = code
+    for name in string.gmatch(string.sub(names, 2, -2), "[^,%s]+") do
+      aliases[name] = code
+    end
+  end
+  return aliases
+end
+
+local function installed_languages()
+  local names = {}
+  local locale = string.match(kpse_dir("babel-fr.ini"), "^(.*)/[^/]*$")
+  for code, ldf in pairs({en = "english.ldf", fr = "french.ldf"}) do
+    for _, file in ipairs(filelist(locale .. "/" .. code, "babel-*.tex")) do
+      names[string.match(file, "^babel%-(.*)%.tex$")] = code
+    end
+    for _, file in ipairs(filelist(kpse_dir(ldf), "*.ldf")) do
+      names[(string.gsub(file, "%.ldf$", ""))] = code
+    end
+    names[string.match(ldf, "^(.*)%.ldf$")] = code
+  end
+  if kpse_dir("gloss-english.ldf") then names.english = "en" end
+  if kpse_dir("gloss-french.ldf") then names.french = "fr" end
+  return names
+end
+
+local function check_language_aliases()
+  local aliases = declared_aliases()
+  local installed = installed_languages()
+  local errorlevel = 0
+  for name, code in pairs(installed) do
+    local mapped = aliases[name] or aliases[string.match(name, "^([^-]+)-") or ""]
+    if not language_exemptions[name] and mapped ~= code then
+      print("The installed language name " .. name .. " does not map to the code " .. code .. ".")
+      errorlevel = 1
+    end
+  end
+  for name, code in pairs(aliases) do
+    if name ~= code and installed[name] ~= code then
+      print("The alias " .. name .. " names no installed language of the code " .. code .. ".")
+      errorlevel = 1
+    end
+  end
+  return errorlevel
+end
+
 local function run_package_checks()
-  for _, group in ipairs({semeia_cases(), core_cases()}) do
-    local errorlevel = run_document_cases(group)
+  local errorlevel = check_language_aliases()
+  if errorlevel ~= 0 then
+    return errorlevel
+  end
+  for _, group in ipairs({semeia_cases(), core_cases(), string_cases()}) do
+    errorlevel = run_document_cases(group)
     if errorlevel ~= 0 then
       return errorlevel
     end

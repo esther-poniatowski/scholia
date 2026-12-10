@@ -48,6 +48,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `\scholiaEngineGroup{<engine>}` read them. Any other key raises an error
     that names the faulty part, and at the end of the document one warning
     lists the engines that received a group but have no skin
+  - `\scholiaDeclareStrings{<package>}{<code>}{<string>=<text>, ...}` declares
+    the strings of a package in one language, and
+    `\scholiaDeclareStringFiles{<package>}{<prefix>}` names the prefix of its
+    table files. At `\begin{document}`, the core takes the language from the
+    key `strings/language` of `\scholiasetup`, or else from `\languagename`.
+    Aliases map the language name to a table, and `\scholiaDeclareLanguage`
+    adds aliases.
+    `\scholiaString{<package>}{<string>}` reads a string, and the key
+    `strings/<string>` of a setup command overrides it. A missing language or
+    string falls back to English with one information message
 
 ### Removed
 

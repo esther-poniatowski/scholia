@@ -24,7 +24,7 @@ targets:
     reason: Key resolution, engine groups and unknown-key errors have no rendered state.
   - id: core-strings
     gate: behavior
-    evidence: the locale tests
+    evidence: the string cases of build.lua, which select each table through babel, the key strings/language and an override, and the check of the aliases against the installed language files
     reason: String lookup and language detection produce text that the skins render.
   - id: core-skin-interface
     gate: behavior

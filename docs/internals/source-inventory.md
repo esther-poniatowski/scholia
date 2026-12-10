@@ -57,7 +57,7 @@ Every module file is loaded by its bare name, such as `scholia-core`, as the [de
 | `scholia-entry` | `scholia` | core | loading of `scholia-core`, `scholia-blocks` and `scholia-plain` | `scholia.sty` | `scholia/scholia.sty` | all fixtures; installed-use smoke test | `slice-blocks` |
 | `core-registry` | `scholia`, `scholia-core` | core | registry mechanism, with the optional counter name of a role entry; adapter registry and `\scholiaDeclareAdapter`, with the fallback class `*` | `scholia.sty:125` | `scholia/core/scholia-core.sty` | `test-core.tex`; the core checks of `build.lua`, for each error and for the adapters of `beamer` and of the fallback classes; the installed-use smoke test | `core` |
 | `core-keys` | `scholia`, `scholia-core` | core | `\scholiasetup`; portable keys; `engine/<engine>` groups; unknown-key error | key families of six files; `base/scholia-factories.sty:95-109`; `callouts/scholia-callouts-framework.sty:204-206` | `scholia/core/scholia-core-keys.tex` | `tests/test-core.tex` and the core checks of `build.lua` | `core` |
-| `core-strings` | `scholia`, `scholia-core` | core | string lookup at `\begin{document}`; language detection from `\languagename`; alias list; per-string override keys | `scholia.sty:75-79`, `:217-223` | `scholia/core/scholia-core-strings.tex` | to add: locale tests | `core` |
+| `core-strings` | `scholia`, `scholia-core` | core | string lookup at `\begin{document}`; language detection from `\languagename`; alias list; per-string override keys | `scholia.sty:75-79`, `:217-223` | `scholia/core/scholia-core-strings.tex` | the string cases and the alias check of `build.lua` | `core` |
 | `core-skin-interface` | `scholia`, `scholia-core` | core | form declaration; skin registration with name, engine and forms; themes and their assignment of skins to forms and roles; the key `theme`; resolution order of the skin of an instance; resolved record and its accessor | none | `scholia/core/scholia-core-skins.tex` | to add: contract-gate test skin | `core` |
 | `blocks-grammar` | `scholia`, `scholia-blocks` | features | roles; the portable keys `provisional` and `number`; the `number` slot filled from the counter of a role; the forms block, mark, tag and badge; the declaration command with default and explicit names; title slots | `base/scholia-factories.sty:58-126`; `callouts/scholia-callouts-framework.sty:14-32`, `:217-225`; `cards/scholia-cards-framework.sty:171-177` | `scholia/blocks/scholia-blocks.sty` | to add: callout fixture | `slice-blocks` |
 | `blocks-roles` | `scholia`, `scholia-blocks` | features | the neutral role entries `error`, `example`, `idea`, `instruction`, `method`, `objective`, `question`, `remark`, `summary`, `tip` and `warning`, each with colour name, icon name and label string | `callouts/scholia-callouts-types.sty:51-61`, `:73-101`, `:188-206`; `cards/scholia-cards-types.sty:27` | `scholia/blocks/scholia-blocks-roles.tex` | to add: callout fixture; `test-cards.tex` | `slice-blocks` |
@@ -204,7 +204,7 @@ The [flag map](source-boundary.md#^flag-map) states the replacement of each form
 
 | Replacement | Reading unit |
 | --- | --- |
-| language detection and the key `language` | `core-strings` |
+| language detection and the key `strings/language` | `core-strings` |
 | the document-level default of the disclosure `policy` key, and a predefined `\ForceSolutions` | `paideia-disclosure` |
 | the key `policy` of the disclosure command | `paideia-disclosure` |
 | loading of the adapters declared for the loaded class | `core-registry` |

@@ -1,0 +1,8 @@
+% FILE: tests/support/stringprobe.sty
+% ==================================================================================================
+% Test package of the string lookup of scholia-core. It gives the core the prefix of its string
+% files, which hold English and French tables, and declares the setup command \stringprobesetup.
+\ProvidesPackage{stringprobe}[2026/12/10 Test package of the string lookup]
+\RequirePackage{scholia-core}
+\scholiaDeclareSetup{\stringprobesetup}{stringprobe}
+\scholiaDeclareStringFiles{stringprobe}{stringprobe-strings}
