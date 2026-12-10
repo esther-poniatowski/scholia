@@ -176,6 +176,8 @@ Each package takes its defaults from one setup command: `\semeiasetup`, `\scholi
 
 The core ignores a group addressed to an engine without an active skin, and it issues one warning per document.
 
+The core is written in expl3 and defines its keys with the key interface of the LaTeX kernel, so it requires no package. Amended on 2026-12-09.
+
 ### Names
 
 The public names follow one convention, so that each name states its object:
@@ -204,7 +206,7 @@ A registered icon name is the interface. `semeia-icons` declares the names of it
 
 ### Adapters
 
-The core holds an adapter registry. A package declares each of its adapter modules with `\scholiaDeclareAdapter{<class>}{<module>}`, and the core loads the modules declared for the loaded class. Thus `paideia` declares `paideia-article`, and no file of `scholia` names a file of `paideia`.
+The core holds an adapter registry. A package declares each of its adapter modules with `\scholiaDeclareAdapter{<class>}{<module>}`. At the end of the package, the core loads each module declared for the loaded class. The class value `*` declares a fallback module. The core loads the fallback modules of a package only when that package declares no module for the loaded class. Thus `paideia` declares `paideia-article` for `article` and for `*`. Therefore, other paged classes, such as `report` and `scrartcl`, receive the article behaviour. No file of `scholia` names a file of `paideia`. Amended on 2026-12-09: the class value `*`.
 
 ## Load-time options
 
