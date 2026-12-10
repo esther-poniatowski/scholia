@@ -15,7 +15,7 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: 1d501fb84c374c7e44feab54353254c525c2bca0d5a3d8440d3f1e5c780eec56
+  sha256: d13c60570005d369f66cac6326df64857522f6b8c2ed6bf8425744fe14302a7c
   target-units:
   - skin-titlebar
   - skin-tables

@@ -15,6 +15,6 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: 9642977945b6cc55c36bda88599acbd9e89c48f109afc9cdbd52fa37678d6c72
+  sha256: '081e9f13ae6251caa3ae9718cbf694fd23529ff0dc88a750309f7b64a48e03ac'
   target-units:
   - skin-card

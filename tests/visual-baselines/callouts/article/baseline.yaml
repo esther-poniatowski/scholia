@@ -15,7 +15,7 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: e1251ab5cc1536a077578cc15fb1e0873f883272debb9a97310e20586b1427bb
+  sha256: 77a506b4e142b65ea5caa554f35c16f9a923bb1447376bd908f13cafdae0f8bb
   target-units:
   - blocks-roles
   - math-roles
@@ -24,7 +24,7 @@ images:
   - skin-titlebar
 - page: 2
   path: page-002.png
-  sha256: 20dbd2d69e6b4c2dfd364ec44980a2b6ff4e6b1c1450c88619d1993e5a4c1952
+  sha256: 51b6c78c3e3da047d3eb71a0edeb6f695f1d9b00b2dccfb88bbdfbe5cb45495e
   target-units:
   - blocks-roles
   - math-roles

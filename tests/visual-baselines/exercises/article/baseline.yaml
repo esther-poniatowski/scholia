@@ -15,7 +15,7 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: 9102841ea305df981e9b4304c5434a11fb79d689ab1dbc0faf6b630a28230164
+  sha256: 2f73062c1f94719de4a8cb5cf06b24e335c03315165885a0b4a6c1508e9de1bd
   target-units:
   - skin-exercises
   - skin-attached
