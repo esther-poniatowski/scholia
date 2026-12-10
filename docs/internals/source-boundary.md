@@ -180,13 +180,34 @@ A skin reads the data that only its drawing uses from the option group addressed
 
 Each package takes its defaults from one setup command: `\semeiasetup`, `\scholiasetup`, `\paideiasetup` and a command of `scholia-classic` whose exact name remains open. A setup command sets defaults under one subtree per component, `<component>/<key>`. An instance option uses the same key name as its default. An instance accepts three kinds of keys:
 
-- portable keys: every skin maps them onto its engine;
+- the keys of the component: the portable keys and the keys declared by its package;
 - `engine/<engine>={…}` groups: only a skin of that engine reads them;
 - any other key: the core raises an error.
 
-The core ignores a group addressed to an engine without an active skin, and it issues one warning per document.
+The core fixes the portable keys. Every component accepts them, and every skin maps them onto its engine:
+
+- `skin`, `color`, `icon`, `title` and `width`, with any value;
+- `title align`, with the value `left`, `center` or `right`;
+- `title row` and `breakable`, with the value `true` or `false`, and `true` when the key has no value.
+
+A package declares each further key of a component together with its default. A declared key may serve the skins as well: every block skin reads the declared keys `provisional` and `number` of the block.
+
+The packages call five commands of the core:
+
+- `\scholiaDeclareSetup{<command>}{<package>}` declares the setup command of a package, and the core declares `\scholiasetup` with it;
+- `\scholiaDeclareComponent{<package>}{<component>}{<key>=<default>, …}` declares a component and its keys;
+- `\scholiaSetKeys{<package>}{<component>}{<keys>}` applies the keys of one instance;
+- `\scholiaKeyValue{<key>}` and `\scholiaEngineGroup{<engine>}` read the keys of the current instance.
+
+Because `semeia` loads without Scholia, it defines the keys of `\semeiasetup` itself.
+
+The group of an engine joins two sources. A setup replaces the setup group of that engine, and the group of an instance follows the setup group.
+
+The core ignores each group addressed to an engine without an active skin. At the end of the document, one warning lists these engines.
 
 The core is written in expl3 and defines its keys with the key interface of the LaTeX kernel, so it requires no package. Amended on 2026-12-09.
+
+Amended on 2026-12-10: the key scheme of the core.
 
 ### Names
 
