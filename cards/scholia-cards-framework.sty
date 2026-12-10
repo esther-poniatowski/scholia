@@ -130,7 +130,8 @@
                 xshift=\scholia@card@badgexshift,
                 yshift=2mm]
                at (frame.north west)
-               {\scholia@icon@renderplain[\scholia@card@iconheight]{\scholia@card@icon}};
+               {\scholiaicon[height=\scholia@card@iconheight, raise=0pt,
+                             color=\scholia@card@color]{\scholia@card@icon}};
         }%
       \fi
       % --- Label: floating title ---

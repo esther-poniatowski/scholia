@@ -69,10 +69,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `\scholiaArrow` draws `\semeiaarrow`, `\fadedoval` draws `\semeiahalo`, and the
   banners, cards, typed pages, summaries and course lists draw their badges and
   circled numbers with `semeia-shapes`. Every page renders as before
-- The icon files set no colour. `\scholiaicon` draws each icon in its house
-  colour, the colour that its file carried, and its new key `color` overrides
-  it. Every page renders as before, except the icon `minimalist-light-bulb`,
-  whose black outline and yellow fill take the colour of its role `idea`
+- The icon files set no colour. `\scholiaicon` draws each icon in the colour in
+  force, and its new key `color` overrides it. An icon in the title of a callout
+  takes the colour of its role, and a card draws the icon of its badge in the
+  colour of the card. The star and the outlined down arrow belong to no role and
+  keep the colour that their files carried. Some icons change colour:
+  - the icons of the callouts objective, error and instruction, of the exercise
+    boxes and of the grading-scale boxes, formerly black, take the colour of
+    their title
+  - the cog of the proof callout takes the gray of its title, lighter than its
+    former gray
+  - the icon of a card takes the colour of the card, where it formerly took the
+    colour of the callout role that shares the icon
+  - the icon `minimalist-light-bulb` takes the colour of its role `idea`
+    instead of its black outline and yellow fill
 - The icons `minimalist-down-arrow-black` and `minimalist-down-arrow-white` are
   renamed `minimalist-down-arrow` and `minimalist-down-arrow-outline`, after
   their drawings, a filled arrow and an outlined one

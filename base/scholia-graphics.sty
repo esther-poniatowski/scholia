@@ -38,9 +38,6 @@
 %   \scholia@icon@render[<height>]{<filename>}
 %   Uses the standard inline raise and height; respects noicons.
 %
-%   \scholia@icon@renderplain[<height>]{<filename>}
-%   Uses zero raise for icons embedded inside TikZ nodes or boxed layouts.
-%
 % Public helper:
 %   \scholiaicon[height=<length>, raise=<length>, color=<colour>, fallback={<text>}]{<filename>}
 %   Key-driven interface for documents and user-defined macros.
@@ -51,10 +48,6 @@
 % #2 = icon filename
 \newcommand{\scholia@icon@render}[2][\scholia@icon@height]{%
   \scholiaicon[height=#1]{#2}%
-}
-
-\newcommand{\scholia@icon@renderplain}[2][\scholia@icon@height]{%
-  \scholiaicon[height=#1, raise=0pt]{#2}%
 }
 
 % --- Public icon configuration keys ---
@@ -82,12 +75,15 @@
 
 % ============================================================================
 % ICON COLOURS
-% PURPOSE: The house colour of each icon that \scholiaicon draws
+% PURPOSE: The colour in which \scholiaicon draws an icon
 %
-% The icons of semeia set no colour. \scholiaicon draws an icon in its house
-% colour, declared below, or in black when no colour is declared; the key
-% `color' overrides it. The colour of a role icon is the colour of its role,
-% except the cog of `proof', which is darker than the role.
+% The icons of semeia set no colour, and \scholiaicon draws an icon in the
+% colour in force. A role icon therefore takes the colour of the title that
+% holds it, which is the colour of its role; a drawing site outside a title,
+% such as the badge of a card, passes the colour of its role with the key
+% `color'. The table below holds the colour of the two icons that belong to no
+% role: the star of the keypoint typed page, and the outlined down arrow that
+% consumer preambles draw. The key `color' overrides either source.
 %   \scholia@icon@declarecolor{<icon name>}{<colour>}
 % ============================================================================
 
@@ -95,16 +91,6 @@
   \expandafter\def\csname scholia@icon@color@#1\endcsname{#2}%
 }
 
-\scholia@icon@declarecolor{book-marked}{scholia-definition}
-\scholia@icon@declarecolor{component}{scholia-notation}
-\scholia@icon@declarecolor{lightbulb}{scholia-tip}
-\scholia@icon@declarecolor{message-circle-question-mark}{scholia-question}
-\scholia@icon@declarecolor{minimalist-light-bulb}{scholia-idea}
-\scholia@icon@declarecolor{pencil}{scholia-method}
-\scholia@icon@declarecolor{pin}{scholia-theorem}
-\scholia@icon@declarecolor{search}{scholia-remark}
-\scholia@icon@declarecolor{triangle-alert}{scholia-warning}
-\scholia@icon@declarecolor{cog}{rgb,255:red,112;green,112;blue,112}
 \scholia@icon@declarecolor{minimalist-down-arrow-outline}{rgb,255:red,159;green,159;blue,159}
 \scholia@icon@declarecolor{star}{rgb,255:red,250;green,190;blue,25}
 
@@ -117,7 +103,8 @@
 % Keys:
 %   height   = <length>   (default: \scholia@icon@height = 1.1em)
 %   raise    = <length>   (default: -0.15em)
-%   color    = <colour>   (default: the house colour of the icon, else black)
+%   color    = <colour>   (default: the colour of the icon table, else the
+%                          colour in force)
 %   fallback = {<text>}   (default: empty)
 %
 % Examples:
@@ -133,7 +120,7 @@
     \else
       \scholia@icon@stem{#2}%
       \ifx\scholia@icon@opt@color\@empty
-        \scholia@icon@housecolor
+        \scholia@icon@tablecolor
       \fi
       \raisebox{\scholia@icon@opt@raise}{%
         \semeiaicon[height=\scholia@icon@opt@height,
@@ -153,15 +140,15 @@
 }
 \def\scholia@icon@strip#1.pdf#2\@nil{#1}
 
-% \scholia@icon@housecolor stores in \scholia@icon@opt@color the house colour of
-% the icon \scholia@icon@name, or black.
-\newcommand{\scholia@icon@housecolor}{%
+% \scholia@icon@tablecolor stores in \scholia@icon@opt@color the colour of the
+% icon \scholia@icon@name in the icon table, or `.', the colour in force.
+\newcommand{\scholia@icon@tablecolor}{%
   \ifcsname scholia@icon@color@\scholia@icon@name\endcsname
     \edef\scholia@icon@opt@color{%
       \unexpanded\expandafter\expandafter\expandafter{%
         \csname scholia@icon@color@\scholia@icon@name\endcsname}}%
   \else
-    \def\scholia@icon@opt@color{black}%
+    \def\scholia@icon@opt@color{.}%
   \fi
 }
 

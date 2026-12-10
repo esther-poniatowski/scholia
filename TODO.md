@@ -24,7 +24,7 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   - [x] Draw `minimalist-light-bulb`, the icon of the role `idea`, in the colour of its role, like the other role icons, and promote the baseline of the cards. ✅ 2026-12-09
 - [ ] **core:** Build `scholia-core`.
   - [x] Add the registry mechanism, with entries holding a colour, an icon name and a label string, and for a role an optional counter name. Add the adapter registry with `\scholiaDeclareAdapter`. ✅ 2026-12-09
-  - [ ] Draw each role icon in the colour of its registry entry, which replaces the house colours of `\scholiaicon` in `base/scholia-graphics.sty`.
+  - [x] Draw each role icon in the colour that the title of its role sets, instead of the house colours of `\scholiaicon` in `base/scholia-graphics.sty`. A table keeps the colours of two icons of no role: the star and the outlined down arrow. ✅ 2026-12-10
   - [ ] Add `\scholiasetup` with one subtree per component, `engine/<engine>` groups, one warning per document for a group addressed to an inactive engine, and an error on any other unknown key. Build these keys on the key interface of the kernel, and fix the closed list of portable keys.
   - [ ] Add the string lookup, which runs at `\begin{document}`. Detect the language from `\languagename`, fall back to English, and accept the key `language` as an override. Check the alias table against the installed babel `.ldf` and polyglossia `.gloss` files.
   - [ ] Add the skin interface with its record accessor, themes that assign skins to forms and roles, the key `theme` with its error when several themes are loaded without it, the resolution order of the skin of an instance, and a minimal test skin.

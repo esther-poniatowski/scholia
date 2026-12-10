@@ -275,8 +275,11 @@ name, the stem of its file. The public icon command of Scholia is
 \cmd{scholiaicon}, which accepts the file name or the icon name and draws the icon
 through \cmd{semeiaicon}; frameworks such as callouts, cards, exercises, typed
 pages, summaries, and Beamer banners reuse the same rendering path. The icon
-files set no colour: \cmd{scholiaicon} draws each icon in its house colour, such
-as the colour of its role, or in black, and the key \texttt{color} overrides it.
+files set no colour: \cmd{scholiaicon} draws each icon in the colour in force,
+so an icon in the title of a callout takes the colour of its role. A card passes
+its own colour to the icon of its badge. The star and the outlined down arrow
+belong to no role, so they keep a colour of their own. The key \texttt{color}
+overrides either colour.
 
 \begin{lstlisting}
 \scholiaicon[height=1.2em, fallback={[idea]}]{lightbulb.pdf}
