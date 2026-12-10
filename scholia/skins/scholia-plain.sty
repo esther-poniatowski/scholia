@@ -8,24 +8,27 @@
 % This work has the LPPL maintenance status `maintained'.
 % The Current Maintainer of this work is Esther Poniatowski.
 %
-% Plain skins of scholia: the skin scholia-plain draws the forms block, mark
-% and tag without a box engine, TikZ, a colour or an icon. Each form prints a
-% heading, so that the role stays legible without a look:
+% Plain skins of scholia: the skin scholia-plain draws the forms block, mark,
+% tag and badge without a box engine, TikZ, a colour or an icon. Each form
+% prints the sign of the role, so that the role stays legible without a look:
 %   - the label of the role and the number, in bold;
 %   - the mark of provisional content, in italics, when the key provisional
-%     holds;
-%   - the title, in parentheses, when the key title is not empty.
-% The block sets the heading as the run-in label of a list item, so the body
-% follows it; the key title row=false omits the heading. The mark sets the
-% heading as the only item of a list, so that it takes the vertical space of a
-% block, and the tag sets it in brackets, inline.
+%     holds.
+% The block, the mark and the tag add the title, in parentheses, when the key
+% title is not empty; the sign and the title form the heading. The block sets
+% the heading as the run-in label of a list item, so the body follows it; the
+% key title row=false omits the heading. The mark sets the heading as the only
+% item of a list, so that it takes the vertical space of a block, and the tag
+% sets it in brackets, inline. The badge sets the sign alone, inline, as the
+% badge of a look draws the icon of the role alone.
 % The plain skins draw no box, so they read neither the keys width, breakable
 % and title align nor the groups of an engine.
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
 \ProvidesExplPackage{scholia-plain}{2026-12-10}{0.2.0}{Plain skins of scholia}
 \RequirePackage{scholia-core}
 
-\cs_new_protected:Npn \__scholia_plain_heading:
+% The sign of the role: its label and number, and the provisional mark.
+\cs_new_protected:Npn \__scholia_plain_sign:
   {
     \textbf
       {
@@ -34,6 +37,12 @@
       }
     \str_if_eq:eeT { \scholiaField { provisional } } { true }
       { ~ \textit { \scholiaString { scholia } { provisional } } }
+  }
+
+% The heading: the sign, then the title in parentheses.
+\cs_new_protected:Npn \__scholia_plain_heading:
+  {
+    \__scholia_plain_sign:
     \tl_if_blank:eF { \scholiaField { title } } { ~ ( \scholiaField { title } ) }
   }
 
@@ -53,3 +62,5 @@
   { code = { \trivlist \item \scan_stop: \__scholia_plain_heading: \endtrivlist } }
 \scholiaDeclareSkinForm { scholia-plain } { tag }
   { code = { [ \__scholia_plain_heading: ] } }
+\scholiaDeclareSkinForm { scholia-plain } { badge }
+  { code = { \__scholia_plain_sign: } }

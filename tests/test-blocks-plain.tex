@@ -1,9 +1,10 @@
 % FILE: tests/test-blocks-plain.tex
 % ==================================================================================================
-% Visual fixture of the plain skins of scholia-plain: the block, mark and tag forms of the neutral
-% roles, without a theme. The page shows each state that the plain heading draws: the label of
+% Visual fixture of the plain skins of scholia-plain: the block, mark, tag and badge forms of the
+% neutral roles, without a theme. The page shows each state that the plain heading draws: the label of
 % each role, a title, a number from the counter of a role, a number given by key, the provisional
-% mark, a block without its heading, verbatim content, and marks and tags among paragraphs.
+% mark, a block without its heading, verbatim content, and marks, tags and badges among
+% paragraphs.
 
 \documentclass[10pt,a4paper]{article}
 \usepackage{scholia-blocks}
@@ -52,7 +53,8 @@ x_{1} % y
 \end{verbatim}
 \end{tipbox}
 
-\section*{Marks and tags}
+\clearpage
+\section*{Marks, tags and badges}
 
 A paragraph before a mark.
 \tipmark
@@ -65,5 +67,8 @@ A paragraph after a provisional mark.
 Inline tags: \tiptag, \remarktag[title=see above] and \questiontag[provisional].
 
 A counted tag \claimtag{} and a numbered tag \tiptag[number=4, title=numbered].
+
+Badges, which omit the title: \tipbadge, \warningbadge[provisional, title=Ignored],
+\claimbadge{} and \tipbadge[number=6].
 
 \end{document}

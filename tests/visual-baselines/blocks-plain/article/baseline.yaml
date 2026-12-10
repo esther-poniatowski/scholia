@@ -15,7 +15,12 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: 830191749483612aae5640bbcfd91185093e544f548822ab696a7ad73f24fb7f
+  sha256: 968b768fbe4fe97aa787c82583d320aeb86d25a3fadb66daf44916fe8f337a85
   target-units:
   - blocks-roles
+  - scholia-plain
+- page: 2
+  path: page-002.png
+  sha256: d5c9d6952c37686c9329023609b709438739fc321c960d817b949a03b8e5fa60
+  target-units:
   - scholia-plain

@@ -1353,7 +1353,8 @@ local function blocks_cases()
     texinputs = abspath(".") .. "/scholia//:",
     cases = {
       -- Each form prints its label, then its number, its provisional mark and
-      -- its title; the mark stands in a paragraph of its own.
+      -- its title; the mark stands in a paragraph of its own, and the badge
+      -- omits the title.
       blocks_case("blocks-plain.tex", nil,
         [[\begin{tipbox}[title=First tip]Body of the tip.\end{tipbox}
 \begin{warningbox}Untitled warning.\end{warningbox}
@@ -1361,10 +1362,11 @@ Before \tipmark[title=A mark] after. Inline \questiontag[title=why] and \remarkt
 \begin{tipbox}[provisional, number=7]Seven.\end{tipbox}
 \begin{tipbox}[provisional, title=T]Eight.\end{tipbox}
 \begin{tipbox}[title row=false]Bare.\end{tipbox}
-Numbered \tiptag[number=3].]],
+Numbered \tiptag[number=3].
+Badges: \tipbadge, \warningbadge[provisional, title=T] and \tipbadge[number=5].]],
         {"Tip (First tip). Body of the tip.", "Warning. Untitled warning.", "Before Tip (A mark) after.",
           "[Question (why)] and [Remark].", "Tip 7 Provisional", "Tip Provisional (T). Eight. Bare.",
-          "Numbered [Tip 3]."}),
+          "Numbered [Tip 3].", "Badges: Tip, Warning Provisional and Tip 5."}),
       blocks_case("blocks-french.tex", [[\usepackage[T1]{fontenc}\usepackage[french]{babel}]] .. blocks_load,
         [[\begin{tipbox}x\end{tipbox}\questiontag]], {"Astuce. x", "[Question]"}),
       -- A role with a counter steps it at each instance, unless the call
@@ -1376,10 +1378,10 @@ Numbered \tiptag[number=3].]],
 \begin{claimbox}c\end{claimbox}\claimtag]],
         {"Claim 1. a", "Claim X. b", "Claim 2. c", "[Claim 3]"}),
       blocks_case("blocks-rename.tex",
-        blocks_load .. [[\scholiasetup{tip/block name=astuce, tip/tag name=astucetag}]],
-        [[\begin{astuce}r\end{astuce}\astucetag
+        blocks_load .. [[\scholiasetup{tip/block name=astuce, tip/tag name=astucetag, tip/badge name=astucebadge}]],
+        [[\begin{astuce}r\end{astuce}\astucetag\astucebadge
 \typeout{TIPBOX=\ifdefined\tipbox defined\else free\fi}]],
-        {"Tip. r", "[Tip]"}, "TIPBOX=free"),
+        {"Tip. r", "[Tip]Tip"}, "TIPBOX=free"),
       -- A consumer changes a body through its hooks, or redefines it once
       -- the document begins.
       blocks_case("blocks-hooks.tex",
@@ -1400,6 +1402,8 @@ x_{1} % y
         "The name 'tipbox' of the block form of the"),
       blocks_error("blocks-name-after.tex", blocks_load .. [[\newcommand\tipmark{}]], nil,
         "The name 'tipmark' of the mark form of"),
+      blocks_error("blocks-name-badge.tex", blocks_load .. [[\newcommand\tipbadge{}]], nil,
+        "The name 'tipbadge' of the badge form of"),
       blocks_error("blocks-name-renamed.tex", blocks_load .. [[\scholiasetup{tip/tag name=center}]], nil,
         "The name 'center' of the tag form of"),
       blocks_error("blocks-role-key.tex", blocks_load .. [[\scholiaDeclareRole{scholia}{claim}{icon=pin, colour=red}]],

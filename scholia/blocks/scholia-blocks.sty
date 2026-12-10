@@ -21,13 +21,17 @@
 % The role enters the registry role, with the colour name <package>-<role>,
 % and becomes the component <role> of the setup command of its package. That
 % component holds the defaults of the portable keys color and icon, and the
-% declared keys provisional, number, block name, mark name and tag name.
+% declared keys provisional, number, block name, mark name, tag name and
+% badge name.
 %
 % FORMS
-% Each role has three forms, each drawn through the skin interface of the core:
+% Each role has four forms, each drawn through the skin interface of the core:
 %   \begin{tipbox}[<keys>] ... \end{tipbox}   the form block, an environment
 %   \tipmark[<keys>]                           the form mark, between paragraphs
 %   \tiptag[<keys>]                            the form tag, inline
+%   \tipbadge[<keys>]                          the form badge, the sign of the role, inline
+% The badge draws the sign of a role, the icon and colour of its entry, which
+% the icon badge of semeia takes as arguments instead.
 % The keys of an instance are the keys of the component of the role; the title
 % is the portable key title. The record of each form holds the fields label,
 % number, extras and provisional.
@@ -41,7 +45,7 @@
 % in the preamble fails, because the name does not exist yet.
 %
 % NUMBERS
-% A role with a counter steps it at each block, mark or tag, and fills the
+% A role with a counter steps it at each instance of a form, and fills the
 % field number with the value. The key number replaces that value for one
 % instance, which then leaves the counter unchanged.
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
@@ -63,15 +67,15 @@
 \tl_new:N \l__scholia_blocks_counter_tl
 \bool_new:N \l__scholia_blocks_valid_bool
 \clist_const:Nn \c__scholia_blocks_role_keys_clist
-  { icon , label , counter , block~name , mark~name , tag~name }
+  { icon , label , counter , block~name , mark~name , tag~name , badge~name }
 
 % ---------------------------------------------------------------------------
 % Messages
 % ---------------------------------------------------------------------------
 \msg_new:nnn { scholia-blocks } { role-key }
   {
-    The~role~'#1'~takes~the~keys~icon,~label,~counter,~block~name,~mark~name~
-    and~tag~name,~not~'#2'.
+    The~role~'#1'~takes~the~keys~icon,~label,~counter,~block~name,~mark~name,~
+    tag~name~and~badge~name,~not~'#2'.
   }
 \msg_new:nnn { scholia-blocks } { role-icon } { The~role~'#1'~needs~an~icon:~write~icon=<name>. }
 \msg_new:nnn { scholia-blocks } { role-exists } { The~role~'#1'~is~already~declared. }
@@ -91,6 +95,8 @@
 \scholiaDeclareForm { mark }
   { kind = display , fields = { label , number , extras , provisional } , plain = scholia-plain }
 \scholiaDeclareForm { tag }
+  { kind = command , fields = { label , number , extras , provisional } , plain = scholia-plain }
+\scholiaDeclareForm { badge }
   { kind = command , fields = { label , number , extras , provisional } , plain = scholia-plain }
 
 \scholiaDeclareStringFiles { scholia } { scholia-strings }
@@ -146,7 +152,7 @@
       { \__scholia_blocks_key_or:nn { block~name } { #2 box } }
       { \__scholia_blocks_key_or:nn { mark~name } { #2 mark } }
       { \__scholia_blocks_key_or:nn { tag~name } { #2 tag } }
-      { }
+      { \__scholia_blocks_key_or:nn { badge~name } { #2 badge } }
     \seq_gput_right:Nn \g__scholia_blocks_role_seq { {#1} {#2} }
   }
 
@@ -170,13 +176,13 @@
   }
 \cs_generate_variant:Nn \__scholia_blocks_entry:nnnnnn { eeeeee }
 
-% #1 package, #2 role, #3 colour, #4 icon, #5-#7 the names of the forms.
+% #1 package, #2 role, #3 colour, #4 icon, #5-#8 the names of the forms.
 \cs_new_protected:Npn \__scholia_blocks_component:nnnnnnnn #1#2#3#4#5#6#7#8
   {
     \scholiaDeclareComponent {#1} {#2}
       {
         color = #3 , icon = #4 , provisional = false , number = ,
-        block~name = #5 , mark~name = #6 , tag~name = #7
+        block~name = #5 , mark~name = #6 , tag~name = #7 , badge~name = #8
       }
   }
 \cs_generate_variant:Nn \__scholia_blocks_component:nnnnnnnn { eeeeeeee }
@@ -187,7 +193,7 @@
 \hook_gput_code:nnn { begindocument / before } { scholia-blocks }
   { \seq_map_inline:Nn \g__scholia_blocks_role_seq { \__scholia_blocks_define_names:nn #1 } }
 
-% Reads the names of the three forms from the defaults of the component of the
+% Reads the names of the four forms from the defaults of the component of the
 % role, which a setup may have renamed, then defines each free name. This is
 % the one place of the grammar that builds control-sequence names at runtime.
 \cs_new_protected:Npn \__scholia_blocks_define_names:nn #1#2
@@ -195,7 +201,7 @@
     \group_begin:
       \scholiaSetKeys {#1} {#2} { }
       \prop_gclear:N \g__scholia_blocks_names_prop
-      \clist_map_inline:nn { block , mark , tag }
+      \clist_map_inline:nn { block , mark , tag , badge }
         {
           \prop_gput:Nne \g__scholia_blocks_names_prop {##1}
             { \scholiaKeyValue { ##1 ~ name } }
@@ -207,7 +213,7 @@
       { \cs_if_exist_p:c { end \l__scholia_blocks_name_tl } }
       { \__scholia_blocks_taken:nnn { block } {#2} {#1} }
       { \__scholia_blocks_define_block:Vnn \l__scholia_blocks_name_tl {#1} {#2} }
-    \clist_map_inline:nn { mark , tag }
+    \clist_map_inline:nn { mark , tag , badge }
       {
         \tl_set:Ne \l__scholia_blocks_name_tl { \prop_item:Nn \g__scholia_blocks_names_prop {##1} }
         \cs_if_exist:cTF { \l__scholia_blocks_name_tl }
@@ -242,7 +248,8 @@
     \__scholia_blocks_call:nnn { block } {#1} {#2}
   }
 
-% The commands of the forms mark and tag take their keys in an optional argument.
+% The commands of the forms mark, tag and badge take their keys in an optional
+% argument.
 \NewDocumentCommand \__scholia_blocks_command:nnnw { m m m O { } }
   {
     \group_begin:
