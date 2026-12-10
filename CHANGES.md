@@ -77,21 +77,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The module `scholia-blocks`, the block grammar, with the eleven neutral roles
   `error`, `example`, `idea`, `instruction`, `method`, `objective`, `question`,
   `remark`, `summary`, `tip` and `warning`:
-  - each role has three forms: a block `\begin{<role>box}[<keys>]`, a mark
-    `\<role>mark[<keys>]`, which stands in a paragraph of its own, and an
-    inline tag `\<role>tag[<keys>]`. Each form takes the portable keys, such as
+  - each role has four forms: a block `\begin{<role>box}[<keys>]`, a mark
+    `\<role>mark[<keys>]`, which stands in a paragraph of its own, an inline
+    tag `\<role>tag[<keys>]`, and an inline badge `\<role>badge[<keys>]`, the
+    sign of the role. Each form takes the portable keys, such as
     `title`, and the keys `provisional` and `number`
   - `\scholiaDeclareRole{<package>}{<role>}{icon=..., label=..., counter=...}`
     declares a role. A role with a counter numbers its instances, and the key
     `number` gives the number of one instance without stepping the counter
-  - the keys `block name`, `mark name` and `tag name` of a role rename its
-    forms, as in `\scholiasetup{tip/block name=astuce}`. The names are defined
-    at the end of the preamble, and a taken name raises an error that names
-    its renaming key
-- The module `scholia-plain`, whose skins draw the block, mark and tag forms
-  without a box engine, TikZ, a colour or an icon. Each prints the label of
-  the role, its number, the provisional mark and the title, from the English
-  and French string tables of `scholia`
+  - the keys `block name`, `mark name`, `tag name` and `badge name` of a role
+    rename its forms, as in `\scholiasetup{tip/block name=astuce}`. The names
+    are defined at the end of the preamble, and a taken name raises an error
+    that names its renaming key
+- The module `scholia-plain`, whose skins draw the block, mark, tag and badge
+  forms without a box engine, TikZ, a colour or an icon. Each prints the
+  label of the role and the provisional mark, from the English and French
+  string tables of `scholia`, and the number. Every form but the badge also
+  prints the title
 
 ### Removed
 
