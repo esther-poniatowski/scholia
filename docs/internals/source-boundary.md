@@ -233,7 +233,25 @@ A package defines the body names of its declarations at the end of the preamble,
 
 ### Strings and language
 
-Each package owns its string table, and the core owns the lookup. By default, the lookup reads `\languagename`, which babel and polyglossia both define, at `\begin{document}`, so that a language selected in the preamble after loading still applies. The lookup maps the language to a table through an alias list. An unknown language falls back to English with one information message. The key `language` sets the language explicitly and overrides the detected value, and one key per string overrides that string.
+Each package owns its string tables, and the core owns the lookup. A table holds the strings of one package in one language. A code, such as `en` or `fr`, names the language. Four commands of the core serve the tables:
+
+- `\scholiaDeclareStrings{<package>}{<code>}{<string>=<text>, …}` declares strings of a table, and a later declaration of a string replaces it;
+- `\scholiaDeclareStringFiles{<package>}{<prefix>}` gives the core the prefix of the table files of a package, so the core knows no file name of a package;
+- `\scholiaDeclareLanguage{<code>}{<names>}` maps language names to a code;
+- `\scholiaString{<package>}{<string>}` reads a string, and raises an error before `\begin{document}`.
+
+Two keys under the reserved component `strings` complete the commands. The key `strings/<string>` of a setup command overrides that string of its package in every language. The key `strings/language` of `\scholiasetup` sets the language explicitly. The portable keys do not apply to this component.
+
+The core selects the strings in four steps:
+
+1. When a package gives its prefix, the core inputs the English file `<prefix>-en.tex`. English serves as the fallback, and its strings form the keys `strings/<string>` that the setup command of the package accepts.
+2. At `\begin{document}`, the core takes the language from the key `strings/language`, or else from `\languagename`. Both babel and polyglossia define `\languagename`, and the core runs after both, so a language selected in the preamble after loading still applies.
+3. The alias list maps the language name to a code. A name with a region, such as `french-ca`, maps by the part before its hyphen. A name without a code selects English, with one information message.
+4. For each package, the core inputs the file of the selected code, unless that table is already declared. The core reads the file with the standard catcodes of a document, so a character made active by babel, such as `?` in French, stays a character. A string missing from the table falls back to English, and one information message lists the missing strings.
+
+A document adds a language with `\scholiaDeclareLanguage` and a table, in a file or in its preamble.
+
+Amended on 2026-12-10: the tables and their files, the aliases, and the keys under `strings`.
 
 ### Icons
 
