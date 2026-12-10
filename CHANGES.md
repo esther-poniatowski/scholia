@@ -94,6 +94,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   label of the role and the provisional mark, from the English and French
   string tables of `scholia`, and the number. Every form but the badge also
   prints the title
+- The package `scholia-classic`, the current look on the block grammar, and
+  its theme `classic`:
+  - `classic-titlebar` draws the block with a title bar and the mark as a
+    title-only bar, as the current boxes and marks of the roles
+  - `classic-attached` draws the block with a title attached to a dotted
+    frame and the mark as a dotted bar, as the current proof box and mark
+  - `classic-card` draws the block with a floating label and an icon badge,
+    as the current idea card
+  - `classic-tag` draws the tag as an inline frame that holds the label and
+    the number, followed by the title
+  - `classic-badge` draws the badge as `\semeiabadge` in the colour of the
+    role, sized for a line of text
+  - a heading shows the icon and the title, the label and the number before
+    the title when the instance has a number, and the provisional mark
+  - the colour values of the neutral roles, under the names `scholia-<role>`
 
 ### Removed
 

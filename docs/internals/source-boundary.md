@@ -69,7 +69,7 @@ A primitive belongs to `semeia` when it carries no meaning and no house value, w
 | `scholia` | `scholia-plain` | the plain skins of the block, mark, tag and badge forms | `scholia-core` |
 | `scholia` | `scholia-math` | the roles of mathematical exposition | `scholia-blocks` |
 | `scholia` | `scholia-sequence` | declared steps, the current step and step states, with a list as the plain skin of both sequence forms | `scholia-core` |
-| `scholia-classic` | its skin modules | the skins of the current look for the forms of `scholia` and `paideia`, the colour values, the drawing of icons and the sequence diagram | `scholia-core`, `tcolorbox`, TikZ, `semeia` |
+| `scholia-classic` | its skin modules | the skins of the current look for the forms of `scholia` and `paideia`, the colour values, the drawing of icons and the sequence diagram | `scholia-blocks`, `tcolorbox`, TikZ, `semeia` |
 | `paideia` | its feature modules | the teaching mechanisms and concepts listed under [owners](#^owners), each declared on the block grammar, with plain skins for the forms of `paideia` | `scholia` |
 | `paideia` | `paideia-defaults` | the eleven resource types and the competency grid | the feature modules of `paideia` |
 | `paideia` | `paideia-courses` | the course sequence | `paideia`, `scholia-sequence` |
@@ -78,7 +78,7 @@ A base file of `semeia` defines `\semeiasetup`, and both modules load it and tak
 
 `\usepackage{scholia}` loads `scholia-core`, `scholia-blocks` and `scholia-plain`, so a document renders every block without a theme. A document loads `scholia-math`, `scholia-sequence` and `paideia-courses` separately when it uses them. `\usepackage{paideia}` loads `scholia`, the teaching features and `paideia-defaults`. A load key of `paideia` omits `paideia-defaults`, and a document redeclares any entry of that module with the declaration command.
 
-`\usepackage{scholia-classic}` loads the current look. The package registers the skins of the forms of `scholia-sequence` and `paideia` through the hooks `package/scholia-sequence/after` and `package/paideia/after`. Thus the load order does not matter, and neither package depends on the look.
+`\usepackage{scholia-classic}` loads the current look. The package declares the theme `classic`, and that theme assigns a skin to each form of a role. The package requires `scholia-blocks`, because at `\begin{document}` the core rejects any skin of an undeclared form. The package registers the skins of the forms of `scholia-sequence` and `paideia` through the hooks `package/scholia-sequence/after` and `package/paideia/after`. Thus the load order does not matter, and neither package depends on the look.
 
 The direction of each dependency between packages follows two references. The Stable Dependencies Principle reads "Depend in the direction of stability" (R. C. Martin, column "Engineering Notebook", *C++ Report*, February 1997; *Clean Architecture*, Prentice Hall, 2017, chapter 14). A general package serves the documents of many consumers, whereas a house style serves the documents of one consumer and changes with them. Hence a house style may depend on a general package, and a general package never depends on a house style. The Composition Root places the code that connects independent modules in the application, near its entry point, and never in a library (M. Seemann, "Composition Root", 2011, <https://blog.ploeh.dk/2011/07/28/CompositionRoot/>; *Dependency Injection in .NET*, Manning, 2011). For a document, the composition root is its preamble, or the house style that its preamble loads.
 ^dependency-direction
@@ -176,6 +176,8 @@ Each package that declares a form ships a plain skin for that form, written with
 
 A package or a theme registers each skin with a name, the name of its engine and the forms that the skin implements. A registered skin serves any instance that names it with the key `skin`. A *theme*, such as `scholia-classic`, also assigns skins: one skin to each form that it draws, and optionally one skin to a role. The bridge of Diakosmos for a card only registers a skin, so it assigns no skin to a form or a role. Registering a skin activates its engine, so the warning at the end of the document no longer lists that engine.
 
+A skin may implement several forms. A theme assigns one skin to a role. Therefore, when a role changes the look of several forms, its skin implements each of these forms. Thus the skin `classic-attached` draws the block of the role `proof` with an attached title, and its mark as a dotted bar.
+
 A document that loads one theme uses it. A document that loads several themes lists them in the key `skins/theme` of `\scholiasetup`, in order of preference. Like `strings`, the component `skins` is reserved: no package declares it, and the portable keys do not apply to it. Without that key, the core raises an error at `\begin{document}`, which names the key. The load order never decides between two themes.
 
 The core resolves the skin of each instance in this order:
@@ -224,6 +226,8 @@ Amended on 2026-12-10: the commands of the skin interface, the fields of the rec
 
 Amended on 2026-12-10: the kind `display` of the mark form, the four fields of the forms of a role, the heading of the plain skins, and the badge form.
 
+Amended on 2026-12-10: the requirement of `scholia-classic`, and the skins that implement several forms.
+
 ### Keys
 
 Each package takes its defaults from one setup command: `\semeiasetup`, `\scholiasetup`, `\paideiasetup` and a command of `scholia-classic` whose exact name remains open. A setup command sets defaults under one subtree per component, `<component>/<key>`. An instance option uses the same key name as its default. An instance accepts three kinds of keys:
@@ -267,9 +271,13 @@ The public names follow one convention, so that each name states its object:
 - a command that tests whether an object is declared takes the name `\<package>If<Object>TF`, such as `\scholiaIfEntryTF`, where `TF` names its true and false branches as in `\IfBlankTF` of the kernel;
 - every command of `semeia` carries the package prefix, such as `\semeiaarrow` and `\semeiahalo`, because graphics packages also define these common words, as `tikz-cd` defines `\arrow`;
 - a name used in the body of a document states its object without a prefix, such as `exercise`, `correction`, `typedpage` and `\answer`;
-- a key consists of lowercase words separated by spaces, such as `title align` and `step width`.
+- a key consists of lowercase words separated by spaces, such as `title align` and `step width`;
+- a skin takes the name `<look>-<drawing>`, such as `classic-titlebar`, because the skins of every look share one registry, and the plain skins of a package take the name `<package>-plain`;
+- a theme takes the name of its look, such as `classic`.
 
 Amended on 2026-12-10: the names of the commands that read and test declared objects.
+
+Amended on 2026-12-10: the names of skins and themes.
 
 The convention names new interfaces and rewrite targets but renames no persisting interface.
 

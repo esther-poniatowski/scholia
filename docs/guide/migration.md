@@ -20,7 +20,7 @@ A historical document does not migrate. Its build keeps the last release of the 
 The new packages name five concepts that the former commands did not expose:
 
 - **role:** the meaning of a block, such as `warning`, `definition` or `exercise`; each role produces the block `<role>box` and the mark `\<role>mark`;
-- **skin:** the drawing of a block, a mark or another form; the key `skin` selects one skin for one instance, such as `skin=run-in`;
+- **skin:** the drawing of a block, a mark or another form; the key `skin` selects one skin for one instance, such as `skin=classic-run-in`;
 - **look:** a package that assigns a skin to each form, such as `scholia-classic`; without a look, each block prints the label of its role, without colour, frame or icon;
 - **icon name:** a name registered in `semeia`, such as the name of each icon of the former icon set, which replaces an icon file name;
 - **engine group:** the key `engine/<engine>={…}`, which passes options to one drawing engine, such as `engine/tcolorbox` or `engine/tikz`.
@@ -87,7 +87,7 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | `methodconcise` | `methodbox` with the key `title row=false` |
 | `ideacard` | `ideabox` |
 | key `title` of a card | the title of `ideabox` |
-| `\methodHint` | `\methodmark[skin=run-in]` |
+| `\methodHint` | `\methodmark[skin=classic-run-in]` |
 | `\approachHint`, `\approachHint*` | `\approachmark` |
 | environment `hint` | the run-in form of `\methodHint` *(syntax open)* |
 | style `centered` | key `title align=center` |
