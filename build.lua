@@ -666,6 +666,39 @@ Entry warning: \scholiaEntryProperty{role}{warning}{color}.
   file:close()
 end
 
+-- Compile a smoke document against the installed tree in `passes` runs, then
+-- fail on any warning line of the last log, so that the smoke documents keep
+-- a zero warning baseline. A document with labels or a PDF outline needs two
+-- passes before its log settles.
+local function compile_smoke_doc(root, tds, filename, passes)
+  local errorlevel = 0
+  for _ = 1, passes do
+    errorlevel = run(
+      root,
+      'TEXMFHOME="' .. abspath(tds) .. '" pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder "' .. filename .. '"'
+    )
+    if errorlevel ~= 0 then
+      return errorlevel
+    end
+  end
+  local log = root .. "/" .. string.gsub(filename, "%.tex$", ".log")
+  local file = io.open(log, "r")
+  if not file then
+    print("Missing smoke log: " .. log)
+    return 1
+  end
+  local warnings = 0
+  for line in file:lines() do
+    if string.find(line, "^LaTeX .-Warning: ") or string.find(line, "^Package %S+ Warning: ")
+        or string.find(line, "^Class %S+ Warning: ") or string.find(line, "^pdfTeX warning") then
+      warnings = warnings + 1
+      print("Smoke warning in " .. filename .. ": " .. line)
+    end
+  end
+  file:close()
+  return warnings == 0 and 0 or 1
+end
+
 local function run_installed_smoke_check()
   local smoke_root = testdir .. "/installed-use"
   local smoke_tds = smoke_root .. "/tds"
@@ -683,10 +716,7 @@ local function run_installed_smoke_check()
   end
 
   write_installed_smoke_doc(smoke_root, smoke_file)
-  errorlevel = run(
-    smoke_root,
-    'TEXMFHOME="' .. abspath(smoke_tds) .. '" pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder "' .. smoke_file .. '"'
-  )
+  errorlevel = compile_smoke_doc(smoke_root, smoke_tds, smoke_file, 2)
   if errorlevel ~= 0 then
     return errorlevel
   end
@@ -704,10 +734,7 @@ local function run_installed_smoke_check()
   local semeia_file = "semeia-installed-smoke.tex"
   local semeia_fls = smoke_root .. "/semeia-installed-smoke.fls"
   write_semeia_smoke_doc(smoke_root, semeia_file)
-  errorlevel = run(
-    smoke_root,
-    'TEXMFHOME="' .. abspath(smoke_tds) .. '" pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder "' .. semeia_file .. '"'
-  )
+  errorlevel = compile_smoke_doc(smoke_root, smoke_tds, semeia_file, 1)
   if errorlevel ~= 0 then
     return errorlevel
   end
@@ -729,10 +756,7 @@ local function run_installed_smoke_check()
   local core_file = "core-installed-smoke.tex"
   local core_fls = smoke_root .. "/core-installed-smoke.fls"
   write_core_smoke_doc(smoke_root, core_file)
-  errorlevel = run(
-    smoke_root,
-    'TEXMFHOME="' .. abspath(smoke_tds) .. '" pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder "' .. core_file .. '"'
-  )
+  errorlevel = compile_smoke_doc(smoke_root, smoke_tds, core_file, 1)
   if errorlevel ~= 0 then
     return errorlevel
   end
