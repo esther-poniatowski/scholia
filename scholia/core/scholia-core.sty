@@ -8,8 +8,9 @@
 % This work has the LPPL maintenance status `maintained'.
 % The Current Maintainer of this work is Esther Poniatowski.
 %
-% Core module of scholia. It holds two mechanisms, which hold no role, colour or
-% class of their own: the registry mechanism and the adapter registry.
+% Core module of scholia. It holds three mechanisms, which hold no role, colour
+% or class of their own: the registry mechanism, the adapter registry, and the
+% key scheme of scholia-core-keys.tex, which this file inputs.
 %
 % REGISTRIES
 % A package declares a registry with the properties of its entries, then the
@@ -34,8 +35,8 @@
 % When the declaring package has loaded, the core loads the modules declared
 % for the loaded class, or else the fallback modules.
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesExplPackage{scholia-core}{2026-12-09}{0.2.0}
-  {Registries and adapter registry of scholia}
+\ProvidesExplPackage{scholia-core}{2026-12-10}{0.2.0}
+  {Registries, adapter registry and key scheme of scholia}
 
 % ---------------------------------------------------------------------------
 % Storage
@@ -400,5 +401,8 @@
 \NewDocumentCommand \scholiaDeclareAdapter { m m }
   { \__scholia_adapter_declare:nn {#1} {#2} }
 \@onlypreamble \scholiaDeclareAdapter
+
+% The key scheme uses the names and the messages above.
+\file_input:n { scholia-core-keys.tex }
 
 \endinput

@@ -37,6 +37,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `\scholiaDeclareAdapter{<class>}{<module>}` declares an adapter module of
     a package, which the core loads at the end of that package for the loaded
     class. The class `*` declares the fallback for a class without a module
+  - `\scholiaDeclareSetup{<command>}{<package>}` declares the setup command of
+    a package, and `\scholiaDeclareComponent{<package>}{<component>}{<key>=<default>, ...}`
+    declares a component with its keys. Every component also accepts the
+    eight portable keys of the core, such as `skin`, `color` and `breakable`.
+    The core declares `\scholiasetup`
+  - A setup command takes `<component>/<key>=<value>` and
+    `<component>/engine/<engine>={...}`. `\scholiaSetKeys{<package>}{<component>}{<keys>}`
+    applies the keys of one instance, and `\scholiaKeyValue{<key>}` and
+    `\scholiaEngineGroup{<engine>}` read them. Any other key raises an error
+    that names the faulty part, and at the end of the document one warning
+    lists the engines that received a group but have no skin
 
 ### Removed
 

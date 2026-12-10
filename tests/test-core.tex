@@ -1,8 +1,9 @@
 % FILE: tests/test-core.tex
 % ==================================================================================================
-% Contract fixture of scholia-core without the other modules of Scholia: the registry mechanism
-% and the adapter registry. Each assertion stops the build when the core returns another value.
-% build.lua checks the error messages and the adapters of the other classes.
+% Contract fixture of scholia-core without the other modules of Scholia: the registry mechanism,
+% the adapter registry and the key scheme. Each assertion stops the build when the core returns
+% another value. build.lua checks the error messages, the warning on inactive engines and the
+% adapters of the other classes.
 
 \documentclass[10pt,a4paper]{article}
 \usepackage{scholia-core}
@@ -59,6 +60,62 @@
 \renewcommand{\entrylist}{}
 \scholiaMapEntries{empty}{\collect}
 \AssertEqual{\entrylist}{}
+
+% --- Keys: a declared default, then the setup, then the instance ---
+% The skin interface will activate the engine of each registered skin; until it exists, the
+% fixture activates both engines, so the document ends without the inactive-engine warning.
+\ExplSyntaxOn
+\__scholia_engine_activate:n { tcolorbox }
+\__scholia_engine_activate:n { tikz }
+\ExplSyntaxOff
+\scholiaDeclareSetup{\coresetup}{coretest}
+\scholiaDeclareComponent{coretest}{box}{kind=plain, level, icon=pencil, breakable=false}
+\scholiaDeclareComponent{coretest}{note}{kind=aside}
+\coresetup{box/kind=framed, box/title align=center, box/engine/tcolorbox={arc=0pt}}
+\begingroup
+\scholiaSetKeys{coretest}{box}{}
+\AssertEqual{\scholiaKeyValue{kind}}{framed}
+\AssertEqual{\scholiaKeyValue{icon}}{pencil}
+\AssertEqual{\scholiaKeyValue{level}}{}
+\AssertEqual{\scholiaKeyValue{breakable}}{false}
+\AssertEqual{\scholiaKeyValue{title align}}{center}
+\AssertEqual{\scholiaKeyValue{skin}}{}
+\AssertEqual{\scholiaEngineGroup{tcolorbox}}{arc=0pt}
+\AssertEqual{\scholiaEngineGroup{tikz}}{}
+\endgroup
+
+% --- An instance overrides each key and appends its engine groups ---
+\begingroup
+\scholiaSetKeys{coretest}{box}{kind=open, breakable, title row=false,
+  engine/tcolorbox={arc=1mm}, engine/tikz={x=1}}
+\AssertEqual{\scholiaKeyValue{kind}}{open}
+\AssertEqual{\scholiaKeyValue{breakable}}{true}
+\AssertEqual{\scholiaKeyValue{title row}}{false}
+\AssertEqual{\scholiaEngineGroup{tcolorbox}}{arc=0pt,arc=1mm}
+\AssertEqual{\scholiaEngineGroup{tikz}}{x=1}
+\endgroup
+
+% --- The next instance starts from the defaults; another component keeps its own ---
+\begingroup
+\scholiaSetKeys{coretest}{box}{}
+\AssertEqual{\scholiaKeyValue{kind}}{framed}
+\AssertEqual{\scholiaEngineGroup{tikz}}{}
+\scholiaSetKeys{coretest}{note}{}
+\AssertEqual{\scholiaKeyValue{kind}}{aside}
+\AssertEqual{\scholiaEngineGroup{tcolorbox}}{}
+\endgroup
+
+% --- A setup replaces its group; names are expanded, values are kept ---
+\coresetup{box/engine/tcolorbox={arc=2pt}}
+\newcommand{\currentcomponent}{box}
+\begingroup
+\scholiaSetKeys{coretest}{\currentcomponent}{icon=\currentrole}
+\AssertEqual{\scholiaEngineGroup{tcolorbox}}{arc=2pt}
+\AssertEqual{\scholiaKeyValue{icon}}{\noexpand\currentrole}
+\endgroup
+
+% --- The core declares \scholiasetup for the package scholia ---
+\scholiasetup{}
 
 \begin{document}
 

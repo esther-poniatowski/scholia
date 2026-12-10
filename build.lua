@@ -57,6 +57,7 @@ sourcefiles    = {
   "semeia/*.tex",
   "semeia/icons/*.pdf",
   "scholia/core/*.sty",
+  "scholia/core/*.tex",
 }
 
 checkfiles     = {}
@@ -245,7 +246,7 @@ local manifest_code_layout = {
   {
     name = "Scholia core modules (`scholia/core/`)",
     dir = "scholia/core",
-    files = {"*.sty"},
+    files = {"*.sty", "*.tex"},
   },
 }
 
@@ -852,6 +853,35 @@ local function core_error(file, preamble, expected)
   return {file = file, outcome = "error", preamble = core_registry .. preamble, expected = expected}
 end
 
+-- The key scheme: the test package coretest has the setup command \coresetup
+-- and the component box. A case without an error checks the warning on the
+-- engines that received a group but have no registered skin.
+local core_keys = [[
+\scholiaDeclareSetup{\coresetup}{coretest}
+\scholiaDeclareComponent{coretest}{box}{kind=plain}
+]]
+
+local function core_key_error(file, preamble, body, expected)
+  return {
+    file = file,
+    outcome = "error",
+    preamble = core_registry .. core_keys .. preamble,
+    body = body,
+    expected = expected,
+  }
+end
+
+local function core_engine_warning(file, preamble, body, expected, absent)
+  return {
+    file = file,
+    outcome = "success",
+    preamble = core_registry .. core_keys .. preamble,
+    body = body,
+    expected = expected,
+    absent = absent,
+  }
+end
+
 local function core_adapter(class, expected, absent)
   return {
     file = "core-adapter-" .. class .. ".tex",
@@ -900,6 +930,53 @@ local function core_cases()
         "The registry 'ghost' is not declared"),
       core_error("core-adapter-outside.tex", [[\scholiaDeclareAdapter{article}{coreprobe-article}]],
         "\\scholiaDeclareAdapter must be used in the"),
+      core_key_error("core-key-setup-component.tex", [[\coresetup{ghost/kind=x}]], nil,
+        "The package 'coretest' declares no component"),
+      core_key_error("core-key-instance-component.tex", "", [[\scholiaSetKeys{coretest}{ghost}{}]],
+        "The package 'coretest' declares no component"),
+      core_key_error("core-key-no-component.tex", [[\coresetup{kind=x}]], nil,
+        "The key 'kind' of \\coresetup names no component"),
+      core_key_error("core-key-component-alone.tex", [[\coresetup{box=x}]], nil,
+        "The key 'box' of \\coresetup names a component"),
+      core_key_error("core-key-setup-unknown.tex", [[\coresetup{box/size=2}]], nil,
+        "takes no key 'size'."),
+      core_key_error("core-key-instance-unknown.tex", "", [[\scholiaSetKeys{coretest}{box}{size=2}]],
+        "takes no key 'size'."),
+      core_key_error("core-key-path.tex", "", [[\scholiaSetKeys{coretest}{box}{kind/x=2}]],
+        "takes no key 'kind/x'."),
+      core_key_error("core-key-engine-depth.tex", "",
+        [[\scholiaSetKeys{coretest}{box}{engine/a/b={x}}]],
+        "The key 'engine/a/b' of the component 'box' must"),
+      core_key_error("core-key-engine-name.tex", "", [[\scholiaSetKeys{coretest}{box}{engine={x}}]],
+        "The key 'engine' of the component 'box' must"),
+      core_key_error("core-key-choice.tex", "",
+        [[\scholiaSetKeys{coretest}{box}{title align=middle}]],
+        "The key 'title align' takes one of left, center,"),
+      core_key_error("core-key-boolean.tex", [[\coresetup{box/breakable=yes}]], nil,
+        "not 'yes'."),
+      core_key_error("core-key-reserved.tex",
+        [[\scholiaDeclareComponent{coretest}{note}{engine=x}]], nil,
+        "'engine', which the core reserves."),
+      core_key_error("core-key-twice.tex",
+        [[\scholiaDeclareComponent{coretest}{note}{kind=a, kind=b}]], nil,
+        "The component 'note' declares the key 'kind'"),
+      core_key_error("core-component-twice.tex", [[\scholiaDeclareComponent{coretest}{box}{}]], nil,
+        "The package 'coretest' already declares the"),
+      core_key_error("core-setup-twice.tex", [[\scholiaDeclareSetup{\othersetup}{coretest}]], nil,
+        "command \\coresetup."),
+      core_key_error("core-key-reader.tex", [[\edef\x{\scholiaKeyValue{ghost}}]], nil,
+        "No key 'ghost' here."),
+      core_key_error("core-component-outside.tex", "", [[\scholiaDeclareComponent{coretest}{late}{}]],
+        "Can be used only in preamble."),
+      core_engine_warning("core-engine-inactive.tex", "",
+        [[\scholiaSetKeys{coretest}{box}{engine/ghost={x=1}}x]],
+        "No skin is registered for the engines ghost,", nil),
+      core_engine_warning("core-engine-none.tex", "", [[\scholiaSetKeys{coretest}{box}{kind=a}x]],
+        "Output written on core-engine-none.pdf", "No skin is registered"),
+      core_engine_warning("core-engine-active.tex",
+        "\\ExplSyntaxOn\n\\__scholia_engine_activate:n { ghost }\n\\ExplSyntaxOff",
+        [[\scholiaSetKeys{coretest}{box}{engine/ghost={x=1}}x]],
+        "Output written on core-engine-active.pdf", "No skin is registered"),
       core_adapter("beamer", "beamer", "fallback"),
       core_adapter("report", "fallback", "article"),
       core_adapter("memoir", "fallback", "article"),

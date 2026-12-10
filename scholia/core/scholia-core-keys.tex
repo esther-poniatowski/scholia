@@ -1,0 +1,507 @@
+%% scholia/core/scholia-core-keys.tex
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Key scheme of scholia-core, input by scholia-core.sty in expl3 syntax. It
+% holds no component of its own: each package declares its setup command and
+% its components, and the core applies one rule to every key.
+%
+% SETUP COMMANDS
+% Each package declares one setup command, which sets the defaults of its
+% components under the paths <component>/<key>:
+%   \scholiaDeclareSetup{\paideiasetup}{paideia}
+%   \paideiasetup{disclosure/policy=shown, exercise/engine/tcolorbox={arc=0pt}}
+% The core declares \scholiasetup for the package scholia.
+%
+% COMPONENTS
+% A component is a closed list of keys. It accepts the portable keys below and
+% the further keys that its package declares, each with its default:
+%   \scholiaDeclareComponent{paideia}{exercise}{kind=autonomous, level, icon=pencil}
+% A declared portable key only sets the default of that portable key.
+%
+% INSTANCES
+% A feature applies the defaults and the keys of one instance, in a group:
+%   \scholiaSetKeys{paideia}{exercise}{kind=guided, engine/tcolorbox={arc=1mm}}
+%   \scholiaKeyValue{<key>}      expandable; the value of the current instance
+%   \scholiaEngineGroup{<engine>} expandable; the setup group of the component,
+%                                 then the group of the instance, comma-joined
+% A key is a key of the component, an engine group engine/<engine>={...}, or
+% an error.
+% At the end of the document, one warning lists the engines that received a
+% group but have no registered skin; the core ignores those groups.
+\ProvidesExplFile{scholia-core-keys.tex}{2026-12-10}{0.2.0}{Key scheme of scholia-core}
+
+% ---------------------------------------------------------------------------
+% Portable keys
+% ---------------------------------------------------------------------------
+% Every component accepts these keys, and every skin maps them onto its engine.
+% A feature file never names them: the static gate rejects `breakable' there.
+% The boolean keys default to true when given without a value; three keys take
+% a closed set of values.
+\clist_const:Nn \c__scholia_portable_clist
+  { skin , color , icon , title , title~align , title~row , width , breakable }
+\clist_const:Nn \c__scholia_portable_boolean_clist { title~row , breakable }
+\prop_const_from_keyval:Nn \c__scholia_portable_choice_prop
+  {
+    title~align = { left , center , right } ,
+    title~row = { true , false } ,
+    breakable = { true , false } ,
+  }
+
+% ---------------------------------------------------------------------------
+% Storage
+% ---------------------------------------------------------------------------
+% \g__scholia_setup_prop
+%   <package>                       the name of its setup command
+% \g__scholia_component_prop
+%   <package>/<component>           its keys in declaration order, as {<k>}{<k>}...
+%   <package>/<component>/<key>     the default of that key
+%   <package>/<component>/engine    the engines of its setup groups, as {<e>}{<e>}...
+%   <package>/<component>/engine/<engine>  the setup group of that engine
+% \l__scholia_instance_prop, local to the group of an instance
+%   <key>                           the value of that key
+%   engine/<engine>                 the group of that engine
+% \g__scholia_engine_used_prop and \g__scholia_engine_active_prop hold one key
+% per engine that received a group, and per engine with a registered skin.
+% No key is named engine or unknown, so the paths never coincide.
+\prop_new:N \g__scholia_setup_prop
+\prop_new:N \g__scholia_component_prop
+\prop_new:N \l__scholia_instance_prop
+\prop_new:N \g__scholia_engine_used_prop
+\prop_new:N \g__scholia_engine_active_prop
+
+\tl_new:N \l__scholia_component_tl
+\tl_new:N \l__scholia_key_tl
+\tl_new:N \l__scholia_engine_tl
+\tl_new:N \l__scholia_group_tl
+\tl_new:N \l__scholia_command_tl
+\clist_new:N \l__scholia_choices_clist
+\clist_new:N \l__scholia_inactive_clist
+\seq_new:N \l__scholia_path_seq
+\bool_new:N \l__scholia_setup_bool
+
+\cs_generate_variant:Nn \clist_if_in:NnTF { NV }
+\cs_generate_variant:Nn \msg_error:nnnn { nnee }
+\cs_generate_variant:Nn \msg_error:nnnnn { nneee }
+\cs_generate_variant:Nn \msg_warning:nnn { nne }
+
+% ---------------------------------------------------------------------------
+% Messages
+% ---------------------------------------------------------------------------
+\msg_new:nnn { scholia-core } { setup-exists }
+  { The~package~'#1'~already~has~the~setup~command~#2. }
+\msg_new:nnn { scholia-core } { component-exists }
+  { The~package~'#1'~already~declares~the~component~'#2'. }
+\msg_new:nnn { scholia-core } { reserved-key }
+  { The~component~'#2'~cannot~declare~the~key~'#1',~which~the~core~reserves. }
+\msg_new:nnn { scholia-core } { key-twice }
+  { The~component~'#2'~declares~the~key~'#1'~twice. }
+\msg_new:nnn { scholia-core } { no-component }
+  { The~key~'#1'~of~#2~names~no~component;~write~<component>/#1. }
+\msg_new:nnn { scholia-core } { component-without-key }
+  { The~key~'#1'~of~#2~names~a~component;~write~#1/<key>. }
+\msg_new:nnn { scholia-core } { unknown-component }
+  { The~package~'#1'~declares~no~component~'#2'. }
+\msg_new:nnn { scholia-core } { unknown-key }
+  { The~component~'#2'~of~the~package~'#3'~takes~no~key~'#1'. }
+\msg_new:nnn { scholia-core } { engine-group }
+  { The~key~'#1'~of~the~component~'#2'~must~read~engine/<engine>={...}. }
+\msg_new:nnn { scholia-core } { bad-value }
+  { The~key~'#1'~takes~one~of~#2,~not~'#3'. }
+\msg_new:nnn { scholia-core } { inactive-engines }
+  { No~skin~is~registered~for~the~engines~#1,~so~their~option~groups~are~ignored. }
+% An expandable error prints only the first line of its message, cut to about
+% 28 characters, so the message opens on the unknown name.
+\msg_new:nnn { scholia-core } { reader-key } { No~key~'#1'~here. }
+
+% ---------------------------------------------------------------------------
+% Setup commands
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__scholia_setup_declare:Nn #1#2
+  {
+    \__scholia_name_check:nnT { package } {#2}
+      {
+        \tl_set_eq:NN \l__scholia_package_tl \l__scholia_name_tl
+        \prop_if_in:NVTF \g__scholia_setup_prop \l__scholia_package_tl
+          {
+            \msg_error:nnee { scholia-core } { setup-exists } { \l__scholia_package_tl }
+              { \prop_item:NV \g__scholia_setup_prop \l__scholia_package_tl }
+          }
+          {
+            \prop_gput:NVe \g__scholia_setup_prop \l__scholia_package_tl
+              { \token_to_str:N #1 }
+            \__scholia_setup_define:NV #1 \l__scholia_package_tl
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__scholia_setup_define:Nn #1#2
+  { \NewDocumentCommand #1 { m } { \__scholia_setup:nn {#2} {##1} } }
+\cs_generate_variant:Nn \__scholia_setup_define:Nn { NV }
+\cs_generate_variant:Nn \prop_gput:Nnn { NVe }
+\cs_generate_variant:Nn \prop_if_in:NnTF { NV }
+\cs_generate_variant:Nn \prop_item:Nn { NV }
+
+\cs_new_protected:Npn \__scholia_setup:nn #1#2
+  {
+    \group_begin:
+      \bool_set_true:N \l__scholia_setup_bool
+      \tl_set:Nn \l__scholia_package_tl {#1}
+      \keyval_parse:nnn \__scholia_setup_bare:n
+        { \__scholia_setup_key:nnn { \c_true_bool } } {#2}
+    \group_end:
+  }
+\cs_new_protected:Npn \__scholia_setup_bare:n #1
+  { \__scholia_setup_key:nnn { \c_false_bool } {#1} { } }
+
+% \__scholia_setup_key:nnn {<has value>} {<path>} {<value>}: the first segment
+% of the path names the component, and the rest goes to \__scholia_route:Nn.
+\cs_new_protected:Npn \__scholia_setup_key:nnn #1#2#3
+  {
+    \seq_set_split:Nnn \l__scholia_path_seq { / } {#2}
+    \seq_pop_left:NN \l__scholia_path_seq \l__scholia_component_tl
+    \prop_if_in:NeTF \g__scholia_component_prop
+      { \l__scholia_package_tl / \l__scholia_component_tl }
+      {
+        \seq_if_empty:NTF \l__scholia_path_seq
+          {
+            \msg_error:nnee { scholia-core } { component-without-key }
+              { \l__scholia_component_tl }
+              { \prop_item:NV \g__scholia_setup_prop \l__scholia_package_tl }
+          }
+          { \__scholia_route:Nn #1 {#3} }
+      }
+      {
+        \seq_if_empty:NTF \l__scholia_path_seq
+          {
+            \msg_error:nnee { scholia-core } { no-component } { \l__scholia_component_tl }
+              { \prop_item:NV \g__scholia_setup_prop \l__scholia_package_tl }
+          }
+          {
+            \msg_error:nnVV { scholia-core } { unknown-component }
+              \l__scholia_package_tl \l__scholia_component_tl
+          }
+      }
+  }
+
+% ---------------------------------------------------------------------------
+% Components
+% ---------------------------------------------------------------------------
+% The keys and defaults are collected in a local property list and checked;
+% the global store and the key definitions change only when every check passes.
+\cs_new_protected:Npn \__scholia_component_declare:nnn #1#2#3
+  {
+    \__scholia_name_check:nnT { package } {#1}
+      {
+        \tl_set_eq:NN \l__scholia_package_tl \l__scholia_name_tl
+        \__scholia_name_check:nnT { component } {#2}
+          {
+            \tl_set_eq:NN \l__scholia_component_tl \l__scholia_name_tl
+            \prop_if_in:NeTF \g__scholia_component_prop
+              { \l__scholia_package_tl / \l__scholia_component_tl }
+              {
+                \msg_error:nnVV { scholia-core } { component-exists }
+                  \l__scholia_package_tl \l__scholia_component_tl
+              }
+              { \__scholia_component_collect:n {#3} }
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__scholia_component_collect:n #1
+  {
+    \tl_clear:N \l__scholia_order_tl
+    \prop_clear:N \l__scholia_values_prop
+    \bool_set_true:N \l__scholia_valid_bool
+    \clist_map_inline:Nn \c__scholia_portable_clist
+      {
+        \tl_put_right:Nn \l__scholia_order_tl { {##1} }
+        \prop_put:Nnn \l__scholia_values_prop {##1} { }
+      }
+    \keyval_parse:nnn
+      \__scholia_component_bare_key:n
+      \__scholia_component_key:nn
+      {#1}
+    \bool_if:NT \l__scholia_valid_bool { \__scholia_component_store: }
+  }
+
+% \__scholia_component_key:nn {<key>} {<default>}; a key without a value has
+% an empty default.
+\cs_new_protected:Npn \__scholia_component_bare_key:n #1
+  { \__scholia_component_key:nn {#1} { } }
+\cs_new_protected:Npn \__scholia_component_key:nn #1#2
+  {
+    \__scholia_name_check:nnT { key } {#1}
+      {
+        \str_case:VnTF \l__scholia_name_tl { { engine } { } { unknown } { } }
+          {
+            \bool_set_false:N \l__scholia_valid_bool
+            \msg_error:nnVV { scholia-core } { reserved-key }
+              \l__scholia_name_tl \l__scholia_component_tl
+          }
+          {
+            \clist_if_in:NVTF \c__scholia_portable_clist \l__scholia_name_tl
+              { \prop_put:NVn \l__scholia_values_prop \l__scholia_name_tl {#2} }
+              {
+                \prop_if_in:NVTF \l__scholia_values_prop \l__scholia_name_tl
+                  {
+                    \bool_set_false:N \l__scholia_valid_bool
+                    \msg_error:nnVV { scholia-core } { key-twice }
+                      \l__scholia_name_tl \l__scholia_component_tl
+                  }
+                  {
+                    \tl_put_right:Ne \l__scholia_order_tl { { \l__scholia_name_tl } }
+                    \prop_put:NVn \l__scholia_values_prop \l__scholia_name_tl {#2}
+                  }
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \str_case:nnTF { Vn }
+\cs_generate_variant:Nn \prop_put:Nnn { NVn }
+
+% Writes the defaults and the key order, then defines each key and the handler
+% of the unknown keys of an instance.
+\cs_new_protected:Npn \__scholia_component_store:
+  {
+    \prop_gput:NeV \g__scholia_component_prop
+      { \l__scholia_package_tl / \l__scholia_component_tl } \l__scholia_order_tl
+    % The order list keeps the tokens of each key; a property list would give
+    % them back as strings, which \clist_if_in:NnT does not match.
+    \tl_map_inline:Nn \l__scholia_order_tl
+      {
+        \prop_gput:Nee \g__scholia_component_prop
+          { \l__scholia_package_tl / \l__scholia_component_tl / ##1 }
+          { \prop_item:Nn \l__scholia_values_prop {##1} }
+        \__scholia_component_define_key:eee
+          { \l__scholia_package_tl } { \l__scholia_component_tl } {##1}
+      }
+    \__scholia_component_define_unknown:ee
+      { \l__scholia_package_tl } { \l__scholia_component_tl }
+  }
+
+% Each component is the kernel module scholia/<package>/<component>.
+\cs_new_protected:Npn \__scholia_component_define_key:nnn #1#2#3
+  {
+    \keys_define:nn { scholia / #1 / #2 }
+      { #3 .code:n = \__scholia_key_put:nnnn {#1} {#2} {#3} {##1} }
+    \clist_if_in:NnT \c__scholia_portable_boolean_clist {#3}
+      { \keys_define:nn { scholia / #1 / #2 } { #3 .default:n = true } }
+  }
+\cs_generate_variant:Nn \__scholia_component_define_key:nnn { eee }
+
+\cs_new_protected:Npn \__scholia_component_define_unknown:nn #1#2
+  { \keys_define:nn { scholia / #1 / #2 } { unknown .code:n = \__scholia_key_unknown: } }
+\cs_generate_variant:Nn \__scholia_component_define_unknown:nn { ee }
+
+% ---------------------------------------------------------------------------
+% Setting keys
+% ---------------------------------------------------------------------------
+% A setup writes the default of the component; an instance writes its local
+% record. A key with a closed set of values checks the value first.
+\cs_new_protected:Npn \__scholia_key_put:nnnn #1#2#3#4
+  {
+    \prop_get:NnNTF \c__scholia_portable_choice_prop {#3} \l__scholia_group_tl
+      {
+        \clist_set:NV \l__scholia_choices_clist \l__scholia_group_tl
+        \clist_if_in:NnTF \l__scholia_choices_clist {#4}
+          { \__scholia_key_store:nnnn {#1} {#2} {#3} {#4} }
+          {
+            \msg_error:nneee { scholia-core } { bad-value } {#3}
+              { \clist_use:Nn \l__scholia_choices_clist { ,~ } } {#4}
+          }
+      }
+      { \__scholia_key_store:nnnn {#1} {#2} {#3} {#4} }
+  }
+
+\cs_new_protected:Npn \__scholia_key_store:nnnn #1#2#3#4
+  {
+    \bool_if:NTF \l__scholia_setup_bool
+      { \prop_gput:Nnn \g__scholia_component_prop { #1 / #2 / #3 } {#4} }
+      { \prop_put:Nnn \l__scholia_instance_prop {#3} {#4} }
+  }
+
+% \__scholia_route:Nn <has value> {<value>} reads the path that remains in
+% \l__scholia_path_seq after the component. The kernel would move each segment
+% of a key path into the module, so the core sends only a one-segment key to
+% the module of the component, and keeps an engine group itself.
+\cs_new_protected:Npn \__scholia_route:Nn #1#2
+  {
+    \tl_set:Ne \l__scholia_key_tl { \seq_use:Nn \l__scholia_path_seq { / } }
+    \str_if_eq:eeTF { \seq_item:Nn \l__scholia_path_seq { 1 } } { engine }
+      {
+        \tl_set:Ne \l__scholia_engine_tl { \seq_item:Nn \l__scholia_path_seq { 2 } }
+        \bool_lazy_or:nnTF
+          { ! \int_compare_p:nNn { \seq_count:N \l__scholia_path_seq } = { 2 } }
+          { \tl_if_blank_p:V \l__scholia_engine_tl }
+          {
+            \msg_error:nnVV { scholia-core } { engine-group }
+              \l__scholia_key_tl \l__scholia_component_tl
+          }
+          { \__scholia_group_store:n {#2} }
+      }
+      {
+        \int_compare:nNnTF { \seq_count:N \l__scholia_path_seq } = { 1 }
+          {
+            \bool_if:NTF #1
+              { \__scholia_keys_set:eVn }
+              { \__scholia_keys_set_bare:eVn }
+            { scholia / \l__scholia_package_tl / \l__scholia_component_tl }
+            \l__scholia_key_tl {#2}
+          }
+          { \__scholia_key_unknown: }
+      }
+  }
+
+% The bare form leaves the value to the default of the key; the third argument
+% is dropped.
+\cs_new_protected:Npn \__scholia_keys_set:nnn #1#2#3
+  { \keys_set:nn {#1} { #2 = {#3} } }
+\cs_new_protected:Npn \__scholia_keys_set_bare:nnn #1#2#3
+  { \keys_set:nn {#1} {#2} }
+\cs_generate_variant:Nn \__scholia_keys_set:nnn { eV }
+\cs_generate_variant:Nn \__scholia_keys_set_bare:nnn { eV }
+
+% Handler of the module of each component, and the error for a longer path.
+\cs_new_protected:Npn \__scholia_key_unknown:
+  {
+    \msg_error:nnVVV { scholia-core } { unknown-key }
+      \l__scholia_key_tl \l__scholia_component_tl \l__scholia_package_tl
+  }
+
+% A setup replaces the setup group of the engine; an instance appends its group
+% to the group that the setup gave.
+\cs_new_protected:Npn \__scholia_group_store:n #1
+  {
+    \prop_gput:NVn \g__scholia_engine_used_prop \l__scholia_engine_tl { }
+    \bool_if:NTF \l__scholia_setup_bool
+      {
+        \tl_set:Ne \l__scholia_group_tl
+          { \l__scholia_package_tl / \l__scholia_component_tl / engine }
+        \prop_if_in:NeF \g__scholia_component_prop
+          { \l__scholia_group_tl / \l__scholia_engine_tl }
+          {
+            \prop_gput:Nee \g__scholia_component_prop { \l__scholia_group_tl }
+              {
+                \prop_item:NV \g__scholia_component_prop \l__scholia_group_tl
+                { \exp_not:V \l__scholia_engine_tl }
+              }
+          }
+        \prop_gput:Nen \g__scholia_component_prop
+          { \l__scholia_group_tl / \l__scholia_engine_tl } {#1}
+      }
+      {
+        \prop_get:NeNTF \l__scholia_instance_prop { engine / \l__scholia_engine_tl }
+          \l__scholia_group_tl
+          {
+            \tl_if_empty:NF \l__scholia_group_tl { \tl_put_right:Nn \l__scholia_group_tl { , } }
+            \tl_put_right:Nn \l__scholia_group_tl {#1}
+          }
+          { \tl_set:Nn \l__scholia_group_tl {#1} }
+        \prop_put:NeV \l__scholia_instance_prop { engine / \l__scholia_engine_tl }
+          \l__scholia_group_tl
+      }
+  }
+\cs_generate_variant:Nn \prop_gput:Nnn { NVn }
+\cs_generate_variant:Nn \prop_put:Nnn { NeV }
+\cs_generate_variant:Nn \msg_error:nnnnn { nnVVV }
+
+% ---------------------------------------------------------------------------
+% Instances
+% ---------------------------------------------------------------------------
+% Fills the local record with the defaults and the setup groups of the
+% component, then applies the keys of the instance.
+\cs_new_protected:Npn \__scholia_instance_set:nnn #1#2#3
+  {
+    \tl_set:Ne \l__scholia_package_tl {#1}
+    \tl_set:Ne \l__scholia_component_tl {#2}
+    \tl_set:Ne \l__scholia_group_tl { \l__scholia_package_tl / \l__scholia_component_tl }
+    \prop_get:NVNTF \g__scholia_component_prop \l__scholia_group_tl \l__scholia_order_tl
+      {
+        \prop_clear:N \l__scholia_instance_prop
+        \tl_map_inline:Nn \l__scholia_order_tl
+          {
+            \prop_put:Nne \l__scholia_instance_prop {##1}
+              { \prop_item:Ne \g__scholia_component_prop { \l__scholia_group_tl / ##1 } }
+          }
+        \tl_set:Ne \l__scholia_order_tl
+          { \prop_item:Ne \g__scholia_component_prop { \l__scholia_group_tl / engine } }
+        \tl_map_inline:Nn \l__scholia_order_tl
+          {
+            \prop_put:Nne \l__scholia_instance_prop { engine / ##1 }
+              { \prop_item:Ne \g__scholia_component_prop { \l__scholia_group_tl / engine / ##1 } }
+          }
+        \bool_set_false:N \l__scholia_setup_bool
+        \keyval_parse:nnn \__scholia_instance_bare:n
+          { \__scholia_instance_key:nnn { \c_true_bool } } {#3}
+      }
+      {
+        \msg_error:nnVV { scholia-core } { unknown-component }
+          \l__scholia_package_tl \l__scholia_component_tl
+      }
+  }
+\cs_generate_variant:Nn \prop_get:NnNTF { NVN }
+\cs_generate_variant:Nn \prop_put:Nnn { Nne }
+
+\cs_new_protected:Npn \__scholia_instance_bare:n #1
+  { \__scholia_instance_key:nnn { \c_false_bool } {#1} { } }
+\cs_new_protected:Npn \__scholia_instance_key:nnn #1#2#3
+  {
+    \seq_set_split:Nnn \l__scholia_path_seq { / } {#2}
+    \__scholia_route:Nn #1 {#3}
+  }
+
+\cs_new:Npn \__scholia_key_value:n #1
+  {
+    \prop_if_in:NnTF \l__scholia_instance_prop {#1}
+      { \prop_item:Nn \l__scholia_instance_prop {#1} }
+      { \msg_expandable_error:nnn { scholia-core } { reader-key } {#1} }
+  }
+
+% ---------------------------------------------------------------------------
+% Engines
+% ---------------------------------------------------------------------------
+% The skin interface calls \__scholia_engine_activate:n for the engine of each
+% registered skin.
+\cs_new_protected:Npn \__scholia_engine_activate:n #1
+  { \prop_gput:Nnn \g__scholia_engine_active_prop {#1} { } }
+
+\cs_new_protected:Npn \__scholia_engine_warn:
+  {
+    \clist_clear:N \l__scholia_inactive_clist
+    \prop_map_inline:Nn \g__scholia_engine_used_prop
+      {
+        \prop_if_in:NnF \g__scholia_engine_active_prop {##1}
+          { \clist_put_right:Nn \l__scholia_inactive_clist {##1} }
+      }
+    \clist_if_empty:NF \l__scholia_inactive_clist
+      {
+        \msg_warning:nne { scholia-core } { inactive-engines }
+          { \clist_use:Nn \l__scholia_inactive_clist { ,~ } }
+      }
+  }
+\hook_gput_code:nnn { enddocument } { scholia-core } { \__scholia_engine_warn: }
+
+% ---------------------------------------------------------------------------
+% Public commands
+% ---------------------------------------------------------------------------
+\NewDocumentCommand \scholiaDeclareSetup { m m }
+  { \__scholia_setup_declare:Nn #1 {#2} }
+\@onlypreamble \scholiaDeclareSetup
+\NewDocumentCommand \scholiaDeclareComponent { m m m }
+  { \__scholia_component_declare:nnn {#1} {#2} {#3} }
+\@onlypreamble \scholiaDeclareComponent
+\NewDocumentCommand \scholiaSetKeys { m m m }
+  { \__scholia_instance_set:nnn {#1} {#2} {#3} }
+\NewExpandableDocumentCommand \scholiaKeyValue { m }
+  { \__scholia_key_value:n {#1} }
+\NewExpandableDocumentCommand \scholiaEngineGroup { m }
+  { \prop_item:Nn \l__scholia_instance_prop { engine / #1 } }
+
+\scholiaDeclareSetup { \scholiasetup } { scholia }

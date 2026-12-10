@@ -20,7 +20,7 @@ targets:
     reason: Registry mechanics have no rendered state.
   - id: core-keys
     gate: behavior
-    evidence: the key contract tests
+    evidence: tests/test-core.tex and the core checks of build.lua, which cover each key error and the warning on inactive engines
     reason: Key resolution, engine groups and unknown-key errors have no rendered state.
   - id: core-strings
     gate: behavior
