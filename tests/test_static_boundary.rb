@@ -23,6 +23,8 @@ class StaticBoundaryTest < Minitest::Test
       Target.new("blocks-grammar", "features", ["scholia/blocks/scholia-blocks.sty"]),
       Target.new("scholia-strings", "features", ["scholia/i18n/strings-*.tex"]),
       Target.new("skin-card", "skins", ["scholia-classic/skins/scholia-classic-card.tex"]),
+      # The files that the planted cases of the skin-import row load.
+      Target.new("skin-planted", "skins", ["planted/planted-skin.sty", "planted/planted-skin-part.tex"]),
       Target.new("paideia-article", "adapters", ["paideia/adapters/paideia-article.sty"])
     ]
   )
@@ -64,13 +66,19 @@ class StaticBoundaryTest < Minitest::Test
     "outside adapters: Section style" => ["\\titleformat{\\section}{}{}{}{}", "\\titleformats"],
     "outside adapters: Page geometry" => ["\\newgeometry{}", "\\geometryname"],
     "outside adapters: Class call" => ["\\@ifclassloaded{beamer}{}{}", "\\@ifpackageloaded{beamer}{}{}"],
-    "outside adapters: Import" => ["\\usepackage{geometry}", "\\usepackage{amsmath}"]
+    "outside adapters: Import" => ["\\usepackage{geometry}", "\\usepackage{amsmath}"],
+    "adapters: Skin import" => [
+      "\\RequirePackage[draft]{amsmath, planted-skin}",
+      "\\RequirePackage{scholia-classic-card}\\input{planted-skin}\\IfFileExists{scholia-classic-card}{}{}" \
+      "#{EXPL_ON}\\file_input_stop:#{EXPL_OFF}"
+    ]
   }.freeze
 
   # A layer inside the scope of each table, and a layer outside it.
   SCOPE_TARGETS = {
     CORE_AND_FEATURES => { inside: %w[core-registry blocks-grammar], outside: %w[skin-card paideia-article] },
-    OUTSIDE_ADAPTERS => { inside: %w[core-registry blocks-grammar skin-card], outside: %w[paideia-article] }
+    OUTSIDE_ADAPTERS => { inside: %w[core-registry blocks-grammar skin-card], outside: %w[paideia-article] },
+    ADAPTERS => { inside: %w[paideia-article], outside: %w[core-registry blocks-grammar skin-card] }
   }.freeze
 
   def gate(name_builders: [])
@@ -87,11 +95,12 @@ class StaticBoundaryTest < Minitest::Test
     scan(text, target_id, gate: gate).findings.map(&:rule)
   end
 
-  # The rows of the two tables of the static gate, each with the code spans of its
+  # The rows of the three tables of the static gate, each with the code spans of its
   # rejected syntax, apart from the `=` that follows a key.
   def documented_rows
     lines = SOURCE_BOUNDARY.read(encoding: ScholiaRecords::TEXT_ENCODING).lines
-    { "Core and feature files reject" => CORE_AND_FEATURES, "Files outside adapters reject" => OUTSIDE_ADAPTERS }
+    { "Core and feature files reject" => CORE_AND_FEATURES, "Files outside adapters reject" => OUTSIDE_ADAPTERS,
+      "Adapter files reject" => ADAPTERS }
       .flat_map do |lead, scope|
         start = lines.index { |line| line.start_with?(lead) }
         ScholiaRecords::MarkdownTable.rows(lines[start..-1], "Class").map do |row|
@@ -191,6 +200,22 @@ class StaticBoundaryTest < Minitest::Test
       assert_includes rows("\\IfClassLoadedTF{beamer}{}{}", target), class_call, target
     end
     assert_empty rows("\\@ifclassloaded{beamer}{}{}", "paideia-article")
+  end
+
+  def test_skin_imports_resolve_names_through_the_skins_layer
+    skin_import = "#{ADAPTERS}: Skin import"
+    [
+      "\\input{scholia-classic-card}",
+      "\\input scholia-classic-card.tex\\relax",
+      "\\input{\\skinfile}",
+      "\\RequirePackage\\skinpackage",
+      "#{EXPL_ON}\\file_input:V \\l_skin_tl#{EXPL_OFF}"
+    ].each do |text|
+      assert_includes rows(text, "paideia-article"), skin_import, text
+    end
+    ["\\input{scholia-classic-card.sty}", "\\input paideia-article\\relax", "% \\input{scholia-classic-card}"].each do |text|
+      refute_includes rows(text, "paideia-article"), skin_import, text
+    end
   end
 
   def allowance(interface = "\\scholiaDeclareRole", target: "core-registry")

@@ -326,7 +326,7 @@ Before source moves, the [public-surface inventory](public-surface-inventory.md)
 
 ### Contract gate
 
-A minimal test skin must render each feature without importing a value from a look. Tests must also show that no adapter imports a skin module.
+A minimal test skin must render each feature without importing a value from a look. The [static gate](#static-gate) rejects each adapter that imports a skin module.
 
 When a package declares no form, as `semeia` does, it has no skin to test. Such a package passes the gate when four facts hold:
 
@@ -335,7 +335,7 @@ When a package declares no form, as `semeia` does, it has no skin to test. Such 
 - no file of the package defines a colour, so each icon and shape takes the colour in force unless a key sets one;
 - the package loads only packages used by its features: `graphicx`, `xcolor`, `pgfkeys` and `tikz` for `semeia`.
 
-Amended on 2026-12-10: the gate for a package without forms.
+Amended on 2026-12-10: the gate for a package without forms, and the static rule that rejects an adapter that imports a skin module.
 
 ### Static gate
 
@@ -385,11 +385,21 @@ Files outside adapters reject the following detectable syntax:
 | Class call | `\@ifclassloaded`, `\@ifclasswith`, `\@ifclasslater`; a control sequence beginning with `\IfClassLoaded` or `\IfClassAtLeast` |
 | Import | `beamer`, `beamerarticle`, `fancyhdr`, `scrlayer-scrpage`, `titlesec`, `titletoc`, `titleps`, `sectsty`, `geometry` or `typearea` in a package import |
 
+Adapter files reject the following detectable syntax:
+
+| Class | Rejected syntax |
+| --- | --- |
+| Skin import | `\usepackage`, `\RequirePackage`, `\RequirePackageWithOptions`, `\input`, `\@@input`, `\@input`, `\include`, `\InputIfFileExists`; a control sequence beginning with `\file_input:`, `\file_input_raw:` or `\file_if_exist_input:`; each one when it loads a file of a target of the skins layer, or a name built from a control sequence |
+
+The checker resolves a package name to the file `<name>.sty`, and an input name without extension to the file `<name>.tex`. Then it compares that file name with the file names of the target paths of the skins layer, because TeX finds an installed file by its name alone. A package entry or a feature may load the plain skins of its package, so only adapter files reject a skin import.
+
 Only three cases bypass these scans. Tests and examples lie outside the production-file inventory. The skin interface may name record fields, and the key scheme may declare portable key names such as `breakable`, but neither may contain other rejected syntax. Finally, the adapter registry of the core may use the class calls only to load the declared adapters.
 
 Code that builds a control-sequence name at runtime requires an explicit allowlist entry. The entry must name a declared core or feature interface. Every other `\csname` in core and feature files fails the check. For each table row and bypass case, a test must plant matching source and confirm the expected result.
 
 The command `scripts/static-boundary check` runs this gate. It reads the layers from the target units of the [source inventory](source-inventory.md), and it reports each current file of that inventory as pending its move. The record `tests/static-boundary/gate.yaml` holds the folders outside the production files, the core targets that may declare key names or call class tests, and the allowlist of interfaces that build control-sequence names.
+
+Amended on 2026-12-10: the table of adapter files.
 
 ### Behavior and visual gate
 

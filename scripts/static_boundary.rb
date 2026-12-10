@@ -138,6 +138,7 @@ module ScholiaStaticBoundary
 
   # Matchers return [token index, matched text] pairs. Each matcher also lists its
   # literals, written as the static gate writes them, and one planted source per literal.
+  # `matches` receives the skin files of the inventory, which only Matchers::SkinImports reads.
   module Matchers
     # Planted source for a control-sequence name; names with `_` or `:` are expl3 names.
     def self.plant(name)
@@ -159,7 +160,7 @@ module ScholiaStaticBoundary
         @names.map { |name| Matchers.plant(name) } + @prefixes.map { |prefix| Matchers.plant("#{prefix}x") }
       end
 
-      def matches(source)
+      def matches(source, _skin_files = nil)
         source.tokens.each_with_index.select { |token, _| token.kind == :cs && match?(token.text) }
               .map { |token, index| [index, "\\#{token.text}"] }
       end
@@ -188,7 +189,7 @@ module ScholiaStaticBoundary
         @names.map { |name| "\\begin{#{name}}" }
       end
 
-      def matches(source)
+      def matches(source, _skin_files = nil)
         source.tokens.each_index.each_with_object([]) do |index, found|
           token = source.tokens[index]
           next unless token.kind == :cs
@@ -214,7 +215,7 @@ module ScholiaStaticBoundary
         @plants = plants
       end
 
-      def matches(source)
+      def matches(source, _skin_files = nil)
         found = []
         source.text.scan(@regex) { found << [Regexp.last_match.begin(0), Regexp.last_match[0].strip] }
         found
@@ -246,7 +247,7 @@ module ScholiaStaticBoundary
         @packages.map { |name| "\\RequirePackage{#{name}}" }
       end
 
-      def matches(source)
+      def matches(source, _skin_files = nil)
         source.tokens.each_index.each_with_object([]) do |index, found|
           next unless COMMANDS.any? { |command| source.cs?(index, command) }
 
@@ -258,6 +259,87 @@ module ScholiaStaticBoundary
           (names & @packages).each { |name| found << [index, "\\#{source.tokens[index].text}{#{name}}"] }
         end
       end
+    end
+
+    # A command that loads a package or inputs a file, when the name it loads is a file of
+    # the skins layer, or a name built from a control sequence, which the scan cannot resolve.
+    # A package name `x` loads `x.sty`, and an input name without extension loads `x.tex`.
+    class SkinImports
+      PACKAGE_COMMANDS = %w[usepackage RequirePackage RequirePackageWithOptions].freeze
+      INPUT_COMMANDS = %w[input @@input @input include InputIfFileExists].freeze
+      INPUT_PREFIXES = %w[file_input: file_input_raw: file_if_exist_input:].freeze
+      # Planted names, which the planted-case tests register as files of the skins layer.
+      PLANTED_PACKAGE = "planted-skin"
+      PLANTED_INPUT = "planted-skin-part"
+      NAME_END = [" ", "\t", "\n", "\r", "{", "}"].freeze
+
+      def literals
+        (PACKAGE_COMMANDS + INPUT_COMMANDS + INPUT_PREFIXES).map { |name| "\\#{name}" }
+      end
+
+      def plants
+        PACKAGE_COMMANDS.map { |name| "\\#{name}{#{PLANTED_PACKAGE}}" } +
+          INPUT_COMMANDS.map { |name| "\\#{name}{#{PLANTED_INPUT}}" } +
+          INPUT_PREFIXES.map { |prefix| "\\ExplSyntaxOn \\#{prefix}n {#{PLANTED_INPUT}} \\ExplSyntaxOff" }
+      end
+
+      def matches(source, skin_files)
+        source.tokens.each_index.each_with_object([]) do |index, found|
+          token = source.tokens[index]
+          next unless token.kind == :cs
+
+          if PACKAGE_COMMANDS.include?(token.text)
+            names(source, source.skip_brackets(index + 1), list: true).each do |name|
+              report(found, index, token, name, name.include?("\\") || skin_files.include?("#{name}.sty"))
+            end
+          elsif INPUT_COMMANDS.include?(token.text) || INPUT_PREFIXES.any? { |prefix| token.text.start_with?(prefix) }
+            names(source, source.skip_space(index + 1), list: false).each do |name|
+              file = File.extname(name).empty? ? "#{name}.tex" : name
+              report(found, index, token, name, name.include?("\\") || skin_files.include?(file))
+            end
+          end
+        end
+      end
+
+      private
+
+      def report(found, index, token, name, rejected)
+        found << [index, "\\#{token.text}{#{name}}"] if rejected
+      end
+
+      # The names that the command at index loads: a braced group, a control sequence or,
+      # after `\input`, a word ended by a space or a brace.
+      def names(source, first, list:)
+        if source.char?(first, "{")
+          last = source.group_end(first)
+          return [] if last.nil?
+
+          text = source.group_text(first, last)
+          return [text.strip] unless list
+
+          text.split(",").map(&:strip).reject(&:empty?)
+        elsif source.cs?(first)
+          ["\\#{source.tokens[first].text}"]
+        else
+          last = first
+          last += 1 while last < source.tokens.length && !source.cs?(last) && !NAME_END.include?(source.tokens[last].text)
+          word = source.tokens[first...last].map(&:text).join
+          word.empty? ? [] : [word]
+        end
+      end
+    end
+  end
+
+  # The file names of the targets of the skins layer, which TeX finds by name alone once
+  # the packages are installed.
+  class SkinFiles
+    def initialize(inventory)
+      @patterns = inventory.targets.select { |target| target.layer == "skins" }
+                           .flat_map(&:paths).map { |path| File.basename(path) }
+    end
+
+    def include?(file)
+      @patterns.any? { |pattern| File.fnmatch?(pattern, file) }
     end
   end
 
@@ -277,7 +359,9 @@ module ScholiaStaticBoundary
 
   CORE_AND_FEATURES = "core and features"
   OUTSIDE_ADAPTERS = "outside adapters"
-  SCOPES = { CORE_AND_FEATURES => %w[core features], OUTSIDE_ADAPTERS => %w[core features skins] }.freeze
+  ADAPTERS = "adapters"
+  SCOPES = { CORE_AND_FEATURES => %w[core features], OUTSIDE_ADAPTERS => %w[core features skins],
+             ADAPTERS => %w[adapters] }.freeze
   TEX_UNIT = "pt|pc|in|bp|cm|mm|dd|cc|sp|em|ex|mu|px|nd|nc"
   FONT_SIZES = %w[tiny scriptsize footnotesize small normalsize large Large LARGE huge Huge].freeze
   ASSET_SUFFIXES = %w[pdf png svg jpg jpeg eps].freeze
@@ -295,7 +379,7 @@ module ScholiaStaticBoundary
     Matchers::Keys.new(names, equals: equals)
   end
 
-  # One rule per row of the two tables of the static gate, with the font-size
+  # One rule per row of the three tables of the static gate, with the font-size
   # alternative and the runtime-name rule that the text of the gate adds.
   RULES = [
     Rule.new(CORE_AND_FEATURES, "Color definition", [
@@ -409,7 +493,8 @@ module ScholiaStaticBoundary
     Rule.new(OUTSIDE_ADAPTERS, "Import", [
       Matchers::Imports.new(%w[beamer beamerarticle fancyhdr scrlayer-scrpage titlesec titletoc titleps sectsty
                                geometry typearea])
-    ])
+    ]),
+    Rule.new(ADAPTERS, "Skin import", [Matchers::SkinImports.new])
   ].freeze
 
   # The definitions of a file and the token range of each body, so that a runtime name
@@ -509,7 +594,7 @@ module ScholiaStaticBoundary
   class Gate
     KEYS = %w[schema outside-production key-name-declarers adapter-registries name-builders].freeze
 
-    attr_reader :outside_production, :key_name_declarers, :adapter_registries, :name_builders
+    attr_reader :inventory, :outside_production, :key_name_declarers, :adapter_registries, :name_builders
 
     def self.load(inventory:, path: GATE_PATH)
       data = ScholiaRecords::YamlFile.load(path)
@@ -532,6 +617,7 @@ module ScholiaStaticBoundary
     end
 
     def initialize(inventory:, outside_production:, key_name_declarers:, adapter_registries:, name_builders:)
+      @inventory = inventory
       @outside_production = outside_production.freeze
       @key_name_declarers = key_name_declarers.freeze
       @adapter_registries = adapter_registries.freeze
@@ -582,6 +668,7 @@ module ScholiaStaticBoundary
     def initialize(gate:, rules: RULES)
       @gate = gate
       @rules = rules
+      @skin_files = SkinFiles.new(gate.inventory)
     end
 
     def scan(text, target:, path:)
@@ -593,7 +680,7 @@ module ScholiaStaticBoundary
         next unless SCOPES.fetch(rule.scope).include?(target.layer)
         next if @gate.exempt?(rule, target.id)
 
-        rule.matchers.flat_map { |matcher| matcher.matches(source) }.uniq.sort.each do |index, matched|
+        rule.matchers.flat_map { |matcher| matcher.matches(source, @skin_files) }.uniq.sort.each do |index, matched|
           if rule.exempt_role == :name_builders
             allowance = allowance_for(target.id, definitions.enclosing(index))
             if allowance
