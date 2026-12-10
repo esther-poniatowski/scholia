@@ -102,7 +102,17 @@ Inside each package, the code falls into four layers. One owner test assigns eac
 
 ### Registries
 
-The core provides one registry mechanism. The packages declare these entries:
+Packages use the registry mechanism of the core through five commands:
+
+- `\scholiaDeclareRegistry{<registry>}{required={…}, optional={…}}` declares a registry and the properties of its entries;
+- `\scholiaDeclareEntry{<registry>}{<entry>}{<property>=<value>, …}` declares an entry, and declaring the same entry again replaces all its properties and keeps its place in the order;
+- `\scholiaEntryProperty{<registry>}{<entry>}{<property>}` expands to the value of a property, or to an empty value for an optional property absent from the entry;
+- `\scholiaIfEntryTF{<registry>}{<entry>}{<true>}{<false>}` expands to `<true>` when the registry holds the entry and to `<false>` otherwise;
+- `\scholiaMapEntries{<registry>}{<command>}` applies `<command>{<entry>}` to each entry, in the order in which the entries were first declared.
+
+Amended on 2026-12-10: the commands of the registry mechanism.
+
+The packages declare these entries:
 
 - `scholia` declares the neutral roles `error`, `example`, `idea`, `instruction`, `method`, `objective`, `question`, `remark`, `summary`, `tip` and `warning`, and its plain skins;
 - `scholia-math` declares the roles of mathematical exposition: `definition`, `theorem`, `proof` and `notation`;
@@ -184,9 +194,13 @@ The public names follow one convention, so that each name states its object:
 
 - a declaration command takes the name `\<package>Declare<Object>`, such as `\semeiaDeclareIcon`, `\scholiaDeclareRole`, `\scholiaDeclareAdapter`, `\paideiaDeclareResourceType` and `\paideiaDeclareItem`;
 - a command that draws a declared object from its name carries the package prefix, such as `\semeiaicon`, `\scholiasequence` and `\paideiaresource`;
+- a command that reads declared objects for a package carries the package prefix and capitalized words naming the object read or the action, such as `\scholiaEntryProperty` and `\scholiaMapEntries`;
+- a command that tests whether an object is declared takes the name `\<package>If<Object>TF`, such as `\scholiaIfEntryTF`, where `TF` names its true and false branches as in `\IfBlankTF` of the kernel;
 - every command of `semeia` carries the package prefix, such as `\semeiaarrow` and `\semeiahalo`, because graphics packages also define these common words, as `tikz-cd` defines `\arrow`;
 - a name used in the body of a document states its object without a prefix, such as `exercise`, `correction`, `typedpage` and `\answer`;
 - a key consists of lowercase words separated by spaces, such as `title align` and `step width`.
+
+Amended on 2026-12-10: the names of the commands that read and test declared objects.
 
 The convention names new interfaces and rewrite targets but renames no persisting interface.
 
@@ -249,6 +263,15 @@ Before source moves, the [public-surface inventory](public-surface-inventory.md)
 ### Contract gate
 
 A minimal test skin must render each feature without importing a value from a look. Tests must also show that no adapter imports a skin module.
+
+When a package declares no form, as `semeia` does, it has no skin to test. Such a package passes the gate when four facts hold:
+
+- a test document loads the package and draws each feature without loading Scholia;
+- no file of the package names Scholia, Diakosmos or SlateFlow;
+- no file of the package defines a colour, so each icon and shape takes the colour in force unless a key sets one;
+- the package loads only packages used by its features: `graphicx`, `xcolor`, `pgfkeys` and `tikz` for `semeia`.
+
+Amended on 2026-12-10: the gate for a package without forms.
 
 ### Static gate
 
