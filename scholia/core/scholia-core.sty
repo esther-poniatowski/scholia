@@ -1,0 +1,404 @@
+%% scholia/core/scholia-core.sty
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Core module of scholia. It holds two mechanisms, which hold no role, colour or
+% class of their own: the registry mechanism and the adapter registry.
+%
+% REGISTRIES
+% A package declares a registry with the properties of its entries, then the
+% entries of that registry:
+%   \scholiaDeclareRegistry{role}{required={color, icon, label}, optional={counter}}
+%   \scholiaDeclareEntry{role}{warning}{color=scholia-warning, icon=triangle-alert,
+%     label=warning}
+% A redeclaration replaces every property of the entry and keeps its place in
+% the declaration order. A feature or a skin reads the entries:
+%   \scholiaEntryProperty{<registry>}{<entry>}{<property>}  expandable; an
+%     optional property without a value gives nothing
+%   \scholiaIfEntryTF{<registry>}{<entry>}{<true>}{<false>}  expandable
+%   \scholiaMapEntries{<registry>}{<command>}  applies <command>{<entry>} to each
+%     entry, in declaration order
+% Each name is expanded, then must be non-empty and free of slashes.
+%
+% ADAPTERS
+% A package declares each of its adapter modules for one class, or with the
+% class * as the fallback for a class without a module of its own:
+%   \scholiaDeclareAdapter{article}{paideia-article}
+%   \scholiaDeclareAdapter{*}{paideia-article}
+% When the declaring package has loaded, the core loads the modules declared
+% for the loaded class, or else the fallback modules.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesExplPackage{scholia-core}{2026-12-09}{0.2.0}
+  {Registries and adapter registry of scholia}
+
+% ---------------------------------------------------------------------------
+% Storage
+% ---------------------------------------------------------------------------
+% \g__scholia_schema_prop
+%   <registry>             the properties of its entries, as {<p>}{<p>}...
+%   <registry>/<property>  required or optional
+% \g__scholia_entry_prop
+%   <registry>             its entries in declaration order, as {<e>}{<e>}...
+%   <registry>/<entry>     present for each declared entry
+%   <registry>/<entry>/<property>  the value of that property
+% \g__scholia_adapter_prop
+%   <package>              its declared classes, as {<c>}{<c>}...
+%   <package>/<class>      its modules for that class, as {<m>}{<m>}...
+% Names hold no slash, so the keys of different kinds never coincide.
+\prop_new:N \g__scholia_schema_prop
+\prop_new:N \g__scholia_entry_prop
+\prop_new:N \g__scholia_adapter_prop
+
+\tl_new:N \l__scholia_registry_tl
+\tl_new:N \l__scholia_entry_tl
+\tl_new:N \l__scholia_package_tl
+\tl_new:N \l__scholia_class_tl
+\tl_new:N \l__scholia_order_tl
+\tl_new:N \l__scholia_unknown_tl
+\clist_new:N \l__scholia_required_clist
+\clist_new:N \l__scholia_optional_clist
+\prop_new:N \l__scholia_values_prop
+\bool_new:N \l__scholia_valid_bool
+\bool_new:N \l__scholia_found_bool
+
+\cs_generate_variant:Nn \prop_gput:Nnn { Ne , Nee , NeV }
+\cs_generate_variant:Nn \prop_put:Nnn { Ne }
+\cs_generate_variant:Nn \prop_if_in:NnTF { Ne }
+\cs_generate_variant:Nn \prop_gremove:Nn { Ne }
+\cs_generate_variant:Nn \prop_item:Nn { Ne }
+\cs_generate_variant:Nn \prop_if_in:NnF { Ne }
+\cs_generate_variant:Nn \prop_get:NnNTF { Ne }
+\cs_generate_variant:Nn \hook_gput_code:nnn { ene }
+\cs_generate_variant:Nn \msg_error:nnnn { nnne }
+\cs_generate_variant:Nn \msg_error:nnnnn { nnnee }
+\cs_generate_variant:Nn \msg_expandable_error:nnn { nne }
+\cs_generate_variant:Nn \msg_expandable_error:nnnn { nnee }
+
+% ---------------------------------------------------------------------------
+% Messages
+% ---------------------------------------------------------------------------
+\msg_new:nnn { scholia-core } { bad-name }
+  { The~#1~name~'#2'~must~be~non-empty~and~hold~no~slash. }
+\msg_new:nnn { scholia-core } { registry-exists }
+  { The~registry~'#1'~is~already~declared. }
+\msg_new:nnn { scholia-core } { unknown-registry }
+  { The~registry~'#1'~is~not~declared;~declare~it~with~\token_to_str:N \scholiaDeclareRegistry. }
+\msg_new:nnn { scholia-core } { registry-keys }
+  { The~registry~'#1'~takes~the~keys~required~and~optional,~not~'#2'. }
+\msg_new:nnn { scholia-core } { property-twice }
+  { The~property~'#1'~is~listed~twice~in~the~registry~'#2'. }
+\msg_new:nnn { scholia-core } { unknown-property }
+  { The~registry~'#2'~declares~no~property~'#1'. }
+\msg_new:nnn { scholia-core } { property-without-value }
+  { The~property~'#1'~of~the~entry~'#2'~of~the~registry~'#3'~needs~a~value. }
+\msg_new:nnn { scholia-core } { property-repeated }
+  { The~entry~'#2'~of~the~registry~'#3'~sets~the~property~'#1'~twice. }
+\msg_new:nnn { scholia-core } { missing-property }
+  { The~entry~'#2'~of~the~registry~'#3'~needs~the~required~property~'#1'. }
+% An expandable error prints only the first line of its message, cut to about
+% 28 characters, so the messages of the reader open on the unknown name.
+\msg_new:nnn { scholia-core } { reader-entry } { No~entry~'#1'~in~'#2'. }
+\msg_new:nnn { scholia-core } { reader-property } { No~property~'#1'~in~'#2'. }
+\msg_new:nnn { scholia-core } { reader-registry } { No~registry~'#1'. }
+\msg_new:nnn { scholia-core } { adapter-outside-package }
+  { \token_to_str:N \scholiaDeclareAdapter \c_space_tl
+    must~be~used~in~the~package~that~owns~the~adapter. }
+
+% ---------------------------------------------------------------------------
+% Names
+% ---------------------------------------------------------------------------
+% \__scholia_name_check:nnT {<kind>} {<name>} {<code>}: <code> runs when the
+% expanded name is valid; otherwise the error names the kind of the name.
+\tl_new:N \l__scholia_name_tl
+\cs_new_protected:Npn \__scholia_name_check:nnT #1#2#3
+  {
+    \tl_set:Ne \l__scholia_name_tl {#2}
+    \tl_if_blank:VTF \l__scholia_name_tl
+      { \msg_error:nnnV { scholia-core } { bad-name } {#1} \l__scholia_name_tl }
+      {
+        \tl_if_in:NnTF \l__scholia_name_tl { / }
+          { \msg_error:nnnV { scholia-core } { bad-name } {#1} \l__scholia_name_tl }
+          {#3}
+      }
+  }
+
+% ---------------------------------------------------------------------------
+% Registries
+% ---------------------------------------------------------------------------
+\keys_define:nn { scholia-core / registry }
+  {
+    required .clist_set:N = \l__scholia_required_clist ,
+    optional .clist_set:N = \l__scholia_optional_clist ,
+  }
+
+\cs_new_protected:Npn \__scholia_registry_declare:nn #1#2
+  {
+    \__scholia_name_check:nnT { registry } {#1}
+      {
+        \tl_set:Ne \l__scholia_registry_tl {#1}
+        \prop_if_in:NeTF \g__scholia_schema_prop { \l__scholia_registry_tl }
+          { \msg_error:nne { scholia-core } { registry-exists } { \l__scholia_registry_tl } }
+          {
+            \clist_clear:N \l__scholia_required_clist
+            \clist_clear:N \l__scholia_optional_clist
+            \tl_clear:N \l__scholia_order_tl
+            \prop_clear:N \l__scholia_values_prop
+            \bool_set_true:N \l__scholia_valid_bool
+            \keys_set_known:nnN { scholia-core / registry } {#2} \l__scholia_unknown_tl
+            \tl_if_empty:NF \l__scholia_unknown_tl
+              {
+                \bool_set_false:N \l__scholia_valid_bool
+                \msg_error:nnVV { scholia-core } { registry-keys }
+                  \l__scholia_registry_tl \l__scholia_unknown_tl
+              }
+            \clist_map_inline:Nn \l__scholia_required_clist
+              { \__scholia_registry_add_property:nn {##1} { required } }
+            \clist_map_inline:Nn \l__scholia_optional_clist
+              { \__scholia_registry_add_property:nn {##1} { optional } }
+            \bool_if:NT \l__scholia_valid_bool
+              {
+                \prop_map_inline:Nn \l__scholia_values_prop
+                  {
+                    \prop_gput:Nen \g__scholia_schema_prop
+                      { \l__scholia_registry_tl / ##1 } {##2}
+                  }
+                \prop_gput:NeV \g__scholia_schema_prop
+                  { \l__scholia_registry_tl } \l__scholia_order_tl
+                \prop_gput:Nen \g__scholia_entry_prop { \l__scholia_registry_tl } { }
+              }
+          }
+      }
+  }
+
+% Records one property in the order list and its kind in a local property list;
+% the schema keys are written only after the whole list has passed, so that a
+% failed declaration leaves nothing.
+\cs_new_protected:Npn \__scholia_registry_add_property:nn #1#2
+  {
+    \__scholia_name_check:nnT { property } {#1}
+      {
+        \prop_if_in:NeTF \l__scholia_values_prop { \l__scholia_name_tl }
+          {
+            \bool_set_false:N \l__scholia_valid_bool
+            \msg_error:nnVV { scholia-core } { property-twice }
+              \l__scholia_name_tl \l__scholia_registry_tl
+          }
+          {
+            \tl_put_right:Ne \l__scholia_order_tl { { \l__scholia_name_tl } }
+            \prop_put:Nen \l__scholia_values_prop { \l__scholia_name_tl } {#2}
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__scholia_entry_declare:nnn #1#2#3
+  {
+    \__scholia_name_check:nnT { registry } {#1}
+      {
+        \__scholia_name_check:nnT { entry } {#2}
+          {
+            \tl_set:Ne \l__scholia_registry_tl {#1}
+            \tl_set:Ne \l__scholia_entry_tl {#2}
+            \prop_get:NeNTF \g__scholia_schema_prop { \l__scholia_registry_tl }
+              \l__scholia_order_tl
+              { \__scholia_entry_declare_known:n {#3} }
+              {
+                \msg_error:nne { scholia-core } { unknown-registry }
+                  { \l__scholia_registry_tl }
+              }
+          }
+      }
+  }
+
+% Collects the values in a local property list and checks them; the global
+% store changes only when every check passes.
+\cs_new_protected:Npn \__scholia_entry_declare_known:n #1
+  {
+    \prop_clear:N \l__scholia_values_prop
+    \bool_set_true:N \l__scholia_valid_bool
+    \keyval_parse:nnn
+      \__scholia_entry_without_value:n
+      \__scholia_entry_value:nn
+      {#1}
+    \tl_map_inline:Nn \l__scholia_order_tl
+      {
+        \str_if_eq:eeT
+          { \prop_item:Ne \g__scholia_schema_prop { \l__scholia_registry_tl / ##1 } }
+          { required }
+          {
+            \prop_if_in:NnF \l__scholia_values_prop {##1}
+              {
+                \bool_set_false:N \l__scholia_valid_bool
+                \msg_error:nnnee { scholia-core } { missing-property } {##1}
+                  { \l__scholia_entry_tl } { \l__scholia_registry_tl }
+              }
+          }
+      }
+    \bool_if:NT \l__scholia_valid_bool { \__scholia_entry_store: }
+  }
+
+\cs_new_protected:Npn \__scholia_entry_without_value:n #1
+  {
+    \bool_set_false:N \l__scholia_valid_bool
+    \msg_error:nnnee { scholia-core } { property-without-value } {#1}
+      { \l__scholia_entry_tl } { \l__scholia_registry_tl }
+  }
+
+\cs_new_protected:Npn \__scholia_entry_value:nn #1#2
+  {
+    \prop_if_in:NeTF \g__scholia_schema_prop { \l__scholia_registry_tl / #1 }
+      {
+        \prop_if_in:NnTF \l__scholia_values_prop {#1}
+          {
+            \bool_set_false:N \l__scholia_valid_bool
+            \msg_error:nnnee { scholia-core } { property-repeated } {#1}
+              { \l__scholia_entry_tl } { \l__scholia_registry_tl }
+          }
+          { \prop_put:Nnn \l__scholia_values_prop {#1} {#2} }
+      }
+      {
+        \bool_set_false:N \l__scholia_valid_bool
+        \msg_error:nnne { scholia-core } { unknown-property } {#1}
+          { \l__scholia_registry_tl }
+      }
+  }
+
+% Replaces every property of the entry, and appends a new entry to the order.
+\cs_new_protected:Npn \__scholia_entry_store:
+  {
+    \prop_if_in:NeF \g__scholia_entry_prop
+      { \l__scholia_registry_tl / \l__scholia_entry_tl }
+      {
+        \prop_gput:Nee \g__scholia_entry_prop
+          { \l__scholia_registry_tl / \l__scholia_entry_tl } { }
+        \prop_gput:Nee \g__scholia_entry_prop { \l__scholia_registry_tl }
+          {
+            \prop_item:Ne \g__scholia_entry_prop { \l__scholia_registry_tl }
+            { \exp_not:V \l__scholia_entry_tl }
+          }
+      }
+    \tl_map_inline:Nn \l__scholia_order_tl
+      {
+        \prop_gremove:Ne \g__scholia_entry_prop
+          { \l__scholia_registry_tl / \l__scholia_entry_tl / ##1 }
+      }
+    \prop_map_inline:Nn \l__scholia_values_prop
+      {
+        \prop_gput:Nen \g__scholia_entry_prop
+          { \l__scholia_registry_tl / \l__scholia_entry_tl / ##1 } {##2}
+      }
+  }
+
+\cs_new:Npn \__scholia_entry_property:nnn #1#2#3
+  {
+    \prop_if_in:NeTF \g__scholia_schema_prop { #1 / #3 }
+      {
+        \prop_if_in:NeTF \g__scholia_entry_prop { #1 / #2 }
+          { \prop_item:Ne \g__scholia_entry_prop { #1 / #2 / #3 } }
+          { \msg_expandable_error:nnee { scholia-core } { reader-entry } {#2} {#1} }
+      }
+      {
+        \prop_if_in:NeTF \g__scholia_schema_prop {#1}
+          { \msg_expandable_error:nnee { scholia-core } { reader-property } {#3} {#1} }
+          { \msg_expandable_error:nne { scholia-core } { reader-registry } {#1} }
+      }
+  }
+
+\cs_new_protected:Npn \__scholia_entry_map:nn #1#2
+  {
+    \prop_get:NeNTF \g__scholia_schema_prop {#1} \l__scholia_order_tl
+      {
+        \tl_set:Ne \l__scholia_order_tl { \prop_item:Ne \g__scholia_entry_prop {#1} }
+        \tl_map_inline:Nn \l__scholia_order_tl { #2 {##1} }
+      }
+      { \msg_error:nne { scholia-core } { unknown-registry } {#1} }
+  }
+
+\NewDocumentCommand \scholiaDeclareRegistry { m m }
+  { \__scholia_registry_declare:nn {#1} {#2} }
+\NewDocumentCommand \scholiaDeclareEntry { m m m }
+  { \__scholia_entry_declare:nnn {#1} {#2} {#3} }
+\NewExpandableDocumentCommand \scholiaEntryProperty { m m m }
+  { \__scholia_entry_property:nnn {#1} {#2} {#3} }
+\NewExpandableDocumentCommand \scholiaIfEntryTF { m m +m +m }
+  { \prop_if_in:NeTF \g__scholia_entry_prop { #1 / #2 } {#3} {#4} }
+\NewDocumentCommand \scholiaMapEntries { m m }
+  { \__scholia_entry_map:nn {#1} {#2} }
+
+% ---------------------------------------------------------------------------
+% Adapters
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__scholia_adapter_declare:nn #1#2
+  {
+    \str_if_eq:eeTF { \@currext } { sty }
+      {
+        \tl_set:Ne \l__scholia_package_tl { \@currname }
+        \tl_set:Ne \l__scholia_class_tl {#1}
+        \str_if_eq:VnF \l__scholia_class_tl { * }
+          { \__scholia_name_check:nnT { class } {#1} { } }
+        \__scholia_name_check:nnT { module } {#2}
+          {
+            \prop_if_in:NeF \g__scholia_adapter_prop { \l__scholia_package_tl }
+              {
+                \prop_gput:Nen \g__scholia_adapter_prop { \l__scholia_package_tl } { }
+                \hook_gput_code:ene { package / \l__scholia_package_tl / after }
+                  { scholia-core }
+                  { \__scholia_adapter_load:n { \l__scholia_package_tl } }
+              }
+            \prop_if_in:NeF \g__scholia_adapter_prop
+              { \l__scholia_package_tl / \l__scholia_class_tl }
+              {
+                \prop_gput:Nee \g__scholia_adapter_prop { \l__scholia_package_tl }
+                  {
+                    \prop_item:Ne \g__scholia_adapter_prop { \l__scholia_package_tl }
+                    { \exp_not:V \l__scholia_class_tl }
+                  }
+              }
+            \prop_gput:Nee \g__scholia_adapter_prop
+              { \l__scholia_package_tl / \l__scholia_class_tl }
+              {
+                \prop_item:Ne \g__scholia_adapter_prop
+                  { \l__scholia_package_tl / \l__scholia_class_tl }
+                { \exp_not:e {#2} }
+              }
+          }
+      }
+      { \msg_error:nn { scholia-core } { adapter-outside-package } }
+  }
+
+% Runs once the package has loaded: loads its modules for the loaded class,
+% or its fallback modules when it declares none for that class.
+\cs_new_protected:Npn \__scholia_adapter_load:n #1
+  {
+    \bool_set_false:N \l__scholia_found_bool
+    \tl_set:Ne \l__scholia_order_tl { \prop_item:Ne \g__scholia_adapter_prop {#1} }
+    \tl_map_inline:Nn \l__scholia_order_tl
+      {
+        \str_if_eq:nnF {##1} { * }
+          {
+            \IfClassLoadedTF {##1}
+              {
+                \bool_set_true:N \l__scholia_found_bool
+                \__scholia_adapter_require:e { \prop_item:Ne \g__scholia_adapter_prop { #1 / ##1 } }
+              }
+              { }
+          }
+      }
+    \bool_if:NF \l__scholia_found_bool
+      { \__scholia_adapter_require:e { \prop_item:Ne \g__scholia_adapter_prop { #1 / * } } }
+  }
+
+\cs_new_protected:Npn \__scholia_adapter_require:n #1
+  { \tl_map_inline:nn {#1} { \RequirePackage {##1} } }
+\cs_generate_variant:Nn \__scholia_adapter_require:n { e }
+
+\NewDocumentCommand \scholiaDeclareAdapter { m m }
+  { \__scholia_adapter_declare:nn {#1} {#2} }
+\@onlypreamble \scholiaDeclareAdapter
+
+\endinput

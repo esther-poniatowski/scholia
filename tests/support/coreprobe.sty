@@ -1,0 +1,14 @@
+% FILE: tests/support/coreprobe.sty
+% ==================================================================================================
+% Test package of the adapter registry of scholia-core. It declares one module for article, one
+% for beamer and one fallback; each module appends its name to \CoreProbeAdapters when it loads.
+\ProvidesPackage{coreprobe}[2026/12/09 Test package of the adapter registry]
+\RequirePackage{scholia-core}
+\gdef\CoreProbeAdapters{}
+\scholiaDeclareAdapter{article}{coreprobe-article}
+\scholiaDeclareAdapter{beamer}{coreprobe-beamer}
+\scholiaDeclareAdapter{*}{coreprobe-fallback}
+% The adapters load after this package, not at their declaration.
+\ifx\CoreProbeAdapters\empty\else
+  \PackageError{coreprobe}{an adapter loaded before its package ended}{}%
+\fi

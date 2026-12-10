@@ -23,9 +23,9 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   - [x] Make the icon set monochrome, with the key `color` of `\semeiaicon` and the key `icon color` of the badge. Strip the colours of each file with `scripts/semeia-strip-colors`, reject a colour operator in the asset check, and move the former colours into the house colours of `\scholiaicon`. ✅ 2026-12-09
   - [x] Draw `minimalist-light-bulb`, the icon of the role `idea`, in the colour of its role, like the other role icons, and promote the baseline of the cards. ✅ 2026-12-09
 - [ ] **core:** Build `scholia-core`.
-  - [ ] Add the registry mechanism, with entries holding a colour, an icon name and a label string, and for a role an optional counter name. Add the adapter registry with `\scholiaDeclareAdapter`.
+  - [x] Add the registry mechanism, with entries holding a colour, an icon name and a label string, and for a role an optional counter name. Add the adapter registry with `\scholiaDeclareAdapter`. ✅ 2026-12-09
   - [ ] Draw each role icon in the colour of its registry entry, which replaces the house colours of `\scholiaicon` in `base/scholia-graphics.sty`.
-  - [ ] Add `\scholiasetup` with one subtree per component, `engine/<engine>` groups, one warning per document for a group addressed to an inactive engine, and an error on any other unknown key. Choose the key engine, and fix the closed list of portable keys.
+  - [ ] Add `\scholiasetup` with one subtree per component, `engine/<engine>` groups, one warning per document for a group addressed to an inactive engine, and an error on any other unknown key. Build these keys on the key interface of the kernel, and fix the closed list of portable keys.
   - [ ] Add the string lookup, which runs at `\begin{document}`. Detect the language from `\languagename`, fall back to English, and accept the key `language` as an override. Check the alias table against the installed babel `.ldf` and polyglossia `.gloss` files.
   - [ ] Add the skin interface with its record accessor, themes that assign skins to forms and roles, the key `theme` with its error when several themes are loaded without it, the resolution order of the skin of an instance, and a minimal test skin.
   - [ ] Add the check of the contract gate that rejects an adapter that imports a skin module.
@@ -51,7 +51,7 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   - [ ] Declare the course sequence in the module `paideia-courses`, which a document loads on request.
   - [ ] Move the competency grid into `paideia-defaults` and the resource index into `paideia-resources`, both on the table form.
   - [ ] Register the skins of `scholia-classic` for the forms of `paideia` through `\AddToHook{package/paideia/after}`.
-  - [ ] Declare the article adapter of `paideia` with `\scholiaDeclareAdapter`.
+  - [ ] Declare the article adapter of `paideia` with `\scholiaDeclareAdapter`, for the class `article` and as the fallback `*`.
 - [ ] **slateflow-transfer:** Hand SlateFlow over to a repository of its own, which owns its task list. Delete each item below from this repository after the SlateFlow repository holds it:
   - [ ] the headline modes of `beamer/scholia-headline.sty`, as an outer theme that a presentation loads alone, in which each mode sets the templates of `headline`, `frametitle` and `footline`, and the mode `objective` becomes `banner`;
   - [ ] a command of the mode `banner`, under a neutral name, that sets its statement, and a Beamer template, empty by default, that sets its icon;

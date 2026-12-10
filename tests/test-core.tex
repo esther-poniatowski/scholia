@@ -1,0 +1,73 @@
+% FILE: tests/test-core.tex
+% ==================================================================================================
+% Contract fixture of scholia-core without the other modules of Scholia: the registry mechanism
+% and the adapter registry. Each assertion stops the build when the core returns another value.
+% build.lua checks the error messages and the adapters of the other classes.
+
+\documentclass[10pt,a4paper]{article}
+\usepackage{scholia-core}
+\usepackage{coreprobe}
+
+% \AssertEqual{<actual>}{<expected>} stops the build when the full expansions differ.
+\makeatletter
+\newcommand{\AssertEqual}[2]{%
+  \edef\coretest@actual{#1}%
+  \edef\coretest@expected{#2}%
+  \ifx\coretest@actual\coretest@expected\else
+    \PackageError{test-core}{got `\coretest@actual', expected `\coretest@expected'}{}%
+  \fi
+}
+\makeatother
+
+% --- Adapters: the module of the loaded class, and no fallback ---
+\AssertEqual{\CoreProbeAdapters}{/article}
+
+% --- Registry: required and optional properties ---
+\scholiaDeclareRegistry{role}{required={color, icon, label}, optional={counter}}
+\scholiaDeclareEntry{role}{warning}{color=scholia-warning, icon=triangle-alert, label=warning}
+\scholiaDeclareEntry{role}{approach}{color=scholia-method, icon=compass, label=approach,
+  counter=approach}
+\AssertEqual{\scholiaEntryProperty{role}{warning}{color}}{scholia-warning}
+\AssertEqual{\scholiaEntryProperty{role}{approach}{counter}}{approach}
+\AssertEqual{\scholiaEntryProperty{role}{warning}{counter}}{}
+\AssertEqual{\scholiaIfEntryTF{role}{warning}{yes}{no}}{yes}
+\AssertEqual{\scholiaIfEntryTF{role}{proof}{yes}{no}}{no}
+
+% --- Names are expanded before use ---
+\newcommand{\currentrole}{warning}
+\AssertEqual{\scholiaEntryProperty{role}{\currentrole}{icon}}{triangle-alert}
+
+% --- A redeclaration replaces every property and keeps the declaration order ---
+\scholiaDeclareEntry{role}{approach}{color=scholia-tip, icon=compass, label=approach}
+\AssertEqual{\scholiaEntryProperty{role}{approach}{color}}{scholia-tip}
+\AssertEqual{\scholiaEntryProperty{role}{approach}{counter}}{}
+\scholiaDeclareEntry{role}{exercise}{color=paideia-exercise, icon=pencil, label=exercise}
+\newcommand{\entrylist}{}
+\newcommand{\collect}[1]{\xdef\entrylist{\entrylist/#1}}
+\scholiaMapEntries{role}{\collect}
+\AssertEqual{\entrylist}{/warning/approach/exercise}
+
+% --- Two registries hold entries of the same name apart ---
+\scholiaDeclareRegistry{resource}{required={color, icon, label}}
+\scholiaDeclareEntry{resource}{exercise}{color=paideia-resource-exercise, icon=pencil,
+  label=exercise}
+\AssertEqual{\scholiaEntryProperty{resource}{exercise}{color}}{paideia-resource-exercise}
+\AssertEqual{\scholiaEntryProperty{role}{exercise}{color}}{paideia-exercise}
+
+% --- A registry without entries maps nothing ---
+\scholiaDeclareRegistry{empty}{optional={note}}
+\renewcommand{\entrylist}{}
+\scholiaMapEntries{empty}{\collect}
+\AssertEqual{\entrylist}{}
+
+\begin{document}
+
+\section*{Registry entries in declaration order}
+\renewcommand{\collect}[1]{\par\noindent #1: \scholiaEntryProperty{role}{#1}{color},
+  \scholiaEntryProperty{role}{#1}{icon}}
+\scholiaMapEntries{role}{\collect}
+
+\section*{Adapters loaded for the class article}
+\CoreProbeAdapters
+
+\end{document}

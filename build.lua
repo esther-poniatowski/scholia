@@ -16,6 +16,7 @@ local regression_test_files = {
   "test-beamer-lists.tex",
   "test-callouts.tex",
   "test-cards.tex",
+  "test-core.tex",
   "test-disclosure.tex",
   "test-exercises.tex",
   "test-grading.tex",
@@ -55,6 +56,7 @@ sourcefiles    = {
   "semeia/*.sty",
   "semeia/*.tex",
   "semeia/icons/*.pdf",
+  "scholia/core/*.sty",
 }
 
 checkfiles     = {}
@@ -112,6 +114,7 @@ tdsdirs = {
   -- tdsdirs copies a folder with its subfolders, so the SVG sources of semeia
   -- sit in semeia/svg/, outside the folder of the icons.
   ["semeia/icons"] = "tex/latex/scholia/semeia/icons",
+  ["scholia/core"] = "tex/latex/scholia/scholia/core",
 }
 
 -- checkinit_hook below runs the standalone regression documents, recorder
@@ -238,6 +241,11 @@ local manifest_code_layout = {
     name = "Semeia icon set (`semeia/icons/`)",
     dir = "semeia/icons",
     files = {"*.pdf"},
+  },
+  {
+    name = "Scholia core modules (`scholia/core/`)",
+    dir = "scholia/core",
+    files = {"*.sty"},
   },
 }
 
@@ -644,6 +652,20 @@ number \semeiacircled{3}.
   file:close()
 end
 
+local function write_core_smoke_doc(dir, filename)
+  local file = assert(io.open(dir .. "/" .. filename, "w"))
+  file:write([[\documentclass{article}
+\usepackage{scholia-core}
+\scholiaDeclareRegistry{role}{required={color}}
+\scholiaDeclareEntry{role}{warning}{color=red}
+
+\begin{document}
+Entry warning: \scholiaEntryProperty{role}{warning}{color}.
+\end{document}
+]])
+  file:close()
+end
+
 local function run_installed_smoke_check()
   local smoke_root = testdir .. "/installed-use"
   local smoke_tds = smoke_root .. "/tds"
@@ -701,48 +723,172 @@ local function run_installed_smoke_check()
     print("Installed smoke of semeia did not load its icon from the generated TDS tree.")
     return 1
   end
+
+  -- scholia-core loads by its bare name from its nested folder, without the
+  -- entry point of Scholia.
+  local core_file = "core-installed-smoke.tex"
+  local core_fls = smoke_root .. "/core-installed-smoke.fls"
+  write_core_smoke_doc(smoke_root, core_file)
+  errorlevel = run(
+    smoke_root,
+    'TEXMFHOME="' .. abspath(smoke_tds) .. '" pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder "' .. core_file .. '"'
+  )
+  if errorlevel ~= 0 then
+    return errorlevel
+  end
+  if not file_contains(core_fls, "tds/tex/latex/scholia/scholia/core/scholia-core.sty") then
+    print("Installed smoke did not load scholia-core.sty from the generated TDS tree.")
+    return 1
+  end
+  if file_contains(core_fls, "scholia.sty") then
+    print("Installed smoke of scholia-core loaded the entry point of Scholia.")
+    return 1
+  end
   return 0
 end
 
--- Each document below must fail, and its log must name the expected cause:
--- semeia rejects a file name as an icon name, and an unknown setup key.
-local semeia_error_cases = {
-  {
-    file = "semeia-error-filename.tex",
-    body = [[\semeiaicon{goal.pdf}]],
-    expected = "\\semeiaDeclareIcon",
-  },
-  {
-    file = "semeia-error-key.tex",
-    body = [[\semeiasetup{icon/size=2em}]],
-    expected = "/semeia/icon/size",
-  },
-}
+-- A case group compiles one small document per case. A case with the outcome
+-- "error" must fail, and a case with the outcome "success" must compile. The
+-- log must then hold the line fragment `expected`, and must not hold `absent`.
+-- `preamble` lines precede \begin{document}, and `body` lines follow it.
+local function document_case_source(group, case)
+  return (case.class and ("\\documentclass{" .. case.class .. "}\n") or group.head)
+    .. (case.preamble or "") .. "\n\\begin{document}\n" .. (case.body or "x") .. "\n\\end{document}\n"
+end
 
-local function run_semeia_error_checks()
-  local root = testdir .. "/semeia-errors"
+local function run_document_cases(group)
+  local root = testdir .. "/" .. group.name
   local errorlevel = cleandir(root)
   if errorlevel ~= 0 then
     return errorlevel
   end
   mkdir(root)
-  for _, case in ipairs(semeia_error_cases) do
+  for _, case in ipairs(group.cases) do
     local file = assert(io.open(root .. "/" .. case.file, "w"))
-    file:write("\\documentclass{article}\n\\usepackage{semeia-shapes}\n\\begin{document}\n"
-      .. case.body .. "\n\\end{document}\n")
+    file:write(document_case_source(group, case))
     file:close()
     local status = run(
       root,
-      'TEXINPUTS="' .. abspath(".") .. '/semeia//:" pdflatex -interaction=nonstopmode -halt-on-error "' .. case.file .. '" > /dev/null'
+      'TEXINPUTS="' .. group.texinputs .. '" pdflatex -interaction=nonstopmode -halt-on-error "' .. case.file .. '" > /dev/null'
     )
-    if status == 0 then
+    if case.outcome == "error" and status == 0 then
       print("Expected " .. case.file .. " to fail, but it compiled.")
+      return 1
+    end
+    if case.outcome == "success" and status ~= 0 then
+      print("Expected " .. case.file .. " to compile, but it failed.")
       return 1
     end
     local log = root .. "/" .. string.gsub(case.file, "%.tex$", ".log")
     if not file_contains(log, case.expected) then
-      print("The log of " .. case.file .. " does not name " .. case.expected .. ".")
+      print("The log of " .. case.file .. " does not hold " .. case.expected .. ".")
       return 1
+    end
+    if case.absent and file_contains(log, case.absent) then
+      print("The log of " .. case.file .. " holds " .. case.absent .. ".")
+      return 1
+    end
+  end
+  return 0
+end
+
+-- semeia rejects a file name as an icon name, and an unknown setup key.
+local function semeia_cases()
+  return {
+    name = "semeia-errors",
+    head = "\\documentclass{article}\n\\usepackage{semeia-shapes}\n",
+    texinputs = abspath(".") .. "/semeia//:",
+    cases = {
+      {
+        file = "semeia-error-filename.tex",
+        outcome = "error",
+        body = [[\semeiaicon{goal.pdf}]],
+        expected = "\\semeiaDeclareIcon",
+      },
+      {
+        file = "semeia-error-key.tex",
+        outcome = "error",
+        body = [[\semeiasetup{icon/size=2em}]],
+        expected = "/semeia/icon/size",
+      },
+    },
+  }
+end
+
+-- scholia-core rejects each malformed declaration and each unknown name, and
+-- loads the adapter of the loaded class or the fallback. tests/support holds
+-- the test package coreprobe, which declares one adapter of each kind.
+local core_registry = [[
+\usepackage{scholia-core}
+\scholiaDeclareRegistry{role}{required={color}, optional={counter}}
+\scholiaDeclareEntry{role}{warning}{color=red}
+]]
+
+local function core_error(file, preamble, expected)
+  return {file = file, outcome = "error", preamble = core_registry .. preamble, expected = expected}
+end
+
+local function core_adapter(class, expected, absent)
+  return {
+    file = "core-adapter-" .. class .. ".tex",
+    class = class,
+    outcome = "success",
+    preamble = "\\usepackage{coreprobe}",
+    expected = "CoreProbe adapter: " .. expected,
+    absent = "CoreProbe adapter: " .. absent,
+  }
+end
+
+local function core_cases()
+  return {
+    name = "core-checks",
+    head = "\\documentclass{article}\n",
+    texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/tests/support//:",
+    cases = {
+      core_error("core-unknown-registry.tex", [[\scholiaDeclareEntry{ghost}{a}{color=red}]],
+        "The registry 'ghost' is not declared"),
+      core_error("core-unknown-property.tex", [[\scholiaDeclareEntry{role}{a}{color=red, size=2}]],
+        "declares no property 'size'"),
+      core_error("core-missing-property.tex", [[\scholiaDeclareEntry{role}{a}{counter=x}]],
+        "required property 'color'"),
+      core_error("core-property-without-value.tex", [[\scholiaDeclareEntry{role}{a}{color}]],
+        "registry 'role' needs a value"),
+      core_error("core-property-repeated.tex", [[\scholiaDeclareEntry{role}{a}{color=red, color=blue}]],
+        "property 'color' twice"),
+      core_error("core-name-slash.tex", [[\scholiaDeclareEntry{role}{a/b}{color=red}]],
+        "The entry name 'a/b' must be non-empty"),
+      core_error("core-name-empty.tex", [[\scholiaDeclareEntry{role}{}{color=red}]],
+        "The entry name '' must be non-empty"),
+      core_error("core-registry-twice.tex", [[\scholiaDeclareRegistry{role}{required={icon}}]],
+        "The registry 'role' is already declared"),
+      core_error("core-property-twice.tex",
+        [[\scholiaDeclareRegistry{other}{required={color}, optional={color}}]],
+        "The property 'color' is listed twice"),
+      core_error("core-registry-key.tex", [[\scholiaDeclareRegistry{other}{mandatory={color}}]],
+        "The registry 'other' takes the keys required and"),
+      core_error("core-reader-entry.tex", [[\edef\x{\scholiaEntryProperty{role}{ghost}{color}}]],
+        "No entry 'ghost' in 'role'."),
+      core_error("core-reader-property.tex", [[\edef\x{\scholiaEntryProperty{role}{warning}{size}}]],
+        "No property 'size' in 'role'."),
+      core_error("core-reader-registry.tex", [[\edef\x{\scholiaEntryProperty{ghost}{warning}{color}}]],
+        "No registry 'ghost'."),
+      core_error("core-map-registry.tex", [[\scholiaMapEntries{ghost}{\relax}]],
+        "The registry 'ghost' is not declared"),
+      core_error("core-adapter-outside.tex", [[\scholiaDeclareAdapter{article}{coreprobe-article}]],
+        "\\scholiaDeclareAdapter must be used in the"),
+      core_adapter("beamer", "beamer", "fallback"),
+      core_adapter("report", "fallback", "article"),
+      core_adapter("memoir", "fallback", "article"),
+      core_adapter("scrartcl", "fallback", "article"),
+    },
+  }
+end
+
+local function run_package_checks()
+  for _, group in ipairs({semeia_cases(), core_cases()}) do
+    local errorlevel = run_document_cases(group)
+    if errorlevel ~= 0 then
+      return errorlevel
     end
   end
   return 0
@@ -786,7 +932,7 @@ function checkinit_hook()
     return errorlevel
   end
 
-  errorlevel = run_semeia_error_checks()
+  errorlevel = run_package_checks()
   if errorlevel ~= 0 then
     return errorlevel
   end

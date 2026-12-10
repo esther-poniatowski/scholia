@@ -16,7 +16,7 @@ targets:
     reason: The entry point loads modules without defining a rendered form.
   - id: core-registry
     gate: behavior
-    evidence: the core contract tests
+    evidence: tests/test-core.tex and the core checks of build.lua, which cover each error and the adapters of beamer and of the fallback classes
     reason: Registry mechanics have no rendered state.
   - id: core-keys
     gate: behavior

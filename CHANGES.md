@@ -25,6 +25,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `semeia badge`) and the circled number
     (`\semeiacircled` and the TikZ style `semeia circled number`)
   - `\semeiasetup{<component>/<key>=<value>}` sets the defaults of both modules
+- The module `scholia-core`, written in expl3, which loads without the other
+  modules of Scholia:
+  - `\scholiaDeclareRegistry{<registry>}{required={...}, optional={...}}`
+    declares a registry and the properties of its entries, and
+    `\scholiaDeclareEntry{<registry>}{<entry>}{<property>=<value>, ...}`
+    declares or replaces an entry. A missing required property, an unknown
+    property or an unknown registry raises an error
+  - `\scholiaEntryProperty`, `\scholiaIfEntryTF` and `\scholiaMapEntries` read
+    the entries, the last one in declaration order
+  - `\scholiaDeclareAdapter{<class>}{<module>}` declares an adapter module of
+    a package, which the core loads at the end of that package for the loaded
+    class. The class `*` declares the fallback for a class without a module
 
 ### Removed
 
