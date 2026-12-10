@@ -14,6 +14,7 @@ module = "scholia"
 local regression_test_files = {
   "test-beamer-headline.tex",
   "test-beamer-lists.tex",
+  "test-blocks-classic.tex",
   "test-blocks-plain.tex",
   "test-callouts.tex",
   "test-cards.tex",
@@ -63,6 +64,9 @@ sourcefiles    = {
   "scholia/blocks/*.tex",
   "scholia/skins/*.sty",
   "scholia/i18n/*.tex",
+  "scholia-classic/*.sty",
+  "scholia-classic/*.tex",
+  "scholia-classic/skins/*.tex",
 }
 
 checkfiles     = {}
@@ -124,6 +128,7 @@ tdsdirs = {
   ["scholia/blocks"] = "tex/latex/scholia/scholia/blocks",
   ["scholia/skins"] = "tex/latex/scholia/scholia/skins",
   ["scholia/i18n"] = "tex/latex/scholia/scholia/i18n",
+  ["scholia-classic"] = "tex/latex/scholia/scholia-classic",
 }
 
 -- checkinit_hook below runs the standalone regression documents, recorder
@@ -269,6 +274,16 @@ local manifest_code_layout = {
   {
     name = "Scholia string tables (`scholia/i18n/`)",
     dir = "scholia/i18n",
+    files = {"*.tex"},
+  },
+  {
+    name = "Classic look (`scholia-classic/`)",
+    dir = "scholia-classic",
+    files = {"*.sty", "*.tex"},
+  },
+  {
+    name = "Classic skins (`scholia-classic/skins/`)",
+    dir = "scholia-classic/skins",
     files = {"*.tex"},
   },
 }
@@ -704,6 +719,22 @@ Inline \tiptag.
   file:close()
 end
 
+local function write_classic_smoke_doc(dir, filename)
+  local file = assert(io.open(dir .. "/" .. filename, "w"))
+  file:write([[\documentclass{article}
+\usepackage{scholia-blocks,scholia-plain,scholia-classic}
+
+\begin{document}
+\begin{tipbox}[title=Smoke]Body.\end{tipbox}
+\begin{tipbox}[skin=classic-attached, title=Smoke]Body.\end{tipbox}
+\begin{tipbox}[skin=classic-card, title=Smoke]Body.\end{tipbox}
+\tipmark[title=Smoke]
+Inline \tiptag{} and \tipbadge.
+\end{document}
+]])
+  file:close()
+end
+
 -- Compile a smoke document against the installed tree in `passes` runs, then
 -- fail on any warning line of the last log, so that the smoke documents keep
 -- a zero warning baseline. A document with labels or a PDF outline needs two
@@ -829,6 +860,35 @@ local function run_installed_smoke_check()
   end
   if file_contains(blocks_fls, "scholia.sty") then
     print("Installed smoke of the blocks loaded the entry point of Scholia.")
+    return 1
+  end
+
+  -- The classic look loads by its bare name, and inputs its colours and
+  -- skins from its nested folder.
+  local classic_file = "classic-installed-smoke.tex"
+  local classic_fls = smoke_root .. "/classic-installed-smoke.fls"
+  write_classic_smoke_doc(smoke_root, classic_file)
+  errorlevel = compile_smoke_doc(smoke_root, smoke_tds, classic_file, 1)
+  if errorlevel ~= 0 then
+    return errorlevel
+  end
+  for _, path in ipairs({
+    "tds/tex/latex/scholia/scholia-classic/scholia-classic.sty",
+    "tds/tex/latex/scholia/scholia-classic/scholia-classic-colors.tex",
+    "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-titlebar.tex",
+    "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-attached.tex",
+    "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-mark.tex",
+    "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-card.tex",
+    "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-tag.tex",
+    "tds/tex/latex/scholia/semeia/icons/lightbulb.pdf",
+  }) do
+    if not file_contains(classic_fls, path) then
+      print("Installed smoke of the classic look did not load " .. path .. " from the generated TDS tree.")
+      return 1
+    end
+  end
+  if file_contains(classic_fls, "scholia.sty") then
+    print("Installed smoke of the classic look loaded the entry point of Scholia.")
     return 1
   end
   return 0

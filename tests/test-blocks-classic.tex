@@ -1,0 +1,67 @@
+% FILE: tests/test-blocks-classic.tex
+% ==================================================================================================
+% Visual fixture of the skins of scholia-classic on the states that the current look never drew:
+% the heading with a number from the counter of a role or from the key number, the provisional
+% mark, the keys title align and title row in each block skin, verbatim content, and the tag and
+% badge forms among paragraphs. The fixtures test-callouts.tex and test-cards.tex hold the states
+% that the classic skins reproduce. The baseline record
+% tests/visual-baselines/blocks-classic/article/baseline.yaml lists the target units of each page.
+
+\documentclass[10pt,a4paper]{article}
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
+\usepackage{scholia-blocks}
+\usepackage{scholia-plain}
+\usepackage{scholia-classic}
+
+% A role of the document, with a counter and a colour of its own.
+\newcounter{claimctr}
+\scholiaDeclareRole{scholia}{claim}{icon=pin, counter=claimctr}
+\scholiaDeclareStrings{scholia}{en}{claim=Claim}
+\definecolor{scholia-claim}{RGB}{233,49,71}
+
+\begin{document}
+
+\section*{Headings of the block skins}
+
+\begin{claimbox}[title=Counted claim]
+  The title bar shows the label and the number from the counter of the role.
+\end{claimbox}
+
+\begin{tipbox}[number=5, title=Numbered tip, provisional]
+  The key \verb|number| sets the number, and the key \verb|provisional| adds the mark.
+\end{tipbox}
+
+\begin{claimbox}[provisional]
+  A box without a title shows its icon, its label, its number and the mark.
+\end{claimbox}
+
+\begin{warningbox}[title=Right title, title align=right]
+  The key \texttt{title align} places the title in the title bar.
+\end{warningbox}
+
+\begin{remarkbox}[skin=classic-attached, title=Attached title, number=3, title align=center]
+  The attached title follows the key \texttt{title align}.
+\end{remarkbox}
+
+\begin{methodbox}[skin=classic-card, title=Card label, provisional, title align=right]
+  The floating label of the card holds the text of the heading.
+\end{methodbox}
+
+\begin{objectivebox}[skin=classic-card, title=Hidden label, title row=false]
+  The key \texttt{title row=false} omits the label and keeps the badge.
+\end{objectivebox}
+
+\section*{Marks, tags and badges}
+
+\claimmark[title=Counted mark]
+\tipmark[title=Provisional mark, provisional]
+\remarkmark[skin=classic-attached, title=Attached mark, title align=center]
+
+Tags sit on the baseline of the text: \tiptag, \warningtag[title=Short title],
+\claimtag{} and \tiptag[number=7, provisional].
+
+Badges draw the icon of the role in its colour: \tipbadge, \warningbadge[provisional],
+\claimbadge{} and \methodbadge[engine/semeia={padding=0.3em}], whose group enlarges its circle.
+
+\end{document}

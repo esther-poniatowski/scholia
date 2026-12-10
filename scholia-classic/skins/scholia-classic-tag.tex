@@ -1,0 +1,57 @@
+%% scholia-classic/skins/scholia-classic-tag.tex
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Tag skin of the classic look, input by scholia-classic.sty. The skin
+% classic-tag draws the tag as an inline frame in the colour of its role, on
+% the baseline of the text. The frame holds the label of the role and the
+% number; the title follows the frame after an en dash, then the mark of
+% provisional content in italics and the extras.
+\ProvidesExplFile{scholia-classic-tag.tex}{2026-12-10}{0.1.0}{Tag skin of the classic look}
+
+\ExplSyntaxOff
+% #1: the colour of the role.
+\tcbset{
+  scholia-classic tag/.style={
+    enhanced,
+    boxsep=1pt,
+    left=2pt,
+    right=2pt,
+    top=1pt,
+    bottom=1pt,
+    nobeforeafter,
+    tcbox raise base,
+    colback=#1!10!white,
+    colframe=#1!60!black,
+    coltext=#1!40!black,
+    boxrule=0.5pt,
+    arc=2pt,
+  },
+}
+\ExplSyntaxOn
+
+\cs_new_protected:Npn \__scholia_classic_tcbox:nn #1#2 { \tcbox [ #1 ] {#2} }
+\cs_generate_variant:Nn \__scholia_classic_tcbox:nn { ee }
+
+\cs_new_protected:Npn \__scholia_classic_tag:
+  {
+    \__scholia_classic_tcbox:ee
+      { scholia-classic~tag = \scholiaField { color } , \scholiaField { engine } }
+      {
+        \scholiaField { label }
+        \tl_if_blank:eF { \scholiaField { number } } { ~ \scholiaField { number } }
+      }
+    \tl_if_blank:eF { \scholiaField { title } } { ~ -- ~ \scholiaField { title } }
+    \str_if_eq:eeT { \scholiaField { provisional } } { true }
+      { ~ \textit { \scholiaString { scholia } { provisional } } }
+    \tl_if_blank:eF { \scholiaField { extras } } { ~ \scholiaField { extras } }
+  }
+
+\scholiaDeclareSkin { classic-tag } { tcolorbox }
+\scholiaDeclareSkinForm { classic-tag } { tag } { code = { \__scholia_classic_tag: } }

@@ -1,0 +1,208 @@
+%% scholia-classic/scholia-classic.sty
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% The classic look of scholia: the skins that draw the forms of the roles with
+% tcolorbox, TikZ and the icons of semeia, the colour of each role, and the
+% theme classic, which assigns the skins to the forms.
+%
+% SKINS
+% Each skin draws one family of looks, and implements every form of the
+% family, so that a theme that assigns the skin to a role gives the role the
+% whole family:
+%   classic-titlebar   the block with a title bar, and the mark as a title-only bar
+%   classic-attached   the block with a title attached to a dotted frame, and
+%                      the mark as a dotted title-only bar
+%   classic-card       the block with a floating label and an icon badge
+%   classic-tag        the tag, as an inline frame
+%   classic-badge      the badge, as the icon badge of semeia, sized for a line of text
+% The theme classic assigns classic-titlebar to the forms block and mark,
+% classic-tag to the form tag and classic-badge to the form badge.
+%
+% HEADING
+% A skin draws the heading of a block or a mark from the fields of its record:
+% the icon of the role, then the text. The text holds the label of the role
+% and the number when the instance has a number, then the title after an en
+% dash, the mark of provisional content in italics, and the extras. A block of
+% a role without a counter thus shows its icon and its title, as before the
+% grammar. The colour of the role is the portable key color, whose default is
+% the colour name of the role entry; scholia-classic-colors.tex defines the
+% values.
+%
+% KEYS
+% A box skin maps the portable keys onto tcolorbox: width onto width,
+% breakable onto breakable, title align onto the place of the title, and
+% title row=false onto a box without a title. The group engine/tcolorbox
+% follows these keys, so the keys of the document come last.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesExplPackage{scholia-classic}{2026-12-10}{0.1.0}{The classic look of scholia}
+% The skins draw the forms that scholia-blocks declares; the core rejects a
+% skin of a form that no package declares.
+\RequirePackage{scholia-blocks}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\RequirePackage{semeia-icons}
+\RequirePackage{semeia-shapes}
+
+% ---------------------------------------------------------------------------
+% Heading
+% ---------------------------------------------------------------------------
+\tl_new:N \l__scholia_classic_text_tl
+\tl_new:N \l__scholia_classic_heading_tl
+\tl_new:N \l__scholia_classic_options_tl
+
+% The icon of a heading: its height, its raise from the baseline, and the
+% space between the icon and the text.
+\tl_const:Nn \c__scholia_classic_icon_height_tl { 1.1em }
+\tl_const:Nn \c__scholia_classic_icon_raise_tl { -0.15em }
+\tl_const:Nn \c__scholia_classic_icon_space_tl { 0.4em }
+
+% Appends #1 to the text, after a space when the text is not empty.
+\cs_new_protected:Npn \__scholia_classic_text_add:n #1
+  {
+    \tl_if_empty:NF \l__scholia_classic_text_tl
+      { \tl_put_right:Nn \l__scholia_classic_text_tl { ~ } }
+    \tl_put_right:Nn \l__scholia_classic_text_tl {#1}
+  }
+\cs_generate_variant:Nn \__scholia_classic_text_add:n { e }
+
+% Sets the text of the heading in \l__scholia_classic_text_tl.
+\cs_new_protected:Npn \__scholia_classic_text:
+  {
+    \tl_clear:N \l__scholia_classic_text_tl
+    \tl_if_blank:eF { \scholiaField { number } }
+      { \__scholia_classic_text_add:e { \scholiaField { label } ~ \scholiaField { number } } }
+    \tl_if_blank:eF { \scholiaField { title } }
+      {
+        \tl_if_empty:NF \l__scholia_classic_text_tl
+          { \tl_put_right:Nn \l__scholia_classic_text_tl { ~ -- } }
+        \__scholia_classic_text_add:e { \scholiaField { title } }
+      }
+    \str_if_eq:eeT { \scholiaField { provisional } } { true }
+      { \__scholia_classic_text_add:n { \textit { \scholiaString { scholia } { provisional } } } }
+    \tl_if_blank:eF { \scholiaField { extras } }
+      { \__scholia_classic_text_add:e { \scholiaField { extras } } }
+  }
+
+% Sets the heading, the icon and then the text, in \l__scholia_classic_heading_tl.
+\cs_new_protected:Npn \__scholia_classic_heading:
+  {
+    \__scholia_classic_text:
+    \tl_clear:N \l__scholia_classic_heading_tl
+    \tl_if_blank:eF { \scholiaField { icon } }
+      {
+        \tl_set:Ne \l__scholia_classic_heading_tl
+          {
+            \exp_not:N \raisebox { \c__scholia_classic_icon_raise_tl }
+              {
+                \exp_not:N \semeiaicon [ height = \c__scholia_classic_icon_height_tl ]
+                  { \scholiaField { icon } }
+              }
+          }
+        \tl_if_empty:NF \l__scholia_classic_text_tl
+          {
+            \tl_put_right:Ne \l__scholia_classic_heading_tl
+              { \exp_not:N \hspace { \c__scholia_classic_icon_space_tl } }
+          }
+      }
+    \tl_put_right:NV \l__scholia_classic_heading_tl \l__scholia_classic_text_tl
+  }
+
+% ---------------------------------------------------------------------------
+% Options of a box
+% ---------------------------------------------------------------------------
+% Starts the options of a box with the style #1, applied to the colour of the
+% role.
+\cs_new_protected:Npn \__scholia_classic_options:n #1
+  { \tl_set:Ne \l__scholia_classic_options_tl { #1 = \scholiaField { color } } }
+
+% Appends the key width, and the key breakable when #1 is true: a block breaks
+% across pages, whereas a mark is one line.
+\cs_new_protected:Npn \__scholia_classic_size_keys:n #1
+  {
+    \tl_if_blank:eF { \scholiaField { width } }
+      { \tl_put_right:Ne \l__scholia_classic_options_tl { , width = \scholiaField { width } } }
+    \bool_lazy_and:nnT {#1} { \str_if_eq_p:ee { \scholiaField { breakable } } { true } }
+      { \tl_put_right:Nn \l__scholia_classic_options_tl { , breakable } }
+  }
+
+% Appends the alignment of a title that the box sets in its title bar.
+\cs_new_protected:Npn \__scholia_classic_title_align:
+  {
+    \tl_if_blank:eF { \scholiaField { title~align } }
+      {
+        \tl_put_right:Ne \l__scholia_classic_options_tl
+          { , halign~title = \scholiaField { title~align } }
+      }
+  }
+
+% Appends the heading as the title, unless the key title row is false or the
+% heading is empty, then the group engine/tcolorbox.
+\cs_new_protected:Npn \__scholia_classic_title_and_group:
+  {
+    \__scholia_classic_heading:
+    \bool_lazy_or:nnF
+      { \str_if_eq_p:ee { \scholiaField { title~row } } { false } }
+      { \tl_if_empty_p:N \l__scholia_classic_heading_tl }
+      {
+        \tl_put_right:Ne \l__scholia_classic_options_tl
+          { , title = { \exp_not:V \l__scholia_classic_heading_tl } }
+      }
+    \tl_put_right:Ne \l__scholia_classic_options_tl { , \scholiaField { engine } }
+  }
+
+\cs_new_protected:Npn \__scholia_classic_box_begin:n #1 { \begin { tcolorbox } [ #1 ] }
+\cs_generate_variant:Nn \__scholia_classic_box_begin:n { V }
+
+% ---------------------------------------------------------------------------
+% Colours and skins
+% ---------------------------------------------------------------------------
+\file_input:n { scholia-classic-colors.tex }
+\file_input:n { scholia-classic-titlebar.tex }
+\file_input:n { scholia-classic-attached.tex }
+\file_input:n { scholia-classic-mark.tex }
+\file_input:n { scholia-classic-card.tex }
+\file_input:n { scholia-classic-tag.tex }
+
+% The badge draws the icon badge of semeia in the colour of the role, with the
+% fill tint of the badge of the card, and at a size that keeps the line
+% spacing of the text: an icon of 0.8em in a circle of 1em. The skin reads the
+% group engine/semeia, whose keys are the keys of \semeiabadge.
+\tl_const:Nn \c__scholia_classic_badge_icon_tl { 0.8em }
+\tl_const:Nn \c__scholia_classic_badge_padding_tl { 0.1em }
+\cs_new_protected:Npn \__scholia_classic_badge:
+  {
+    \use:e
+      {
+        \exp_not:N \semeiabadge
+          [
+            icon~height = \c__scholia_classic_badge_icon_tl ,
+            padding = \c__scholia_classic_badge_padding_tl ,
+            color = \scholiaField { color } ! 25 ,
+            icon~color = \scholiaField { color } ,
+            \scholiaField { engine }
+          ]
+          { \scholiaField { icon } }
+      }
+    \str_if_eq:eeT { \scholiaField { provisional } } { true }
+      { ~ \textit { \scholiaString { scholia } { provisional } } }
+  }
+\scholiaDeclareSkin { classic-badge } { semeia }
+\scholiaDeclareSkinForm { classic-badge } { badge } { code = { \__scholia_classic_badge: } }
+
+% ---------------------------------------------------------------------------
+% Theme
+% ---------------------------------------------------------------------------
+\scholiaDeclareTheme { classic }
+  {
+    form/block = classic-titlebar ,
+    form/mark = classic-titlebar ,
+    form/tag = classic-tag ,
+    form/badge = classic-badge
+  }
