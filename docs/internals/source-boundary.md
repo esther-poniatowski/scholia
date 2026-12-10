@@ -65,7 +65,7 @@ A primitive belongs to `semeia` when it carries no meaning and no house value, w
 | `semeia` | `semeia-icons` | the icon set, the icon-name registry, `\semeiaDeclareIcon` and `\semeiaicon` | `graphicx`, `xcolor` and `pgfkeys`; neither Scholia nor Diakosmos |
 | `semeia` | `semeia-shapes` | the inline arrow `\semeiaarrow`, the halo, the icon badge, the circled number, and the tapered arrow as a TikZ `pic` | TikZ; `semeia-icons` for the badge; neither Scholia nor Diakosmos |
 | `scholia` | `scholia-core` | the registry mechanism, the adapter registry, `\scholiasetup`, string lookup, the skin interface | no box engine and no drawing package |
-| `scholia` | `scholia-blocks` | the block grammar, the neutral roles, the portable keys `provisional` and `number`, the declaration command | `scholia-core` |
+| `scholia` | `scholia-blocks` | the block grammar, the neutral roles, the declared keys `provisional` and `number`, the declaration command | `scholia-core` |
 | `scholia` | `scholia-plain` | the plain skins of the block, mark, tag and badge forms | `scholia-core` |
 | `scholia` | `scholia-math` | the roles of mathematical exposition | `scholia-blocks` |
 | `scholia` | `scholia-sequence` | declared steps, the current step and step states, with a list as the plain skin of both sequence forms | `scholia-core` |
@@ -121,7 +121,7 @@ The packages declare these entries:
 
 A role of `scholia` passes one test: its name and its label read as native in a document of another domain, such as a business presentation. The roles of mathematical exposition serve mathematical documents of research and of teaching alike, so they form a module of `scholia` rather than a part of `paideia`.
 
-A role entry holds a colour name, an icon name and a label string. A resource-type entry holds the same three properties. Each entry carries one icon for every form, and a document overrides the icon by key.
+A role entry holds a colour name, an icon name and a label string, and names its package, whose string table holds the label. A resource-type entry holds the same three properties. Each entry carries one icon for every form, and a document overrides the icon by key.
 
 Each registry owns its entries, and no entry reuses the colour name or the forms of an entry in another registry. Each registry also derives its names by its own pattern, so a role and a resource type of the same name, such as `method` or `exercise`, never produce the same name:
 
@@ -130,7 +130,9 @@ Each registry owns its entries, and no entry reuses the colour name or the forms
 
 The resource types differ only by data, so one command with the type as argument serves all of them, as the criteria require. A look defines the value of each colour name that its skins read, and a document redefines a name after loading the look to apply its own palette. A plain skin reads no colour.
 
-A role entry may also name a counter. The core steps that counter at each block, mark or tag of the role, and fills the title slot `number` with the counter value. The portable key `number` replaces that value for one block, mark or tag. A package resets the counter of a role with the standard command `\counterwithin*`.
+A role entry may also name a counter. The block grammar steps that counter at each block, mark or tag of the role, and fills the title slot `number` with the counter value. A `\label` inside the instance records that value. The declared key `number` replaces that value for one block, mark or tag, and that instance leaves the counter unchanged. A package resets the counter of a role with the standard command `\counterwithin*`.
+
+Amended on 2026-12-10: the package of a role entry, and the instance that gives its number by key.
 
 ### Blocks
 
@@ -143,6 +145,24 @@ A positive or a negative variant of content is a role of its own, such as `impro
 
 A block appears in one of three forms: a *block* environment, a title-only *mark* and an inline *tag*. By default, the declaration command names the block form `<role>box`, the mark form `<role>mark` and the tag form `<role>tag`. A declaration may give an explicit name instead: `paideia` declares the roles `exercise` and `correction` with the environment names `exercise` and `correction`. Kind, level, skin and colour are keys with defaults, never parts of a name. For example, an exercise is `\begin{exercise}[kind=guided, level=2]`, and `autonomous` is the default kind. A consumer that wants a shorter name declares it in its own preamble with the same declaration command.
 
+Each form takes its options as keys in one optional argument. Thus the three forms share one syntax: `\begin{tipbox}[title=…, provisional]`, `\tipmark[title=…]` and `\tiptag[title=…]`. The rewrite script turns the title argument of a current call, `[<title>]`, into `[title={<title>}]`. A mark stands in a paragraph of its own, as the [skin interface](#skin-interface) states, whereas a tag stays in the line.
+
+A package declares each of its roles with `\scholiaDeclareRole{<package>}{<role>}{<keys>}`. The command takes six keys:
+
+- `icon`, the icon name of the role, required;
+- `label`, the name of the string that holds the label, by default the name of the role;
+- `counter`, the name of an existing counter;
+- `block name`, `mark name` and `tag name`, the names of the three forms in place of the default names.
+
+The command enters the role in the role registry with the colour name `<package>-<role>`. The command also declares the role as a component of the setup command of the package. That component holds the defaults of two kinds of keys:
+
+- the portable keys `color` and `icon`, whose defaults come from the role entry;
+- the declared keys `provisional`, `number`, `block name`, `mark name` and `tag name`.
+
+Thus a document renames a form in its preamble, such as `\scholiasetup{tip/block name=astuce}`. The command raises an error for an unknown key, for a missing icon and for a role declared twice.
+
+Amended on 2026-12-10: the syntax of the three forms, the paragraph of the mark, and the keys of the declaration command.
+
 ### Skin interface
 
 A *form* is a type of rendered output, such as a block or an inline tag. Each form declares its own record of fields. Two packages declare forms:
@@ -152,7 +172,7 @@ A *form* is a type of rendered output, such as a block or an inline tag. Each fo
 
 The table form of `paideia` draws the grading tables, the competency grid and the resource index.
 
-Each package that declares a form ships a plain skin for that form, written without a box engine, TikZ or icons. The plain skin of the block, mark and tag forms prints the label of the role, so that the role remains legible without colour or icon. The plain skin of both sequence forms is a list. The word *plain* means without colour, frame or icon, and the plain colour and font themes of SlateFlow use the word in the same sense.
+Each package that declares a form ships a plain skin for that form, written without a box engine, TikZ or icons. The plain skin of the block, mark and tag forms prints the label of the role, so that the role remains legible without colour or icon. Its heading holds the label and the number in bold, the provisional string of `scholia` in italics, and the title in parentheses. The block opens its body with the heading, unless the key `title row` is `false`. The mark prints the heading as its paragraph, with the vertical space of a block, and the tag prints it in brackets. The plain skins draw no box, so they ignore the keys `width`, `breakable` and `title align` and every engine group. The plain skin of both sequence forms is a list. The word *plain* means without colour, frame or icon, and the plain colour and font themes of SlateFlow use the word in the same sense.
 
 A package or a theme registers each skin with a name, the name of its engine and the forms that the skin implements. A registered skin serves any instance that names it with the key `skin`. A *theme*, such as `scholia-classic`, also assigns skins: one skin to each form that it draws, and optionally one skin to a role. The bridge of Diakosmos for a card only registers a skin, so it assigns no skin to a form or a role. Registering a skin activates its engine, so the warning at the end of the document no longer lists that engine.
 
@@ -170,36 +190,39 @@ The core resolves each instance before it calls the skin. The skin reads the res
 - the portable keys given on the instance, such as `color`, `width` and `breakable`;
 - the declared fields of the form: the feature gives them in its call to the skin, and a field of the call may also override a portable key, such as `title`.
 
-The block, mark and tag forms declare three groups of fields:
+The block, mark and tag forms declare four fields:
 
-- the role properties: colour name, icon name and localized label;
-- the declared key `provisional`;
-- the title slots `label`, `number` and `extras`, each possibly empty.
+- `label`, the label of the role, read from the string table of its package;
+- `number`, the declared key `number`, or else the value of the counter of the role;
+- `extras`, a further title slot, empty for the roles of `scholia`;
+- `provisional`, the declared key `provisional`.
 
-The title slot `title` is the portable key of that name, and the title slot `number` carries the declared key `number`.
+The colour name and the icon name of the role reach the record through the portable keys `color` and `icon`, whose defaults the component of the role takes from the role entry. The title slot `title` is the portable key of that name.
 
-The skin decides where and in which order the title slots appear. A block skin supplies begin code and end code, and TeX typesets the body between them. The skin never receives the body as a macro argument, so verbatim content remains valid inside a block. A mark or tag skin supplies one code, which the core sets in a horizontal box.
+The skin decides where and in which order the title slots appear. A block skin supplies begin code and end code, and TeX typesets the body between them. The skin never receives the body as a macro argument, so verbatim content remains valid inside a block. A tag skin supplies one code, which the core sets in a horizontal box. A mark skin also supplies one code. The core ends the paragraph in progress, runs the code, and ends the paragraph of the mark, so the mark stands in a paragraph of its own.
 
 A skin reads the data that only its drawing uses from the option group addressed to its engine. Thus the sequence diagram of `scholia-classic` reads the position of each step and the path of each link from the group `engine/tikz` of the step or the link, and the plain list skin ignores that group.
 
 Packages, themes and features call eight commands of the core:
 
-- `\scholiaDeclareForm{<form>}{kind=<kind>, fields={…}, plain=<skin>}` declares a form with its kind, its fields and its plain skin; the kind is `environment`, as for the block, or `command`, as for the mark and the tag;
+- `\scholiaDeclareForm{<form>}{kind=<kind>, fields={…}, plain=<skin>}` declares a form with its kind, its fields and its plain skin; the kind is `environment`, as for the block, `display`, as for the mark, or `command`, as for the tag;
 - `\scholiaDeclareSkin{<skin>}{<engine>}` registers a skin with its engine; a skin without an engine gives an empty engine name;
-- `\scholiaDeclareSkinForm{<skin>}{<form>}{…}` gives the code of a skin for one form: the parts `begin` and `end` for an environment form, and the part `code` for a command form;
+- `\scholiaDeclareSkinForm{<skin>}{<form>}{…}` gives the code of a skin for one form: the parts `begin` and `end` for an environment form, and the part `code` for a command or display form;
 - `\scholiaDeclareTheme{<theme>}{form/<form>=<skin>, role/<role>=<skin>, …}` declares a theme with its assignments;
 - `\scholiaSkinBegin{<form>}{<fields>}` and `\scholiaSkinEnd{<form>}` open and close an instance of an environment form;
-- `\scholiaSkinUse{<form>}{<fields>}` draws an instance of a command form;
+- `\scholiaSkinUse{<form>}{<fields>}` draws an instance of a command or display form;
 - `\scholiaField{<field>}` reads a field of the current record; a declared field absent from the call reads as empty.
 
 At `\begin{document}`, the core checks four facts and raises an error for each one that fails:
 
 1. the plain skin of each form implements the form;
-2. each implementation of an environment form gives `begin` and `end`, and each implementation of a command form gives `code`;
+2. each implementation of an environment form gives `begin` and `end`, and each implementation of a command or display form gives `code`;
 3. each theme assigns to a form a registered skin of that form, and to a role a registered skin;
 4. the key `skins/theme` names declared themes.
 
 Amended on 2026-12-10: the commands of the skin interface, the fields of the record, the key `skins/theme` and the role skin that does not implement the form.
+
+Amended on 2026-12-10: the kind `display` of the mark form, the four fields of the block, mark and tag forms, and the heading of the plain skins.
 
 ### Keys
 
@@ -215,7 +238,7 @@ The core fixes the portable keys. Every component accepts them, and every skin m
 - `title align`, with the value `left`, `center` or `right`;
 - `title row` and `breakable`, with the value `true` or `false`, and `true` when the key has no value.
 
-A package declares each further key of a component together with its default. A declared key may serve the skins as well: every block skin reads the declared keys `provisional` and `number` of the block.
+A package declares each further key of a component together with its default. A declared key may serve the skins as well: every block skin reads the declared keys `provisional` and `number` of the block. A declared key whose default is `true` or `false` is boolean: it takes the value `true` or `false`, and `true` when the key has no value.
 
 The packages call five commands of the core:
 
@@ -232,7 +255,7 @@ The core ignores each group addressed to an engine without an active skin. At th
 
 The core is written in expl3 and defines its keys with the key interface of the LaTeX kernel, so it requires no package. Amended on 2026-12-09.
 
-Amended on 2026-12-10: the key scheme of the core.
+Amended on 2026-12-10: the key scheme of the core, and the boolean declared keys.
 
 ### Names
 
@@ -255,6 +278,8 @@ One name denotes one concept, and one concept takes one name. The resource type 
 ^one-name
 
 A package defines the body names of its declarations at the end of the preamble, after checking each name. A taken name raises an error, which names the form and its renaming key, such as `exercise/block name` or `disclosure/name`. The check runs after every package has loaded, so it detects a clash in either load order. Two clashes are known: the environment `exercise` of `xsim`, unless `xsim` is loaded with its option `blank`, and the command `\answer` of several exam-sheet packages.
+
+The block grammar defines the names of its forms in the hook `begindocument/before`, under the label `scholia-blocks`. A consumer changes a body through the hooks `env/<name>/begin` and `env/<name>/end` of the kernel, or redefines the body in `\AtBeginDocument`. A `\renewenvironment` of a body name in the preamble fails with an error, because the name does not exist yet. Amended on 2026-12-10: the ways in which a consumer changes a body.
 
 ### Strings and language
 
