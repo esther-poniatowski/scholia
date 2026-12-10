@@ -1,0 +1,43 @@
+% FILE: tests/support/skinprobe.sty
+% ==================================================================================================
+% Test package of the skin interface of scholia-core, and the minimal test skin of the contract
+% gate. It declares the environment form probebox and the command form probetag, the plain skin
+% of both, and three skins of named engines that draw nothing but a mark. Each skin writes the
+% record it receives to the log, so a test reads the resolved skin and the fields there.
+\ProvidesPackage{skinprobe}[2026/12/10 Test package of the skin interface]
+\RequirePackage{scholia-core}
+\scholiaDeclareSetup{\skinprobesetup}{skinprobe}
+\scholiaDeclareComponent{skinprobe}{box}{}
+
+\scholiaDeclareForm{probebox}{kind=environment, fields={label}, plain=probe-plain}
+\scholiaDeclareForm{probetag}{kind=command, fields={label}, plain=probe-plain}
+
+% \SkinProbeTrace writes the record of the current instance to the log.
+\newcommand{\SkinProbeTrace}{%
+  \typeout{RECORD=[\scholiaField{skin}|\scholiaField{form}|\scholiaField{role}|%
+    \scholiaField{label}|\scholiaField{title}|\scholiaField{engine}|\scholiaField{breakable}]}}
+
+\scholiaDeclareSkin{probe-plain}{}
+\scholiaDeclareSkinForm{probe-plain}{probebox}{
+  begin={\SkinProbeTrace\par\noindent[\scholiaField{label}: },
+  end={]plain\par\typeout{END=plain}}}
+\scholiaDeclareSkinForm{probe-plain}{probetag}{code={\SkinProbeTrace(\scholiaField{label})}}
+
+\scholiaDeclareSkin{probe-frame}{tcolorbox}
+\scholiaDeclareSkinForm{probe-frame}{probebox}{
+  begin={\SkinProbeTrace\par\noindent frame[}, end={]frame\par\typeout{END=frame}}}
+
+\scholiaDeclareSkin{probe-card}{tikz}
+\scholiaDeclareSkinForm{probe-card}{probebox}{
+  begin={\SkinProbeTrace\par\noindent card[}, end={]card\par\typeout{END=card}}}
+
+\scholiaDeclareSkin{probe-chip}{tcolorbox}
+\scholiaDeclareSkinForm{probe-chip}{probetag}{code={\SkinProbeTrace chip}}
+
+% The feature of the test: one block and one tag, each with a role and the keys of the
+% component box.
+\NewDocumentEnvironment{probeblock}{O{} m}
+  {\scholiaSetKeys{skinprobe}{box}{#1}\scholiaSkinBegin{probebox}{role=#2, label=Label #2, title=T#2}}
+  {\scholiaSkinEnd{probebox}}
+\NewDocumentCommand{\probetag}{O{} m}
+  {{\scholiaSetKeys{skinprobe}{box}{#1}\scholiaSkinUse{probetag}{role=#2, label=#2}}}

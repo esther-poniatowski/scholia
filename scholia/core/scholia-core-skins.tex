@@ -1,0 +1,573 @@
+%% scholia/core/scholia-core-skins.tex
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Skin interface of scholia-core, input by scholia-core.sty in expl3 syntax.
+% A feature hands the record of an instance to the core, the core resolves the
+% skin of the instance, and the skin draws the instance from the record.
+%
+% FORMS
+% A form is a type of rendered output. Its kind fixes how a skin draws it: an
+% environment form receives begin and end code, between which TeX typesets the
+% body; a command form receives one code, which the core sets in a box. A form
+% declares its fields and names its plain skin:
+%   \scholiaDeclareForm{block}{kind=environment, fields={label, title}, plain=scholia-plain}
+%
+% SKINS
+% A skin registers with its engine, empty for a skin without one, then gives
+% its code for each form that it implements:
+%   \scholiaDeclareSkin{classic-titlebar}{tcolorbox}
+%   \scholiaDeclareSkinForm{classic-titlebar}{block}{begin={...}, end={...}}
+%   \scholiaDeclareSkinForm{classic-tag}{tag}{code={...}}
+% Registering a skin activates its engine, so that the engine groups addressed
+% to it are no longer reported.
+%
+% THEMES
+% A theme assigns skins to forms, and optionally to roles:
+%   \scholiaDeclareTheme{classic}{form/block=classic-titlebar, role/idea=classic-card}
+% A document that declares several themes orders them with
+%   \scholiasetup{skins/theme={classic, other}}
+%
+% INSTANCES
+% A feature calls the skin with the fields of the record:
+%   \scholiaSkinBegin{block}{role=tip, label=Tip, title=...} ... \scholiaSkinEnd{block}
+%   \scholiaSkinUse{tag}{role=tip, label=Tip}
+% The core adds the fields form, skin and engine, and the portable keys that
+% \scholiaSetKeys applied. The skin of the instance is, in this order:
+%   1. the portable key skin of the instance;
+%   2. in the first theme of the order that applies, the skin of the role if it
+%      implements the form, else the skin of the form;
+%   3. the plain skin of the form.
+% A skin reads each field with \scholiaField{<field>}, which is expandable.
+\ProvidesExplFile{scholia-core-skins.tex}{2026-12-10}{0.2.0}{Skin interface of scholia-core}
+
+% ---------------------------------------------------------------------------
+% Storage
+% ---------------------------------------------------------------------------
+% \g__scholia_form_prop
+%   <form>                    its kind: environment or command
+%   <form>/plain              its plain skin
+%   <form>/field/<field>      present for each declared field
+% \g__scholia_skin_prop
+%   <skin>                    its engine, possibly empty
+%   <skin>/<form>             present when the skin implements the form
+%   <skin>/<form>/<part>      the code of the part begin, end or code
+% \g__scholia_theme_prop
+%   <theme>                   present for each declared theme
+%   <theme>/form/<form>       the skin that the theme assigns to the form
+%   <theme>/role/<role>       the skin that the theme assigns to the role
+% \l__scholia_record_prop, local to an instance
+%   <field>                   the value of that field
+% The sequences keep the declaration order of the forms, the implementations
+% as {<skin>}{<form>}, the themes, and the theme order of the document.
+\prop_new:N \g__scholia_form_prop
+\prop_new:N \g__scholia_skin_prop
+\prop_new:N \g__scholia_theme_prop
+\prop_new:N \l__scholia_record_prop
+\seq_new:N \g__scholia_form_seq
+\seq_new:N \g__scholia_skin_form_seq
+\seq_new:N \g__scholia_theme_seq
+\seq_new:N \g__scholia_theme_order_seq
+\clist_new:N \g__scholia_theme_key_clist
+
+\tl_new:N \l__scholia_form_tl
+\tl_new:N \l__scholia_skin_tl
+\tl_new:N \l__scholia_role_tl
+\tl_new:N \l__scholia_theme_tl
+\tl_new:N \l__scholia_value_tl
+\clist_new:N \l__scholia_fields_clist
+
+% The fields that the core fills or reserves in every record.
+\clist_const:Nn \c__scholia_core_field_clist { form , role , skin , engine }
+
+
+% ---------------------------------------------------------------------------
+% Messages
+% ---------------------------------------------------------------------------
+\msg_new:nnn { scholia-core } { form-exists } { The~form~'#1'~is~already~declared. }
+\msg_new:nnn { scholia-core } { form-keys }
+  { The~form~'#1'~takes~the~keys~kind,~fields~and~plain,~not~'#2'. }
+\msg_new:nnn { scholia-core } { form-kind }
+  { The~kind~of~the~form~'#1'~is~environment~or~command,~not~'#2'. }
+\msg_new:nnn { scholia-core } { form-plain } { The~form~'#1'~needs~a~plain~skin:~write~plain=<skin>. }
+\msg_new:nnn { scholia-core } { reserved-field }
+  { The~form~'#2'~cannot~declare~the~field~'#1',~which~every~record~holds. }
+\msg_new:nnn { scholia-core } { skin-exists } { The~skin~'#1'~is~already~declared. }
+\msg_new:nnn { scholia-core } { skin-form-keys }
+  { The~code~of~the~skin~'#1'~takes~the~keys~begin,~end~and~code,~not~'#2'. }
+\msg_new:nnn { scholia-core } { theme-exists } { The~theme~'#1'~is~already~declared. }
+\msg_new:nnn { scholia-core } { theme-key }
+  { The~theme~'#1'~takes~keys~form/<form>~and~role/<role>,~not~'#2'. }
+\msg_new:nnn { scholia-core } { unknown-form } { No~form~'#1'~is~declared. }
+\msg_new:nnn { scholia-core } { unknown-skin } { No~skin~'#1'~is~declared. }
+\msg_new:nnn { scholia-core } { skin-without-form }
+  { The~skin~'#1'~does~not~implement~the~form~'#2'. }
+\msg_new:nnn { scholia-core } { skin-parts }
+  { The~skin~'#1'~draws~the~#3~form~'#2'~with~#4. }
+\msg_new:nnn { scholia-core } { form-call-environment }
+  {
+    The~form~'#1'~is~of~kind~environment;~call~\token_to_str:N \scholiaSkinBegin \c_space_tl
+    and~\token_to_str:N \scholiaSkinEnd.
+  }
+\msg_new:nnn { scholia-core } { form-call-command }
+  { The~form~'#1'~is~of~kind~command;~call~\token_to_str:N \scholiaSkinUse. }
+\msg_new:nnn { scholia-core } { unknown-field }
+  { The~form~'#2'~has~no~field~'#1'. }
+\msg_new:nnn { scholia-core } { field-without-value } { The~field~'#1'~needs~a~value. }
+\msg_new:nnn { scholia-core } { skin-end }
+  { \token_to_str:N \scholiaSkinEnd{#1}~closes~no~instance~of~the~form~'#1'. }
+\msg_new:nnn { scholia-core } { themes-without-order }
+  { The~document~declares~the~themes~#1;~order~them~with~
+    \token_to_str:N \scholiasetup{skins/theme={...}}. }
+\msg_new:nnn { scholia-core } { unknown-theme } { No~theme~'#1'~is~declared. }
+\msg_new:nnn { scholia-core } { skins-key }
+  { The~key~'skins/#1'~is~unknown;~the~component~skins~takes~only~theme. }
+\msg_new:nnn { scholia-core } { theme-key-owner }
+  { The~key~skins/theme~belongs~to~\token_to_str:N \scholiasetup. }
+% Expandable errors print only about 28 characters, so they open on the name.
+\msg_new:nnn { scholia-core } { reader-field } { No~field~'#1'~here. }
+
+% ---------------------------------------------------------------------------
+% Forms
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__scholia_form_declare:nn #1#2
+  {
+    \__scholia_name_check:nnT { form } {#1}
+      {
+        \tl_set_eq:NN \l__scholia_form_tl \l__scholia_name_tl
+        \prop_if_in:NVTF \g__scholia_form_prop \l__scholia_form_tl
+          { \msg_error:nnV { scholia-core } { form-exists } \l__scholia_form_tl }
+          {
+            \bool_set_true:N \l__scholia_valid_bool
+            \prop_clear:N \l__scholia_values_prop
+            \keyval_parse:nnn \__scholia_form_bare:n \__scholia_form_key:nn {#2}
+            \__scholia_form_validate:
+            \bool_if:NT \l__scholia_valid_bool { \__scholia_form_store: }
+          }
+      }
+  }
+\cs_new_protected:Npn \__scholia_form_bare:n #1 { \__scholia_form_key:nn {#1} { } }
+\cs_new_protected:Npn \__scholia_form_key:nn #1#2
+  {
+    \str_case:nnTF {#1} { { kind } { } { fields } { } { plain } { } }
+      { \prop_put:Nnn \l__scholia_values_prop {#1} {#2} }
+      {
+        \bool_set_false:N \l__scholia_valid_bool
+        \msg_error:nnVn { scholia-core } { form-keys } \l__scholia_form_tl {#1}
+      }
+  }
+\cs_generate_variant:Nn \msg_error:nnnn { nnVn }
+
+\cs_new_protected:Npn \__scholia_form_validate:
+  {
+    \tl_set:Ne \l__scholia_value_tl { \prop_item:Nn \l__scholia_values_prop { kind } }
+    \str_case:VnF \l__scholia_value_tl { { environment } { } { command } { } }
+      {
+        \bool_set_false:N \l__scholia_valid_bool
+        \msg_error:nnVV { scholia-core } { form-kind } \l__scholia_form_tl \l__scholia_value_tl
+      }
+    \tl_if_blank:eT { \prop_item:Nn \l__scholia_values_prop { plain } }
+      {
+        \bool_set_false:N \l__scholia_valid_bool
+        \msg_error:nnV { scholia-core } { form-plain } \l__scholia_form_tl
+      }
+    \clist_set:Ne \l__scholia_fields_clist { \prop_item:Nn \l__scholia_values_prop { fields } }
+    \clist_map_inline:Nn \l__scholia_fields_clist
+      {
+        \clist_if_in:NnT \c__scholia_core_field_clist {##1}
+          { \__scholia_form_reserved_field:n {##1} }
+        \clist_if_in:NnT \c__scholia_portable_clist {##1}
+          { \__scholia_form_reserved_field:n {##1} }
+      }
+  }
+\cs_generate_variant:Nn \tl_if_blank:nT { e }
+\cs_generate_variant:Nn \clist_set:Nn { Ne }
+\cs_generate_variant:Nn \msg_error:nnnn { nnnV }
+\cs_new_protected:Npn \__scholia_form_reserved_field:n #1
+  {
+    \bool_set_false:N \l__scholia_valid_bool
+    \msg_error:nnnV { scholia-core } { reserved-field } {#1} \l__scholia_form_tl
+  }
+
+\cs_new_protected:Npn \__scholia_form_store:
+  {
+    \seq_gput_right:NV \g__scholia_form_seq \l__scholia_form_tl
+    \prop_gput:NVe \g__scholia_form_prop \l__scholia_form_tl
+      { \prop_item:Nn \l__scholia_values_prop { kind } }
+    \prop_gput:Nee \g__scholia_form_prop { \l__scholia_form_tl / plain }
+      { \tl_trim_spaces:e { \prop_item:Nn \l__scholia_values_prop { plain } } }
+    \clist_map_inline:Nn \l__scholia_fields_clist
+      { \prop_gput:Nen \g__scholia_form_prop { \l__scholia_form_tl / field / ##1 } { } }
+  }
+\cs_generate_variant:Nn \tl_trim_spaces:n { e }
+
+% ---------------------------------------------------------------------------
+% Skins
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__scholia_skin_declare:nn #1#2
+  {
+    \__scholia_name_check:nnT { skin } {#1}
+      {
+        \prop_if_in:NVTF \g__scholia_skin_prop \l__scholia_name_tl
+          { \msg_error:nnV { scholia-core } { skin-exists } \l__scholia_name_tl }
+          {
+            \prop_gput:NVe \g__scholia_skin_prop \l__scholia_name_tl { \tl_trim_spaces:e {#2} }
+            \tl_if_blank:eF {#2} { \__scholia_engine_activate:e { \tl_trim_spaces:e {#2} } }
+          }
+      }
+  }
+\cs_generate_variant:Nn \tl_if_blank:nF { e }
+\cs_generate_variant:Nn \__scholia_engine_activate:n { e }
+
+% The parts are checked against the kind of the form at \begin{document},
+% since a skin may load before the package that declares the form.
+\cs_new_protected:Npn \__scholia_skin_form_declare:nnn #1#2#3
+  {
+    \__scholia_name_check:nnT { skin } {#1}
+      {
+        \tl_set_eq:NN \l__scholia_skin_tl \l__scholia_name_tl
+        \__scholia_name_check:nnT { form } {#2}
+          {
+            \tl_set_eq:NN \l__scholia_form_tl \l__scholia_name_tl
+            \prop_if_in:NVTF \g__scholia_skin_prop \l__scholia_skin_tl
+              {
+                \prop_if_in:NeF \g__scholia_skin_prop
+                  { \l__scholia_skin_tl / \l__scholia_form_tl }
+                  {
+                    \seq_gput_right:Ne \g__scholia_skin_form_seq
+                      { { \l__scholia_skin_tl } { \l__scholia_form_tl } }
+                  }
+                \prop_gput:Nen \g__scholia_skin_prop
+                  { \l__scholia_skin_tl / \l__scholia_form_tl } { }
+                \keyval_parse:nnn \__scholia_skin_part_bare:n \__scholia_skin_part:nn {#3}
+              }
+              { \msg_error:nnV { scholia-core } { unknown-skin } \l__scholia_skin_tl }
+          }
+      }
+  }
+\cs_new_protected:Npn \__scholia_skin_part_bare:n #1 { \__scholia_skin_part:nn {#1} { } }
+\cs_new_protected:Npn \__scholia_skin_part:nn #1#2
+  {
+    \str_case:nnTF {#1} { { begin } { } { end } { } { code } { } }
+      {
+        \prop_gput:Nen \g__scholia_skin_prop
+          { \l__scholia_skin_tl / \l__scholia_form_tl / #1 } {#2}
+      }
+      { \msg_error:nnVn { scholia-core } { skin-form-keys } \l__scholia_skin_tl {#1} }
+  }
+
+% ---------------------------------------------------------------------------
+% Themes
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__scholia_theme_declare:nn #1#2
+  {
+    \__scholia_name_check:nnT { theme } {#1}
+      {
+        \tl_set_eq:NN \l__scholia_theme_tl \l__scholia_name_tl
+        \prop_if_in:NVTF \g__scholia_theme_prop \l__scholia_theme_tl
+          { \msg_error:nnV { scholia-core } { theme-exists } \l__scholia_theme_tl }
+          {
+            \prop_gput:NVn \g__scholia_theme_prop \l__scholia_theme_tl { }
+            \seq_gput_right:NV \g__scholia_theme_seq \l__scholia_theme_tl
+            \keyval_parse:nnn \__scholia_theme_bare:n \__scholia_theme_key:nn {#2}
+          }
+      }
+  }
+\cs_new_protected:Npn \__scholia_theme_bare:n #1 { \__scholia_theme_key:nn {#1} { } }
+\cs_new_protected:Npn \__scholia_theme_key:nn #1#2
+  {
+    \seq_set_split:Nnn \l__scholia_path_seq { / } {#1}
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn { \seq_count:N \l__scholia_path_seq } = { 2 } }
+      {
+        \bool_lazy_or_p:nn
+          { \str_if_eq_p:en { \seq_item:Nn \l__scholia_path_seq { 1 } } { form } }
+          { \str_if_eq_p:en { \seq_item:Nn \l__scholia_path_seq { 1 } } { role } }
+      }
+      {
+        \prop_gput:Nee \g__scholia_theme_prop
+          { \l__scholia_theme_tl / \seq_use:Nn \l__scholia_path_seq { / } }
+          { \tl_trim_spaces:n {#2} }
+      }
+      { \msg_error:nnVn { scholia-core } { theme-key } \l__scholia_theme_tl {#1} }
+  }
+\cs_generate_variant:Nn \str_if_eq_p:nn { en }
+
+% The setup sends skins/<...> of a setup command here, with the rest of the
+% path in \l__scholia_path_seq. #1 is true when the key has a value.
+\cs_new_protected:Npn \__scholia_skins_key:Nn #1#2
+  {
+    \tl_set:Ne \l__scholia_key_tl { \seq_use:Nn \l__scholia_path_seq { / } }
+    \str_if_eq:VnTF \l__scholia_key_tl { theme }
+      {
+        \str_if_eq:VnTF \l__scholia_package_tl { scholia }
+          {
+            \bool_if:NTF #1
+              { \clist_gset:Nn \g__scholia_theme_key_clist {#2} }
+              { \msg_error:nnn { scholia-core } { field-without-value } { skins/theme } }
+          }
+          { \msg_error:nn { scholia-core } { theme-key-owner } }
+      }
+      { \msg_error:nnV { scholia-core } { skins-key } \l__scholia_key_tl }
+  }
+
+% ---------------------------------------------------------------------------
+% Checks at \begin{document}
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__scholia_skins_check:
+  {
+    \seq_map_inline:Nn \g__scholia_form_seq
+      {
+        \tl_set:Ne \l__scholia_skin_tl { \prop_item:Nn \g__scholia_form_prop { ##1 / plain } }
+        \__scholia_skin_check:Vn \l__scholia_skin_tl {##1}
+      }
+    \seq_map_inline:Nn \g__scholia_skin_form_seq { \__scholia_skin_parts_check:nn ##1 }
+    \seq_map_inline:Nn \g__scholia_theme_seq { \__scholia_theme_check:n {##1} }
+    \__scholia_theme_order:
+  }
+
+% An error when the skin is not declared or does not implement the form.
+\cs_new_protected:Npn \__scholia_skin_check:nn #1#2
+  {
+    \prop_if_in:NnTF \g__scholia_skin_prop {#1}
+      {
+        \prop_if_in:NnF \g__scholia_skin_prop { #1 / #2 }
+          { \msg_error:nnnn { scholia-core } { skin-without-form } {#1} {#2} }
+      }
+      { \msg_error:nnn { scholia-core } { unknown-skin } {#1} }
+  }
+\cs_generate_variant:Nn \__scholia_skin_check:nn { Vn , ee }
+
+\cs_new_protected:Npn \__scholia_skin_parts_check:nn #1#2
+  {
+    \prop_get:NnNTF \g__scholia_form_prop {#2} \l__scholia_value_tl
+      {
+        \str_if_eq:VnTF \l__scholia_value_tl { environment }
+          {
+            \bool_lazy_and:nnF
+              { \prop_if_in_p:Nn \g__scholia_skin_prop { #1 / #2 / begin } }
+              { \prop_if_in_p:Nn \g__scholia_skin_prop { #1 / #2 / end } }
+              {
+                \msg_error:nnnnnn { scholia-core } { skin-parts } {#1} {#2}
+                  { environment } { begin~and~end }
+              }
+          }
+          {
+            \prop_if_in:NnF \g__scholia_skin_prop { #1 / #2 / code }
+              { \msg_error:nnnnnn { scholia-core } { skin-parts } {#1} {#2} { command } { code } }
+          }
+      }
+      { \msg_error:nnn { scholia-core } { unknown-form } {#2} }
+  }
+
+% Each form assignment names a skin of that form; each role assignment names a
+% declared skin, whose forms the resolution checks at each instance.
+\cs_new_protected:Npn \__scholia_theme_check:n #1
+  {
+    \prop_map_inline:Nn \g__scholia_theme_prop
+      {
+        \str_if_eq:eeT { \str_range:nnn {##1} { 1 } { \str_count:n { #1 / form / } } }
+          { \tl_to_str:n { #1 / form / } }
+          {
+            \tl_set:Ne \l__scholia_form_tl
+              { \str_range:nnn {##1} { \str_count:n { #1 / form / } + 1 } { -1 } }
+            \prop_if_in:NVTF \g__scholia_form_prop \l__scholia_form_tl
+              { \__scholia_skin_check:nV {##2} \l__scholia_form_tl }
+              { \msg_error:nnV { scholia-core } { unknown-form } \l__scholia_form_tl }
+          }
+        \str_if_eq:eeT { \str_range:nnn {##1} { 1 } { \str_count:n { #1 / role / } } }
+          { \tl_to_str:n { #1 / role / } }
+          {
+            \prop_if_in:NnF \g__scholia_skin_prop {##2}
+              { \msg_error:nnn { scholia-core } { unknown-skin } {##2} }
+          }
+      }
+  }
+\cs_generate_variant:Nn \__scholia_skin_check:nn { nV }
+
+\cs_new_protected:Npn \__scholia_theme_order:
+  {
+    \clist_if_empty:NTF \g__scholia_theme_key_clist
+      {
+        \int_compare:nNnTF { \seq_count:N \g__scholia_theme_seq } > { 1 }
+          {
+            \msg_error:nne { scholia-core } { themes-without-order }
+              { \seq_use:Nn \g__scholia_theme_seq { ,~ } }
+          }
+          { \seq_gset_eq:NN \g__scholia_theme_order_seq \g__scholia_theme_seq }
+      }
+      {
+        \seq_gclear:N \g__scholia_theme_order_seq
+        \clist_map_inline:Nn \g__scholia_theme_key_clist
+          {
+            \prop_if_in:NnTF \g__scholia_theme_prop {##1}
+              { \seq_gput_right:Nn \g__scholia_theme_order_seq {##1} }
+              { \msg_error:nnn { scholia-core } { unknown-theme } {##1} }
+          }
+      }
+  }
+
+\hook_gput_code:nnn { begindocument } { scholia-core } { \__scholia_skins_check: }
+
+% ---------------------------------------------------------------------------
+% Instances
+% ---------------------------------------------------------------------------
+% Builds the record of an instance of the form #1: the portable keys that
+% \scholiaSetKeys applied, then the fields #2, which may also give a portable
+% key, such as a title taken from an argument. Then resolves the skin.
+\cs_new_protected:Npn \__scholia_record_build:nn #1#2
+  {
+    \prop_clear:N \l__scholia_record_prop
+    \clist_map_inline:Nn \c__scholia_portable_clist
+      {
+        \prop_put:Nne \l__scholia_record_prop {##1}
+          { \prop_item:Nn \l__scholia_instance_prop {##1} }
+      }
+    \prop_put:Nnn \l__scholia_record_prop { form } {#1}
+    \prop_put:Nnn \l__scholia_record_prop { role } { }
+    \tl_set:Nn \l__scholia_form_tl {#1}
+    \keyval_parse:nnn \__scholia_record_bare:n \__scholia_record_field:nn {#2}
+    \__scholia_skin_resolve:n {#1}
+    \prop_put:NnV \l__scholia_record_prop { skin } \l__scholia_skin_tl
+    \prop_put:Nne \l__scholia_record_prop { engine }
+      {
+        \prop_item:Ne \l__scholia_instance_prop
+          { engine / \prop_item:NV \g__scholia_skin_prop \l__scholia_skin_tl }
+      }
+  }
+\cs_generate_variant:Nn \prop_put:Nnn { NnV }
+
+\cs_new_protected:Npn \__scholia_record_bare:n #1
+  { \msg_error:nnn { scholia-core } { field-without-value } {#1} }
+\cs_new_protected:Npn \__scholia_record_field:nn #1#2
+  {
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:nn {#1} { role } }
+      { \prop_if_in_p:Ne \g__scholia_form_prop { \l__scholia_form_tl / field / #1 } }
+      { \prop_put:Nnn \l__scholia_record_prop {#1} {#2} }
+      {
+        \clist_if_in:NnTF \c__scholia_portable_clist {#1}
+          { \prop_put:Nnn \l__scholia_record_prop {#1} {#2} }
+          { \msg_error:nnnV { scholia-core } { unknown-field } {#1} \l__scholia_form_tl }
+      }
+  }
+
+% Sets \l__scholia_skin_tl in the order of the resolution. The record already
+% holds the portable key skin of the instance, which comes first.
+\cs_new_protected:Npn \__scholia_skin_resolve:n #1
+  {
+    \tl_set:Ne \l__scholia_skin_tl
+      { \tl_trim_spaces:e { \prop_item:Nn \l__scholia_record_prop { skin } } }
+    \tl_if_blank:VTF \l__scholia_skin_tl
+      {
+        \tl_set:Ne \l__scholia_role_tl { \prop_item:Nn \l__scholia_record_prop { role } }
+        \seq_map_inline:Nn \g__scholia_theme_order_seq
+          {
+            \tl_if_blank:VF \l__scholia_role_tl
+              { \__scholia_theme_pick:nen {##1} { role / \l__scholia_role_tl } {#1} }
+            \__scholia_theme_pick:nnn {##1} { form / #1 } {#1}
+            \tl_if_empty:NF \l__scholia_skin_tl { \seq_map_break: }
+          }
+        \tl_if_empty:NT \l__scholia_skin_tl
+          { \tl_set:Ne \l__scholia_skin_tl { \prop_item:Nn \g__scholia_form_prop { #1 / plain } } }
+      }
+      { \__scholia_skin_check:Vn \l__scholia_skin_tl {#1} }
+  }
+
+% Takes the skin that theme #1 assigns under #2 when none is chosen yet and
+% that skin implements the form #3.
+\cs_new_protected:Npn \__scholia_theme_pick:nnn #1#2#3
+  {
+    \tl_if_empty:NT \l__scholia_skin_tl
+      {
+        \prop_get:NnNT \g__scholia_theme_prop { #1 / #2 } \l__scholia_value_tl
+          {
+            \prop_if_in:NeT \g__scholia_skin_prop { \l__scholia_value_tl / #3 }
+              { \tl_set_eq:NN \l__scholia_skin_tl \l__scholia_value_tl }
+          }
+      }
+  }
+\cs_generate_variant:Nn \__scholia_theme_pick:nnn { nen }
+
+% Runs #3 when the form #1 is declared and of the kind #2; otherwise names the
+% call that the kind of the form needs.
+\cs_new_protected:Npn \__scholia_form_call_check:nnT #1#2#3
+  {
+    \prop_get:NnNTF \g__scholia_form_prop {#1} \l__scholia_value_tl
+      {
+        \str_if_eq:VnTF \l__scholia_value_tl {#2}
+          {#3}
+          { \msg_error:nnn { scholia-core } { form-call- \l__scholia_value_tl } {#1} }
+      }
+      { \msg_error:nnn { scholia-core } { unknown-form } {#1} }
+  }
+
+\cs_new_protected:Npn \__scholia_skin_begin:nn #1#2
+  {
+    \__scholia_form_call_check:nnT {#1} { environment }
+      {
+        \__scholia_record_build:nn {#1} {#2}
+        \prop_item:Ne \g__scholia_skin_prop { \l__scholia_skin_tl / #1 / begin }
+      }
+  }
+
+\cs_new_protected:Npn \__scholia_skin_end:n #1
+  {
+    \str_if_eq:enTF { \prop_item:Nn \l__scholia_record_prop { form } } {#1}
+      {
+        \prop_item:Ne \g__scholia_skin_prop
+          { \prop_item:Nn \l__scholia_record_prop { skin } / #1 / end }
+      }
+      { \msg_error:nnn { scholia-core } { skin-end } {#1} }
+  }
+\cs_generate_variant:Nn \str_if_eq:nnTF { en }
+
+\cs_new_protected:Npn \__scholia_skin_use:nn #1#2
+  {
+    \__scholia_form_call_check:nnT {#1} { command }
+      {
+        \mode_leave_vertical:
+        \hbox:n
+          {
+            \__scholia_record_build:nn {#1} {#2}
+            \prop_item:Ne \g__scholia_skin_prop { \l__scholia_skin_tl / #1 / code }
+          }
+      }
+  }
+
+% Reads one field of the current record; a declared field that the feature
+% did not give is empty.
+\cs_new:Npn \__scholia_field:n #1
+  {
+    \prop_if_in:NnTF \l__scholia_record_prop {#1}
+      { \prop_item:Nn \l__scholia_record_prop {#1} }
+      {
+        \prop_if_in:NeTF \g__scholia_form_prop
+          { \prop_item:Nn \l__scholia_record_prop { form } / field / #1 }
+          { }
+          { \msg_expandable_error:nnn { scholia-core } { reader-field } {#1} }
+      }
+  }
+
+% ---------------------------------------------------------------------------
+% Public commands
+% ---------------------------------------------------------------------------
+\NewDocumentCommand \scholiaDeclareForm { m m } { \__scholia_form_declare:nn {#1} {#2} }
+\@onlypreamble \scholiaDeclareForm
+\NewDocumentCommand \scholiaDeclareSkin { m m } { \__scholia_skin_declare:nn {#1} {#2} }
+\@onlypreamble \scholiaDeclareSkin
+\NewDocumentCommand \scholiaDeclareSkinForm { m m +m }
+  { \__scholia_skin_form_declare:nnn {#1} {#2} {#3} }
+\@onlypreamble \scholiaDeclareSkinForm
+\NewDocumentCommand \scholiaDeclareTheme { m m } { \__scholia_theme_declare:nn {#1} {#2} }
+\@onlypreamble \scholiaDeclareTheme
+\NewDocumentCommand \scholiaSkinBegin { m +m } { \__scholia_skin_begin:nn {#1} {#2} }
+\NewDocumentCommand \scholiaSkinEnd { m } { \__scholia_skin_end:n {#1} }
+\NewDocumentCommand \scholiaSkinUse { m +m } { \__scholia_skin_use:nn {#1} {#2} }
+\NewExpandableDocumentCommand \scholiaField { m } { \__scholia_field:n {#1} }

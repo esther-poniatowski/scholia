@@ -28,7 +28,7 @@ targets:
     reason: String lookup and language detection produce text that the skins render.
   - id: core-skin-interface
     gate: behavior
-    evidence: the contract-gate test skin
+    evidence: the skin cases of build.lua, which resolve the skin of each instance through the key skin, the themes, the key skins/theme and the plain skin, with the test skins of tests/support/skinprobe.sty
     reason: The interface passes a resolved record to a skin without drawing.
   - id: blocks-grammar
     gate: behavior

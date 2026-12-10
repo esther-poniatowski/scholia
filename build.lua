@@ -1068,6 +1068,136 @@ local function string_cases()
   }
 end
 
+-- The skin interface resolves the skin of each instance and hands it the
+-- record. tests/support holds the test package skinprobe, the minimal test
+-- skin of the contract gate: the forms probebox and probetag, the plain skin
+-- probe-plain and the skins probe-frame, probe-card and probe-chip. Each skin
+-- writes RECORD=[skin|form|role|label|title|engine|breakable] to the log, and
+-- each block skin writes END=<skin> at its end.
+local skin_body = [[
+\begin{probeblock}{tip}body\end{probeblock}
+\begin{probeblock}{idea}body\end{probeblock}
+\begin{probeblock}[skin=probe-card, breakable, engine/tikz={x=1}]{tip}%
+\begin{probeblock}{idea}inner\end{probeblock}after\end{probeblock}
+\probetag{idea} \probetag[engine/tcolorbox={arc=0pt}]{tip}]]
+
+local skin_alpha = [[\scholiaDeclareTheme{alpha}{form/probebox=probe-frame, role/idea=probe-card}]]
+local skin_beta = [[\scholiaDeclareTheme{beta}{form/probebox=probe-card, form/probetag=probe-chip}]]
+
+local function skin_case(file, preamble, expected, absent)
+  return {
+    file = file,
+    outcome = "success",
+    preamble = "\\usepackage{skinprobe}\n" .. preamble,
+    body = skin_body,
+    expected = expected,
+    absent = absent,
+  }
+end
+
+local function skin_error(file, preamble, body, expected)
+  return {
+    file = file,
+    outcome = "error",
+    preamble = "\\usepackage{skinprobe}\n" .. preamble,
+    body = body,
+    expected = expected,
+  }
+end
+
+local function skin_cases()
+  return {
+    name = "core-skins",
+    head = "\\documentclass{article}\n",
+    texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/tests/support//:",
+    cases = {
+      skin_case("skin-key.tex", "", "RECORD=[probe-card|probebox|tip|Label tip|Ttip|x=1|true]",
+        "No skin is registered"),
+      skin_case("skin-plain.tex", "", "RECORD=[probe-plain|probetag|tip|tip|||]"),
+      skin_case("skin-nested.tex", "", "END=card"),
+      skin_case("skin-theme-form.tex", skin_alpha, "RECORD=[probe-frame|probebox|tip|"),
+      skin_case("skin-theme-role.tex", skin_alpha, "RECORD=[probe-card|probebox|idea|"),
+      skin_case("skin-role-without-form.tex", skin_alpha, "RECORD=[probe-plain|probetag|idea|"),
+      skin_case("skin-next-theme.tex",
+        skin_alpha .. skin_beta .. [[\scholiasetup{skins/theme={alpha, beta}}]],
+        "RECORD=[probe-chip|probetag|idea|"),
+      skin_case("skin-theme-order.tex",
+        skin_alpha .. skin_beta .. [[\scholiasetup{skins/theme={beta, alpha}}]],
+        "RECORD=[probe-card|probebox|tip|Label tip|Ttip||]", "probe-frame"),
+      skin_case("skin-engine-group.tex", skin_beta, "RECORD=[probe-chip|probetag|tip|tip||arc=0pt|]"),
+      skin_error("skin-themes-without-order.tex", skin_alpha .. skin_beta, nil,
+        "The document declares the themes alpha, beta;"),
+      skin_error("skin-order-unknown.tex", skin_alpha .. [[\scholiasetup{skins/theme={alpha, ghost}}]],
+        nil, "No theme 'ghost' is declared."),
+      skin_error("skin-order-owner.tex", [[\skinprobesetup{skins/theme=alpha}]], nil,
+        "The key skins/theme belongs to \\scholiasetup."),
+      skin_error("skin-skins-key.tex", [[\scholiasetup{skins/order=alpha}]], nil,
+        "The key 'skins/order' is unknown;"),
+      skin_error("skin-reserved-component.tex", [[\scholiaDeclareComponent{skinprobe}{skins}{}]], nil,
+        "component 'skins', which the core reserves."),
+      skin_error("skin-form-twice.tex",
+        [[\scholiaDeclareForm{probebox}{kind=command, plain=probe-plain}]], nil,
+        "The form 'probebox' is already declared."),
+      skin_error("skin-form-key.tex", [[\scholiaDeclareForm{f}{kind=command, plain=probe-plain, size=2}]],
+        nil, "The form 'f' takes the keys kind, fields and"),
+      skin_error("skin-form-kind.tex", [[\scholiaDeclareForm{f}{kind=box, plain=probe-plain}]], nil,
+        "The kind of the form 'f' is environment or"),
+      skin_error("skin-form-plain.tex", [[\scholiaDeclareForm{f}{kind=command}]], nil,
+        "The form 'f' needs a plain skin:"),
+      skin_error("skin-field-portable.tex",
+        [[\scholiaDeclareForm{f}{kind=command, fields={color}, plain=probe-plain}]], nil,
+        "The form 'f' cannot declare the field 'color',"),
+      skin_error("skin-field-core.tex",
+        [[\scholiaDeclareForm{f}{kind=command, fields={role}, plain=probe-plain}]], nil,
+        "The form 'f' cannot declare the field 'role',"),
+      skin_error("skin-twice.tex", [[\scholiaDeclareSkin{probe-card}{tikz}]], nil,
+        "The skin 'probe-card' is already declared."),
+      skin_error("skin-part-key.tex", [[\scholiaDeclareSkinForm{probe-card}{probetag}{draw={x}}]], nil,
+        "begin, end and code, not 'draw'."),
+      skin_error("skin-undeclared.tex", [[\scholiaDeclareSkinForm{ghost}{probetag}{code={x}}]], nil,
+        "No skin 'ghost' is declared."),
+      skin_error("skin-theme-twice.tex", [[\scholiaDeclareTheme{a}{}\scholiaDeclareTheme{a}{}]], nil,
+        "The theme 'a' is already declared."),
+      skin_error("skin-theme-key.tex", [[\scholiaDeclareTheme{a}{probebox=probe-card}]], nil,
+        "The theme 'a' takes keys form/<form> and"),
+      skin_error("skin-plain-unknown.tex", [[\scholiaDeclareForm{f}{kind=command, plain=ghost}]], nil,
+        "No skin 'ghost' is declared."),
+      skin_error("skin-plain-without-form.tex",
+        [[\scholiaDeclareForm{f}{kind=command, plain=probe-card}]], nil,
+        "The skin 'probe-card' does not implement the"),
+      skin_error("skin-parts.tex", [[\scholiaDeclareSkinForm{probe-chip}{probebox}{code={x}}]], nil,
+        "The skin 'probe-chip' draws the environment form"),
+      skin_error("skin-part-form.tex", [[\scholiaDeclareSkinForm{probe-chip}{ghost}{code={x}}]], nil,
+        "No form 'ghost' is declared."),
+      skin_error("skin-theme-form-unknown.tex", [[\scholiaDeclareTheme{a}{form/ghost=probe-card}]], nil,
+        "No form 'ghost' is declared."),
+      skin_error("skin-theme-skin.tex", [[\scholiaDeclareTheme{a}{form/probebox=ghost}]], nil,
+        "No skin 'ghost' is declared."),
+      skin_error("skin-theme-skin-form.tex", [[\scholiaDeclareTheme{a}{form/probebox=probe-chip}]], nil,
+        "The skin 'probe-chip' does not implement the"),
+      skin_error("skin-theme-role-unknown.tex", [[\scholiaDeclareTheme{a}{role/idea=ghost}]], nil,
+        "No skin 'ghost' is declared."),
+      skin_error("skin-call-form.tex", "", [[\scholiaSkinUse{ghost}{}]], "No form 'ghost' is declared."),
+      skin_error("skin-call-environment.tex", "", [[\scholiaSkinUse{probebox}{}]],
+        "The form 'probebox' is of kind environment; call"),
+      skin_error("skin-call-command.tex", "", [[\scholiaSkinBegin{probetag}{}]],
+        "The form 'probetag' is of kind command; call"),
+      skin_error("skin-call-field.tex", "", [[\scholiaSkinUse{probetag}{size=2}]],
+        "The form 'probetag' has no field 'size'."),
+      skin_error("skin-call-bare.tex", "", [[\scholiaSkinUse{probetag}{label}]],
+        "The field 'label' needs a value."),
+      skin_error("skin-call-skin.tex", "", [[\begin{probeblock}[skin=ghost]{tip}x\end{probeblock}]],
+        "No skin 'ghost' is declared."),
+      skin_error("skin-call-skin-form.tex", "",
+        [[\begin{probeblock}[skin=probe-chip]{tip}x\end{probeblock}]],
+        "The skin 'probe-chip' does not implement the"),
+      skin_error("skin-call-end.tex", "", [[\scholiaSkinEnd{probebox}]],
+        "\\scholiaSkinEnd{probebox} closes no instance of"),
+      skin_error("skin-reader.tex", "", [[\edef\x{\scholiaField{ghost}}]], "No field 'ghost' here."),
+    },
+  }
+end
+
 -- The aliases of the string lookup must map every name that the installed
 -- babel and polyglossia set for English and French, and name only installed
 -- languages. A name with a region, such as french-ca, maps by the part before
@@ -1142,7 +1272,7 @@ local function run_package_checks()
   if errorlevel ~= 0 then
     return errorlevel
   end
-  for _, group in ipairs({semeia_cases(), core_cases(), string_cases()}) do
+  for _, group in ipairs({semeia_cases(), core_cases(), string_cases(), skin_cases()}) do
     errorlevel = run_document_cases(group)
     if errorlevel ~= 0 then
       return errorlevel

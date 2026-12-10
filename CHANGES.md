@@ -58,6 +58,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `\scholiaString{<package>}{<string>}` reads a string, and the key
     `strings/<string>` of a setup command overrides it. A missing language or
     string falls back to English with one information message
+  - `\scholiaDeclareForm{<form>}{kind=<kind>, fields={...}, plain=<skin>}`
+    declares a form, `\scholiaDeclareSkin{<skin>}{<engine>}` registers a skin
+    and activates its engine, and `\scholiaDeclareSkinForm{<skin>}{<form>}{...}`
+    gives the code of a skin for one form.
+    `\scholiaDeclareTheme{<theme>}{form/<form>=<skin>, role/<role>=<skin>}`
+    assigns skins to forms and roles, and the key `skins/theme` of
+    `\scholiasetup` orders several themes. Without it, several themes raise
+    an error at `\begin{document}`
+  - `\scholiaSkinBegin{<form>}{<fields>}` and `\scholiaSkinEnd{<form>}` draw an
+    environment form, and `\scholiaSkinUse{<form>}{<fields>}` draws a command
+    form. The skin of an instance is its key `skin`, else the skin that the
+    first theme assigns to its role or its form, else the plain skin of the
+    form. A skin reads the record of the instance with `\scholiaField{<field>}`
 
 ### Removed
 

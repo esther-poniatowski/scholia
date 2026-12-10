@@ -2,8 +2,9 @@
 % ==================================================================================================
 % Contract fixture of scholia-core without the other modules of Scholia: the registry mechanism,
 % the adapter registry and the key scheme. Each assertion stops the build when the core returns
-% another value. build.lua checks the error messages, the warning on inactive engines and the
-% adapters of the other classes.
+% another value. build.lua checks the error messages, the warning on inactive engines, the
+% adapters of the other classes, and the string lookup and the skin interface, whose choices
+% hold for a whole document.
 
 \documentclass[10pt,a4paper]{article}
 \usepackage{scholia-core}
@@ -62,12 +63,10 @@
 \AssertEqual{\entrylist}{}
 
 % --- Keys: a declared default, then the setup, then the instance ---
-% The skin interface will activate the engine of each registered skin; until it exists, the
-% fixture activates both engines, so the document ends without the inactive-engine warning.
-\ExplSyntaxOn
-\__scholia_engine_activate:n { tcolorbox }
-\__scholia_engine_activate:n { tikz }
-\ExplSyntaxOff
+% Registering a skin activates its engine, so the document ends without the warning on
+% inactive engines.
+\scholiaDeclareSkin{coretest-box}{tcolorbox}
+\scholiaDeclareSkin{coretest-figure}{tikz}
 \scholiaDeclareSetup{\coresetup}{coretest}
 \scholiaDeclareComponent{coretest}{box}{kind=plain, level, icon=pencil, breakable=false}
 \scholiaDeclareComponent{coretest}{note}{kind=aside}
