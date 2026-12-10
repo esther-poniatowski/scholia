@@ -13,10 +13,12 @@
 % skin of the instance, and the skin draws the instance from the record.
 %
 % FORMS
-% A form is a type of rendered output. Its kind fixes how a skin draws it: an
-% environment form receives begin and end code, between which TeX typesets the
-% body; a command form receives one code, which the core sets in a box. A form
-% declares its fields and names its plain skin:
+% A form is a type of rendered output. Its kind fixes how a skin draws it:
+%   - an environment form receives begin and end code, between which TeX
+%     typesets the body;
+%   - a command form receives one code, which the core sets inline in a box;
+%   - a display form receives one code, which the core sets between paragraphs.
+% A form declares its fields and names its plain skin:
 %   \scholiaDeclareForm{block}{kind=environment, fields={label, title}, plain=scholia-plain}
 %
 % SKINS
@@ -38,6 +40,7 @@
 % A feature calls the skin with the fields of the record:
 %   \scholiaSkinBegin{block}{role=tip, label=Tip, title=...} ... \scholiaSkinEnd{block}
 %   \scholiaSkinUse{tag}{role=tip, label=Tip}
+% \scholiaSkinUse serves the command and display forms.
 % The core adds the fields form, skin and engine, and the portable keys that
 % \scholiaSetKeys applied. The skin of the instance is, in this order:
 %   1. the portable key skin of the instance;
@@ -51,7 +54,7 @@
 % Storage
 % ---------------------------------------------------------------------------
 % \g__scholia_form_prop
-%   <form>                    its kind: environment or command
+%   <form>                    its kind: environment, command or display
 %   <form>/plain              its plain skin
 %   <form>/field/<field>      present for each declared field
 % \g__scholia_skin_prop
@@ -94,7 +97,7 @@
 \msg_new:nnn { scholia-core } { form-keys }
   { The~form~'#1'~takes~the~keys~kind,~fields~and~plain,~not~'#2'. }
 \msg_new:nnn { scholia-core } { form-kind }
-  { The~kind~of~the~form~'#1'~is~environment~or~command,~not~'#2'. }
+  { The~kind~of~the~form~'#1'~is~environment,~command~or~display,~not~'#2'. }
 \msg_new:nnn { scholia-core } { form-plain } { The~form~'#1'~needs~a~plain~skin:~write~plain=<skin>. }
 \msg_new:nnn { scholia-core } { reserved-field }
   { The~form~'#2'~cannot~declare~the~field~'#1',~which~every~record~holds. }
@@ -117,6 +120,8 @@
   }
 \msg_new:nnn { scholia-core } { form-call-command }
   { The~form~'#1'~is~of~kind~command;~call~\token_to_str:N \scholiaSkinUse. }
+\msg_new:nnn { scholia-core } { form-call-display }
+  { The~form~'#1'~is~of~kind~display;~call~\token_to_str:N \scholiaSkinUse. }
 \msg_new:nnn { scholia-core } { unknown-field }
   { The~form~'#2'~has~no~field~'#1'. }
 \msg_new:nnn { scholia-core } { field-without-value } { The~field~'#1'~needs~a~value. }
@@ -167,7 +172,7 @@
 \cs_new_protected:Npn \__scholia_form_validate:
   {
     \tl_set:Ne \l__scholia_value_tl { \prop_item:Nn \l__scholia_values_prop { kind } }
-    \str_case:VnF \l__scholia_value_tl { { environment } { } { command } { } }
+    \str_case:VnF \l__scholia_value_tl { { environment } { } { command } { } { display } { } }
       {
         \bool_set_false:N \l__scholia_valid_bool
         \msg_error:nnVV { scholia-core } { form-kind } \l__scholia_form_tl \l__scholia_value_tl
@@ -344,6 +349,8 @@
   }
 \cs_generate_variant:Nn \__scholia_skin_check:nn { Vn , ee }
 
+\cs_generate_variant:Nn \msg_error:nnnnnn { nnnnVn }
+
 \cs_new_protected:Npn \__scholia_skin_parts_check:nn #1#2
   {
     \prop_get:NnNTF \g__scholia_form_prop {#2} \l__scholia_value_tl
@@ -360,7 +367,7 @@
           }
           {
             \prop_if_in:NnF \g__scholia_skin_prop { #1 / #2 / code }
-              { \msg_error:nnnnnn { scholia-core } { skin-parts } {#1} {#2} { command } { code } }
+              { \msg_error:nnnnVn { scholia-core } { skin-parts } {#1} {#2} \l__scholia_value_tl { code } }
           }
       }
       { \msg_error:nnn { scholia-core } { unknown-form } {#2} }
@@ -528,17 +535,28 @@
   }
 \cs_generate_variant:Nn \str_if_eq:nnTF { en }
 
+% A command form is set inline in a box; a display form ends the paragraph in
+% progress and stands between paragraphs, in a group.
 \cs_new_protected:Npn \__scholia_skin_use:nn #1#2
   {
-    \__scholia_form_call_check:nnT {#1} { command }
+    \prop_get:NnNTF \g__scholia_form_prop {#1} \l__scholia_value_tl
       {
-        \mode_leave_vertical:
-        \hbox:n
+        \str_case:VnF \l__scholia_value_tl
           {
-            \__scholia_record_build:nn {#1} {#2}
-            \prop_item:Ne \g__scholia_skin_prop { \l__scholia_skin_tl / #1 / code }
+            { command }
+              { \mode_leave_vertical: \hbox:n { \__scholia_skin_code:nn {#1} {#2} } }
+            { display }
+              { \par \group_begin: \__scholia_skin_code:nn {#1} {#2} \par \group_end: }
           }
+          { \msg_error:nnn { scholia-core } { form-call-environment } {#1} }
       }
+      { \msg_error:nnn { scholia-core } { unknown-form } {#1} }
+  }
+
+\cs_new_protected:Npn \__scholia_skin_code:nn #1#2
+  {
+    \__scholia_record_build:nn {#1} {#2}
+    \prop_item:Ne \g__scholia_skin_prop { \l__scholia_skin_tl / #1 / code }
   }
 
 % Reads one field of the current record; a declared field that the feature

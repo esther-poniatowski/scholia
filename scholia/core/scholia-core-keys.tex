@@ -23,7 +23,8 @@
 % A component is a closed list of keys. It accepts the portable keys below and
 % the further keys that its package declares, each with its default:
 %   \scholiaDeclareComponent{paideia}{exercise}{kind=autonomous, level, icon=pencil}
-% A declared portable key only sets the default of that portable key.
+% A declared portable key only sets the default of that portable key. A declared
+% key whose default is true or false is boolean, like the boolean portable keys.
 %
 % INSTANCES
 % A feature applies the defaults and the keys of one instance, in a group:
@@ -72,6 +73,9 @@
 % No key is named engine or unknown, so the paths never coincide.
 \prop_new:N \g__scholia_setup_prop
 \prop_new:N \g__scholia_component_prop
+% \g__scholia_boolean_prop holds <package>/<component>/<key> for each declared
+% boolean key.
+\prop_new:N \g__scholia_boolean_prop
 \prop_new:N \l__scholia_instance_prop
 \prop_new:N \g__scholia_engine_used_prop
 \prop_new:N \g__scholia_engine_active_prop
@@ -327,7 +331,14 @@
       { #3 .code:n = \__scholia_key_put:nnnn {#1} {#2} {#3} {##1} }
     \clist_if_in:NnT \c__scholia_portable_boolean_clist {#3}
       { \keys_define:nn { scholia / #1 / #2 } { #3 .default:n = true } }
+    \str_case:enT { \prop_item:Nn \g__scholia_component_prop { #1 / #2 / #3 } }
+      { { true } { } { false } { } }
+      {
+        \prop_gput:Nnn \g__scholia_boolean_prop { #1 / #2 / #3 } { }
+        \keys_define:nn { scholia / #1 / #2 } { #3 .default:n = true }
+      }
   }
+\cs_generate_variant:Nn \str_case:nnT { en }
 \cs_generate_variant:Nn \__scholia_component_define_key:nnn { eee }
 
 \cs_new_protected:Npn \__scholia_component_define_unknown:nn #1#2
@@ -351,7 +362,13 @@
               { \clist_use:Nn \l__scholia_choices_clist { ,~ } } {#4}
           }
       }
-      { \__scholia_key_store:nnnn {#1} {#2} {#3} {#4} }
+      {
+        \bool_lazy_and:nnTF
+          { \prop_if_in_p:Nn \g__scholia_boolean_prop { #1 / #2 / #3 } }
+          { ! \str_if_eq_p:nn {#4} { true } && ! \str_if_eq_p:nn {#4} { false } }
+          { \msg_error:nnnnn { scholia-core } { bad-value } {#3} { true,~false } {#4} }
+          { \__scholia_key_store:nnnn {#1} {#2} {#3} {#4} }
+      }
   }
 
 \cs_new_protected:Npn \__scholia_key_store:nnnn #1#2#3#4

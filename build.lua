@@ -769,16 +769,25 @@ local function run_installed_smoke_check()
     print("Installed smoke of scholia-core loaded the entry point of Scholia.")
     return 1
   end
+
   return 0
 end
 
 -- A case group compiles one small document per case. A case with the outcome
 -- "error" must fail, and a case with the outcome "success" must compile. The
--- log must then hold the line fragment `expected`, and must not hold `absent`.
+-- log must then hold each line fragment of `expected`, and no fragment of
+-- `absent`; each of the two is one fragment or a list of fragments.
 -- `preamble` lines precede \begin{document}, and `body` lines follow it.
 local function document_case_source(group, case)
   return (case.class and ("\\documentclass{" .. case.class .. "}\n") or group.head)
     .. (case.preamble or "") .. "\n\\begin{document}\n" .. (case.body or "x") .. "\n\\end{document}\n"
+end
+
+local function fragments(value)
+  if value == nil then
+    return {}
+  end
+  return type(value) == "table" and value or {value}
 end
 
 local function run_document_cases(group)
@@ -805,13 +814,17 @@ local function run_document_cases(group)
       return 1
     end
     local log = root .. "/" .. string.gsub(case.file, "%.tex$", ".log")
-    if not file_contains(log, case.expected) then
-      print("The log of " .. case.file .. " does not hold " .. case.expected .. ".")
-      return 1
+    for _, fragment in ipairs(fragments(case.expected)) do
+      if not file_contains(log, fragment) then
+        print("The log of " .. case.file .. " does not hold " .. fragment .. ".")
+        return 1
+      end
     end
-    if case.absent and file_contains(log, case.absent) then
-      print("The log of " .. case.file .. " holds " .. case.absent .. ".")
-      return 1
+    for _, fragment in ipairs(fragments(case.absent)) do
+      if file_contains(log, fragment) then
+        print("The log of " .. case.file .. " holds " .. fragment .. ".")
+        return 1
+      end
     end
   end
   return 0
@@ -954,6 +967,21 @@ local function core_cases()
         "The key 'title align' takes one of left, center,"),
       core_key_error("core-key-boolean.tex", [[\coresetup{box/breakable=yes}]], nil,
         "not 'yes'."),
+      -- A declared key with the default true or false is boolean: alone it
+      -- means true, and it takes no other value.
+      {
+        file = "core-key-declared-boolean.tex",
+        outcome = "success",
+        preamble = core_registry .. core_keys .. [[\scholiaDeclareComponent{coretest}{flag}{draft=false, size=2}]],
+        body = [[{\scholiaSetKeys{coretest}{flag}{draft}\typeout{V1=\scholiaKeyValue{draft}}}]]
+          .. [[{\scholiaSetKeys{coretest}{flag}{}\typeout{V2=\scholiaKeyValue{draft}}}]]
+          .. [[{\scholiaSetKeys{coretest}{flag}{size}\typeout{V3=[\scholiaKeyValue{size}]}}]],
+        expected = {"V1=true", "V2=false", "V3=[]"},
+      },
+      core_key_error("core-key-declared-boolean-value.tex",
+        [[\scholiaDeclareComponent{coretest}{flag}{draft=false}]],
+        [[\scholiaSetKeys{coretest}{flag}{draft=maybe}]],
+        "The key 'draft' takes one of true, false"),
       core_key_error("core-key-reserved.tex",
         [[\scholiaDeclareComponent{coretest}{note}{engine=x}]], nil,
         "'engine', which the core reserves."),
@@ -1125,6 +1153,15 @@ local function skin_cases()
         skin_alpha .. skin_beta .. [[\scholiasetup{skins/theme={beta, alpha}}]],
         "RECORD=[probe-card|probebox|tip|Label tip|Ttip||]", "probe-frame"),
       skin_case("skin-engine-group.tex", skin_beta, "RECORD=[probe-chip|probetag|tip|tip||arc=0pt|]"),
+      -- A display form ends the paragraph in progress, so its code runs in vertical mode.
+      {
+        file = "skin-display.tex",
+        outcome = "success",
+        preamble = "\\usepackage{skinprobe}",
+        body = "before \\probemark{idea} after",
+        expected = {"MODE=v", "RECORD=[probe-plain|probemark|idea|idea|||]"},
+        absent = "MODE=h",
+      },
       skin_error("skin-themes-without-order.tex", skin_alpha .. skin_beta, nil,
         "The document declares the themes alpha, beta;"),
       skin_error("skin-order-unknown.tex", skin_alpha .. [[\scholiasetup{skins/theme={alpha, ghost}}]],
@@ -1141,7 +1178,7 @@ local function skin_cases()
       skin_error("skin-form-key.tex", [[\scholiaDeclareForm{f}{kind=command, plain=probe-plain, size=2}]],
         nil, "The form 'f' takes the keys kind, fields and"),
       skin_error("skin-form-kind.tex", [[\scholiaDeclareForm{f}{kind=box, plain=probe-plain}]], nil,
-        "The kind of the form 'f' is environment or"),
+        "The kind of the form 'f' is environment, command"),
       skin_error("skin-form-plain.tex", [[\scholiaDeclareForm{f}{kind=command}]], nil,
         "The form 'f' needs a plain skin:"),
       skin_error("skin-field-portable.tex",
@@ -1167,6 +1204,8 @@ local function skin_cases()
         "The skin 'probe-card' does not implement the"),
       skin_error("skin-parts.tex", [[\scholiaDeclareSkinForm{probe-chip}{probebox}{code={x}}]], nil,
         "The skin 'probe-chip' draws the environment form"),
+      skin_error("skin-parts-display.tex", [[\scholiaDeclareSkinForm{probe-chip}{probemark}{begin={x}}]], nil,
+        "The skin 'probe-chip' draws the display form"),
       skin_error("skin-part-form.tex", [[\scholiaDeclareSkinForm{probe-chip}{ghost}{code={x}}]], nil,
         "No form 'ghost' is declared."),
       skin_error("skin-theme-form-unknown.tex", [[\scholiaDeclareTheme{a}{form/ghost=probe-card}]], nil,
@@ -1182,6 +1221,8 @@ local function skin_cases()
         "The form 'probebox' is of kind environment; call"),
       skin_error("skin-call-command.tex", "", [[\scholiaSkinBegin{probetag}{}]],
         "The form 'probetag' is of kind command; call"),
+      skin_error("skin-call-display.tex", "", [[\scholiaSkinBegin{probemark}{}]],
+        "The form 'probemark' is of kind display; call"),
       skin_error("skin-call-field.tex", "", [[\scholiaSkinUse{probetag}{size=2}]],
         "The form 'probetag' has no field 'size'."),
       skin_error("skin-call-bare.tex", "", [[\scholiaSkinUse{probetag}{label}]],

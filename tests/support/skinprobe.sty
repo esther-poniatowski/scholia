@@ -1,8 +1,9 @@
 % FILE: tests/support/skinprobe.sty
 % ==================================================================================================
 % Test package of the skin interface of scholia-core, and the minimal test skin of the contract
-% gate. It declares the environment form probebox and the command form probetag, the plain skin
-% of both, and three skins of named engines that draw nothing but a mark. Each skin writes the
+% gate. It declares the environment form probebox, the command form probetag and the display form
+% probemark, the plain skin of the three, and three skins of named engines that draw nothing but a
+% mark. Each skin writes the
 % record it receives to the log, so a test reads the resolved skin and the fields there.
 \ProvidesPackage{skinprobe}[2026/12/10 Test package of the skin interface]
 \RequirePackage{scholia-core}
@@ -11,6 +12,7 @@
 
 \scholiaDeclareForm{probebox}{kind=environment, fields={label}, plain=probe-plain}
 \scholiaDeclareForm{probetag}{kind=command, fields={label}, plain=probe-plain}
+\scholiaDeclareForm{probemark}{kind=display, fields={label}, plain=probe-plain}
 
 % \SkinProbeTrace writes the record of the current instance to the log.
 \newcommand{\SkinProbeTrace}{%
@@ -22,6 +24,11 @@
   begin={\SkinProbeTrace\par\noindent[\scholiaField{label}: },
   end={]plain\par\typeout{END=plain}}}
 \scholiaDeclareSkinForm{probe-plain}{probetag}{code={\SkinProbeTrace(\scholiaField{label})}}
+% The display code writes the mode in which the core runs it: v between paragraphs. The mode is
+% read before \typeout, which would report the horizontal mode.
+\scholiaDeclareSkinForm{probe-plain}{probemark}{
+  code={\edef\SkinProbeMode{\ifvmode v\else h\fi}\typeout{MODE=\SkinProbeMode}%
+    \SkinProbeTrace\noindent<\scholiaField{label}>}}
 
 \scholiaDeclareSkin{probe-frame}{tcolorbox}
 \scholiaDeclareSkinForm{probe-frame}{probebox}{
@@ -34,10 +41,12 @@
 \scholiaDeclareSkin{probe-chip}{tcolorbox}
 \scholiaDeclareSkinForm{probe-chip}{probetag}{code={\SkinProbeTrace chip}}
 
-% The feature of the test: one block and one tag, each with a role and the keys of the
-% component box.
+% The feature of the test: one block, one tag and one mark, each with a role and the keys of
+% the component box.
 \NewDocumentEnvironment{probeblock}{O{} m}
   {\scholiaSetKeys{skinprobe}{box}{#1}\scholiaSkinBegin{probebox}{role=#2, label=Label #2, title=T#2}}
   {\scholiaSkinEnd{probebox}}
 \NewDocumentCommand{\probetag}{O{} m}
   {{\scholiaSetKeys{skinprobe}{box}{#1}\scholiaSkinUse{probetag}{role=#2, label=#2}}}
+\NewDocumentCommand{\probemark}{O{} m}
+  {{\scholiaSetKeys{skinprobe}{box}{#1}\scholiaSkinUse{probemark}{role=#2, label=#2}}}
