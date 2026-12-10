@@ -1,0 +1,69 @@
+% FILE: tests/test-blocks-plain.tex
+% ==================================================================================================
+% Visual fixture of the plain skins of scholia-plain: the block, mark and tag forms of the neutral
+% roles, without a theme. The page shows each state that the plain heading draws: the label of
+% each role, a title, a number from the counter of a role, a number given by key, the provisional
+% mark, a block without its heading, verbatim content, and marks and tags among paragraphs.
+
+\documentclass[10pt,a4paper]{article}
+\usepackage{scholia-blocks}
+\usepackage{scholia-plain}
+
+\newcounter{claimctr}
+\scholiaDeclareRole{scholia}{claim}{icon=pin, counter=claimctr}
+\scholiaDeclareStrings{scholia}{en}{claim=Claim}
+
+\begin{document}
+
+\section*{Blocks of the neutral roles}
+
+\begin{errorbox}Body of the role error.\end{errorbox}
+\begin{examplebox}Body of the role example.\end{examplebox}
+\begin{ideabox}Body of the role idea.\end{ideabox}
+\begin{instructionbox}Body of the role instruction.\end{instructionbox}
+\begin{methodbox}Body of the role method.\end{methodbox}
+\begin{objectivebox}Body of the role objective.\end{objectivebox}
+\begin{questionbox}Body of the role question.\end{questionbox}
+\begin{remarkbox}Body of the role remark.\end{remarkbox}
+\begin{summarybox}Body of the role summary.\end{summarybox}
+\begin{tipbox}Body of the role tip.\end{tipbox}
+\begin{warningbox}Body of the role warning.\end{warningbox}
+
+\section*{Title, number and provisional mark}
+
+\begin{tipbox}[title=A titled tip]A body that runs over more than one line, so that the page shows
+how the heading of a plain block sits at the start of a paragraph of the body.\end{tipbox}
+
+\begin{tipbox}[provisional]A provisional block without a title.\end{tipbox}
+
+\begin{tipbox}[provisional, title=Draft title]A provisional block with a title.\end{tipbox}
+
+\begin{claimbox}The first claim, numbered by the counter of its role.\end{claimbox}
+
+\begin{claimbox}[number=A]A claim whose number is given by key.\end{claimbox}
+
+\begin{claimbox}[title=Second claim]The second claim, after the claim numbered by key.\end{claimbox}
+
+\begin{tipbox}[title row=false]A block without its heading.\end{tipbox}
+
+\begin{tipbox}[title=Verbatim]The body holds \verb|a_b%c| and a verbatim environment:
+\begin{verbatim}
+x_{1} % y
+\end{verbatim}
+\end{tipbox}
+
+\section*{Marks and tags}
+
+A paragraph before a mark.
+\tipmark
+A paragraph after an untitled mark.
+\questionmark[title=A titled mark]
+A paragraph after a titled mark.
+\warningmark[provisional, title=Pending]
+A paragraph after a provisional mark.
+
+Inline tags: \tiptag, \remarktag[title=see above] and \questiontag[provisional].
+
+A counted tag \claimtag{} and a numbered tag \tiptag[number=4, title=numbered].
+
+\end{document}

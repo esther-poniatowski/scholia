@@ -15,4 +15,7 @@ adapter-registries:
   - core-registry
 # Each entry admits the runtime names built inside the body of one interface of a core or
 # feature target: {target: <identifier>, interface: <command or environment>, reason: <text>}.
-name-builders: []
+name-builders:
+  - target: blocks-grammar
+    interface: \__scholia_blocks_define_names:nn
+    reason: defines the names of the forms of each role at the end of the preamble, from the names that the component of the role holds, and checks that each name is free

@@ -1,0 +1,300 @@
+%% scholia/blocks/scholia-blocks.sty
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Block grammar of scholia. A block combines a role, which states what the
+% content means, with a skin, which draws it. It holds no look of its own: the
+% skins draw the forms, and the plain skins of scholia-plain draw them without
+% a look.
+%
+% ROLES
+% A package declares each of its roles with the icon name and, optionally, the
+% label string, the counter and explicit names of its forms:
+%   \scholiaDeclareRole{scholia}{tip}{icon=lightbulb}
+%   \scholiaDeclareRole{paideia}{exercise}{icon=pencil, block name=exercise}
+% The role enters the registry role, with the colour name <package>-<role>,
+% and becomes the component <role> of the setup command of its package. That
+% component holds the defaults of the portable keys color and icon, and the
+% declared keys provisional, number, block name, mark name and tag name.
+%
+% FORMS
+% Each role has three forms, each drawn through the skin interface of the core:
+%   \begin{tipbox}[<keys>] ... \end{tipbox}   the form block, an environment
+%   \tipmark[<keys>]                           the form mark, between paragraphs
+%   \tiptag[<keys>]                            the form tag, inline
+% The keys of an instance are the keys of the component of the role; the title
+% is the portable key title. The record of each form holds the fields label,
+% number, extras and provisional.
+%
+% NAMES
+% The grammar defines the names of the forms at the end of the preamble, after
+% every package has loaded. A name that is already taken raises an error that
+% names its renaming key, such as tip/block name, in either load order. A
+% document changes a body through the hooks env/<name>/... of the kernel, or
+% with a redefinition in \AtBeginDocument; a \renewenvironment of a body name
+% in the preamble fails, because the name does not exist yet.
+%
+% NUMBERS
+% A role with a counter steps it at each block, mark or tag, and fills the
+% field number with the value. The key number replaces that value for one
+% instance, which then leaves the counter unchanged.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesExplPackage{scholia-blocks}{2026-12-10}{0.2.0}{Block grammar of scholia}
+\RequirePackage{scholia-core}
+
+% ---------------------------------------------------------------------------
+% Storage
+% ---------------------------------------------------------------------------
+% \g__scholia_blocks_role_seq holds each declared role as {<package>}{<role>},
+% in declaration order.
+\seq_new:N \g__scholia_blocks_role_seq
+\prop_new:N \l__scholia_blocks_keys_prop
+\tl_new:N \l__scholia_blocks_package_tl
+\tl_new:N \l__scholia_blocks_role_tl
+\tl_new:N \l__scholia_blocks_name_tl
+\prop_new:N \g__scholia_blocks_names_prop
+\tl_new:N \l__scholia_blocks_number_tl
+\tl_new:N \l__scholia_blocks_counter_tl
+\bool_new:N \l__scholia_blocks_valid_bool
+\clist_const:Nn \c__scholia_blocks_role_keys_clist
+  { icon , label , counter , block~name , mark~name , tag~name }
+
+% ---------------------------------------------------------------------------
+% Messages
+% ---------------------------------------------------------------------------
+\msg_new:nnn { scholia-blocks } { role-key }
+  {
+    The~role~'#1'~takes~the~keys~icon,~label,~counter,~block~name,~mark~name~
+    and~tag~name,~not~'#2'.
+  }
+\msg_new:nnn { scholia-blocks } { role-icon } { The~role~'#1'~needs~an~icon:~write~icon=<name>. }
+\msg_new:nnn { scholia-blocks } { role-exists } { The~role~'#1'~is~already~declared. }
+\msg_new:nnn { scholia-blocks } { name-taken }
+  {
+    The~name~'#1'~of~the~#2~form~of~the~role~'#3'~is~already~taken.~Rename~it~
+    with~the~key~#3/#2~name~of~the~setup~of~'#4'.
+  }
+
+% ---------------------------------------------------------------------------
+% Registry, forms and strings
+% ---------------------------------------------------------------------------
+\scholiaDeclareRegistry { role } { required = { package , color , icon , label } , optional = { counter } }
+
+\scholiaDeclareForm { block }
+  { kind = environment , fields = { label , number , extras , provisional } , plain = scholia-plain }
+\scholiaDeclareForm { mark }
+  { kind = display , fields = { label , number , extras , provisional } , plain = scholia-plain }
+\scholiaDeclareForm { tag }
+  { kind = command , fields = { label , number , extras , provisional } , plain = scholia-plain }
+
+\scholiaDeclareStringFiles { scholia } { scholia-strings }
+
+% ---------------------------------------------------------------------------
+% Declaring a role
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__scholia_blocks_role_declare:nnn #1#2#3
+  {
+    \tl_set:Nn \l__scholia_blocks_package_tl {#1}
+    \tl_set:Nn \l__scholia_blocks_role_tl {#2}
+    \prop_clear:N \l__scholia_blocks_keys_prop
+    \bool_set_true:N \l__scholia_blocks_valid_bool
+    \keyval_parse:NNn \__scholia_blocks_role_key:n \__scholia_blocks_role_key:nn {#3}
+    \scholiaIfEntryTF { role } {#2}
+      {
+        \bool_set_false:N \l__scholia_blocks_valid_bool
+        \msg_error:nnn { scholia-blocks } { role-exists } {#2}
+      }
+      { }
+    \prop_if_in:NnF \l__scholia_blocks_keys_prop { icon }
+      {
+        \bool_set_false:N \l__scholia_blocks_valid_bool
+        \msg_error:nnn { scholia-blocks } { role-icon } {#2}
+      }
+    \bool_if:NT \l__scholia_blocks_valid_bool { \__scholia_blocks_role_store:nn {#1} {#2} }
+  }
+
+\cs_new_protected:Npn \__scholia_blocks_role_key:n #1
+  { \__scholia_blocks_role_key:nn {#1} { } }
+
+\cs_new_protected:Npn \__scholia_blocks_role_key:nn #1#2
+  {
+    \clist_if_in:NnTF \c__scholia_blocks_role_keys_clist {#1}
+      { \prop_put:Nnn \l__scholia_blocks_keys_prop {#1} {#2} }
+      {
+        \bool_set_false:N \l__scholia_blocks_valid_bool
+        \msg_error:nnVn { scholia-blocks } { role-key } \l__scholia_blocks_role_tl {#1}
+      }
+  }
+\cs_generate_variant:Nn \msg_error:nnnn { nnVn }
+
+% Enters the role in the registry and declares its component; the names of
+% its forms wait for the end of the preamble.
+\cs_new_protected:Npn \__scholia_blocks_role_store:nn #1#2
+  {
+    \__scholia_blocks_entry:eeeeee {#1} {#2} { #1 - #2 }
+      { \prop_item:Nn \l__scholia_blocks_keys_prop { icon } }
+      { \__scholia_blocks_key_or:nn { label } {#2} }
+      { \prop_item:Nn \l__scholia_blocks_keys_prop { counter } }
+    \__scholia_blocks_component:eeeeeeee {#1} {#2} { #1 - #2 }
+      { \prop_item:Nn \l__scholia_blocks_keys_prop { icon } }
+      { \__scholia_blocks_key_or:nn { block~name } { #2 box } }
+      { \__scholia_blocks_key_or:nn { mark~name } { #2 mark } }
+      { \__scholia_blocks_key_or:nn { tag~name } { #2 tag } }
+      { }
+    \seq_gput_right:Nn \g__scholia_blocks_role_seq { {#1} {#2} }
+  }
+
+% The value that the declaration gives to a key, or #2 when it gives none.
+\cs_new:Npn \__scholia_blocks_key_or:nn #1#2
+  {
+    \tl_if_blank:eTF { \prop_item:Nn \l__scholia_blocks_keys_prop {#1} }
+      {#2}
+      { \prop_item:Nn \l__scholia_blocks_keys_prop {#1} }
+  }
+
+% #1 package, #2 role, #3 colour, #4 icon, #5 label string, #6 counter.
+\cs_new_protected:Npn \__scholia_blocks_entry:nnnnnn #1#2#3#4#5#6
+  {
+    \tl_if_blank:nTF {#6}
+      { \scholiaDeclareEntry { role } {#2} { package = #1 , color = #3 , icon = #4 , label = #5 } }
+      {
+        \scholiaDeclareEntry { role } {#2}
+          { package = #1 , color = #3 , icon = #4 , label = #5 , counter = #6 }
+      }
+  }
+\cs_generate_variant:Nn \__scholia_blocks_entry:nnnnnn { eeeeee }
+
+% #1 package, #2 role, #3 colour, #4 icon, #5-#7 the names of the forms.
+\cs_new_protected:Npn \__scholia_blocks_component:nnnnnnnn #1#2#3#4#5#6#7#8
+  {
+    \scholiaDeclareComponent {#1} {#2}
+      {
+        color = #3 , icon = #4 , provisional = false , number = ,
+        block~name = #5 , mark~name = #6 , tag~name = #7
+      }
+  }
+\cs_generate_variant:Nn \__scholia_blocks_component:nnnnnnnn { eeeeeeee }
+
+% ---------------------------------------------------------------------------
+% Defining the names at the end of the preamble
+% ---------------------------------------------------------------------------
+\hook_gput_code:nnn { begindocument / before } { scholia-blocks }
+  { \seq_map_inline:Nn \g__scholia_blocks_role_seq { \__scholia_blocks_define_names:nn #1 } }
+
+% Reads the names of the three forms from the defaults of the component of the
+% role, which a setup may have renamed, then defines each free name. This is
+% the one place of the grammar that builds control-sequence names at runtime.
+\cs_new_protected:Npn \__scholia_blocks_define_names:nn #1#2
+  {
+    \group_begin:
+      \scholiaSetKeys {#1} {#2} { }
+      \prop_gclear:N \g__scholia_blocks_names_prop
+      \clist_map_inline:nn { block , mark , tag }
+        {
+          \prop_gput:Nne \g__scholia_blocks_names_prop {##1}
+            { \scholiaKeyValue { ##1 ~ name } }
+        }
+    \group_end:
+    \tl_set:Ne \l__scholia_blocks_name_tl { \prop_item:Nn \g__scholia_blocks_names_prop { block } }
+    \bool_lazy_or:nnTF
+      { \cs_if_exist_p:c { \l__scholia_blocks_name_tl } }
+      { \cs_if_exist_p:c { end \l__scholia_blocks_name_tl } }
+      { \__scholia_blocks_taken:nnn { block } {#2} {#1} }
+      { \__scholia_blocks_define_block:Vnn \l__scholia_blocks_name_tl {#1} {#2} }
+    \clist_map_inline:nn { mark , tag }
+      {
+        \tl_set:Ne \l__scholia_blocks_name_tl { \prop_item:Nn \g__scholia_blocks_names_prop {##1} }
+        \cs_if_exist:cTF { \l__scholia_blocks_name_tl }
+          { \__scholia_blocks_taken:nnn {##1} {#2} {#1} }
+          {
+            \cs_gset_protected:cpe { \l__scholia_blocks_name_tl }
+              { \exp_not:N \__scholia_blocks_command:nnnw {#1} {#2} {##1} }
+          }
+      }
+  }
+\cs_generate_variant:Nn \prop_gput:Nnn { Nne }
+
+\cs_new_protected:Npn \__scholia_blocks_taken:nnn #1#2#3
+  { \msg_error:nnVnnn { scholia-blocks } { name-taken } \l__scholia_blocks_name_tl {#1} {#2} {#3} }
+\cs_generate_variant:Nn \msg_error:nnnnnn { nnVnnn }
+
+% The environment of the form block; the kernel defines it globally.
+\cs_new_protected:Npn \__scholia_blocks_define_block:nnn #1#2#3
+  {
+    \NewDocumentEnvironment {#1} { O { } }
+      { \__scholia_blocks_begin:nnn {#2} {#3} {##1} }
+      { \scholiaSkinEnd { block } }
+  }
+\cs_generate_variant:Nn \__scholia_blocks_define_block:nnn { Vnn }
+
+% ---------------------------------------------------------------------------
+% Instances
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__scholia_blocks_begin:nnn #1#2#3
+  {
+    \__scholia_blocks_prepare:nnn {#1} {#2} {#3}
+    \__scholia_blocks_call:nnn { block } {#1} {#2}
+  }
+
+% The commands of the forms mark and tag take their keys in an optional argument.
+\NewDocumentCommand \__scholia_blocks_command:nnnw { m m m O { } }
+  {
+    \group_begin:
+      \__scholia_blocks_prepare:nnn {#1} {#2} {#4}
+      \__scholia_blocks_call:nnn {#3} {#1} {#2}
+    \group_end:
+  }
+
+% Applies the keys of the instance, then steps the counter of the role, unless
+% the key number gives the number.
+\cs_new_protected:Npn \__scholia_blocks_prepare:nnn #1#2#3
+  {
+    \scholiaSetKeys {#1} {#2} {#3}
+    \tl_set:Ne \l__scholia_blocks_number_tl { \scholiaKeyValue { number } }
+    \tl_set:Ne \l__scholia_blocks_counter_tl { \scholiaEntryProperty { role } {#2} { counter } }
+    \bool_lazy_and:nnT
+      { \tl_if_blank_p:V \l__scholia_blocks_number_tl }
+      { ! \tl_if_blank_p:V \l__scholia_blocks_counter_tl }
+      {
+        \refstepcounter { \l__scholia_blocks_counter_tl }
+        \tl_set_eq:NN \l__scholia_blocks_number_tl \@currentlabel
+      }
+  }
+
+% Hands the record to the core: the fields of the forms, and the role.
+\cs_new_protected:Npn \__scholia_blocks_call:nnn #1#2#3
+  {
+    \__scholia_blocks_skin:neV {#1}
+      {
+        role = #3 ,
+        label = { \exp_not:N \scholiaString {#2} { \scholiaEntryProperty { role } {#3} { label } } } ,
+        provisional = \scholiaKeyValue { provisional } ,
+        extras = ,
+        number =
+      }
+      \l__scholia_blocks_number_tl
+  }
+
+% #1 form, #2 the fields without the number, #3 the number.
+\cs_new_protected:Npn \__scholia_blocks_skin:nnn #1#2#3
+  {
+    \str_if_eq:nnTF {#1} { block }
+      { \scholiaSkinBegin {#1} { #2 {#3} } }
+      { \scholiaSkinUse {#1} { #2 {#3} } }
+  }
+\cs_generate_variant:Nn \__scholia_blocks_skin:nnn { neV }
+
+% ---------------------------------------------------------------------------
+% Public commands
+% ---------------------------------------------------------------------------
+\NewDocumentCommand \scholiaDeclareRole { m m m } { \__scholia_blocks_role_declare:nnn {#1} {#2} {#3} }
+\@onlypreamble \scholiaDeclareRole
+
+% The neutral roles of scholia.
+\file_input:n { scholia-blocks-roles.tex }

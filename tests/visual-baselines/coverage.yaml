@@ -32,7 +32,7 @@ targets:
     reason: The interface passes a resolved record to a skin without drawing.
   - id: blocks-grammar
     gate: behavior
-    evidence: the callout fixture rendered with the contract-gate test skin
+    evidence: the block cases of build.lua, which cover the names, the renaming keys, a taken name in either load order, the hooks of a body, the counter and the key number, and the errors of the declaration command, and the display case of the skin cases
     reason: The grammar resolves roles, keys and forms; the skins own the rendered form.
   - id: blocks-roles
     gate: visual
@@ -40,10 +40,9 @@ targets:
     gate: visual
   - id: scholia-plain
     gate: visual
-    pending: slice-blocks
   - id: scholia-strings
     gate: locale-parity
-    evidence: the locale-key parity check
+    evidence: the string parity check of build.lua, which compares each table of a package with its English table
     reason: String tables hold text; parity checks that every locale defines every key.
   - id: sequence-model
     gate: behavior

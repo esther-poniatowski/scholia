@@ -14,6 +14,7 @@ module = "scholia"
 local regression_test_files = {
   "test-beamer-headline.tex",
   "test-beamer-lists.tex",
+  "test-blocks-plain.tex",
   "test-callouts.tex",
   "test-cards.tex",
   "test-core.tex",
@@ -58,6 +59,10 @@ sourcefiles    = {
   "semeia/icons/*.pdf",
   "scholia/core/*.sty",
   "scholia/core/*.tex",
+  "scholia/blocks/*.sty",
+  "scholia/blocks/*.tex",
+  "scholia/skins/*.sty",
+  "scholia/i18n/*.tex",
 }
 
 checkfiles     = {}
@@ -116,6 +121,9 @@ tdsdirs = {
   -- sit in semeia/svg/, outside the folder of the icons.
   ["semeia/icons"] = "tex/latex/scholia/semeia/icons",
   ["scholia/core"] = "tex/latex/scholia/scholia/core",
+  ["scholia/blocks"] = "tex/latex/scholia/scholia/blocks",
+  ["scholia/skins"] = "tex/latex/scholia/scholia/skins",
+  ["scholia/i18n"] = "tex/latex/scholia/scholia/i18n",
 }
 
 -- checkinit_hook below runs the standalone regression documents, recorder
@@ -247,6 +255,21 @@ local manifest_code_layout = {
     name = "Scholia core modules (`scholia/core/`)",
     dir = "scholia/core",
     files = {"*.sty", "*.tex"},
+  },
+  {
+    name = "Scholia block grammar and roles (`scholia/blocks/`)",
+    dir = "scholia/blocks",
+    files = {"*.sty", "*.tex"},
+  },
+  {
+    name = "Scholia skins (`scholia/skins/`)",
+    dir = "scholia/skins",
+    files = {"*.sty"},
+  },
+  {
+    name = "Scholia string tables (`scholia/i18n/`)",
+    dir = "scholia/i18n",
+    files = {"*.tex"},
   },
 }
 
@@ -667,6 +690,20 @@ Entry warning: \scholiaEntryProperty{role}{warning}{color}.
   file:close()
 end
 
+local function write_blocks_smoke_doc(dir, filename)
+  local file = assert(io.open(dir .. "/" .. filename, "w"))
+  file:write([[\documentclass{article}
+\usepackage{scholia-blocks,scholia-plain}
+
+\begin{document}
+\begin{tipbox}[title=Smoke]Body.\end{tipbox}
+\tipmark
+Inline \tiptag.
+\end{document}
+]])
+  file:close()
+end
+
 -- Compile a smoke document against the installed tree in `passes` runs, then
 -- fail on any warning line of the last log, so that the smoke documents keep
 -- a zero warning baseline. A document with labels or a PDF outline needs two
@@ -770,13 +807,38 @@ local function run_installed_smoke_check()
     return 1
   end
 
+  -- The block grammar, its plain skins and its string tables load by their
+  -- bare names from their nested folders, without the entry point of Scholia.
+  local blocks_file = "blocks-installed-smoke.tex"
+  local blocks_fls = smoke_root .. "/blocks-installed-smoke.fls"
+  write_blocks_smoke_doc(smoke_root, blocks_file)
+  errorlevel = compile_smoke_doc(smoke_root, smoke_tds, blocks_file, 1)
+  if errorlevel ~= 0 then
+    return errorlevel
+  end
+  for _, path in ipairs({
+    "tds/tex/latex/scholia/scholia/blocks/scholia-blocks.sty",
+    "tds/tex/latex/scholia/scholia/blocks/scholia-blocks-roles.tex",
+    "tds/tex/latex/scholia/scholia/skins/scholia-plain.sty",
+    "tds/tex/latex/scholia/scholia/i18n/scholia-strings-en.tex",
+  }) do
+    if not file_contains(blocks_fls, path) then
+      print("Installed smoke of the blocks did not load " .. path .. " from the generated TDS tree.")
+      return 1
+    end
+  end
+  if file_contains(blocks_fls, "scholia.sty") then
+    print("Installed smoke of the blocks loaded the entry point of Scholia.")
+    return 1
+  end
   return 0
 end
 
 -- A case group compiles one small document per case. A case with the outcome
 -- "error" must fail, and a case with the outcome "success" must compile. The
 -- log must then hold each line fragment of `expected`, and no fragment of
--- `absent`; each of the two is one fragment or a list of fragments.
+-- `absent`, and the printed text must hold each fragment of `text`; each of
+-- the three is one fragment or a list of fragments.
 -- `preamble` lines precede \begin{document}, and `body` lines follow it.
 local function document_case_source(group, case)
   return (case.class and ("\\documentclass{" .. case.class .. "}\n") or group.head)
@@ -788,6 +850,19 @@ local function fragments(value)
     return {}
   end
   return type(value) == "table" and value or {value}
+end
+
+-- The printed text of a PDF, read by pdftotext of poppler, which also supplies
+-- the rasterizer of the visual baseline. Runs of white space become one space.
+local function pdf_text(pdf)
+  local handle = io.popen('pdftotext "' .. pdf .. '" -')
+  local text = handle:read("*a")
+  local ok = handle:close()
+  if not ok then
+    print("pdftotext could not read " .. pdf .. ".")
+    return nil
+  end
+  return (string.gsub(text, "%s+", " "))
 end
 
 local function run_document_cases(group)
@@ -824,6 +899,18 @@ local function run_document_cases(group)
       if file_contains(log, fragment) then
         print("The log of " .. case.file .. " holds " .. fragment .. ".")
         return 1
+      end
+    end
+    if case.text then
+      local text = pdf_text(root .. "/" .. string.gsub(case.file, "%.tex$", ".pdf"))
+      if not text then
+        return 1
+      end
+      for _, fragment in ipairs(fragments(case.text)) do
+        if not string.find(text, fragment, 1, true) then
+          print("The text of " .. case.file .. " does not hold " .. fragment .. ".")
+          return 1
+        end
       end
     end
   end
@@ -1239,6 +1326,94 @@ local function skin_cases()
   }
 end
 
+-- The block grammar with its plain skins. The search path holds neither semeia
+-- nor the entry point of Scholia: a role names its icon, and loads nothing.
+local blocks_load = [[\usepackage{scholia-blocks,scholia-plain}]]
+
+local function blocks_case(file, preamble, body, text, expected)
+  return {
+    file = file,
+    outcome = "success",
+    preamble = (preamble or blocks_load),
+    body = body,
+    text = text,
+    expected = expected,
+    absent = "Warning:",
+  }
+end
+
+local function blocks_error(file, preamble, body, expected)
+  return {file = file, outcome = "error", preamble = preamble, body = body, expected = expected}
+end
+
+local function blocks_cases()
+  return {
+    name = "blocks",
+    head = "\\documentclass{article}\n",
+    texinputs = abspath(".") .. "/scholia//:",
+    cases = {
+      -- Each form prints its label, then its number, its provisional mark and
+      -- its title; the mark stands in a paragraph of its own.
+      blocks_case("blocks-plain.tex", nil,
+        [[\begin{tipbox}[title=First tip]Body of the tip.\end{tipbox}
+\begin{warningbox}Untitled warning.\end{warningbox}
+Before \tipmark[title=A mark] after. Inline \questiontag[title=why] and \remarktag.
+\begin{tipbox}[provisional, number=7]Seven.\end{tipbox}
+\begin{tipbox}[provisional, title=T]Eight.\end{tipbox}
+\begin{tipbox}[title row=false]Bare.\end{tipbox}
+Numbered \tiptag[number=3].]],
+        {"Tip (First tip). Body of the tip.", "Warning. Untitled warning.", "Before Tip (A mark) after.",
+          "[Question (why)] and [Remark].", "Tip 7 Provisional", "Tip Provisional (T). Eight. Bare.",
+          "Numbered [Tip 3]."}),
+      blocks_case("blocks-french.tex", [[\usepackage[T1]{fontenc}\usepackage[french]{babel}]] .. blocks_load,
+        [[\begin{tipbox}x\end{tipbox}\questiontag]], {"Astuce. x", "[Question]"}),
+      -- A role with a counter steps it at each instance, unless the call
+      -- gives the number.
+      blocks_case("blocks-counter.tex",
+        blocks_load .. [[\newcounter{claimctr}\scholiaDeclareRole{scholia}{claim}{icon=pin, counter=claimctr}]]
+          .. [[\scholiaDeclareStrings{scholia}{en}{claim=Claim}]],
+        [[\begin{claimbox}a\end{claimbox}\begin{claimbox}[number=X]b\end{claimbox}
+\begin{claimbox}c\end{claimbox}\claimtag]],
+        {"Claim 1. a", "Claim X. b", "Claim 2. c", "[Claim 3]"}),
+      blocks_case("blocks-rename.tex",
+        blocks_load .. [[\scholiasetup{tip/block name=astuce, tip/tag name=astucetag}]],
+        [[\begin{astuce}r\end{astuce}\astucetag
+\typeout{TIPBOX=\ifdefined\tipbox defined\else free\fi}]],
+        {"Tip. r", "[Tip]"}, "TIPBOX=free"),
+      -- A consumer changes a body through its hooks, or redefines it once
+      -- the document begins.
+      blocks_case("blocks-hooks.tex",
+        blocks_load .. [[\AddToHook{env/tipbox/begin}{\typeout{HOOK=begin}}]]
+          .. [[\AtBeginDocument{\renewenvironment{remarkbox}{\typeout{RENEW=remark}}{}}]],
+        [[\begin{tipbox}h\end{tipbox}\begin{remarkbox}z\end{remarkbox}]],
+        nil, {"HOOK=begin", "RENEW=remark"}),
+      blocks_case("blocks-verbatim.tex", nil,
+        [[\begin{tipbox}[title=Code]\verb|a_b%c| and
+\begin{verbatim}
+x_{1} % y
+\end{verbatim}
+\end{tipbox}]],
+        {"Tip (Code). a_b%c and", "x_{1} % y"}),
+      blocks_error("blocks-renew-preamble.tex", blocks_load .. [[\renewenvironment{tipbox}{}{}]], nil,
+        "Environment tipbox undefined"),
+      blocks_error("blocks-name-before.tex", [[\newenvironment{tipbox}{}{}]] .. blocks_load, nil,
+        "The name 'tipbox' of the block form of the"),
+      blocks_error("blocks-name-after.tex", blocks_load .. [[\newcommand\tipmark{}]], nil,
+        "The name 'tipmark' of the mark form of"),
+      blocks_error("blocks-name-renamed.tex", blocks_load .. [[\scholiasetup{tip/tag name=center}]], nil,
+        "The name 'center' of the tag form of"),
+      blocks_error("blocks-role-key.tex", blocks_load .. [[\scholiaDeclareRole{scholia}{claim}{icon=pin, colour=red}]],
+        nil, "The role 'claim' takes the keys icon,"),
+      blocks_error("blocks-role-icon.tex", blocks_load .. [[\scholiaDeclareRole{scholia}{claim}{label=claim}]],
+        nil, "The role 'claim' needs an icon"),
+      blocks_error("blocks-role-exists.tex", blocks_load .. [[\scholiaDeclareRole{scholia}{tip}{icon=pin}]],
+        nil, "The role 'tip' is already declared."),
+      blocks_error("blocks-call-key.tex", blocks_load, [[\begin{tipbox}[colour=red]x\end{tipbox}]],
+        "The component 'tip' of the package 'scholia'"),
+    },
+  }
+end
+
 -- The aliases of the string lookup must map every name that the installed
 -- babel and polyglossia set for English and French, and name only installed
 -- languages. A name with a region, such as french-ca, maps by the part before
@@ -1308,12 +1483,62 @@ local function check_language_aliases()
   return errorlevel
 end
 
+-- Each string table of a package holds the strings of its English table, which
+-- the core reads as the fallback and turns into the keys strings/<string>, and
+-- no other string. A braced value is dropped before the entries split at commas.
+local string_dir = "scholia/i18n"
+
+local function string_keys(path)
+  local file = assert(io.open(path, "r"))
+  local text = string.gsub(file:read("*a"), "%%[^\n]*", "")
+  file:close()
+  local keys = {}
+  for body in string.gmatch(text, "\\scholiaDeclareStrings%s*%b{}%s*%b{}%s*(%b{})") do
+    local entries = string.gsub(string.sub(body, 2, -2), "%b{}", "")
+    for entry in string.gmatch(entries, "[^,]+") do
+      local key = string.match(entry, "^%s*(.-)%s*=")
+      if key then
+        keys[key] = true
+      end
+    end
+  end
+  return keys
+end
+
+local function check_string_parity()
+  local errorlevel = 0
+  for _, english in ipairs(filelist(string_dir, "*-en.tex")) do
+    local prefix = string.match(english, "^(.*)%-en%.tex$")
+    local reference = string_keys(string_dir .. "/" .. english)
+    for _, table_file in ipairs(filelist(string_dir, prefix .. "-*.tex")) do
+      local keys = string_keys(string_dir .. "/" .. table_file)
+      for key in pairs(reference) do
+        if not keys[key] then
+          print("The string table " .. table_file .. " lacks the string " .. key .. " of " .. english .. ".")
+          errorlevel = 1
+        end
+      end
+      for key in pairs(keys) do
+        if not reference[key] then
+          print("The string table " .. table_file .. " holds the string " .. key .. ", absent from " .. english .. ".")
+          errorlevel = 1
+        end
+      end
+    end
+  end
+  return errorlevel
+end
+
 local function run_package_checks()
   local errorlevel = check_language_aliases()
   if errorlevel ~= 0 then
     return errorlevel
   end
-  for _, group in ipairs({semeia_cases(), core_cases(), string_cases(), skin_cases()}) do
+  errorlevel = check_string_parity()
+  if errorlevel ~= 0 then
+    return errorlevel
+  end
+  for _, group in ipairs({semeia_cases(), core_cases(), string_cases(), skin_cases(), blocks_cases()}) do
     errorlevel = run_document_cases(group)
     if errorlevel ~= 0 then
       return errorlevel

@@ -1,0 +1,55 @@
+%% scholia/skins/scholia-plain.sty
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Plain skins of scholia: the skin scholia-plain draws the forms block, mark
+% and tag without a box engine, TikZ, a colour or an icon. Each form prints a
+% heading, so that the role stays legible without a look:
+%   - the label of the role and the number, in bold;
+%   - the mark of provisional content, in italics, when the key provisional
+%     holds;
+%   - the title, in parentheses, when the key title is not empty.
+% The block sets the heading as the run-in label of a list item, so the body
+% follows it; the key title row=false omits the heading. The mark sets the
+% heading as the only item of a list, so that it takes the vertical space of a
+% block, and the tag sets it in brackets, inline.
+% The plain skins draw no box, so they read neither the keys width, breakable
+% and title align nor the groups of an engine.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesExplPackage{scholia-plain}{2026-12-10}{0.2.0}{Plain skins of scholia}
+\RequirePackage{scholia-core}
+
+\cs_new_protected:Npn \__scholia_plain_heading:
+  {
+    \textbf
+      {
+        \scholiaField { label }
+        \tl_if_blank:eF { \scholiaField { number } } { ~ \scholiaField { number } }
+      }
+    \str_if_eq:eeT { \scholiaField { provisional } } { true }
+      { ~ \textit { \scholiaString { scholia } { provisional } } }
+    \tl_if_blank:eF { \scholiaField { title } } { ~ ( \scholiaField { title } ) }
+  }
+
+\cs_new_protected:Npn \__scholia_plain_block_begin:
+  {
+    \trivlist
+    \str_if_eq:eeTF { \scholiaField { title~row } } { false }
+      { \item \scan_stop: }
+      { \item [ \hskip \labelsep \__scholia_plain_heading: . ] }
+    \ignorespaces
+  }
+
+\scholiaDeclareSkin { scholia-plain } { }
+\scholiaDeclareSkinForm { scholia-plain } { block }
+  { begin = { \__scholia_plain_block_begin: } , end = { \endtrivlist } }
+\scholiaDeclareSkinForm { scholia-plain } { mark }
+  { code = { \trivlist \item \scan_stop: \__scholia_plain_heading: \endtrivlist } }
+\scholiaDeclareSkinForm { scholia-plain } { tag }
+  { code = { [ \__scholia_plain_heading: ] } }
