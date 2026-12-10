@@ -395,11 +395,17 @@ The checker resolves a package name to the file `<name>.sty`, and an input name 
 
 Only three cases bypass these scans. Tests and examples lie outside the production-file inventory. The skin interface may name record fields, and the key scheme may declare portable key names such as `breakable`, but neither may contain other rejected syntax. Finally, the adapter registry of the core may use the class calls only to load the declared adapters.
 
-Code that builds a control-sequence name at runtime requires an explicit allowlist entry. The entry must name a declared core or feature interface. Every other `\csname` in core and feature files fails the check. For each table row and bypass case, a test must plant matching source and confirm the expected result.
+Code that builds a control-sequence name at runtime requires an explicit allowlist entry. The entry must name a declared core or feature interface. Three kinds of commands build a name from text:
+
+- the primitives `\csname` and `\ifcsname`, and the kernel commands `\@namedef`, `\@nameuse`, `\@ifundefined`, `\UseName` and `\ExpandArgs`;
+- each command of `etoolbox` that takes a command name as text, such as `\csdef`, `\csappto`, `\csnumdef`, `\ifcsdef` and `\listcsadd`;
+- each expl3 function with an argument of type `c` or `v`, such as `\use:c`, and `\cs:w`.
+
+Outside an allowlisted interface, each of these commands fails the check in core and feature files. For each table row and bypass case, a test must plant matching source and confirm the expected result.
 
 The command `scripts/static-boundary check` runs this gate. It reads the layers from the target units of the [source inventory](source-inventory.md), and it reports each current file of that inventory as pending its move. The record `tests/static-boundary/gate.yaml` holds the folders outside the production files, the core targets that may declare key names or call class tests, and the allowlist of interfaces that build control-sequence names.
 
-Amended on 2026-12-10: the table of adapter files.
+Amended on 2026-12-10: the table of adapter files, and the commands that build a name from text.
 
 ### Behavior and visual gate
 

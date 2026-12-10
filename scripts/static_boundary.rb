@@ -365,10 +365,19 @@ module ScholiaStaticBoundary
   TEX_UNIT = "pt|pc|in|bp|cm|mm|dd|cc|sp|em|ex|mu|px|nd|nc"
   FONT_SIZES = %w[tiny scriptsize footnotesize small normalsize large Large LARGE huge Huge].freeze
   ASSET_SUFFIXES = %w[pdf png svg jpg jpeg eps].freeze
+  # The commands that take the name of a control sequence as text: the primitives, the
+  # kernel commands and every such command of etoolbox. An expl3 function with an argument
+  # of type `c` or `v` matches through its signature.
   NAME_BUILDERS = %w[
-    csname @namedef @nameuse @ifundefined ifcsname cs:w
-    csdef csgdef csedef csxdef csuse cslet csletcs letcs csundef csgundef csshow
-    ifcsdef ifcsundef ifcsvoid ifcsempty ifcsmacro ifcsprefix ifcsparam ifcsstring ifcsequal ifcsstrequal
+    csname ifcsname cs:w @namedef @nameuse @ifundefined UseName ExpandArgs
+    csdef csgdef csedef csxdef csuse cslet csletcs letcs csundef csgundef csshow csmeaning csexpandonce
+    csappto csgappto cseappto csxappto cspreto csgpreto csepreto csxpreto
+    protected@csedef protected@csxdef protected@cseappto protected@csxappto protected@csepreto protected@csxpreto
+    csnumdef csnumgdef csdimdef csdimgdef csgluedef csgluegdef csmudef csmugdef
+    ifcsdef ifcsundef ifcsvoid ifcsempty ifcsmacro ifcsprefix ifcsparam ifcsprotected ifcsltxprotect
+    ifcscounter ifcslength ifcsdimen ifcsstring ifcsequal ifcsstrequal
+    listcsadd listcseadd listcsgadd listcsxadd listcsremove listcsgremove dolistcsloop forlistcsloop
+    ifinlistcs xifinlistcs
   ].freeze
 
   def self.cs(*names, prefixes: [])

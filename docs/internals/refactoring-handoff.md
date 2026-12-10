@@ -1,6 +1,6 @@
 # Source-work handoff
 
-**Status:** Source work authorized on 2026-12-05. The [source boundary](source-boundary.md) was rewritten on that date and amended on 2026-12-06. The slice `semeia` closed on 2026-12-09, and no other production source has moved.
+**Status:** Source work authorized on 2026-12-05. The [source boundary](source-boundary.md) was rewritten on that date and amended on 2026-12-06. The slice `semeia` closed on 2026-12-09, and the task `core` closed on 2026-12-10.
 
 ## Task state
 
@@ -10,8 +10,8 @@ The following items locate completed and pending work:
 - **Evidence:** The [third architecture review](../_audits/scholia-architecture-3.md) holds the findings behind the record of 2026-12-05. An independent review of 2026-12-06 holds the findings behind the amendment; its report is not yet in the audit folder. The audit folder is not tracked.
 - **Visual gate:** The [visual-baseline protocol](visual-baselines.md), its command and the cards pilot are committed in commit `8727fc9`. Every state drawn by the current source now has a baseline, and `l3build check` runs the visual check. The targets of the plain skins name their slice as a pending task, because no source draws them yet.
 - **Static gate:** Commit `208ceb4` adds the static gate of the [source boundary](source-boundary.md#static-gate), its command `scripts/static-boundary` and its record `tests/static-boundary/gate.yaml`, and `l3build check` runs it first. The gate scans the modules of `semeia` and `scholia-core`, rejects an adapter that imports a skin module, and reports each other current file as pending its move.
-- **Source tree:** The folder `semeia/` holds the three modules of `semeia`, its icons and their SVG sources. The other production files remain in their existing directories.
-- **Next work:** The [task list](../../TODO.md) orders the slices. The task `core` precedes every slice of `scholia`, `scholia-classic` and `paideia`, because these slices depend on the registries, the keys and the skin interface. The task `naming` precedes `slice-paideia`.
+- **Source tree:** The folder `semeia/` holds the three modules of `semeia`, its icons and their SVG sources, and the folder `scholia/core/` holds the module `scholia-core`. The other production files remain in their existing directories.
+- **Next work:** The [task list](../../TODO.md) orders the slices. The task `core` is complete, so `slice-blocks` comes next. The task `naming` precedes `slice-paideia`.
 
 ## Active constraints
 
