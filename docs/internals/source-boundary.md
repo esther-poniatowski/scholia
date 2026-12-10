@@ -154,27 +154,52 @@ The table form of `paideia` draws the grading tables, the competency grid and th
 
 Each package that declares a form ships a plain skin for that form, written without a box engine, TikZ or icons. The plain skin of the block, mark and tag forms prints the label of the role, so that the role remains legible without colour or icon. The plain skin of both sequence forms is a list. The word *plain* means without colour, frame or icon, and the plain colour and font themes of SlateFlow use the word in the same sense.
 
-A package or a theme registers each skin with a name, the name of its engine and the forms that the skin implements. A registered skin serves any instance that names it with the key `skin`. A *theme*, such as `scholia-classic`, also assigns skins: one skin to each form that it draws, and optionally one skin to a role. The bridge of Diakosmos for a card only registers a skin, so it assigns no skin to a form or a role.
+A package or a theme registers each skin with a name, the name of its engine and the forms that the skin implements. A registered skin serves any instance that names it with the key `skin`. A *theme*, such as `scholia-classic`, also assigns skins: one skin to each form that it draws, and optionally one skin to a role. The bridge of Diakosmos for a card only registers a skin, so it assigns no skin to a form or a role. Registering a skin activates its engine, so the warning at the end of the document no longer lists that engine.
 
-A document that loads one theme uses it. A document that loads several themes lists them in the key `theme` of `\scholiasetup`, in order of preference. Without that key, the core raises an error at `\begin{document}`, which names the key. The load order never decides between two themes.
+A document that loads one theme uses it. A document that loads several themes lists them in the key `skins/theme` of `\scholiasetup`, in order of preference. Like `strings`, the component `skins` is reserved: no package declares it, and the portable keys do not apply to it. Without that key, the core raises an error at `\begin{document}`, which names the key. The load order never decides between two themes.
 
 The core resolves the skin of each instance in this order:
 
 1. the key `skin` of the instance, whose default a document may set for a role with `\scholiasetup`;
-2. the first theme, in the order of the key `theme`, that assigns a skin to the instance's role or to its form; within that theme, the skin assigned to the role precedes the skin assigned to the form;
+2. the first theme, in the order of the key `skins/theme`, that assigns a skin to the instance's role or to its form; within that theme, the skin assigned to the role precedes the skin assigned to the form, and serves only when it implements the form;
 3. the plain skin of the form.
 
-The core resolves each instance before it calls the skin. The skin reads the resolved record through an accessor. The record of the block, mark and tag forms holds these fields:
+The core resolves each instance before it calls the skin. The skin reads the resolved record through an accessor. The record of every form holds three kinds of fields:
+
+- the fields of the core: `form`, `role`, `skin` and `engine`; the field `engine` holds the option group addressed to the skin's engine;
+- the portable keys given on the instance, such as `color`, `width` and `breakable`;
+- the declared fields of the form: the feature gives them in its call to the skin, and a field of the call may also override a portable key, such as `title`.
+
+The block, mark and tag forms declare three groups of fields:
 
 - the role properties: colour name, icon name and localized label;
-- the title slots `label`, `number`, `title` and `extras`, each possibly empty;
-- the form;
-- the portable keys given on the instance, such as `color`, `width`, `breakable`, `provisional` and `number`;
-- the option group addressed to the skin's engine.
+- the declared key `provisional`;
+- the title slots `label`, `number` and `extras`, each possibly empty.
 
-The skin decides where and in which order the title slots appear. A block skin supplies begin code and end code, and TeX typesets the body between them. The skin never receives the body as a macro argument, so verbatim content remains valid inside a block. A mark or tag skin implements one inline command that returns a horizontal box.
+The title slot `title` is the portable key of that name, and the title slot `number` carries the declared key `number`.
+
+The skin decides where and in which order the title slots appear. A block skin supplies begin code and end code, and TeX typesets the body between them. The skin never receives the body as a macro argument, so verbatim content remains valid inside a block. A mark or tag skin supplies one code, which the core sets in a horizontal box.
 
 A skin reads the data that only its drawing uses from the option group addressed to its engine. Thus the sequence diagram of `scholia-classic` reads the position of each step and the path of each link from the group `engine/tikz` of the step or the link, and the plain list skin ignores that group.
+
+Packages, themes and features call eight commands of the core:
+
+- `\scholiaDeclareForm{<form>}{kind=<kind>, fields={…}, plain=<skin>}` declares a form with its kind, its fields and its plain skin; the kind is `environment`, as for the block, or `command`, as for the mark and the tag;
+- `\scholiaDeclareSkin{<skin>}{<engine>}` registers a skin with its engine; a skin without an engine gives an empty engine name;
+- `\scholiaDeclareSkinForm{<skin>}{<form>}{…}` gives the code of a skin for one form: the parts `begin` and `end` for an environment form, and the part `code` for a command form;
+- `\scholiaDeclareTheme{<theme>}{form/<form>=<skin>, role/<role>=<skin>, …}` declares a theme with its assignments;
+- `\scholiaSkinBegin{<form>}{<fields>}` and `\scholiaSkinEnd{<form>}` open and close an instance of an environment form;
+- `\scholiaSkinUse{<form>}{<fields>}` draws an instance of a command form;
+- `\scholiaField{<field>}` reads a field of the current record; a declared field absent from the call reads as empty.
+
+At `\begin{document}`, the core checks four facts and raises an error for each one that fails:
+
+1. the plain skin of each form implements the form;
+2. each implementation of an environment form gives `begin` and `end`, and each implementation of a command form gives `code`;
+3. each theme assigns to a form a registered skin of that form, and to a role a registered skin;
+4. the key `skins/theme` names declared themes.
+
+Amended on 2026-12-10: the commands of the skin interface, the fields of the record, the key `skins/theme` and the role skin that does not implement the form.
 
 ### Keys
 
