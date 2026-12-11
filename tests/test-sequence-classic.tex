@@ -1,8 +1,8 @@
 % FILE: tests/test-sequence-classic.tex
 % ==================================================================================================
 % Visual fixture of the sequences of scholia in the classic look, in article: the list and the
-% diagram, each with one current step and with none. The colour of a diagram step comes from the
-% step, else from the drawing, else black, and a link takes its path and its style from its group
+% diagram, each with one current stage and with none. The colour of a diagram stage comes from the
+% stage, else from the drawing, else black, and a link takes its path and its style from its group
 % engine/tikz. The baseline record tests/visual-baselines/sequence-classic/article/baseline.yaml
 % lists the target units of the page.
 
@@ -12,14 +12,14 @@
 \usepackage{scholia-classic}
 \usepackage{scholia-sequence}
 
-% Steps 1 and 2 carry a colour, step 3 none. The link from 1 to 3 names both step nodes in its
+% Stages 1 and 2 carry a colour, stage 3 none. The link from 1 to 3 names both stage nodes in its
 % path and dashes its arrow.
 \scholiaDeclareSequence{talk}{form=diagram}
-\scholiaDeclareStep{talk}{1}{title=Model, subtitle=Microscopic\\dynamics, color=blue,
+\scholiaDeclareStage{talk}{1}{title=Model, subtitle=Microscopic\\dynamics, color=blue,
   engine/tikz={at={(0,0)}}}
-\scholiaDeclareStep{talk}{2}{title=Reduction, subtitle=Pattern\\decomposition, color=orange,
+\scholiaDeclareStage{talk}{2}{title=Reduction, subtitle=Pattern\\decomposition, color=orange,
   engine/tikz={at={(4.2,0)}}}
-\scholiaDeclareStep{talk}{3}{title=Analysis, engine/tikz={at={(8.4,0)}}}
+\scholiaDeclareStage{talk}{3}{title=Analysis, engine/tikz={at={(8.4,0)}}}
 \scholiaDeclareLink{talk}{1}{2}{}
 \scholiaDeclareLink{talk}{2}{3}{}
 \scholiaDeclareLink{talk}{1}{3}{engine/tikz={
@@ -27,16 +27,16 @@
 
 \begin{document}
 
-\section*{Diagram, current step 3, which has no colour}
+\section*{Diagram, current stage 3, which has no colour}
 \scholiasequence[current=3]{talk}
 
-\section*{Diagram, no current step, drawing colour teal}
+\section*{Diagram, no current stage, drawing colour teal}
 \scholiasequence[color=teal]{talk}
 
-\section*{List, current step 2}
+\section*{List, current stage 2}
 \scholiasequence[form=list, current=2]{talk}
 
-\section*{List, no current step}
+\section*{List, no current stage}
 \scholiasequence[form=list]{talk}
 
 \end{document}

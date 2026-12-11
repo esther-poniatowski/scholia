@@ -11,35 +11,35 @@
 % Plain skin of the sequences of scholia, input by scholia-sequence.sty in
 % expl3 syntax. The skin sequence-plain draws both forms, sequence list and
 % sequence diagram, as one numbered list, without TikZ, a colour or a box:
-%   - each item sets the number of the step, then its title, then its
-%     subtitle in parentheses when the step has one;
-%   - the current step sets its number and title in bold, so that the state
+%   - each item sets the number of the stage, then its title, then its
+%     subtitle in parentheses when the stage has one;
+%   - the current stage sets its number and title in bold, so that the state
 %     stays legible without a look;
 %   - a line break \\ of a subtitle, which shapes the box of a diagram, becomes
 %     a space.
-% The skin reads neither the colour of a step nor the groups of an engine.
+% The skin reads neither the colour of a stage nor the groups of an engine.
 \ProvidesExplFile{scholia-sequence-plain.tex}{2026-12-11}{0.2.0}{Plain skin of the sequences of scholia}
 
 \cs_new_protected:Npn \__scholia_sequence_plain:
   {
     \trivlist
-    \scholiaMapSteps { \scholiaField { sequence } } \__scholia_sequence_plain_step:n
+    \scholiaMapStages { \scholiaField { sequence } } \__scholia_sequence_plain_stage:n
     \endtrivlist
   }
 
-\cs_new_protected:Npn \__scholia_sequence_plain_step:n #1
+\cs_new_protected:Npn \__scholia_sequence_plain_stage:n #1
   {
     \item [ \hskip \labelsep
       \__scholia_sequence_plain_state:nn {#1}
-        { \scholiaStepProperty { \scholiaField { sequence } } {#1} { number } . } ]
+        { \scholiaStageProperty { \scholiaField { sequence } } {#1} { number } . } ]
     \__scholia_sequence_plain_state:nn {#1}
-      { \scholiaStepProperty { \scholiaField { sequence } } {#1} { title } }
-    \tl_if_blank:eF { \scholiaStepProperty { \scholiaField { sequence } } {#1} { subtitle } }
+      { \scholiaStageProperty { \scholiaField { sequence } } {#1} { title } }
+    \tl_if_blank:eF { \scholiaStageProperty { \scholiaField { sequence } } {#1} { subtitle } }
       {
         \c_space_tl (
         \group_begin:
           \cs_set_protected:Npn \\ { \tex_unskip:D \c_space_tl }
-          \scholiaStepProperty { \scholiaField { sequence } } {#1} { subtitle }
+          \scholiaStageProperty { \scholiaField { sequence } } {#1} { subtitle }
         \group_end:
         )
       }
@@ -47,9 +47,9 @@
 
 \cs_generate_variant:Nn \tl_if_blank:nF { e }
 
-% Sets #2 in bold when the step #1 is current.
+% Sets #2 in bold when the stage #1 is current.
 \cs_new_protected:Npn \__scholia_sequence_plain_state:nn #1#2
-  { \str_if_eq:eeTF { \scholiaStepState {#1} } { current } { \textbf {#2} } {#2} }
+  { \str_if_eq:eeTF { \scholiaStageState {#1} } { current } { \textbf {#2} } {#2} }
 
 \scholiaDeclareSkin { sequence-plain } { }
 \scholiaDeclareSkinForm { sequence-plain } { sequence~list }

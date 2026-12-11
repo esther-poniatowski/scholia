@@ -10,16 +10,16 @@
 %
 % List skin of the sequences in the classic look, input by scholia-classic.sty
 % once scholia-sequence has loaded. The skin classic-sequence-list draws one
-% paragraph per step: the number of the step in a circle, then its title, and
-% its subtitle in parentheses when the step has one.
-%   - the current step draws its circle and its text in black, and every other
-%     step in grey; without a current step, every step is drawn in black;
-%   - the key sequence/step skip of \scholiaclassicsetup sets the space
-%     between two steps;
+% paragraph per stage: the number of the stage in a circle, then its title, and
+% its subtitle in parentheses when the stage has one.
+%   - the current stage draws its circle and its text in black, and every other
+%     stage in grey; without a current stage, every stage is drawn in black;
+%   - the key sequence/stage skip of \scholiaclassicsetup sets the space
+%     between two stages;
 %   - a line break \\ of a title or a subtitle, which shapes the box of a
 %     diagram, becomes a space;
 %   - the group engine/tikz of the drawing joins the options of the picture
-%     of each step.
+%     of each stage.
 \ProvidesExplFile{scholia-classic-sequence-list.tex}{2026-12-11}{0.1.0}{List skin of the sequences in the classic look}
 
 \ExplSyntaxOff
@@ -43,23 +43,23 @@
 \cs_new_protected:Npn \__scholia_classic_sequence_list:
   {
     \scholiaSetKeys { scholia-classic } { sequence } { }
-    \skip_set:Nn \parskip { \scholiaKeyValue { step~skip } }
+    \skip_set:Nn \parskip { \scholiaKeyValue { stage~skip } }
     \dim_set:Nn \parindent { 0pt }
-    \scholiaMapSteps { \scholiaField { sequence } } \__scholia_classic_sequence_item:n
+    \scholiaMapStages { \scholiaField { sequence } } \__scholia_classic_sequence_item:n
   }
 
-% Sets the text of the step #1, its title and its subtitle in parentheses,
+% Sets the text of the stage #1, its title and its subtitle in parentheses,
 % with each line break as a space.
 \cs_new_protected:Npn \__scholia_classic_sequence_list_text:n #1
   {
     \tl_set:Ne \l__scholia_classic_sequence_text_tl
-      { \scholiaStepProperty { \scholiaField { sequence } } {#1} { title } }
-    \tl_if_blank:eF { \scholiaStepProperty { \scholiaField { sequence } } {#1} { subtitle } }
+      { \scholiaStageProperty { \scholiaField { sequence } } {#1} { title } }
+    \tl_if_blank:eF { \scholiaStageProperty { \scholiaField { sequence } } {#1} { subtitle } }
       {
         \tl_put_right:Ne \l__scholia_classic_sequence_text_tl
           {
             \c_space_tl (
-            \scholiaStepProperty { \scholiaField { sequence } } {#1} { subtitle }
+            \scholiaStageProperty { \scholiaField { sequence } } {#1} { subtitle }
             )
           }
       }
@@ -71,7 +71,7 @@
     \par
     \group_begin:
       \__scholia_classic_sequence_list_text:n {#1}
-      \tl_set:Ne \l__scholia_classic_sequence_state_tl { \scholiaStepState {#1} }
+      \tl_set:Ne \l__scholia_classic_sequence_state_tl { \scholiaStageState {#1} }
       \use:e
         {
           \exp_not:N \begin { tikzpicture } [ baseline = (c.base) , \scholiaField { engine } ]
@@ -82,7 +82,7 @@
                   { other } { current }
               ]
               (c) ~ at ~ (0,0)
-              { \scholiaStepProperty { \scholiaField { sequence } } {#1} { number } } ;
+              { \scholiaStageProperty { \scholiaField { sequence } } {#1} { number } } ;
             \exp_not:N \node
               [
                 anchor = base~west ,

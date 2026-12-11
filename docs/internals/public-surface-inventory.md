@@ -40,8 +40,9 @@ Each name appears in one place. The tables list every name that persists, change
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `\notionlabel`, `\exerciselabel`, `\solutionlabel`, `\methodlabel`, `\assessmentlabel`, `\autochecklabel`, `\keypointlabel`, `\researchlabel`, `\summarylabel`, `\diagnosticlabel`, with their starred forms | `labels/scholia-labels.sty:35-44` | `\paideiaresource{<type>}`, the tag form of the resource type of the same name, such as `\paideiaresource{knowledge}` for `\notionlabel`; a starred form becomes the key `arrow` | `rewrite` (43, in five of the ten names) |
+| `\notionlabel`, `\exerciselabel`, `\solutionlabel`, `\methodlabel`, `\assessmentlabel`, `\autochecklabel`, `\keypointlabel`, `\researchlabel`, `\summarylabel`, `\diagnosticlabel`, with their starred forms | `labels/scholia-labels.sty:35-44` | `\paideiaresource{<type>}`, the tag form of the resource type of the same name, such as `\paideiaresource{knowledge}` for `\notionlabel` and `\paideiaresource{selfcheck}` for `\autochecklabel`; a starred form becomes the key `arrow` | `rewrite` (43, in five of the ten names) |
 | the type key `notion`, as an argument of `\newTypedPage`, `indexTypeTable` and `\summaryRef` | `typedpages/scholia-typedpages-types.sty:52-62` | the type `knowledge` of `paideia-defaults` | `rewrite` |
+| the type key `autocheck`, as an argument of `\newTypedPage`, `indexTypeTable` and `\summaryRef` | `typedpages/scholia-typedpages-types.sty:52-62` | the type `selfcheck` of `paideia-defaults` | `rewrite` |
 | `\summaryRef` | `summary/scholia-summary.sty:137-140` | `\paideiaresource{<type>}` with the keys `number` and `title` | `rewrite` (23) |
 
 ### Typed pages
@@ -58,7 +59,7 @@ Each name appears in one place. The tables list every name that persists, change
 | --- | --- | --- | --- |
 | `exauto` | `exercises/scholia-exercises.sty:198-211` | `exercise`, the explicit name of the `paideia` role `exercise`; the default kind is `autonomous`, and the second optional argument becomes the key `level` | `rewrite` (442) |
 | `exguided`, `exsemiguided`, `exmodel` | `exercises/scholia-exercises.sty:150-233` | `exercise` with `kind=guided`, `kind=semiguided` or `kind=modeling` | `rewrite` (10, 2, 8) |
-| `excorrection` | `exercises/scholia-exercises.sty:344-363` | `correction`, the explicit name of the `paideia` role `correction` | `rewrite` (74) |
+| `excorrection` | `exercises/scholia-exercises.sty:344-363` | `solution`, the explicit name of the `paideia` role `solution` | `rewrite` (74) |
 | `extwocol` | `exercises/scholia-exercises.sty:285-299` | `paideia`: an environment that groups exercises in two columns, with a key for the dotted column rule | `rewrite` (66) |
 | `\methodHint`, `\approachHint` | `callouts/scholia-callouts-types.sty:222-253` | the mark form with the skin `classic-run-in` of `scholia-classic`, which draws a labelled tag followed by text in the role colour; `\methodHint` becomes `\methodmark[skin=classic-run-in]`; `\approachHint` and its starred form become `\approachmark` of the `paideia` role `approach`, to which `scholia-classic` assigns the skin `classic-run-in`, numbered by a counter that restarts at each question item and each correction | `rewrite` (131, 10) |
 | `\qstatement` | `exercises/scholia-exercises.sty:375-384` | `paideia`: the key `statement` of the item `question` | `rewrite` (225) |
@@ -102,13 +103,13 @@ The base names `squareditem`, `circleditem` and their marks have no known use. O
 | --- | --- | --- | --- |
 | `summaryTable`, `\summarySection`, `\summaryCompetenceStar` | `summary/scholia-summary.sty:71-123` | `paideia-defaults`: the environment of the competency grid on the table form; `\summarySection` becomes its group row, and `\summaryCompetenceStar` its competency row, whose star becomes a key for the empty checkbox | `rewrite` (20, 56, 237) |
 | `indexTypeTable`, `\indexEntry` | `summary/scholia-summary.sty:166-224` | `paideia`: the environment of the resource index, with the key `type` and a key for the header row in place of the star; `\indexEntry` becomes its entry row | `rewrite` (63, 184) |
-| `sessionList`, `\sessionItem` | `progression/scholia-progression.sty:44-89` | `paideia-courses`: the sequence `course`, declared on the sequence module with one step per session, which `\scholiasequence` draws; the spacing argument of `sessionList` becomes the key `sequence/step skip` of `\scholiaclassicsetup` | `rewrite` (37, 22) |
+| `sessionList`, `\sessionItem` | `progression/scholia-progression.sty:44-89` | `paideia-courses`: the sequence `course`, declared on the sequence module with one stage per session, which `\scholiasequence` draws; the spacing argument of `sessionList` becomes the key `sequence/stage skip` of `\scholiaclassicsetup` | `rewrite` (37, 22) |
 
 ## Sequences of `scholia`
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `\outlineStep`, `\outlineArrow` | `progression/scholia-outline.sty:117-153` | `scholia-sequence`: `\scholiaDeclareStep` and `\scholiaDeclareLink`, each naming a sequence declared by `\scholiaDeclareSequence`; the position of a step and the path of a link move into the group `engine/tikz`, which the diagram skin of `scholia-classic` reads to draw each link as an arrow | `rewrite` (28, 23) |
+| `\outlineStep`, `\outlineArrow` | `progression/scholia-outline.sty:117-153` | `scholia-sequence`: `\scholiaDeclareStage` and `\scholiaDeclareLink`, each naming a sequence declared by `\scholiaDeclareSequence`; the position of a stage and the path of a link move into the group `engine/tikz`, which the diagram skin of `scholia-classic` reads to draw each link as an arrow | `rewrite` (28, 23) |
 | `\outlineRender` | `progression/scholia-outline.sty:272-281` | `scholia-sequence`: `\scholiasequence`, the class-independent command that draws a declared sequence from its name | `rewrite` (5) |
 | `\outlineFrame` | `progression/scholia-outline.sty:286-292` | a Beamer frame that holds `\scholiasequence`; the rewrite writes the current frame title into the frame | `rewrite` (13) |
 | `\outlineSet` | `progression/scholia-outline.sty:96` | `\scholiaclassicsetup`, the setup command of `scholia-classic`, with the `sequence` subtree | `rewrite` (3) |
@@ -152,7 +153,7 @@ These names move to `semeia`, which a document loads without Scholia. The [sourc
 | `tcolorbox` key `box icon` | `base/scholia-factories.sty:95-99` | the portable key `icon`, with a registered name | `rewrite` (3) |
 | raw `tcolorbox` keys on boxes and marks | `base/scholia-factories.sty:115-122`; `callouts/scholia-callouts-framework.sty:217-225` | the group `engine/tcolorbox={…}`; a colour key that restates one base colour becomes `color` | `rewrite` |
 | `tcolorbox` style `centered` | `callouts/scholia-callouts-framework.sty:204-206` | the portable key `title align=center`, which every block skin reads | `rewrite` (53) |
-| `/scholia/outline`: `box width`, `box height`, `box font`, `scale` | `progression/scholia-outline.sty:72-93` | the keys `step width`, `step height`, `step font` and `scale` of the sequence-diagram skin, in the `sequence` subtree of the setup command of `scholia-classic` | `rewrite` (3, 3, 1, 1) |
+| `/scholia/outline`: `box width`, `box height`, `box font`, `scale` | `progression/scholia-outline.sty:72-93` | the keys `stage width`, `stage height`, `stage font` and `scale` of the sequence-diagram skin, in the `sequence` subtree of the setup command of `scholia-classic` | `rewrite` (3, 3, 1, 1) |
 | `/scholia/outline`: `frame title` | `progression/scholia-outline.sty:78`, `:90` | the frame title that the rewrite of `\outlineFrame` writes into the frame | `rewrite` (1) |
 | `/scholia/beamer`: `headline mode` with the values `objective`, `frametitle` and `progressbar`; `frametitle underline color`; `progress color` | `beamer/scholia-headline.sty:56-66` | the outer theme of SlateFlow: the modes `banner`, `frametitle` and `progressbar`, each of which sets the templates of the Beamer elements `headline`, `frametitle` and `footline`, selected by the theme option; the Beamer colours `frametitle underline` and `progress bar` | `rewrite` |
 
@@ -167,7 +168,7 @@ No maintained document names a Scholia colour, so a renamed colour breaks no mai
 | `scholia-warning`, `scholia-definition`, `scholia-tip`, `scholia-method`, `scholia-notation`, `scholia-theorem`, `scholia-remark`, `scholia-question`, `scholia-proof`, `scholia-objective`, `scholia-error`, `scholia-instruction` | `base/scholia-colors.sty:24`, `:34-44` | the colour names `scholia-<role>` of the role entries of `scholia` and `scholia-math` | `required` |
 | `scholia-summary-light` | `base/scholia-colors.sty:52` | `scholia-summary`: the colour of the role `summary` takes this value, and the skin `classic-outlined` draws the light frame in the tints of the colour of the role | `required` |
 | `scholia-idea` | `base/scholia-colors.sty:55` | the colour name of the role `idea` | `required` |
-| `scholia-notion`, `scholia-exercise`, `scholia-solution`, `scholia-assessment`, `scholia-autocheck`, `scholia-keypoint`, `scholia-research`, `scholia-summary`, `scholia-presentation`, `scholia-diagnostic` | `base/scholia-colors.sty:21-31` | `paideia-resource-<type>` for the resource types of `paideia-defaults`, such as `paideia-resource-method`, with `paideia-resource-knowledge` in place of `scholia-notion` | `required` |
+| `scholia-notion`, `scholia-exercise`, `scholia-solution`, `scholia-assessment`, `scholia-autocheck`, `scholia-keypoint`, `scholia-research`, `scholia-summary`, `scholia-presentation`, `scholia-diagnostic` | `base/scholia-colors.sty:21-31` | `paideia-resource-<type>` for the resource types of `paideia-defaults`, such as `paideia-resource-method`, with `paideia-resource-knowledge` in place of `scholia-notion` and `paideia-resource-selfcheck` in place of `scholia-autocheck` | `required` |
 | `codebackground`, `codebg`, `keywordcolor`, `stringcolor`, `commentcolor`, `functioncolor`, `numbercolor`, `operatorcolor`, `identifiercolor` | `base/scholia-code.sty:14-21`, `:99` | the consumer preamble, with the listing styles | `moved` |
 
 Today `scholia-method` colours both the role `method` and the resource type `method` (`base/scholia-colors.sty:24`). The role keeps the name, and the resource type takes `paideia-resource-method`, because each registry owns its entries and derives its names by its own pattern. For the same reason, the role `exercise` takes `paideia-exercise`, and the resource type `exercise` takes `paideia-resource-exercise`.

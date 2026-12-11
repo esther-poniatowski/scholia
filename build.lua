@@ -734,8 +734,8 @@ local function write_sequence_smoke_doc(dir, filename)
   file:write([[\documentclass{article}
 \usepackage{scholia-sequence}
 \scholiaDeclareSequence{smoke}{}
-\scholiaDeclareStep{smoke}{1}{title=First}
-\scholiaDeclareStep{smoke}{2}{title=Second}
+\scholiaDeclareStage{smoke}{1}{title=First}
+\scholiaDeclareStage{smoke}{2}{title=Second}
 \scholiaDeclareLink{smoke}{1}{2}{}
 
 \begin{document}
@@ -751,8 +751,8 @@ local function write_classic_smoke_doc(dir, filename)
 \usepackage{scholia-blocks,scholia-plain,scholia-math,scholia-classic}
 \usepackage{scholia-sequence}
 \scholiaDeclareSequence{smoke}{}
-\scholiaDeclareStep{smoke}{1}{title=First, engine/tikz={at={(0,0)}}}
-\scholiaDeclareStep{smoke}{2}{title=Second, engine/tikz={at={(4,0)}}}
+\scholiaDeclareStage{smoke}{1}{title=First, engine/tikz={at={(0,0)}}}
+\scholiaDeclareStage{smoke}{2}{title=Second, engine/tikz={at={(4,0)}}}
 \scholiaDeclareLink{smoke}{1}{2}{}
 
 \begin{document}
@@ -1562,21 +1562,21 @@ x_{1} % y
 end
 
 -- The sequences with their plain skin. A probe skin of the engine tikz prints
--- the form, the current step, the engine group and the state of each step, so
+-- the form, the current stage, the engine group and the state of each stage, so
 -- that the order of the keys and the readers show in the text. The probe also
--- registers the engine of the groups of the shared steps and links, so that
+-- registers the engine of the groups of the shared stages and links, so that
 -- the core does not warn about them.
 local sequence_probe = [[\scholiaDeclareSkin{probe}{tikz}
-\newcommand\probestate[1]{#1=\scholiaStepState{#1};}
+\newcommand\probestate[1]{#1=\scholiaStageState{#1};}
 \scholiaDeclareSkinForm{probe}{sequence list}{code={L:\scholiaField{current}:\scholiaField{engine}:%
-\scholiaMapSteps{\scholiaField{sequence}}{\probestate}}}
+\scholiaMapStages{\scholiaField{sequence}}{\probestate}}}
 \scholiaDeclareSkinForm{probe}{sequence diagram}{code={D:\scholiaField{current}:\scholiaField{engine}:%
-\scholiaMapSteps{\scholiaField{sequence}}{\probestate}}}
+\scholiaMapStages{\scholiaField{sequence}}{\probestate}}}
 ]]
 local sequence_load = [[\usepackage{scholia-sequence}
 \scholiaDeclareSequence{talk}{form=diagram}
-\scholiaDeclareStep{talk}{1}{title=Model, subtitle=Micro\\dynamics, engine/tikz={at=0}}
-\scholiaDeclareStep{talk}{2}{title=Second}
+\scholiaDeclareStage{talk}{1}{title=Model, subtitle=Micro\\dynamics, engine/tikz={at=0}}
+\scholiaDeclareStage{talk}{2}{title=Second}
 \scholiaDeclareLink{talk}{1}{2}{engine/tikz={bend}}
 ]] .. sequence_probe
 
@@ -1608,12 +1608,12 @@ local function sequence_cases()
     head = "\\documentclass{article}\n",
     texinputs = abspath(".") .. "/scholia//:",
     cases = {
-      -- The plain skin numbers the steps and sets a subtitle in parentheses,
-      -- with its line break as a space; a step declared again keeps its place.
+      -- The plain skin numbers the stages and sets a subtitle in parentheses,
+      -- with its line break as a space; a stage declared again keeps its place.
       sequence_case("sequence-plain.tex",
-        [[\scholiaDeclareStep{talk}{1}{title=Model again}]],
+        [[\scholiaDeclareStage{talk}{1}{title=Model again}]],
         [[\scholiasequence[current=2]{talk}
-\scholiaDeclareSequence{course}{}\scholiaDeclareStep{course}{s}{title=Session}
+\scholiaDeclareSequence{course}{}\scholiaDeclareStage{course}{s}{title=Session}
 \scholiasequence{course}]],
         {"1. Model again 2. Second", "1. Session"}),
       -- The setup, then the sequence, then the drawing set the keys, and the
@@ -1621,21 +1621,21 @@ local function sequence_cases()
       sequence_case("sequence-keys.tex",
         [[\scholiasetup{sequence/form=list, sequence/skin=probe, sequence/engine/tikz={s}}
 \scholiaDeclareSequence{deck}{form=diagram, engine/tikz={a}}
-\scholiaDeclareStep{deck}{1}{title=One}\scholiaDeclareStep{deck}{2}{title=Two}]],
+\scholiaDeclareStage{deck}{1}{title=One}\scholiaDeclareStage{deck}{2}{title=Two}]],
         [[\scholiasequence[current=1]{deck}
 \scholiasequence[form=list, engine/tikz={b}]{deck}]],
         {"D:1:s,a:1=current;2=other;", "L::s,a,b:1=neutral;2=neutral;"}),
       -- The readers give each property, and an absent optional one is empty.
       sequence_case("sequence-readers.tex", nil,
-        [[(\scholiaStepProperty{talk}{2}{number})(\scholiaStepProperty{talk}{1}{engine/tikz})%
-(\scholiaStepProperty{talk}{2}{subtitle})(\scholiaLinkProperty{talk}{1}{to})%
-(\scholiaLinkProperty{talk}{1}{engine/tikz})(\scholiaStepState{1})
+        [[(\scholiaStageProperty{talk}{2}{number})(\scholiaStageProperty{talk}{1}{engine/tikz})%
+(\scholiaStageProperty{talk}{2}{subtitle})(\scholiaLinkProperty{talk}{1}{to})%
+(\scholiaLinkProperty{talk}{1}{engine/tikz})(\scholiaStageState{1})
 \newcommand\link[1]{[#1:\scholiaLinkProperty{talk}{#1}{from}]}\scholiaMapLinks{talk}{\link}]],
         {"(2)(at=0)()(2)(bend)(neutral)", "[1:1]"}),
-      -- The core warns about the engine of a group of a step or of a link when
+      -- The core warns about the engine of a group of a stage or of a link when
       -- no skin of that engine is registered.
-      sequence_engine_warning("sequence-engine-step.tex",
-        [[\scholiaDeclareStep{talk}{3}{title=Third, engine/ghost={at=1}}]],
+      sequence_engine_warning("sequence-engine-stage.tex",
+        [[\scholiaDeclareStage{talk}{3}{title=Third, engine/ghost={at=1}}]],
         "No skin is registered for the engines ghost,"),
       sequence_engine_warning("sequence-engine-link.tex",
         [[\scholiaDeclareLink{talk}{2}{1}{engine/ghost={bend}}]],
@@ -1644,12 +1644,12 @@ local function sequence_cases()
         "No sequence 'other' is declared"),
       sequence_error("sequence-exists.tex", [[\scholiaDeclareSequence{talk}{}]], nil,
         "The sequence 'talk' is already declared."),
-      sequence_error("sequence-slash.tex", [[\scholiaDeclareStep{talk}{a/b}{title=x}]], nil,
-        "The name of a step must be non-empty and"),
-      sequence_error("sequence-step-key.tex", [[\scholiaDeclareStep{talk}{3}{title=x, colour=red}]], nil,
-        "The step '3' takes the keys title, subtitle,"),
-      sequence_error("sequence-step-title.tex", [[\scholiaDeclareStep{talk}{3}{subtitle=x}]], nil,
-        "The step '3' needs a title"),
+      sequence_error("sequence-slash.tex", [[\scholiaDeclareStage{talk}{a/b}{title=x}]], nil,
+        "The name of a stage must be non-empty and"),
+      sequence_error("sequence-stage-key.tex", [[\scholiaDeclareStage{talk}{3}{title=x, colour=red}]], nil,
+        "The stage '3' takes the keys title,"),
+      sequence_error("sequence-stage-title.tex", [[\scholiaDeclareStage{talk}{3}{subtitle=x}]], nil,
+        "The stage '3' needs a title"),
       sequence_error("sequence-link-key.tex", [[\scholiaDeclareLink{talk}{1}{2}{bend=left}]], nil,
         "A link of the sequence 'talk' takes only"),
       sequence_error("sequence-form-declared.tex", [[\scholiaDeclareSequence{other}{form=table}]], nil,
@@ -1657,12 +1657,12 @@ local function sequence_cases()
       sequence_error("sequence-form-drawn.tex", nil, [[\scholiasequence[form=table]{talk}]],
         "The key form takes list or diagram, not"),
       sequence_error("sequence-current.tex", nil, [[\scholiasequence[current=9]{talk}]],
-        "The sequence 'talk' has no step '9'."),
+        "The sequence 'talk' has no stage '9'."),
       sequence_error("sequence-link-end.tex", [[\scholiaDeclareLink{talk}{2}{7}{}]],
-        [[\scholiasequence{talk}]], "The sequence 'talk' has no step '7'."),
-      sequence_error("sequence-reader-step.tex", nil, [[\scholiaStepProperty{talk}{9}{title}]],
-        "No step '9'."),
-      sequence_error("sequence-reader-property.tex", nil, [[\scholiaStepProperty{talk}{1}{colour}]],
+        [[\scholiasequence{talk}]], "The sequence 'talk' has no stage '7'."),
+      sequence_error("sequence-reader-stage.tex", nil, [[\scholiaStageProperty{talk}{9}{title}]],
+        "No stage '9'."),
+      sequence_error("sequence-reader-property.tex", nil, [[\scholiaStageProperty{talk}{1}{colour}]],
         "No property 'colour'."),
     },
   }
@@ -1671,12 +1671,12 @@ end
 -- The sequence skins of the classic look. The theme classic takes them in
 -- either load order of scholia-classic and scholia-sequence; the plain skin
 -- would print "1. Session", which no case may show. The diagram names each
--- node after its step, so a path that names a step node compiles.
+-- node after its stage, so a path that names a stage node compiles.
 local classic_blocks = "\\usepackage{scholia-blocks,scholia-plain}\n"
 local classic_sequence = [[
 \scholiaDeclareSequence{deck}{}
-\scholiaDeclareStep{deck}{1}{title=Session, engine/tikz={at={(0,0)}}}
-\scholiaDeclareStep{deck}{2}{title=Model, subtitle=Micro\\dynamics, color=red, engine/tikz={at={(4,-2)}}}
+\scholiaDeclareStage{deck}{1}{title=Session, engine/tikz={at={(0,0)}}}
+\scholiaDeclareStage{deck}{2}{title=Model, subtitle=Micro\\dynamics, color=red, engine/tikz={at={(4,-2)}}}
 \scholiaDeclareLink{deck}{1}{2}{engine/tikz={path={|- (2.west) --}, dashed}}
 ]]
 local classic_after = classic_blocks .. "\\usepackage{scholia-classic}\n\\usepackage{scholia-sequence}\n"
@@ -1708,11 +1708,11 @@ local function classic_sequence_cases()
         classic_blocks .. "\\usepackage{scholia-sequence}\n\\usepackage{scholia-classic}\n" .. classic_sequence,
         [[\scholiasequence[form=list]{deck}]], "Session"),
       -- The diagram reads the setup keys of the look: a font key that writes to
-      -- the log shows that each box takes the key step font.
+      -- the log shows that each box takes the key stage font.
       classic_sequence_case("classic-sequence-diagram.tex",
-        classic_after .. [[\scholiaclassicsetup{sequence/step font={\typeout{STEP-FONT}\scriptsize}}]],
+        classic_after .. [[\scholiaclassicsetup{sequence/stage font={\typeout{STAGE-FONT}\scriptsize}}]],
         [[\scholiasequence[form=diagram, current=1]{deck}\scholiasequence[form=diagram]{deck}]],
-        {"Session", "Model"}, "STEP-FONT"),
+        {"Session", "Model"}, "STAGE-FONT"),
       {
         file = "classic-sequence-setup-key.tex",
         outcome = "error",

@@ -1,7 +1,7 @@
 % FILE: tests/test-sequence-beamer.tex
 % ==================================================================================================
 % Visual fixture of the sequences of scholia in the classic look, in Beamer: the list with one
-% current step, the diagram with one current step and with none, and the halo of semeia. The
+% current stage, the diagram with one current stage and with none, and the halo of semeia. The
 % baseline record tests/visual-baselines/sequence/beamer/baseline.yaml lists the target units of
 % each frame.
 
@@ -27,16 +27,16 @@
 \setbeamertemplate{footline}{}
 
 \scholiaDeclareSequence{course}{form=list}
-\scholiaDeclareStep{course}{1}{title=The first session is past.}
-\scholiaDeclareStep{course}{2}{title=The second session is current.}
-\scholiaDeclareStep{course}{3}{title=The third session is ahead.}
+\scholiaDeclareStage{course}{1}{title=The first session is past.}
+\scholiaDeclareStage{course}{2}{title=The second session is current.}
+\scholiaDeclareStage{course}{3}{title=The third session is ahead.}
 
 \scholiaDeclareSequence{outline}{form=diagram}
-\scholiaDeclareStep{outline}{1}{title=Model, subtitle=Microscopic\\dynamics,
+\scholiaDeclareStage{outline}{1}{title=Model, subtitle=Microscopic\\dynamics,
   color=scholia-method, engine/tikz={at={(0,0)}}}
-\scholiaDeclareStep{outline}{2}{title=Reduction, subtitle=Pattern\\decomposition,
+\scholiaDeclareStage{outline}{2}{title=Reduction, subtitle=Pattern\\decomposition,
   color=scholia-tip, engine/tikz={at={(4.2,0)}}}
-\scholiaDeclareStep{outline}{3}{title=Analysis, subtitle=Fixed points,
+\scholiaDeclareStage{outline}{3}{title=Analysis, subtitle=Fixed points,
   color=scholia-warning, engine/tikz={at={(8.4,0)}}}
 \scholiaDeclareLink{outline}{1}{2}{}
 \scholiaDeclareLink{outline}{2}{3}{}

@@ -36,7 +36,7 @@ Each loading line provides one group of features, so the preamble keeps only the
 | blocks and marks of the roles `error`, `example`, `idea`, `instruction`, `method`, `objective`, `question`, `remark`, `summary`, `tip` and `warning` | `\usepackage{scholia}` |
 | the current look | `\usepackage{scholia-classic}` |
 | blocks and marks of the roles `definition`, `theorem`, `proof` and `notation` | `\usepackage{scholia-math}` |
-| teaching features: exercises, corrections, approach marks, typed pages, resource tags, grading, answers, the items `question` and `subquestion` | `\usepackage{paideia}`, which also loads `scholia` |
+| teaching features: exercises, solutions, approach marks, typed pages, resource tags, grading, answers, the items `question` and `subquestion` | `\usepackage{paideia}`, which also loads `scholia` |
 | the session list | `\usepackage{paideia-courses}` |
 | the outline diagram | `\usepackage{scholia-sequence}` |
 | icons that the document draws itself, without blocks | `\usepackage{semeia-icons}` |
@@ -101,6 +101,7 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | `\<type>label`, such as `\exerciselabel` | `\paideiaresource{<type>}`, such as `\paideiaresource{exercise}` |
 | starred form `\<type>label*` | key `arrow` of `\paideiaresource` |
 | `\notionlabel`, type `notion` | `\paideiaresource{knowledge}`, type `knowledge` |
+| `\autochecklabel`, type `autocheck` | `\paideiaresource{selfcheck}`, type `selfcheck` |
 | `\summaryRef` | `\paideiaresource{<type>}` with the keys `number` and `title` |
 | `\newTypedPage` | environment `typedpage`, with the key `type` and keys for the reference, the chapter title and the topic *(names open)* |
 | `summarypage`, `keypointpage` | environment `typedpage` with the key `type`; `keypointpage` also sets `rules=false` |
@@ -112,7 +113,7 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | --- | --- |
 | `exauto` | `exercise`; the second optional argument becomes the key `level` |
 | `exguided`, `exsemiguided`, `exmodel` | `exercise` with `kind=guided`, `kind=semiguided` or `kind=modeling` |
-| `excorrection` | `correction` |
+| `excorrection` | `solution` |
 | `extwocol` | the environment that sets exercises in two columns *(name open)* |
 | `\qstatement` | key `statement` of the item `question` |
 | `\gradeq`, `\gradesubq` | the inline points mark *(name open)* |
@@ -129,10 +130,10 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | `summaryTable`, `\summarySection`, `\summaryCompetenceStar` | the competency grid *(name open)*, with a group row and a competency row; the star becomes a key for the empty checkbox |
 | `indexTypeTable`, `\indexEntry` | the resource index *(name open)*, with the key `type`, a key for the header row and an entry row |
 | `sessionList`, `\sessionItem` | the sequence `course`, drawn by `\scholiasequence` |
-| `\outlineStep`, `\outlineArrow` | `\scholiaDeclareStep`, `\scholiaDeclareLink`; the position and the path move into `engine/tikz={…}` |
+| `\outlineStep`, `\outlineArrow` | `\scholiaDeclareStage`, `\scholiaDeclareLink`; the position and the path move into `engine/tikz={…}` |
 | `\outlineRender` | `\scholiasequence` |
 | `\outlineFrame` | a frame that holds `\scholiasequence`, with the former frame title |
-| `\outlineSet`, keys `box width`, `box height`, `box font`, `scale` | the setup command of `scholia-classic` *(name open)*, subtree `sequence`, keys `step width`, `step height`, `step font`, `scale` |
+| `\outlineSet`, keys `box width`, `box height`, `box font`, `scale` | `\scholiaclassicsetup`, subtree `sequence`, keys `stage width`, `stage height`, `stage font`, `scale` |
 
 ### Icons and drawings
 
@@ -173,7 +174,7 @@ Some commands served the documents of one project, so the packages no longer def
 If the document redefines a Scholia colour, the redefinition uses the colour name of the new release:
 
 - each role keeps the name `scholia-<role>`;
-- each resource type takes the name `paideia-resource-<type>`, and `scholia-notion` becomes `paideia-resource-knowledge`;
+- each resource type takes the name `paideia-resource-<type>`, `scholia-notion` becomes `paideia-resource-knowledge` and `scholia-autocheck` becomes `paideia-resource-selfcheck`;
 - `scholia-summary-light` becomes `scholia-summary`, the colour of the role `summary`, and the former value of `scholia-summary` becomes `paideia-resource-summary`.
 
 Each redefinition must follow `\usepackage{scholia-classic}`, which sets the colour values.

@@ -41,11 +41,11 @@ Each concern has one owner. A concern that serves the documents of one consumer 
 | registries, keys, string lookup, the skin interface and the adapter registry | `scholia`, core module |
 | semantic blocks: roles, forms and their declaration, with the neutral roles | `scholia`, blocks module |
 | roles of mathematical exposition | `scholia`, mathematics module |
-| ordered sequences of steps with one current step | `scholia`, sequence module |
+| ordered sequences of stages with one current stage | `scholia`, sequence module |
 | neutral rendering of each form, without a box engine, TikZ or icons | the package that declares the form, in its plain skins |
 | the current look: skins, colour values and drawing of icons for the forms of `scholia` and `paideia` | `scholia-classic` |
 | teaching mechanisms: the resource-type registry, typed pages, numbered items with reset relations, grading marks and disclosure of solutions | `paideia` |
-| teaching concepts common to teachers: exercise, correction, question item, approach and grade | `paideia` |
+| teaching concepts common to teachers: exercise, solution, question item, approach and grade | `paideia` |
 | default teaching configuration: eleven resource types and the competency grid | `paideia`, default module |
 | course sequences | `paideia`, course module, loaded on request |
 | frame chrome of Beamer slides: headline modes, progress, title band and the plain deck look | SlateFlow, in its own repository |
@@ -68,7 +68,7 @@ A primitive belongs to `semeia` when it carries no meaning and no house value, w
 | `scholia` | `scholia-blocks` | the block grammar, the neutral roles, the declared keys `provisional` and `number`, the declaration command | `scholia-core` |
 | `scholia` | `scholia-plain` | the plain skins of the block, mark, tag and badge forms | `scholia-core` |
 | `scholia` | `scholia-math` | the roles of mathematical exposition | `scholia-blocks` |
-| `scholia` | `scholia-sequence` | named sequences of declared steps and links, the current step and step states, with a list as the plain skin of both sequence forms | `scholia-core` |
+| `scholia` | `scholia-sequence` | named sequences of declared stages and links, the current stage and stage states, with a list as the plain skin of both sequence forms | `scholia-core` |
 | `scholia-classic` | its skin modules | the skins of the current look for the forms of `scholia` and `paideia`, the colour values, the drawing of icons and the sequence diagram | `scholia-blocks`, `tcolorbox`, TikZ, `semeia` |
 | `paideia` | its feature modules | the teaching mechanisms and concepts listed under [owners](#^owners), each declared on the block grammar, with plain skins for the forms of `paideia` | `scholia` |
 | `paideia` | `paideia-defaults` | the eleven resource types and the competency grid | the feature modules of `paideia` |
@@ -116,7 +116,7 @@ The packages declare these entries:
 
 - `scholia` declares the neutral roles `error`, `example`, `idea`, `instruction`, `method`, `objective`, `question`, `remark`, `summary`, `tip` and `warning`, and its plain skins;
 - `scholia-math` declares the roles of mathematical exposition: `definition`, `theorem`, `proof` and `notation`;
-- `paideia` declares its own roles `exercise`, `correction`, `approach` and `grade` in the same block-role registry;
+- `paideia` declares its own roles `exercise`, `solution`, `approach` and `grade` in the same block-role registry;
 - `paideia` declares the resource-type registry, and `paideia-defaults` declares eleven resource types in it.
 
 A role of `scholia` passes one test: its name and its label read as native in a document of another domain, such as a business presentation. The roles of mathematical exposition serve mathematical documents of research and of teaching alike, so they form a module of `scholia` rather than a part of `paideia`.
@@ -165,32 +165,32 @@ Amended on 2026-12-10: the syntax of the three forms, the paragraph of the mark,
 
 ### Sequences
 
-A sequence orders named steps. A link joins two of its steps, and a drawing marks one step as current. A document declares each sequence by name, and each step, each link and each drawing names its sequence. The package raises an error for an undeclared sequence or step. Thus the course sequence of `paideia-courses` and the outline of a document never share their steps, and a document can draw more than one outline. Four commands declare and draw a sequence:
+A sequence orders named stages. A link joins two of its stages, and a drawing marks one stage as current. A document declares each sequence by name, and each stage, each link and each drawing names its sequence. The package raises an error for an undeclared sequence or stage. Thus the course sequence of `paideia-courses` and the outline of a document never share their stages, and a document can draw more than one outline. Four commands declare and draw a sequence:
 
 - `\scholiaDeclareSequence{<sequence>}{<keys>}` declares a sequence with keys of the component `sequence`;
-- `\scholiaDeclareStep{<sequence>}{<step>}{<keys>}` declares a step with the keys `title`, `subtitle`, `color` and `engine/<engine>={…}`;
-- `\scholiaDeclareLink{<sequence>}{<from>}{<to>}{<keys>}` declares a link between two steps, with engine groups as its only keys;
+- `\scholiaDeclareStage{<sequence>}{<stage>}{<keys>}` declares a stage with the keys `title`, `subtitle`, `color` and `engine/<engine>={…}`;
+- `\scholiaDeclareLink{<sequence>}{<from>}{<to>}{<keys>}` declares a link between two stages, with engine groups as its only keys;
 - `\scholiasequence[<keys>]{<sequence>}` draws the sequence with keys of the component `sequence`.
 
-The keys of a sequence declaration give the defaults of that sequence. These defaults take effect after the setup and before the keys of a drawing. A step requires the key `title`. The order of declaration gives the number of each step. A second declaration of a step replaces its keys and keeps its place. A step name may be a number, such as `1`, so the rewrite keeps the indices of the current steps as names.
+The keys of a sequence declaration give the defaults of that sequence. These defaults take effect after the setup and before the keys of a drawing. A stage requires the key `title`. The order of declaration gives the number of each stage. A second declaration of a stage replaces its keys and keeps its place. A stage name may be a number, such as `1`, so the rewrite keeps the indices of the current stages as names.
 
-A document declares a sequence, a step or a link in the preamble or in the body, before the drawing. A session deck needs the body, because it inputs its list of sessions inside a frame. At each drawing, the package checks that both ends of each link exist.
+A document declares a sequence, a stage or a link in the preamble or in the body, before the drawing. A session deck needs the body, because it inputs its list of sessions inside a frame. At each drawing, the package checks that both ends of each link exist.
 
-The component `sequence` declares two keys. The key `form` takes the value `list` or `diagram` and selects the form `sequence list` or `sequence diagram`. Both forms are of kind `display`. The key `current` names the current step. Within a drawing, the current step has the state `current`, and every other step has the state `other`. When `current` is empty, every step has the state `neutral`.
+The component `sequence` declares two keys. The key `form` takes the value `list` or `diagram` and selects the form `sequence list` or `sequence diagram`. Both forms are of kind `display`. The key `current` names the current stage. Within a drawing, the current stage has the state `current`, and every other stage has the state `other`. When `current` is empty, every stage has the state `neutral`.
 
-The record of both forms holds the fields `sequence` and `current`. A skin reads the steps and links of the sequence through five commands:
+The record of both forms holds the fields `sequence` and `current`. A skin reads the stages and links of the sequence through five commands:
 
-- `\scholiaMapSteps{<sequence>}{<command>}` applies `<command>{<step>}` to each step, in order;
-- `\scholiaStepProperty{<sequence>}{<step>}{<property>}` expands to the property `title`, `subtitle`, `color`, `number` or `engine/<engine>` of a step;
-- `\scholiaStepState{<step>}` expands to the state of a step within the current drawing;
+- `\scholiaMapStages{<sequence>}{<command>}` applies `<command>{<stage>}` to each stage, in order;
+- `\scholiaStageProperty{<sequence>}{<stage>}{<property>}` expands to the property `title`, `subtitle`, `color`, `number` or `engine/<engine>` of a stage;
+- `\scholiaStageState{<stage>}` expands to the state of a stage within the current drawing;
 - `\scholiaMapLinks{<sequence>}{<command>}` applies `<command>{<link>}` to each link, in order;
 - `\scholiaLinkProperty{<sequence>}{<link>}{<property>}` expands to the property `from`, `to` or `engine/<engine>` of a link.
 
-The package stores the engine groups of steps and links itself, and it notes the engine of each group to the core. The core treats these engines as the engines of component groups. The warning at the end of the document lists each of them that has no registered skin.
+The package stores the engine groups of stages and links itself, and it notes the engine of each group to the core. The core treats these engines as the engines of component groups. The warning at the end of the document lists each of them that has no registered skin.
 
-The diagram skin of `scholia-classic` names the node of each step after the step, so the path of a link may name a step node, such as `5.north`. A link gives the path between its ends in the key `path` of its group `engine/tikz`, by default `--`. Every other key of that group styles the arrow. A step without the key `color` takes the portable key `color` of the drawing, else black.
+The diagram skin of `scholia-classic` names the node of each stage after the stage, so the path of a link may name a stage node, such as `5.north`. A link gives the path between its ends in the key `path` of its group `engine/tikz`, by default `--`. Every other key of that group styles the arrow. A stage without the key `color` takes the portable key `color` of the drawing, else black.
 
-Amended on 2026-12-11: the sequences, the path of a link and the colour of a step.
+Amended on 2026-12-11: the sequences, the path of a link and the colour of a stage.
 
 ### Skin interface
 
@@ -234,7 +234,7 @@ The colour name and the icon name of the role reach the record through the porta
 
 The skin decides where and in which order the title slots appear. A block skin supplies begin code and end code, and TeX typesets the body between them. The skin never receives the body as a macro argument, so verbatim content remains valid inside a block. A tag or badge skin supplies one code, which the core sets in a horizontal box. A mark skin also supplies one code. The core ends the paragraph in progress, runs the code, and ends the paragraph of the mark, so the mark stands in a paragraph of its own.
 
-A skin reads the data that only its drawing uses from the option group addressed to its engine. Thus the sequence diagram of `scholia-classic` reads the position of each step and the path of each link from the group `engine/tikz` of the step or the link, and the plain list skin ignores that group.
+A skin reads the data that only its drawing uses from the option group addressed to its engine. Thus the sequence diagram of `scholia-classic` reads the position of each stage and the path of each link from the group `engine/tikz` of the stage or the link, and the plain list skin ignores that group.
 
 Packages, themes and features call nine commands of the core:
 
@@ -284,7 +284,7 @@ The packages call six commands of the core:
 - `\scholiaDeclareComponent{<package>}{<component>}{<key>=<default>, …}` declares a component and its keys;
 - `\scholiaSetKeys{<package>}{<component>}{<keys>}` applies the keys of one instance;
 - `\scholiaKeyValue{<key>}` and `\scholiaEngineGroup{<engine>}` read the keys of the current instance;
-- `\scholiaNoteEngineGroup{<engine>}` notes the engine of a group that a package stores outside a component, such as the group of a step.
+- `\scholiaNoteEngineGroup{<engine>}` notes the engine of a group that a package stores outside a component, such as the group of a stage.
 
 Because `semeia` loads without Scholia, it defines the keys of `\semeiasetup` itself.
 
@@ -305,8 +305,8 @@ The public names follow one convention, so that each name states its object:
 - a command that reads declared objects for a package carries the package prefix and capitalized words naming the object read or the action, such as `\scholiaEntryProperty` and `\scholiaMapEntries`;
 - a command that tests whether an object is declared takes the name `\<package>If<Object>TF`, such as `\scholiaIfEntryTF`, where `TF` names its true and false branches as in `\IfBlankTF` of the kernel;
 - every command of `semeia` carries the package prefix, such as `\semeiaarrow` and `\semeiahalo`, because graphics packages also define these common words, as `tikz-cd` defines `\arrow`;
-- a name used in the body of a document states its object without a prefix, such as `exercise`, `correction`, `typedpage` and `\answer`;
-- a key consists of lowercase words separated by spaces, such as `title align` and `step width`;
+- a name used in the body of a document states its object without a prefix, such as `exercise`, `solution`, `typedpage` and `\answer`;
+- a key consists of lowercase words separated by spaces, such as `title align` and `stage width`;
 - a skin takes the name `<look>-<drawing>`, such as `classic-titlebar`, because the skins of every look share one registry, and the plain skins of a package take the name `<package>-plain`;
 - a theme takes the name of its look, such as `classic`.
 
@@ -316,11 +316,25 @@ Amended on 2026-12-10: the names of skins and themes.
 
 The convention names new interfaces and rewrite targets but renames no persisting interface.
 
-One name denotes one concept, and one concept takes one name. The resource type `notion` holds theoretical contents, in contrast with practical methods, so it becomes `knowledge`. Task `naming` settles the remaining names before `slice-paideia`: the resource type `autocheck`, the label of the resource type `diagnostic`, the role `correction` against the resource type `solution`, and the procedure item against the sequence step.
+One name denotes one concept, and one concept takes one name.
 
 ^one-name
 
-A package defines the body names of its declarations at the end of the preamble, after checking each name. A taken name raises an error, which names the form and its renaming key, such as `exercise/block name` or `disclosure/name`. The check runs after every package has loaded, so it detects a clash in either load order. Two clashes are known: the environment `exercise` of `xsim`, unless `xsim` is loaded with its option `blank`, and the command `\answer` of several exam-sheet packages.
+The task `naming` applied this rule to five names:
+
+- The resource type `notion` holds theoretical contents, in contrast with practical methods, so it becomes `knowledge`.
+- The resource type `autocheck` becomes `selfcheck`, the name of its English label. A self-check receives no grade, whereas an `assessment` receives one.
+- The resource type `diagnostic` holds the sheet that diagnoses the errors of one student after an assessment, so its labels become "Student Diagnostic" and "Diagnostic individuel".
+- The block that follows an exercise and the resource type of the pages of solutions hold the same content at two scales. Both take the name `solution`, as the role and the resource type `exercise` share theirs.
+- A step is an action of a procedure, such as an item of a method. An element of a sequence is a *stage*, a position in a progression.
+
+Amended on 2026-12-11: the names settled by the task `naming`.
+
+A package defines the body names of its declarations at the end of the preamble, after checking each name. A taken name raises an error, which names the form and its renaming key, such as `exercise/block name` or `disclosure/name`. The check runs after every package has loaded, so it detects a clash in either load order. Three clashes occur with current packages:
+
+- the environments `exercise` and `solution` of `xsim`, unless a document loads `xsim` with its option `blank`;
+- the environment `solution` of the class `exam`;
+- the command `\answer` of several exam-sheet packages.
 
 The block grammar defines the names of its forms in the hook `begindocument/before`, under the label `scholia-blocks`. A consumer changes a body through the hooks `env/<name>/begin` and `env/<name>/end` of the kernel, or redefines the body in `\AtBeginDocument`. A `\renewenvironment` of a body name in the preamble fails with an error, because the name does not exist yet. Amended on 2026-12-10: the ways in which a consumer changes a body.
 

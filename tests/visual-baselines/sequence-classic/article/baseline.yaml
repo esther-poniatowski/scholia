@@ -15,7 +15,7 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: 3cd44b66ecd5b363841725b7c767b3a5f6dca04fca5eecda6f0a5c0a3f0112b0
+  sha256: caf03094698ef3a18987d180f5a0d47161cd3f64cda96f21a897665e67d6d4d0
   target-units:
   - skin-sequence-list
   - skin-sequence-diagram

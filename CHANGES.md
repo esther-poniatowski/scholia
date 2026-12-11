@@ -100,17 +100,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The module `scholia-math`, with the roles of mathematical exposition
   `definition`, `notation`, `proof` and `theorem`. Their labels enter the
   English and French string tables of `scholia`
-- The module `scholia-sequence`, with named sequences of declared steps and
+- The module `scholia-sequence`, with named sequences of declared stages and
   links:
-  - `\scholiaDeclareSequence`, `\scholiaDeclareStep` and `\scholiaDeclareLink`
-    declare a sequence, its steps and its links
+  - `\scholiaDeclareSequence`, `\scholiaDeclareStage` and `\scholiaDeclareLink`
+    declare a sequence, its stages and its links
   - `\scholiasequence` draws a sequence as a list or as a diagram, with an
-    optional current step
-  - the readers `\scholiaMapSteps`, `\scholiaStepProperty`,
-    `\scholiaStepState`, `\scholiaMapLinks` and `\scholiaLinkProperty` give a
-    skin the steps, the links and the state of each step
+    optional current stage
+  - the readers `\scholiaMapStages`, `\scholiaStageProperty`,
+    `\scholiaStageState`, `\scholiaMapLinks` and `\scholiaLinkProperty` give a
+    skin the stages, the links and the state of each stage
   - the plain skin draws both forms as a numbered list and sets the current
-    step in bold
+    stage in bold
 - The package `scholia-classic`, the current look on the block grammar, and
   its theme `classic`:
   - `classic-titlebar` draws the block with a title bar and the mark as a
@@ -130,12 +130,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `classic-badge` draws the badge as `\semeiabadge` in the colour of the
     role, sized for a line of text
   - `classic-sequence-list` draws a sequence as the current session list,
-    with a circled number per step, and `classic-sequence-diagram` draws it
-    as the current outline, with a box per step and an arrow per link. Once
+    with a circled number per stage, and `classic-sequence-diagram` draws it
+    as the current outline, with a box per stage and an arrow per link. Once
     `scholia-sequence` has loaded, in either order, the theme takes both skins
   - `\scholiaclassicsetup` sets the keys of the look. Its keys
-    `sequence/step width`, `step height`, `step font` and `scale` size the
-    diagram, and `sequence/step skip` spaces the list
+    `sequence/stage width`, `stage height`, `stage font` and `scale` size the
+    diagram, and `sequence/stage skip` spaces the list
   - a heading shows the icon and the title, the label and the number before
     the title when the instance has a number, and the provisional mark
   - the theme assigns `classic-card` to the role `idea`, `classic-attached`

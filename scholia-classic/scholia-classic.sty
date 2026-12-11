@@ -27,7 +27,7 @@
 %   classic-tag        the tag, as an inline frame
 %   classic-badge      the badge, as the icon badge of semeia, sized for a line of text
 %   classic-sequence-list     the list of a sequence, with circled numbers
-%   classic-sequence-diagram  the diagram of a sequence, with a box per step
+%   classic-sequence-diagram  the diagram of a sequence, with a box per stage
 %                             and an arrow per link
 % The theme classic assigns classic-titlebar to the forms block and mark,
 % classic-tag to the form tag and classic-badge to the form badge. It assigns
@@ -42,10 +42,10 @@
 % SETUP
 % \scholiaclassicsetup sets the keys of the components of the look. The
 % component sequence sizes the sequence skins:
-%   \scholiaclassicsetup{sequence/step width=3.2cm, sequence/step height=1.6cm,
-%     sequence/step font=\scriptsize, sequence/scale=0.82, sequence/step skip=0.4em}
-% step width, step height and step font size each box of a diagram, scale
-% scales the diagram, and step skip separates the steps of a list.
+%   \scholiaclassicsetup{sequence/stage width=3.2cm, sequence/stage height=1.6cm,
+%     sequence/stage font=\scriptsize, sequence/scale=0.82, sequence/stage skip=0.4em}
+% stage width, stage height and stage font size each box of a diagram, scale
+% scales the diagram, and stage skip separates the stages of a list.
 %
 % HEADING
 % A skin draws the heading of a block or a mark from the fields of its record:
@@ -80,11 +80,11 @@
 \scholiaDeclareSetup { \scholiaclassicsetup } { scholia-classic }
 \scholiaDeclareComponent { scholia-classic } { sequence }
   {
-    step~width = 3.2cm ,
-    step~height = 1.6cm ,
-    step~font = \scriptsize ,
+    stage~width = 3.2cm ,
+    stage~height = 1.6cm ,
+    stage~font = \scriptsize ,
     scale = 0.82 ,
-    step~skip = 0.4em
+    stage~skip = 0.4em
   }
 
 % ---------------------------------------------------------------------------

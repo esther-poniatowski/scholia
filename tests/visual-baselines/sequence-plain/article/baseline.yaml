@@ -15,6 +15,6 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: 55f4537216e3f60cbb79a2da5e24de9c0a9d0a4f8faeeb20a95d9c592640aec1
+  sha256: cd240978ae604d050b95f48b9e55f79dcb58220f95d6d3d118849bab12d1285b
   target-units:
   - sequence-plain
