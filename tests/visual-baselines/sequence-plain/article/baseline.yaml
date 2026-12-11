@@ -1,0 +1,20 @@
+---
+schema: 1
+fixture: tests/test-sequence-plain.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: 9842fa12e6580426c5d988de6fd6d0e48e38e627d6a50e079d089748ca31bf8d
+images:
+- page: 1
+  path: page-001.png
+  sha256: 55f4537216e3f60cbb79a2da5e24de9c0a9d0a4f8faeeb20a95d9c592640aec1
+  target-units:
+  - sequence-plain

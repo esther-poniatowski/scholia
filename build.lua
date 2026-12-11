@@ -29,6 +29,7 @@ local regression_test_files = {
   "test-noicons-beamer.tex",
   "test-semeia.tex",
   "test-sequence-beamer.tex",
+  "test-sequence-plain.tex",
   "test-typedpagefull.tex",
   "test-typedpages.tex",
 }
@@ -62,6 +63,8 @@ sourcefiles    = {
   "scholia/blocks/*.sty",
   "scholia/blocks/*.tex",
   "scholia/math/*.sty",
+  "scholia/sequence/*.sty",
+  "scholia/sequence/*.tex",
   "scholia/skins/*.sty",
   "scholia/i18n/*.tex",
   "scholia-classic/*.sty",
@@ -126,6 +129,7 @@ tdsdirs = {
   ["scholia/core"] = "tex/latex/scholia/scholia/core",
   ["scholia/blocks"] = "tex/latex/scholia/scholia/blocks",
   ["scholia/math"] = "tex/latex/scholia/scholia/math",
+  ["scholia/sequence"] = "tex/latex/scholia/scholia/sequence",
   ["scholia/skins"] = "tex/latex/scholia/scholia/skins",
   ["scholia/i18n"] = "tex/latex/scholia/scholia/i18n",
   ["scholia-classic"] = "tex/latex/scholia/scholia-classic",
@@ -265,6 +269,11 @@ local manifest_code_layout = {
     name = "Scholia roles of mathematical exposition (`scholia/math/`)",
     dir = "scholia/math",
     files = {"*.sty"},
+  },
+  {
+    name = "Scholia sequences and their plain skin (`scholia/sequence/`)",
+    dir = "scholia/sequence",
+    files = {"*.sty", "*.tex"},
   },
   {
     name = "Scholia skins (`scholia/skins/`)",
@@ -719,6 +728,22 @@ Inline \tiptag.
   file:close()
 end
 
+local function write_sequence_smoke_doc(dir, filename)
+  local file = assert(io.open(dir .. "/" .. filename, "w"))
+  file:write([[\documentclass{article}
+\usepackage{scholia-sequence}
+\scholiaDeclareSequence{smoke}{}
+\scholiaDeclareStep{smoke}{1}{title=First}
+\scholiaDeclareStep{smoke}{2}{title=Second}
+\scholiaDeclareLink{smoke}{1}{2}{}
+
+\begin{document}
+\scholiasequence[current=2]{smoke}
+\end{document}
+]])
+  file:close()
+end
+
 local function write_classic_smoke_doc(dir, filename)
   local file = assert(io.open(dir .. "/" .. filename, "w"))
   file:write([[\documentclass{article}
@@ -865,6 +890,31 @@ local function run_installed_smoke_check()
   if file_contains(blocks_fls, "scholia.sty") then
     print("Installed smoke of the blocks loaded the entry point of Scholia.")
     return 1
+  end
+
+  -- The sequences load by their bare name and input their plain skin from
+  -- their nested folder, without the block grammar or the entry point.
+  local sequence_file = "sequence-installed-smoke.tex"
+  local sequence_fls = smoke_root .. "/sequence-installed-smoke.fls"
+  write_sequence_smoke_doc(smoke_root, sequence_file)
+  errorlevel = compile_smoke_doc(smoke_root, smoke_tds, sequence_file, 1)
+  if errorlevel ~= 0 then
+    return errorlevel
+  end
+  for _, path in ipairs({
+    "tds/tex/latex/scholia/scholia/sequence/scholia-sequence.sty",
+    "tds/tex/latex/scholia/scholia/sequence/scholia-sequence-plain.tex",
+  }) do
+    if not file_contains(sequence_fls, path) then
+      print("Installed smoke of the sequences did not load " .. path .. " from the generated TDS tree.")
+      return 1
+    end
+  end
+  for _, fragment in ipairs({"scholia.sty", "scholia-blocks.sty"}) do
+    if file_contains(sequence_fls, fragment) then
+      print("Installed smoke of the sequences loaded " .. fragment .. ".")
+      return 1
+    end
   end
 
   -- The classic look and scholia-math load by their bare names, and the look
@@ -1152,6 +1202,8 @@ local function core_cases()
         "Can be used only in preamble."),
       core_engine_warning("core-engine-inactive.tex", "",
         [[\scholiaSetKeys{coretest}{box}{engine/ghost={x=1}}x]],
+        "No skin is registered for the engines ghost,", nil),
+      core_engine_warning("core-engine-noted.tex", "", [[\scholiaNoteEngineGroup{ghost}x]],
         "No skin is registered for the engines ghost,", nil),
       core_engine_warning("core-engine-none.tex", "", [[\scholiaSetKeys{coretest}{box}{kind=a}x]],
         "Output written on core-engine-none.pdf", "No skin is registered"),
@@ -1485,6 +1537,113 @@ x_{1} % y
   }
 end
 
+-- The sequences with their plain skin. A probe skin of the engine tikz prints
+-- the form, the current step, the engine group and the state of each step, so
+-- that the order of the keys and the readers show in the text. The probe also
+-- registers the engine of the groups of the shared steps and links, so that
+-- the core does not warn about them.
+local sequence_probe = [[\scholiaDeclareSkin{probe}{tikz}
+\newcommand\probestate[1]{#1=\scholiaStepState{#1};}
+\scholiaDeclareSkinForm{probe}{sequence list}{code={L:\scholiaField{current}:\scholiaField{engine}:%
+\scholiaMapSteps{\scholiaField{sequence}}{\probestate}}}
+\scholiaDeclareSkinForm{probe}{sequence diagram}{code={D:\scholiaField{current}:\scholiaField{engine}:%
+\scholiaMapSteps{\scholiaField{sequence}}{\probestate}}}
+]]
+local sequence_load = [[\usepackage{scholia-sequence}
+\scholiaDeclareSequence{talk}{form=diagram}
+\scholiaDeclareStep{talk}{1}{title=Model, subtitle=Micro\\dynamics, engine/tikz={at=0}}
+\scholiaDeclareStep{talk}{2}{title=Second}
+\scholiaDeclareLink{talk}{1}{2}{engine/tikz={bend}}
+]] .. sequence_probe
+
+local function sequence_case(file, preamble, body, text, expected)
+  return {
+    file = file,
+    outcome = "success",
+    preamble = sequence_load .. (preamble or ""),
+    body = body,
+    text = text,
+    expected = expected,
+    absent = "Warning:",
+  }
+end
+
+local function sequence_engine_warning(file, preamble, expected)
+  return {file = file, outcome = "success", preamble = sequence_load .. preamble, body = "x",
+    expected = expected}
+end
+
+local function sequence_error(file, preamble, body, expected)
+  return {file = file, outcome = "error", preamble = sequence_load .. (preamble or ""), body = body,
+    expected = expected}
+end
+
+local function sequence_cases()
+  return {
+    name = "sequence",
+    head = "\\documentclass{article}\n",
+    texinputs = abspath(".") .. "/scholia//:",
+    cases = {
+      -- The plain skin numbers the steps and sets a subtitle in parentheses,
+      -- with its line break as a space; a step declared again keeps its place.
+      sequence_case("sequence-plain.tex",
+        [[\scholiaDeclareStep{talk}{1}{title=Model again}]],
+        [[\scholiasequence[current=2]{talk}
+\scholiaDeclareSequence{course}{}\scholiaDeclareStep{course}{s}{title=Session}
+\scholiasequence{course}]],
+        {"1. Model again 2. Second", "1. Session"}),
+      -- The setup, then the sequence, then the drawing set the keys, and the
+      -- engine groups join in that order.
+      sequence_case("sequence-keys.tex",
+        [[\scholiasetup{sequence/form=list, sequence/skin=probe, sequence/engine/tikz={s}}
+\scholiaDeclareSequence{deck}{form=diagram, engine/tikz={a}}
+\scholiaDeclareStep{deck}{1}{title=One}\scholiaDeclareStep{deck}{2}{title=Two}]],
+        [[\scholiasequence[current=1]{deck}
+\scholiasequence[form=list, engine/tikz={b}]{deck}]],
+        {"D:1:s,a:1=current;2=other;", "L::s,a,b:1=neutral;2=neutral;"}),
+      -- The readers give each property, and an absent optional one is empty.
+      sequence_case("sequence-readers.tex", nil,
+        [[(\scholiaStepProperty{talk}{2}{number})(\scholiaStepProperty{talk}{1}{engine/tikz})%
+(\scholiaStepProperty{talk}{2}{subtitle})(\scholiaLinkProperty{talk}{1}{to})%
+(\scholiaLinkProperty{talk}{1}{engine/tikz})(\scholiaStepState{1})
+\newcommand\link[1]{[#1:\scholiaLinkProperty{talk}{#1}{from}]}\scholiaMapLinks{talk}{\link}]],
+        {"(2)(at=0)()(2)(bend)(neutral)", "[1:1]"}),
+      -- The core warns about the engine of a group of a step or of a link when
+      -- no skin of that engine is registered.
+      sequence_engine_warning("sequence-engine-step.tex",
+        [[\scholiaDeclareStep{talk}{3}{title=Third, engine/ghost={at=1}}]],
+        "No skin is registered for the engines ghost,"),
+      sequence_engine_warning("sequence-engine-link.tex",
+        [[\scholiaDeclareLink{talk}{2}{1}{engine/ghost={bend}}]],
+        "No skin is registered for the engines ghost,"),
+      sequence_error("sequence-unknown.tex", nil, [[\scholiasequence{other}]],
+        "No sequence 'other' is declared"),
+      sequence_error("sequence-exists.tex", [[\scholiaDeclareSequence{talk}{}]], nil,
+        "The sequence 'talk' is already declared."),
+      sequence_error("sequence-slash.tex", [[\scholiaDeclareStep{talk}{a/b}{title=x}]], nil,
+        "The name of a step must be non-empty and"),
+      sequence_error("sequence-step-key.tex", [[\scholiaDeclareStep{talk}{3}{title=x, colour=red}]], nil,
+        "The step '3' takes the keys title, subtitle,"),
+      sequence_error("sequence-step-title.tex", [[\scholiaDeclareStep{talk}{3}{subtitle=x}]], nil,
+        "The step '3' needs a title"),
+      sequence_error("sequence-link-key.tex", [[\scholiaDeclareLink{talk}{1}{2}{bend=left}]], nil,
+        "A link of the sequence 'talk' takes only"),
+      sequence_error("sequence-form-declared.tex", [[\scholiaDeclareSequence{other}{form=table}]], nil,
+        "The key form takes list or diagram, not"),
+      sequence_error("sequence-form-drawn.tex", nil, [[\scholiasequence[form=table]{talk}]],
+        "The key form takes list or diagram, not"),
+      sequence_error("sequence-current.tex", nil, [[\scholiasequence[current=9]{talk}]],
+        "The sequence 'talk' has no step '9'."),
+      sequence_error("sequence-link-end.tex", [[\scholiaDeclareLink{talk}{2}{7}{}]],
+        [[\scholiasequence{talk}]], "The sequence 'talk' has no step '7'."),
+      sequence_error("sequence-reader-step.tex", nil, [[\scholiaStepProperty{talk}{9}{title}]],
+        "No step '9'."),
+      sequence_error("sequence-reader-property.tex", nil, [[\scholiaStepProperty{talk}{1}{colour}]],
+        "No property 'colour'."),
+    },
+  }
+end
+
 -- The aliases of the string lookup must map every name that the installed
 -- babel and polyglossia set for English and French, and name only installed
 -- languages. A name with a region, such as french-ca, maps by the part before
@@ -1609,7 +1768,8 @@ local function run_package_checks()
   if errorlevel ~= 0 then
     return errorlevel
   end
-  for _, group in ipairs({semeia_cases(), core_cases(), string_cases(), skin_cases(), blocks_cases()}) do
+  for _, group in ipairs({semeia_cases(), core_cases(), string_cases(), skin_cases(), blocks_cases(),
+      sequence_cases()}) do
     errorlevel = run_document_cases(group)
     if errorlevel ~= 0 then
       return errorlevel

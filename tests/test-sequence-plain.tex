@@ -1,0 +1,42 @@
+% FILE: tests/test-sequence-plain.tex
+% ==================================================================================================
+% Visual fixture of the sequences of scholia without a look: the plain skin draws both forms as a
+% numbered list, sets the current step in bold, and does not read the colour of a step. A group of
+% an engine would make the core warn, since no skin of that engine draws here. The baseline record tests/visual-baselines/sequence-plain/article/
+% baseline.yaml lists the target units of the page.
+
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{scholia-sequence}
+
+% A diagram sequence, whose first step carries a colour that a look reads.
+\scholiaDeclareSequence{talk}{form=diagram}
+\scholiaDeclareStep{talk}{1}{title=Model, subtitle=Microscopic\\dynamics, color=red}
+\scholiaDeclareStep{talk}{2}{title=Reduction, subtitle=Pattern\\decomposition}
+\scholiaDeclareStep{talk}{3}{title=Analysis}
+\scholiaDeclareLink{talk}{1}{2}{}
+\scholiaDeclareLink{talk}{2}{3}{}
+
+\begin{document}
+
+\section*{Diagram form, current step 2}
+\scholiasequence[current=2]{talk}
+
+\section*{Diagram form, no current step}
+\scholiasequence{talk}
+
+% A list sequence declared in the body, as a session deck inputs its list of sessions.
+\scholiaDeclareSequence{course}{}
+\scholiaDeclareStep{course}{1}{title=The first session}
+\scholiaDeclareStep{course}{2}{title=The second session}
+\scholiaDeclareStep{course}{3}{title=The third session}
+% A second declaration replaces the keys of a step and keeps its place.
+\scholiaDeclareStep{course}{2}{title={The second session, renamed}}
+
+\section*{List form, current step 3}
+\scholiasequence[current=3]{course}
+
+\section*{List form of the diagram sequence, current step 1}
+\scholiasequence[form=list, current=1]{talk}
+
+\end{document}

@@ -47,7 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     applies the keys of one instance, and `\scholiaKeyValue{<key>}` and
     `\scholiaEngineGroup{<engine>}` read them. Any other key raises an error
     that names the faulty part, and at the end of the document one warning
-    lists the engines that received a group but have no skin
+    lists the engines that received a group but have no skin.
+    `\scholiaNoteEngineGroup{<engine>}` adds to this warning the engine of a
+    group that a package stores outside a component
   - `\scholiaDeclareStrings{<package>}{<code>}{<string>=<text>, ...}` declares
     the strings of a package in one language, and
     `\scholiaDeclareStringFiles{<package>}{<prefix>}` names the prefix of its
@@ -97,6 +99,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The module `scholia-math`, with the roles of mathematical exposition
   `definition`, `notation`, `proof` and `theorem`. Their labels enter the
   English and French string tables of `scholia`
+- The module `scholia-sequence`, with named sequences of declared steps and
+  links:
+  - `\scholiaDeclareSequence`, `\scholiaDeclareStep` and `\scholiaDeclareLink`
+    declare a sequence, its steps and its links
+  - `\scholiasequence` draws a sequence as a list or as a diagram, with an
+    optional current step
+  - the readers `\scholiaMapSteps`, `\scholiaStepProperty`,
+    `\scholiaStepState`, `\scholiaMapLinks` and `\scholiaLinkProperty` give a
+    skin the steps, the links and the state of each step
+  - the plain skin draws both forms as a numbered list and sets the current
+    step in bold
 - The package `scholia-classic`, the current look on the block grammar, and
   its theme `classic`:
   - `classic-titlebar` draws the block with a title bar and the mark as a

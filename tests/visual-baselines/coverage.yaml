@@ -46,11 +46,10 @@ targets:
     reason: String tables hold text; parity checks that every locale defines every key.
   - id: sequence-model
     gate: behavior
-    evidence: the sequence fixture rendered with the contract-gate test skin
+    evidence: the sequence cases of build.lua, which cover the declarations, the per-sequence defaults, a redeclared step, the readers and the states through a test skin, and the errors of each command
     reason: The model holds steps and their states; the layouts own the rendered form.
   - id: sequence-plain
     gate: visual
-    pending: slice-sequence
   - id: classic-entry
     gate: visual
   - id: classic-palette

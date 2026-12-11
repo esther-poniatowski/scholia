@@ -35,7 +35,10 @@
 % A key is a key of the component, an engine group engine/<engine>={...}, or
 % an error.
 % At the end of the document, one warning lists the engines that received a
-% group but have no registered skin; the core ignores those groups.
+% group but have no registered skin; the core ignores those groups. A package
+% that stores groups outside a component, such as the groups of the steps of a
+% sequence, notes the engine of each:
+%   \scholiaNoteEngineGroup{<engine>}
 \ProvidesExplFile{scholia-core-keys.tex}{2026-12-10}{0.2.0}{Key scheme of scholia-core}
 
 % ---------------------------------------------------------------------------
@@ -430,7 +433,7 @@
 % to the group that the setup gave.
 \cs_new_protected:Npn \__scholia_group_store:n #1
   {
-    \prop_gput:NVn \g__scholia_engine_used_prop \l__scholia_engine_tl { }
+    \__scholia_engine_note:V \l__scholia_engine_tl
     \bool_if:NTF \l__scholia_setup_bool
       {
         \tl_set:Ne \l__scholia_group_tl
@@ -523,6 +526,13 @@
 \cs_new_protected:Npn \__scholia_engine_activate:n #1
   { \prop_gput:Nnn \g__scholia_engine_active_prop {#1} { } }
 
+% A group of the engine #1 was given: through a key of a component, or through
+% \scholiaNoteEngineGroup by a package that stores groups of its own objects,
+% such as the steps of a sequence.
+\cs_new_protected:Npn \__scholia_engine_note:n #1
+  { \prop_gput:Nnn \g__scholia_engine_used_prop {#1} { } }
+\cs_generate_variant:Nn \__scholia_engine_note:n { V , e }
+
 \cs_new_protected:Npn \__scholia_engine_warn:
   {
     \clist_clear:N \l__scholia_inactive_clist
@@ -554,5 +564,7 @@
   { \__scholia_key_value:n {#1} }
 \NewExpandableDocumentCommand \scholiaEngineGroup { m }
   { \prop_item:Nn \l__scholia_instance_prop { engine / #1 } }
+\NewDocumentCommand \scholiaNoteEngineGroup { m }
+  { \__scholia_engine_note:e {#1} }
 
 \scholiaDeclareSetup { \scholiasetup } { scholia }
