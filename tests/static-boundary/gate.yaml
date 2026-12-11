@@ -19,3 +19,6 @@ name-builders:
   - target: blocks-grammar
     interface: \__scholia_blocks_define_names:nn
     reason: defines the names of the forms of each role at the end of the preamble, from the names that the component of the role holds, and checks that each name is free
+  - target: paideia-exercises
+    interface: '\__paideia_columns_define_name:'
+    reason: defines the name of the column layout at the end of the preamble, from the name that its component holds, and checks that the name is free

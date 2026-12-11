@@ -16,8 +16,12 @@
 % an arrow before the brackets. The form typed-page banner prints the label of
 % the type in bold, the chapter on the next line, then the title, large and in
 % bold. The form typed-page frame draws nothing, since a plain skin draws no
-% frame.
+% frame. The form exercise level prints one star per level, the star of
+% amssymb. The form columns sets its content in the columns of multicol, with
+% the rule of multicol when the key rule holds.
 \ProvidesExplFile{paideia-plain.tex}{2026-12-11}{0.1.0}{Plain skins of paideia}
+\RequirePackage{amssymb}
+\RequirePackage{multicol}
 
 \cs_new_protected:Npn \__paideia_plain_resource_tag:
   {
@@ -41,9 +45,25 @@
     \par \bigskip
   }
 
+% One star per level of an exercise.
+\cs_new_protected:Npn \__paideia_plain_level:
+  { \prg_replicate:nn { \scholiaField { level } } { \ensuremath { \bigstar } } }
+
+% The columns of multicol; the key rule sets the default rule of multicol.
+\cs_new_protected:Npn \__paideia_plain_columns_begin:
+  {
+    \str_if_eq:eeT { \scholiaField { rule } } { true }
+      { \dim_set:Nn \columnseprule { 0.4pt } }
+    \begin { multicols } { \scholiaField { columns } }
+  }
+
 \scholiaDeclareSkin { paideia-plain } { }
 \scholiaDeclareSkinForm { paideia-plain } { resource~tag }
   { code = { \__paideia_plain_resource_tag: } }
 \scholiaDeclareSkinForm { paideia-plain } { typed-page~banner }
   { code = { \__paideia_plain_banner: } }
 \scholiaDeclareSkinForm { paideia-plain } { typed-page~frame } { begin = { } , end = { } }
+\scholiaDeclareSkinForm { paideia-plain } { exercise~level }
+  { code = { \__paideia_plain_level: } }
+\scholiaDeclareSkinForm { paideia-plain } { columns }
+  { begin = { \__paideia_plain_columns_begin: } , end = { \end { multicols } } }

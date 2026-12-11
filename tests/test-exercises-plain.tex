@@ -1,0 +1,102 @@
+% FILE: tests/test-exercises-plain.tex
+% ==================================================================================================
+% Visual fixture of the plain skins of the exercises of paideia, without a look: the roles exercise
+% and solution in every kind, with and without a level, a solution that gives the number of the
+% exercise it solves, and the column layout with and without its rule, in two and in three
+% columns. The forms mark, tag and badge of the role exercise follow. The plain skins print the
+% level as stars and draw no icon. The preamble is the preamble of test-exercises-classic.tex
+% without the look. No heading is longer than a line, because the plain block sets its heading in
+% a label that does not break, as the task list records. The baseline record
+% tests/visual-baselines/exercises-plain/article/baseline.yaml lists the target units of each
+% page.
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper, margin=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{paideia}
+\renewcommand{\familydefault}{\sfdefault}
+\setstretch{1.2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\begin{document}
+
+\begin{exercise}[title=Guided exercise, kind=guided]
+  The guided exercise has its own kind.
+\end{exercise}
+
+\begin{exercise}[title=Semi-guided exercise, kind=semiguided]
+  The semi-guided exercise has its own kind.
+\end{exercise}
+
+\begin{exercise}[title=Autonomous exercise, level=1]
+  One star marks the first difficulty level.
+\end{exercise}
+
+\begin{exercise}[title=Autonomous exercise, level=3]
+  Three stars mark the third difficulty level.
+\end{exercise}
+
+\begin{solution}[title=Correction]
+  The solution takes the next number of the exercises.
+\end{solution}
+
+\begin{solution}[number=2, title=Correction]
+  The key number gives the number of the exercise that the solution solves.
+\end{solution}
+
+\begin{incolumns}[rule]
+  \begin{exercise}[title=Left column, level=2]
+    The key rule draws a dotted rule between the columns.
+  \end{exercise}
+  \columnbreak
+  \begin{exercise}[title=Right column, level=2]
+    The second column holds the next exercise.
+  \end{exercise}
+\end{incolumns}
+
+\begin{incolumns}
+  \begin{exercise}[title=Left column, kind=guided]
+    No rule.
+  \end{exercise}
+  \columnbreak
+  \begin{exercise}[title=Right column, kind=guided]
+    No rule either.
+  \end{exercise}
+\end{incolumns}
+
+\newpage
+
+\begin{exercise}[title=Modeling exercise, kind=modeling]
+  The plain skin draws no icon of the kind.
+\end{exercise}
+
+\begin{exercise}[title=A provisional exercise, provisional, level=2]
+  The plain skin prints the mark of provisional content after the number.
+\end{exercise}
+
+\begin{exercise}[title=An icon given by key, kind=guided, icon=lightbulb]
+  The plain skin draws no icon.
+\end{exercise}
+
+\begin{incolumns}[columns=3, rule]
+  \begin{exercise}[number=A]
+    Three columns.
+  \end{exercise}
+  \columnbreak
+  \begin{exercise}[number=B]
+    Two rules.
+  \end{exercise}
+  \columnbreak
+  \begin{exercise}[number=C]
+    The last one.
+  \end{exercise}
+\end{incolumns}
+
+\exercisemark[title=The mark of an exercise, level=2]
+
+A tag \exercisetag[number=3, title=Limits] refers to the third exercise, and a badge
+\exercisebadge{} signs an exercise in a line of text.
+
+\end{document}

@@ -1,0 +1,27 @@
+---
+schema: 1
+fixture: tests/test-exercises-plain.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: 7779d0576991262edffce702281230681adf3fc5d6fb9aaacd3417cd2816ce7e
+images:
+- page: 1
+  path: page-001.png
+  sha256: 12c7e9b3d7323d9a1336fd9774fb645382ca8bbcc53f83e7c6aeea0771d4f0de
+  target-units:
+  - paideia-plain
+  - scholia-plain
+- page: 2
+  path: page-002.png
+  sha256: fc62b9a1f59619695a7a8acd41ffbb8c50d6234ff11c688cc1787f6a526b826d
+  target-units:
+  - paideia-plain
+  - scholia-plain

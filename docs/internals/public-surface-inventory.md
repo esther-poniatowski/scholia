@@ -59,8 +59,8 @@ Each name appears in one place. The tables list every name that persists, change
 | --- | --- | --- | --- |
 | `exauto` | `exercises/scholia-exercises.sty:198-211` | `exercise`, the explicit name of the `paideia` role `exercise`; the default kind is `autonomous`, and the second optional argument becomes the key `level` | `rewrite` (442) |
 | `exguided`, `exsemiguided`, `exmodel` | `exercises/scholia-exercises.sty:150-233` | `exercise` with `kind=guided`, `kind=semiguided` or `kind=modeling` | `rewrite` (10, 2, 8) |
-| `excorrection` | `exercises/scholia-exercises.sty:344-363` | `solution`, the explicit name of the `paideia` role `solution` | `rewrite` (74) |
-| `extwocol` | `exercises/scholia-exercises.sty:285-299` | `paideia`: an environment that groups exercises in two columns, with a key for the dotted column rule | `rewrite` (66) |
+| `excorrection` | `exercises/scholia-exercises.sty:344-363` | `solution`, the explicit name of the `paideia` role `solution`, which takes the label and the counter of the exercise; the title argument becomes the key `title`, and the optional number the key `number` | `rewrite` (74) |
+| `extwocol` | `exercises/scholia-exercises.sty:285-299` | `paideia`: the column layout `incolumns`, which sets any content in columns, with the keys `columns`, 2 by default, and `rule`; the argument `[separator]` becomes the key `rule` | `rewrite` (66) |
 | `\methodHint`, `\approachHint` | `callouts/scholia-callouts-types.sty:222-253` | the mark form with the skin `classic-run-in` of `scholia-classic`, which draws a labelled tag followed by text in the role colour; `\methodHint` becomes `\methodmark[skin=classic-run-in]`; `\approachHint` and its starred form become `\approachmark` of the `paideia` role `approach`, to which `scholia-classic` assigns the skin `classic-run-in`, numbered by a counter that restarts at each question item and each correction | `rewrite` (131, 10) |
 | `\qstatement` | `exercises/scholia-exercises.sty:375-384` | `paideia`: the key `statement` of the item `question` | `rewrite` (225) |
 | `hint` | `exercises/scholia-exercises.sty:254-256` | `paideia`: the same form as `\methodHint` | `rewrite` (4) |

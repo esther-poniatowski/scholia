@@ -92,11 +92,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     rename its forms, as in `\scholiasetup{tip/block name=astuce}`. The names
     are defined at the end of the preamble, and a taken name raises an error
     that names its renaming key
+  - the key `keys` of a role declares further keys of its component, and the
+    key `prepare` names a command that runs at each instance, after the keys
+    and the counter. The command gives fields of the record, such as the
+    icon or the extras, with `\scholiaBlockFields{<fields>}`
 - The module `scholia-plain`, whose skins draw the block, mark, tag and badge
   forms without a box engine, TikZ, a colour or an icon. Each prints the
   label of the role and the provisional mark, from the English and French
   string tables of `scholia`, and the number. Every form but the badge also
-  prints the title
+  prints the title and the extras
 - The module `scholia-math`, with the roles of mathematical exposition
   `definition`, `notation`, `proof` and `theorem`. Their labels enter the
   English and French string tables of `scholia`
@@ -136,6 +140,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     full-page frame. The banner holds the icon badge and the label of the
     type, then a box for the chapter and the title. Once `paideia` has
     loaded, in either order, the theme takes the skin for both forms
+  - `classic-exercise` draws the exercises and the solutions of `paideia`
+    in a thin grey frame, with the heading attached to its top left. It draws
+    the level of an exercise as stars. `classic-columns` draws the column
+    layout of `paideia` with a gap of 18pt and a dotted rule
   - `classic-sequence-list` draws a sequence as the current session list,
     with a circled number per stage, and `classic-sequence-diagram` draws it
     as the current outline, with a box per stage and an arrow per link. Once
@@ -179,6 +187,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     of the header and the footer, and `headings=false` removes both. The keys
     `typedpage/author` and `typedpage/year` of `\paideiasetup` replace
     `\Author` and `\Year`
+  - the environment `exercise` replaces `exauto`, `exguided`, `exsemiguided`
+    and `exmodel`. Its key `kind` takes `guided`, `semiguided`, `autonomous`,
+    the default, or `modeling`, and gives the icon of the exercise; its key
+    `level` gives the difficulty. The environment `solution` replaces
+    `excorrection`, with the label and the counter of the exercises. Both
+    names are checked at the end of the preamble, and `xsim` takes them
+  - the environment `incolumns` replaces `extwocol`, and sets any content in
+    columns, with the keys `columns` and `rule`
   - the article adapter `paideia-article` sets the page style of each typed
     page. The header holds the reference and the chapter, and the footer the
     metadata and the number of the page within the typed page. The core loads

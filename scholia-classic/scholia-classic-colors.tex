@@ -12,7 +12,8 @@
 % holds the colour name <package>-<role>, and this file defines its value. A
 % document changes a colour by redefining its name after loading the look.
 % The values cover the neutral roles of scholia and the roles of scholia-math,
-% which a document may load or not, and the resource types of paideia.
+% which a document may load or not, and the roles and the resource types of
+% paideia.
 \ProvidesExplFile{scholia-classic-colors.tex}{2026-12-10}{0.1.0}{Colours of the classic look}
 
 \definecolor { scholia-definition } { RGB } { 0 , 191 , 188 }
@@ -44,6 +45,13 @@
 \definecolor { paideia-resource-research } { RGB } { 230 , 100 , 50 }
 \definecolor { paideia-resource-presentation } { RGB } { 70 , 90 , 160 }
 \definecolor { paideia-resource-diagnostic } { RGB } { 100 , 140 , 180 }
+
+% The roles exercise and solution of paideia: the skin classic-exercise draws
+% their frame in a tint of the colour of the role, and their heading in
+% scholia-classic-exercise-title.
+\colorlet { paideia-exercise } { gray }
+\colorlet { paideia-solution } { gray }
+\definecolor { scholia-classic-exercise-title } { RGB } { 30 , 30 , 30 }
 
 % The colour of an icon that a skin draws in its own colour rather than in the
 % colour in force, named scholia-classic-icon-<icon>: the banner of a typed

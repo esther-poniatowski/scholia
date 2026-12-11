@@ -117,6 +117,7 @@ The packages declare these entries:
 - `scholia` declares the neutral roles `error`, `example`, `idea`, `instruction`, `method`, `objective`, `question`, `remark`, `summary`, `tip` and `warning`, and its plain skins;
 - `scholia-math` declares the roles of mathematical exposition: `definition`, `theorem`, `proof` and `notation`;
 - `paideia` declares its own roles `exercise`, `solution`, `approach` and `grade` in the same block-role registry;
+- `paideia` declares the registry `exercise kind`, with the kinds `guided`, `semiguided`, `autonomous` and `modeling`, each with its icon;
 - `paideia` declares the resource-type registry, and `paideia-defaults` declares eleven resource types in it.
 
 A role of `scholia` passes one test: its name and its label read as native in a document of another domain, such as a business presentation. The roles of mathematical exposition serve mathematical documents of research and of teaching alike, so they form a module of `scholia` rather than a part of `paideia`.
@@ -130,7 +131,7 @@ Each registry owns its entries, and no entry reuses the colour name or the forms
 
 The resource types differ only by data, so one command with the type as argument serves all of them, as the criteria require. A look defines the value of each colour name that its skins read, and a document redefines a name after loading the look to apply its own palette. A plain skin reads no colour.
 
-A role entry may also name a counter. The block grammar steps that counter at each instance of a form of the role, and fills the title slot `number` with the counter value. A `\label` inside the instance records that value. The declared key `number` replaces that value for one instance, and that instance leaves the counter unchanged. A package resets the counter of a role with the standard command `\counterwithin*`.
+A role entry may also name a counter. The block grammar steps that counter at each instance of a form of the role, and fills the title slot `number` with the counter value. A `\label` inside the instance records that value. The declared key `number` replaces that value for one instance, and that instance leaves the counter unchanged. A package resets the counter of a role with the standard command `\counterwithin*`. The roles `exercise` and `solution` of `paideia` name one counter, `paideia-exercise`, and one label string, so that the solutions of a sheet follow the numbering of its exercises. The counter does not take the name `exercise`, because `xsim` defines a counter of that name.
 
 Amended on 2026-12-10: the package of a role entry, and the instance that gives its number by key. Amended on 2026-12-11: the label string and the form of a resource type.
 
@@ -143,23 +144,29 @@ A block combines two axes:
 
 A positive or a negative variant of content is a role of its own, such as `improvement` or `failure`. A document or a package declares such a role with the declaration command. The portable key `provisional` marks content that is not final, such as a draft, a pending task, an open question or a hypothesis. Every skin renders it, for example with a dashed border.
 
-A block appears in one of four forms: a *block* environment, a title-only *mark*, an inline *tag* and an inline *badge*. The badge draws the sign of the role: a look draws the icon of the role entry in its colour. In contrast, `\semeiabadge` takes an icon and a colour as arguments and carries no meaning. By default, the declaration command names the block form `<role>box`, the mark form `<role>mark`, the tag form `<role>tag` and the badge form `<role>badge`. A declaration may give an explicit name instead: `paideia` declares the roles `exercise` and `solution` with the environment names `exercise` and `solution`. Kind, level, skin and colour are keys with defaults, never parts of a name. For example, an exercise is `\begin{exercise}[kind=guided, level=2]`, and `autonomous` is the default kind. A consumer that wants a shorter name declares it in its own preamble with the same declaration command.
+A block appears in one of four forms: a *block* environment, a title-only *mark*, an inline *tag* and an inline *badge*. The badge draws the sign of the role: a look draws the icon of the role entry in its colour. In contrast, `\semeiabadge` takes an icon and a colour as arguments and carries no meaning. By default, the declaration command names the block form `<role>box`, the mark form `<role>mark`, the tag form `<role>tag` and the badge form `<role>badge`. A declaration may give an explicit name instead: `paideia` declares the roles `exercise` and `solution` with the environment names `exercise` and `solution`. Kind, level, skin and colour are keys with defaults, never parts of a name. For example, an exercise is `\begin{exercise}[kind=guided, level=2]`, and `autonomous` is the default kind. A consumer that wants a shorter name declares it in its own preamble with the same declaration command. `paideia` also declares the column layout `incolumns`. The layout sets exercises or any other content in columns, and takes the keys `columns` and `rule`. It is the form `columns` rather than a role: a role states what its content means, whereas the layout only arranges its content.
 
 Each form takes its options as keys in one optional argument. Thus the four forms share one syntax: `\begin{tipbox}[title=…, provisional]`, `\tipmark[title=…]`, `\tiptag[title=…]` and `\tipbadge[…]`. The rewrite script turns the title argument of a current call, `[<title>]`, into `[title={<title>}]`. A mark stands in a paragraph of its own, as the [skin interface](#skin-interface) states, whereas a tag stays in the line.
 
-A package declares each of its roles with `\scholiaDeclareRole{<package>}{<role>}{<keys>}`. The command takes seven keys:
+A package declares each of its roles with `\scholiaDeclareRole{<package>}{<role>}{<keys>}`. The command takes nine keys:
 
 - `icon`, the icon name of the role, required;
 - `label`, the name of the string that holds the label, by default the name of the role;
 - `counter`, the name of an existing counter;
-- `block name`, `mark name`, `tag name` and `badge name`, the names of the four forms in place of the default names.
+- `block name`, `mark name`, `tag name` and `badge name`, the names of the four forms in place of the default names;
+- `keys`, further keys of the component of the role, with their defaults, such as `{kind=autonomous, level=}`;
+- `prepare`, a command that prepares each instance of the role.
 
 The command enters the role in the role registry with the colour name `<package>-<role>`. The command also declares the role as a component of the setup command of the package. That component holds the defaults of two kinds of keys:
 
 - the portable keys `color` and `icon`, whose defaults come from the role entry;
-- the declared keys `provisional`, `number`, `block name`, `mark name`, `tag name` and `badge name`.
+- the declared keys `provisional`, `number`, `block name`, `mark name`, `tag name` and `badge name`, and the keys that the key `keys` declares.
 
 Thus a document renames a form in its preamble, such as `\scholiasetup{tip/block name=astuce}`. The command raises an error for an unknown key, for a missing icon and for a role declared twice.
+
+At each instance of the role, the grammar first applies the keys of the instance and steps the counter. It then runs the command of the key `prepare` inside the group of the instance. The command reads the keys with `\scholiaKeyValue`, and gives further fields of the record with `\scholiaBlockFields{<fields>}`. These fields follow the fields of the grammar, so they replace the empty `extras` or the icon of the role entry. Thus `paideia` turns the key `kind` of an exercise into the icon of the kind, and the key `level` into the form `exercise level` in the field `extras`. A role without the key `prepare` passes its fields unchanged.
+
+Amended on 2026-12-11: the keys `keys` and `prepare` and the command `\scholiaBlockFields`.
 
 Amended on 2026-12-10: the syntax of the three forms, the paragraph of the mark, and the keys of the declaration command.
 
@@ -201,7 +208,7 @@ A *form* is a type of rendered output, such as a block or an inline tag. Each fo
 
 The table form of `paideia` draws the grading tables, the competency grid and the resource index.
 
-Each package that declares a form ships a plain skin for that form, written without a box engine, TikZ or icons. The plain skin of each form of a role prints the label of the role, so that the role remains legible without colour or icon. Its sign holds the label and the number in bold and the provisional string of `scholia` in italics, and its heading adds the title in parentheses. The block opens its body with the heading, unless the key `title row` is `false`. The mark prints the heading as its paragraph, with the vertical space of a block, and the tag prints it in brackets. The badge prints the sign alone, as a look draws the icon alone. The plain skins draw no box, so they ignore the keys `width`, `breakable` and `title align` and every engine group. The plain skin of both sequence forms is a list. The plain skin of the resource tag prints the label of the type and the number in bold, then the title in parentheses, all in brackets. When the key `arrow` is `true`, an arrow precedes the brackets. The plain skin of the typed-page banner prints the label of the type in bold, the chapter on the next line, then the title, large and in bold. The plain skin of the typed-page frame draws no border around the pages. The word *plain* means without colour, frame or icon, and the plain colour and font themes of SlateFlow use the word in the same sense.
+Each package that declares a form ships a plain skin for that form, written without a box engine, TikZ or icons. The plain skin of each form of a role prints the label of the role, so that the role remains legible without colour or icon. Its sign holds the label and the number in bold and the provisional string of `scholia` in italics, and its heading adds the title in parentheses, then the extras. The block opens its body with the heading, unless the key `title row` is `false`. The mark prints the heading as its paragraph, with the vertical space of a block, and the tag prints it in brackets. The badge prints the sign alone, as a look draws the icon alone. The plain skins draw no box, so they ignore the keys `width`, `breakable` and `title align` and every engine group. The plain skin of both sequence forms is a list. The plain skin of the resource tag prints the label of the type and the number in bold, then the title in parentheses, all in brackets. When the key `arrow` is `true`, an arrow precedes the brackets. The plain skin of the typed-page banner prints the label of the type in bold, the chapter on the next line, then the title, large and in bold. The plain skin of the typed-page frame draws no border around the pages. The plain skin of the exercise level prints one star per level. The plain skin of the column layout sets the columns of `multicol`, and draws the default rule of `multicol` when the key `rule` is `true`. The word *plain* means without colour, frame or icon, and the plain colour and font themes of SlateFlow use the word in the same sense.
 
 A package or a theme registers each skin with a name, the name of its engine and the forms that the skin implements. A registered skin serves any instance that names it with the key `skin`. A *theme*, such as `scholia-classic`, also assigns skins: one skin to each form that it draws, and optionally one skin to a role. The bridge of Diakosmos for a card only registers a skin, so it assigns no skin to a form or a role. Registering a skin activates its engine, so the warning at the end of the document no longer lists that engine.
 
@@ -227,7 +234,7 @@ The four forms of a role declare four fields:
 
 - `label`, the label of the role, read from the string table of its package;
 - `number`, the declared key `number`, or else the value of the counter of the role;
-- `extras`, a further title slot, empty for the roles of `scholia`;
+- `extras`, a further title slot, empty for the roles of `scholia`, which the preparing command of a role fills, as the level of an exercise;
 - `provisional`, the declared key `provisional`.
 
 The colour name and the icon name of the role reach the record through the portable keys `color` and `icon`, whose defaults the component of the role takes from the role entry. The title slot `title` is the portable key of that name.
@@ -330,7 +337,7 @@ The task `naming` applied this rule to five names:
 
 Amended on 2026-12-11: the names settled by the task `naming`.
 
-A package defines the body names of its declarations at the end of the preamble, after checking each name. A taken name raises an error, which names the form and its renaming key, such as `exercise/block name` or `disclosure/name`. The check runs after every package has loaded, so it detects a clash in either load order. Three clashes occur with current packages:
+A package defines the body names of its declarations at the end of the preamble, after checking each name. A taken name raises an error, which names the form and its renaming key, such as `exercise/block name`, `columns/name` or `disclosure/name`. The check runs after every package has loaded, so it detects a clash in either load order. Three clashes occur with current packages:
 
 - the environments `exercise` and `solution` of `xsim`, unless a document loads `xsim` with its option `blank`;
 - the environment `solution` of the class `exam`;

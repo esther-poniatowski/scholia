@@ -21,6 +21,8 @@ local regression_test_files = {
   "test-core.tex",
   "test-disclosure.tex",
   "test-exercises.tex",
+  "test-exercises-classic.tex",
+  "test-exercises-plain.tex",
   "test-grading.tex",
   "test-interactive.tex",
   "test-interactive-beamer.tex",
@@ -812,6 +814,10 @@ local function write_paideia_smoke_doc(dir, filename)
 \begin{typedpage}[type=summary, reference=smoke-1, chapter=Smoke, title=Summary]
 The typed page loads the page style of the article adapter.
 \end{typedpage}
+\begin{incolumns}[rule]
+\begin{exercise}[title=Smoke, kind=guided, level=2]Body.\end{exercise}
+\begin{solution}[number=1]Body.\end{solution}
+\end{incolumns}
 \end{document}
 ]])
   file:close()
@@ -1018,6 +1024,7 @@ local function run_installed_smoke_check()
     "tds/tex/latex/scholia/paideia/paideia.sty",
     "tds/tex/latex/scholia/paideia/paideia-resources.sty",
     "tds/tex/latex/scholia/paideia/paideia-pages.sty",
+    "tds/tex/latex/scholia/paideia/paideia-exercises.sty",
     "tds/tex/latex/scholia/paideia/paideia-defaults.sty",
     "tds/tex/latex/scholia/paideia/adapters/paideia-article.sty",
     "tds/tex/latex/scholia/paideia/i18n/paideia-strings-en.tex",
@@ -1078,10 +1085,18 @@ local function run_document_cases(group)
     local file = assert(io.open(root .. "/" .. case.file, "w"))
     file:write(document_case_source(group, case))
     file:close()
-    local status = run(
-      root,
-      'TEXINPUTS="' .. group.texinputs .. '" pdflatex -interaction=nonstopmode -halt-on-error "' .. case.file .. '" > /dev/null'
-    )
+    -- A case that loads a package synchronized through the auxiliary file,
+    -- such as xsim, sets passes; the checks read the log of the last pass.
+    local status
+    for _ = 1, case.passes or 1 do
+      status = run(
+        root,
+        'TEXINPUTS="' .. group.texinputs .. '" pdflatex -interaction=nonstopmode -halt-on-error "' .. case.file .. '" > /dev/null'
+      )
+      if status ~= 0 then
+        break
+      end
+    end
     if case.outcome == "error" and status == 0 then
       print("Expected " .. case.file .. " to fail, but it compiled.")
       return 1
@@ -1594,6 +1609,16 @@ Badges: \tipbadge, \warningbadge[provisional, title=T] and \tipbadge[number=5].]
         [[\begin{claimbox}a\end{claimbox}\begin{claimbox}[number=X]b\end{claimbox}
 \begin{claimbox}c\end{claimbox}\claimtag]],
         {"Claim 1. a", "Claim X. b", "Claim 2. c", "[Claim 3]"}),
+      -- A role declares further keys of its component and a command that
+      -- prepares each instance; the fields that the command gives replace the
+      -- empty extras, which the plain heading prints after the title.
+      blocks_case("blocks-prepare.tex",
+        blocks_load .. [[\newcommand\claimprepare{\scholiaBlockFields{extras={[\scholiaKeyValue{stance}]}}}]]
+          .. [[\scholiaDeclareRole{scholia}{claim}{icon=pin, keys={stance=open}, prepare=\claimprepare}]]
+          .. [[\scholiaDeclareStrings{scholia}{en}{claim=Claim}]],
+        [=[\begin{claimbox}[title=T]a\end{claimbox}\begin{claimbox}[stance=firm]b\end{claimbox}
+\claimtag[stance=weak]]=],
+        {"Claim (T) [open]. a", "Claim [firm]. b", "[Claim [weak]]"}),
       blocks_case("blocks-rename.tex",
         blocks_load .. [[\scholiasetup{tip/block name=astuce, tip/tag name=astucetag, tip/badge name=astucebadge}]],
         [[\begin{astuce}r\end{astuce}\astucetag\astucebadge
@@ -1993,6 +2018,109 @@ local function classic_pages_cases()
   }
 end
 
+-- The exercises of paideia, with the plain skins. The default body holds an
+-- exercise of each kind, with and without a level, and two solutions, which
+-- follow the numbering of the exercises unless the key number gives it.
+local exercises_body = [=[\begin{exercise}[title=Limits, kind=guided]a\end{exercise}
+\begin{exercise}[level=2]b\end{exercise}
+\begin{exercise}[kind=modeling, level=0]c\end{exercise}
+\begin{solution}[title=Limits]d\end{solution}
+\begin{solution}[number=1]e\end{solution}
+\exercisemark[level=1]]=]
+
+local function exercises_case(file, preamble, body, text, absent_text)
+  return resources_case(file, preamble, body or exercises_body, text, absent_text)
+end
+
+-- Renamed blocks leave the names of xsim free. xsim writes the properties of
+-- its exercises to the auxiliary file and warns until a second pass reads them.
+local function exercises_xsim_renamed()
+  local case = exercises_case("exercises-xsim-renamed.tex",
+    "\\usepackage{xsim}\n\\paideiasetup{exercise/block name=task, solution/block name=answer}\n",
+    [[\begin{task}a\end{task}\begin{answer}b\end{answer}]], {"Exercise 1. a", "Exercise 2. b"})
+  case.passes = 2
+  return case
+end
+
+local function exercises_cases()
+  return {
+    name = "exercises",
+    head = "\\documentclass{article}\n",
+    texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/paideia//:",
+    cases = {
+      -- The plain heading prints the label, the number, the title and one
+      -- star per level; level 0 prints no star.
+      exercises_case("exercises-plain.tex", nil, nil,
+        {"Exercise 1 (Limits). a", "Exercise 2 ⋆⋆. b", "Exercise 3. c", "Exercise 4 (Limits). d",
+          "Exercise 1. e", "Exercise 5 ⋆"}),
+      -- The French table gives the label.
+      exercises_case("exercises-french.tex",
+        "\\usepackage[T1]{fontenc}\n\\scholiasetup{strings/language=french}\n",
+        [[\begin{exercise}a\end{exercise}]], "Exercice 1. a"),
+      -- A document declares a further kind with the command of the core.
+      exercises_case("exercises-kind.tex", [[\scholiaDeclareEntry{exercise kind}{project}{icon=rocket}]],
+        [[\begin{exercise}[kind=project]a\end{exercise}]], "Exercise 1. a"),
+      -- The column layout sets its content in columns, under a name that the
+      -- setup renames.
+      exercises_case("exercises-columns.tex", [[\paideiasetup{columns/name=cols}]],
+        [[\begin{cols}[columns=3, rule]\begin{exercise}a\end{exercise}\end{cols}]],
+        "Exercise 1. a"),
+      resources_error("exercises-unknown-kind.tex", nil,
+        [[\begin{exercise}[kind=easy]a\end{exercise}]], "No exercise kind 'easy' is declared;"),
+      resources_error("exercises-level.tex", nil,
+        [[\begin{exercise}[level=two]a\end{exercise}]],
+        {"The key level of an exercise takes a whole number,", "not 'two'."}),
+      resources_error("exercises-columns-taken.tex",
+        resources_load .. [[\newenvironment{incolumns}{}{}]], nil,
+        {"The name 'incolumns' of the column layout is already", "taken. Rename it with the key columns/name of the"}),
+      -- xsim takes the names exercise and solution. The name check reports
+      -- the clash in either load order, with the renaming key; the option
+      -- blank of xsim and a renamed block avoid it.
+      resources_error("exercises-xsim-before.tex", "\\usepackage{xsim}\n" .. resources_load, nil,
+        {"The name 'exercise' of the block form of the", "role 'exercise' is already taken."}),
+      resources_error("exercises-xsim-after.tex", resources_load .. "\\usepackage{xsim}\n", nil,
+        {"role 'exercise' is already taken. Rename it", "with the key exercise/block name of the"}),
+      exercises_xsim_renamed(),
+    },
+  }
+end
+
+-- The exercises of the classic look. In either load order of scholia-classic
+-- and paideia, the package hook inputs the skins classic-exercise and
+-- classic-columns, and an exercise in columns compiles without a warning.
+local function classic_exercises_case(file, preamble)
+  return {
+    file = file,
+    outcome = "success",
+    preamble = preamble,
+    body = [[\begin{incolumns}[rule]
+\begin{exercise}[title=Limits, kind=guided, level=2]a\end{exercise}
+\begin{solution}[number=1]b\end{solution}
+\end{incolumns}]],
+    -- pdftotext reads the stars of the boxed title after the body.
+    text = {"Exercise 1 – Limits", "⋆⋆", "Exercise 1 b"},
+    expected = {"scholia-classic-exercises.tex", "scholia-classic-columns.tex"},
+    absent = "Warning:",
+  }
+end
+
+local function classic_exercises_cases()
+  return {
+    name = "classic-exercises",
+    head = "\\documentclass{article}\n",
+    -- The heading draws an icon, whose file semeia registers under the path
+    -- semeia/icons/, so the search path holds the root without its subfolders.
+    texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/scholia-classic//:"
+      .. abspath(".") .. "/semeia//:" .. abspath(".") .. "/paideia//:" .. abspath(".") .. ":",
+    cases = {
+      classic_exercises_case("classic-exercises-after.tex",
+        classic_blocks .. "\\usepackage{scholia-classic}\n\\usepackage{paideia}\n"),
+      classic_exercises_case("classic-exercises-before.tex",
+        "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n"),
+    },
+  }
+end
+
 -- The aliases of the string lookup must map every name that the installed
 -- babel and polyglossia set for English and French, and name only installed
 -- languages. A name with a region, such as french-ca, maps by the part before
@@ -2121,7 +2249,7 @@ local function run_package_checks()
   end
   for _, group in ipairs({semeia_cases(), core_cases(), string_cases(), skin_cases(), blocks_cases(),
       sequence_cases(), classic_sequence_cases(), resources_cases(), classic_resources_cases(),
-      pages_cases(), classic_pages_cases()}) do
+      pages_cases(), classic_pages_cases(), exercises_cases(), classic_exercises_cases()}) do
     errorlevel = run_document_cases(group)
     if errorlevel ~= 0 then
       return errorlevel

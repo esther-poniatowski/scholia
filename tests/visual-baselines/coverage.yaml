@@ -84,6 +84,8 @@ targets:
     gate: visual
   - id: skin-exercises
     gate: visual
+  - id: skin-columns
+    gate: visual
   - id: paideia-entry
     gate: delivery
     evidence: tests/test-resources-plain.tex, tests/test-resources-classic.tex, the resource cases of build.lua, which cover the load key defaults, and the installed-use smoke test
@@ -104,8 +106,8 @@ targets:
     reason: Typed pages declare content and metadata; the page skin owns the rendered form, and the article adapter owns the page style.
   - id: paideia-exercises
     gate: behavior
-    evidence: the exercise fixture rendered with the contract-gate test skin
-    reason: The exercise roles resolve keys; the skins own the rendered form.
+    evidence: the exercise cases of build.lua, which cover the four kinds, the level, the numbering of solutions, a kind of the document, the column layout and its renaming, the French label, the errors of the keys kind and level, and the clash with xsim in either load order, and the classic exercise cases, which cover the theme in either load order
+    reason: The exercise roles resolve keys and numbers; the skins own the rendered form.
   - id: paideia-numbering
     gate: behavior
     evidence: the numbering fixture rendered with the contract-gate test skin

@@ -1,0 +1,136 @@
+%% scholia-classic/skins/scholia-classic-exercises.tex
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Exercise skin of the classic look, input by the paideia hook of
+% scholia-classic.sty. The skin classic-exercise draws the block of the roles
+% exercise and solution of paideia, and the form exercise level.
+%
+% The block is a box with a thin frame in a tint of the colour of the role,
+% on a lighter tint of the same colour, or on white for a solution. The
+% heading sits on a white ground attached to the top left of the frame, and
+% spans the width of the box, less the room of the icon, so that it hides the
+% top edge of the frame. The heading holds the icon, then the label and the
+% number, the title in italics after an en dash, the mark of provisional
+% content, and the extras after a quad, all in bold and in
+% scholia-classic-exercise-title.
+%
+% The form exercise level draws one star per level.
+\ProvidesExplFile{scholia-classic-exercises.tex}{2026-12-11}{0.1.0}{Exercise skin of the classic look}
+\RequirePackage{amssymb}
+
+\ExplSyntaxOff
+% #1: the colour of the role.
+\tcbset{
+  scholia-classic exercise/.style={
+    enhanced,
+    colback=#1!3,
+    colframe=#1!40,
+    boxrule=0.4pt,
+    arc=3pt,
+    left=7pt,
+    right=7pt,
+    top=6pt,
+    bottom=6pt,
+    before skip=8pt,
+    after skip=8pt,
+    coltitle=scholia-classic-exercise-title,
+    fonttitle=\bfseries,
+    attach boxed title to top left={xshift=7pt, yshift=-4pt},
+    boxed title style={
+      colback=white,
+      colframe=white,
+      boxrule=0pt,
+      left=0pt,
+      right=0pt,
+      top=0pt,
+      bottom=0pt,
+    },
+  },
+}
+\ExplSyntaxOn
+
+% The ground of the box of a role, when it differs from the lighter tint of
+% the colour of the role.
+\prop_const_from_keyval:Nn \c__scholia_classic_exercise_back_prop { solution = white }
+
+% The room that the heading leaves to the icon and its space.
+\tl_const:Nn \c__scholia_classic_exercise_icon_room_tl { 2.5em }
+
+\tl_new:N \l__scholia_classic_exercise_text_tl
+\tl_new:N \l__scholia_classic_exercise_room_tl
+\tl_new:N \l__scholia_classic_exercise_back_tl
+
+% Sets the heading in \l__scholia_classic_heading_tl: the icon, then the text
+% in a top-aligned minipage, ragged right.
+\cs_new_protected:Npn \__scholia_classic_exercise_heading:
+  {
+    \tl_set:Ne \l__scholia_classic_exercise_text_tl
+      { \scholiaField { label } ~ \scholiaField { number } }
+    \tl_if_blank:eF { \scholiaField { title } }
+      {
+        \tl_put_right:Ne \l__scholia_classic_exercise_text_tl
+          { ~ -- ~ \exp_not:N \textit { \scholiaField { title } } }
+      }
+    \str_if_eq:eeT { \scholiaField { provisional } } { true }
+      {
+        \tl_put_right:Nn \l__scholia_classic_exercise_text_tl
+          { ~ \textit { \scholiaString { scholia } { provisional } } }
+      }
+    \tl_if_blank:eF { \scholiaField { extras } }
+      {
+        \tl_put_right:Ne \l__scholia_classic_exercise_text_tl
+          { \exp_not:N \quad \scholiaField { extras } }
+      }
+    \tl_clear:N \l__scholia_classic_heading_tl
+    \tl_set:Nn \l__scholia_classic_exercise_room_tl { 0pt }
+    \tl_if_blank:eF { \scholiaField { icon } }
+      {
+        \tl_set:Ne \l__scholia_classic_heading_tl
+          {
+            \exp_not:N \raisebox { \c__scholia_classic_icon_raise_tl }
+              {
+                \exp_not:N \semeiaicon [ height = \c__scholia_classic_icon_height_tl ]
+                  { \scholiaField { icon } }
+              }
+            \exp_not:N \hspace { \c__scholia_classic_icon_space_tl }
+          }
+        \tl_set_eq:NN \l__scholia_classic_exercise_room_tl \c__scholia_classic_exercise_icon_room_tl
+      }
+    \tl_put_right:Ne \l__scholia_classic_heading_tl
+      {
+        \exp_not:N \begin { minipage } [ t ]
+          { \exp_not:N \dimexpr \exp_not:N \linewidth - \l__scholia_classic_exercise_room_tl \exp_not:N \relax }
+          \exp_not:N \raggedright
+          \exp_not:V \l__scholia_classic_exercise_text_tl
+        \exp_not:N \end { minipage }
+      }
+  }
+
+\cs_new_protected:Npn \__scholia_classic_exercise_begin:
+  {
+    \__scholia_classic_options:n { scholia-classic~exercise }
+    \prop_get:NeNT \c__scholia_classic_exercise_back_prop { \scholiaField { role } }
+      \l__scholia_classic_exercise_back_tl
+      {
+        \tl_put_right:Ne \l__scholia_classic_options_tl
+          { , colback = \l__scholia_classic_exercise_back_tl }
+      }
+    \__scholia_classic_size_keys:n { \c_true_bool }
+    \__scholia_classic_exercise_heading:
+    \__scholia_classic_title_row:
+    \__scholia_classic_box_begin:V \l__scholia_classic_options_tl
+  }
+\cs_generate_variant:Nn \prop_get:NnNT { NeNT }
+
+\scholiaDeclareSkin { classic-exercise } { tcolorbox }
+\scholiaDeclareSkinForm { classic-exercise } { block }
+  { begin = { \__scholia_classic_exercise_begin: } , end = { \end { tcolorbox } } }
+\scholiaDeclareSkinForm { classic-exercise } { exercise~level }
+  { code = { \prg_replicate:nn { \scholiaField { level } } { \ensuremath { \bigstar } } } }

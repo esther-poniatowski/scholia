@@ -15,7 +15,8 @@
 %   - the mark of provisional content, in italics, when the key provisional
 %     holds.
 % The block, the mark and the tag add the title, in parentheses, when the key
-% title is not empty; the sign and the title form the heading. The block sets
+% title is not empty, then the extras that a role gives, such as the level of
+% an exercise; the sign, the title and the extras form the heading. The block sets
 % the heading as the run-in label of a list item, so the body follows it; the
 % key title row=false omits the heading. The mark sets the heading as the only
 % item of a list, so that it takes the vertical space of a block, and the tag
@@ -39,11 +40,12 @@
       { ~ \textit { \scholiaString { scholia } { provisional } } }
   }
 
-% The heading: the sign, then the title in parentheses.
+% The heading: the sign, then the title in parentheses, then the extras.
 \cs_new_protected:Npn \__scholia_plain_heading:
   {
     \__scholia_plain_sign:
     \tl_if_blank:eF { \scholiaField { title } } { ~ ( \scholiaField { title } ) }
+    \tl_if_blank:eF { \scholiaField { extras } } { ~ \scholiaField { extras } }
   }
 
 \cs_new_protected:Npn \__scholia_plain_block_begin:
