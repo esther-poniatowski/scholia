@@ -11,17 +11,22 @@
 % Colours of the classic look, input by scholia-classic.sty. Each role entry
 % holds the colour name <package>-<role>, and this file defines its value. A
 % document changes a colour by redefining its name after loading the look.
-% The colour of the role summary comes with the skin that reproduces its
-% light frame.
+% The values cover the neutral roles of scholia and the roles of scholia-math,
+% which a document may load or not.
 \ProvidesExplFile{scholia-classic-colors.tex}{2026-12-10}{0.1.0}{Colours of the classic look}
 
+\definecolor { scholia-definition } { RGB } { 0 , 191 , 188 }
 \definecolor { scholia-error } { RGB } { 220 , 40 , 40 }
 \colorlet { scholia-example } { gray }
 \definecolor { scholia-idea } { RGB } { 180 , 180 , 180 }
 \definecolor { scholia-instruction } { RGB } { 130 , 130 , 130 }
 \definecolor { scholia-method } { RGB } { 8 , 109 , 221 }
+\definecolor { scholia-notation } { RGB } { 90 , 90 , 70 }
 \definecolor { scholia-objective } { RGB } { 8 , 185 , 78 }
+\definecolor { scholia-proof } { RGB } { 130 , 130 , 130 }
 \definecolor { scholia-question } { RGB } { 0 , 150 , 200 }
 \definecolor { scholia-remark } { RGB } { 120 , 82 , 238 }
+\definecolor { scholia-summary } { RGB } { 200 , 200 , 200 }
+\definecolor { scholia-theorem } { RGB } { 233 , 49 , 71 }
 \definecolor { scholia-tip } { RGB } { 250 , 220 , 18 }
 \definecolor { scholia-warning } { RGB } { 255 , 170 , 40 }

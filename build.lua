@@ -49,7 +49,6 @@ sourcefiles    = {
   "exercises/*.sty",
   "grading/*.sty",
   "numbering/*.sty",
-  "math/*.sty",
   "summary/*.sty",
   "progression/*.sty",
   "interactive/*.sty",
@@ -62,6 +61,7 @@ sourcefiles    = {
   "scholia/core/*.tex",
   "scholia/blocks/*.sty",
   "scholia/blocks/*.tex",
+  "scholia/math/*.sty",
   "scholia/skins/*.sty",
   "scholia/i18n/*.tex",
   "scholia-classic/*.sty",
@@ -115,7 +115,6 @@ tdsdirs = {
   ["exercises"] = "tex/latex/scholia/exercises",
   ["grading"] = "tex/latex/scholia/grading",
   ["numbering"] = "tex/latex/scholia/numbering",
-  ["math"] = "tex/latex/scholia/math",
   ["summary"] = "tex/latex/scholia/summary",
   ["progression"] = "tex/latex/scholia/progression",
   ["interactive"] = "tex/latex/scholia/interactive",
@@ -126,6 +125,7 @@ tdsdirs = {
   ["semeia/icons"] = "tex/latex/scholia/semeia/icons",
   ["scholia/core"] = "tex/latex/scholia/scholia/core",
   ["scholia/blocks"] = "tex/latex/scholia/scholia/blocks",
+  ["scholia/math"] = "tex/latex/scholia/scholia/math",
   ["scholia/skins"] = "tex/latex/scholia/scholia/skins",
   ["scholia/i18n"] = "tex/latex/scholia/scholia/i18n",
   ["scholia-classic"] = "tex/latex/scholia/scholia-classic",
@@ -217,11 +217,6 @@ local manifest_code_layout = {
     files = {"*.sty"},
   },
   {
-    name = "Math modules (`math/`)",
-    dir = "math",
-    files = {"*.sty"},
-  },
-  {
     name = "Summary modules (`summary/`)",
     dir = "summary",
     files = {"*.sty"},
@@ -265,6 +260,11 @@ local manifest_code_layout = {
     name = "Scholia block grammar and roles (`scholia/blocks/`)",
     dir = "scholia/blocks",
     files = {"*.sty", "*.tex"},
+  },
+  {
+    name = "Scholia roles of mathematical exposition (`scholia/math/`)",
+    dir = "scholia/math",
+    files = {"*.sty"},
   },
   {
     name = "Scholia skins (`scholia/skins/`)",
@@ -722,13 +722,17 @@ end
 local function write_classic_smoke_doc(dir, filename)
   local file = assert(io.open(dir .. "/" .. filename, "w"))
   file:write([[\documentclass{article}
-\usepackage{scholia-blocks,scholia-plain,scholia-classic}
+\usepackage{scholia-blocks,scholia-plain,scholia-math,scholia-classic}
 
 \begin{document}
 \begin{tipbox}[title=Smoke]Body.\end{tipbox}
 \begin{tipbox}[skin=classic-attached, title=Smoke]Body.\end{tipbox}
 \begin{tipbox}[skin=classic-card, title=Smoke]Body.\end{tipbox}
+\begin{summarybox}[title=Smoke]Body.\end{summarybox}
+\begin{examplebox}Body.\end{examplebox}
+\begin{proofbox}[title=Smoke]Body.\end{proofbox}
 \tipmark[title=Smoke]
+\summarymark[title=Smoke]
 Inline \tiptag{} and \tipbadge.
 \end{document}
 ]])
@@ -863,8 +867,8 @@ local function run_installed_smoke_check()
     return 1
   end
 
-  -- The classic look loads by its bare name, and inputs its colours and
-  -- skins from its nested folder.
+  -- The classic look and scholia-math load by their bare names, and the look
+  -- inputs its colours and skins from its nested folder.
   local classic_file = "classic-installed-smoke.tex"
   local classic_fls = smoke_root .. "/classic-installed-smoke.fls"
   write_classic_smoke_doc(smoke_root, classic_file)
@@ -878,8 +882,11 @@ local function run_installed_smoke_check()
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-titlebar.tex",
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-attached.tex",
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-mark.tex",
+    "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-outlined.tex",
+    "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-caption.tex",
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-card.tex",
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-tag.tex",
+    "tds/tex/latex/scholia/scholia/math/scholia-math.sty",
     "tds/tex/latex/scholia/semeia/icons/lightbulb.pdf",
   }) do
     if not file_contains(classic_fls, path) then

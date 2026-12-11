@@ -19,11 +19,19 @@
 %   classic-titlebar   the block with a title bar, and the mark as a title-only bar
 %   classic-attached   the block with a title attached to a dotted frame, and
 %                      the mark as a dotted title-only bar
+%   classic-outlined   the block and the mark of classic-titlebar, outlined
+%                      in a darker tint, with a black heading
+%   classic-caption    the block of classic-attached in a thinner frame, with
+%                      the label as a small italic caption in place of the icon
 %   classic-card       the block with a floating label and an icon badge
 %   classic-tag        the tag, as an inline frame
 %   classic-badge      the badge, as the icon badge of semeia, sized for a line of text
 % The theme classic assigns classic-titlebar to the forms block and mark,
-% classic-tag to the form tag and classic-badge to the form badge.
+% classic-tag to the form tag and classic-badge to the form badge. It assigns
+% to the role example classic-caption, to idea classic-card, to proof
+% classic-attached and to summary classic-outlined; a form that the skin of a
+% role does not implement, such as the mark of the role example, takes the
+% skin of the form.
 %
 % HEADING
 % A skin draws the heading of a block or a mark from the fields of its record:
@@ -31,7 +39,9 @@
 % and the number when the instance has a number, then the title after an en
 % dash, the mark of provisional content in italics, and the extras. A block of
 % a role without a counter thus shows its icon and its title, as before the
-% grammar. The colour of the role is the portable key color, whose default is
+% grammar. The skin classic-caption draws no icon, so its text always leads
+% with the label, and its block shows the label without a title.
+% The colour of the role is the portable key color, whose default is
 % the colour name of the role entry; scholia-classic-colors.tex defines the
 % values.
 %
@@ -72,12 +82,11 @@
   }
 \cs_generate_variant:Nn \__scholia_classic_text_add:n { e }
 
-% Sets the text of the heading in \l__scholia_classic_text_tl.
-\cs_new_protected:Npn \__scholia_classic_text:
+% Sets the text of the heading in \l__scholia_classic_text_tl, from the lead
+% #1, possibly empty, then the title, the provisional mark and the extras.
+\cs_new_protected:Npn \__scholia_classic_text:n #1
   {
-    \tl_clear:N \l__scholia_classic_text_tl
-    \tl_if_blank:eF { \scholiaField { number } }
-      { \__scholia_classic_text_add:e { \scholiaField { label } ~ \scholiaField { number } } }
+    \tl_set:Nn \l__scholia_classic_text_tl {#1}
     \tl_if_blank:eF { \scholiaField { title } }
       {
         \tl_if_empty:NF \l__scholia_classic_text_tl
@@ -88,6 +97,18 @@
       { \__scholia_classic_text_add:n { \textit { \scholiaString { scholia } { provisional } } } }
     \tl_if_blank:eF { \scholiaField { extras } }
       { \__scholia_classic_text_add:e { \scholiaField { extras } } }
+  }
+\cs_generate_variant:Nn \__scholia_classic_text:n { e }
+
+% The text of a heading that follows an icon: its lead is the label and the
+% number when the instance has a number, since the icon signs the role.
+\cs_new_protected:Npn \__scholia_classic_text:
+  {
+    \__scholia_classic_text:e
+      {
+        \tl_if_blank:eF { \scholiaField { number } }
+          { \scholiaField { label } ~ \scholiaField { number } }
+      }
   }
 
 % Sets the heading, the icon and then the text, in \l__scholia_classic_heading_tl.
@@ -142,11 +163,18 @@
       }
   }
 
-% Appends the heading as the title, unless the key title row is false or the
-% heading is empty, then the group engine/tcolorbox.
+% Sets the heading, the icon and then the text, and appends it as the title row.
 \cs_new_protected:Npn \__scholia_classic_title_and_group:
   {
     \__scholia_classic_heading:
+    \__scholia_classic_title_row:
+  }
+
+% Appends the heading already set in \l__scholia_classic_heading_tl as the
+% title, unless the key title row is false or the heading is empty, then the
+% group engine/tcolorbox.
+\cs_new_protected:Npn \__scholia_classic_title_row:
+  {
     \bool_lazy_or:nnF
       { \str_if_eq_p:ee { \scholiaField { title~row } } { false } }
       { \tl_if_empty_p:N \l__scholia_classic_heading_tl }
@@ -167,6 +195,8 @@
 \file_input:n { scholia-classic-titlebar.tex }
 \file_input:n { scholia-classic-attached.tex }
 \file_input:n { scholia-classic-mark.tex }
+\file_input:n { scholia-classic-outlined.tex }
+\file_input:n { scholia-classic-caption.tex }
 \file_input:n { scholia-classic-card.tex }
 \file_input:n { scholia-classic-tag.tex }
 
@@ -204,5 +234,9 @@
     form/block = classic-titlebar ,
     form/mark = classic-titlebar ,
     form/tag = classic-tag ,
-    form/badge = classic-badge
+    form/badge = classic-badge ,
+    role/example = classic-caption ,
+    role/idea = classic-card ,
+    role/proof = classic-attached ,
+    role/summary = classic-outlined
   }

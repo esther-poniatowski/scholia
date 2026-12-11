@@ -1,90 +1,105 @@
 % FILE: tests/test-callouts.tex
 % ==================================================================================================
-% Visual fixture of the callout forms: one box per role, the title-only marks, and the special
-% forms with an attached title or without a title row. The baseline record
+% Visual fixture of the roles of scholia and scholia-math in the theme classic: one block per role
+% with a title bar, the title-only marks, the roles whose skin the theme assigns (summary, proof
+% and example), and a block without a title row. The baseline record
 % tests/visual-baselines/callouts/article/baseline.yaml lists the target units of each page.
 
 \documentclass[10pt,a4paper]{article}
 % T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
 \usepackage[T1]{fontenc}
-\usepackage[english]{scholia}
+% The page geometry, the typography and the section format that the former entry point set, so
+% that the pages keep the baseline recorded before the grammar.
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.2}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{1em}{}
+\titlespacing*{\section}{0pt}{1.8\baselineskip}{0.7\baselineskip}
+\usepackage{scholia-blocks}
+\usepackage{scholia-plain}
+\usepackage{scholia-math}
+\usepackage{scholia-classic}
 
 \begin{document}
 
 \section*{Boxes with a title bar}
 
-\begin{warningbox}[Warning]
+\begin{warningbox}[title=Warning]
   The role \texttt{warning} draws its colour and its icon.
 \end{warningbox}
 
-\begin{tipbox}[Tip]
+\begin{tipbox}[title=Tip]
   The role \texttt{tip} draws its colour and its icon.
 \end{tipbox}
 
-\begin{methodbox}[Method]
+\begin{methodbox}[title=Method]
   The role \texttt{method} draws its colour and its icon.
 \end{methodbox}
 
-\begin{objectivebox}[Objective]
+\begin{objectivebox}[title=Objective]
   The role \texttt{objective} draws its colour and its icon.
 \end{objectivebox}
 
-\begin{remarkbox}[Remark]
+\begin{remarkbox}[title=Remark]
   The role \texttt{remark} draws its colour and its icon.
 \end{remarkbox}
 
-\begin{errorbox}[Error]
+\begin{errorbox}[title=Error]
   The role \texttt{error} draws its colour and its icon.
 \end{errorbox}
 
-\begin{instructionbox}[Instruction]
+\begin{instructionbox}[title=Instruction]
   The role \texttt{instruction} draws its colour and its icon.
 \end{instructionbox}
 
-\begin{questionbox}[Question]
+\begin{questionbox}[title=Question]
   The role \texttt{question} draws its colour and its icon.
 \end{questionbox}
 
-\begin{definitionbox}[Definition]
+\begin{definitionbox}[title=Definition]
   The role \texttt{definition} draws its colour and its icon.
 \end{definitionbox}
 
-\begin{theorembox}[Theorem]
+\begin{theorembox}[title=Theorem]
   The role \texttt{theorem} draws its colour and its icon.
 \end{theorembox}
 
-\begin{notationbox}[Notation]
+\begin{notationbox}[title=Notation]
   The role \texttt{notation} draws its colour and its icon.
 \end{notationbox}
 
 \clearpage
 \section*{Marks and special forms}
 
-\warningmark{Warning mark}
-\tipmark{Tip mark}
-\definitionmark{Definition mark}
-\theoremmark{Theorem mark}
-\summarymark{Summary mark}
-\proofmark{Proof mark}
+\warningmark[title=Warning mark]
+\tipmark[title=Tip mark]
+\definitionmark[title=Definition mark]
+\theoremmark[title=Theorem mark]
+\summarymark[title=Summary mark]
+\proofmark[title=Proof mark]
 
 \begin{warningbox}
   A box without a title keeps the icon of its role.
 \end{warningbox}
 
-\begin{summarybox}[Summary]
+\begin{summarybox}[title=Summary]
   The summary box draws a title row and a frame in the light summary colour.
 \end{summarybox}
 
-\begin{proofbox}[Proof]
+\begin{proofbox}[title=Proof]
   The proof box attaches its title to the frame.
 \end{proofbox}
 
-\begin{exampleillustration}
+\begin{examplebox}
   The example attaches an italic title to a dotted frame.
-\end{exampleillustration}
+\end{examplebox}
 
-\begin{methodconcise}
+\begin{methodbox}[title row=false]
   The concise method box has no title row.
-\end{methodconcise}
+\end{methodbox}
 
 \end{document}

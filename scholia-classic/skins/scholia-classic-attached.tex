@@ -43,9 +43,11 @@
 }
 \ExplSyntaxOn
 
-\cs_new_protected:Npn \__scholia_classic_attached_begin:
+% Starts the options of a block in the style #1, which classic-caption shares,
+% with the place of its attached title and the keys of its size.
+\cs_new_protected:Npn \__scholia_classic_attached_options:n #1
   {
-    \__scholia_classic_options:n { scholia-classic~attached }
+    \__scholia_classic_options:n {#1}
     \tl_put_right:Ne \l__scholia_classic_options_tl
       {
         , scholia-classic~attached~
@@ -54,6 +56,11 @@
           { \scholiaField { title~align } }
       }
     \__scholia_classic_size_keys:n { \c_true_bool }
+  }
+
+\cs_new_protected:Npn \__scholia_classic_attached_begin:
+  {
+    \__scholia_classic_attached_options:n { scholia-classic~attached }
     \__scholia_classic_title_and_group:
     \__scholia_classic_box_begin:V \l__scholia_classic_options_tl
   }

@@ -1095,26 +1095,6 @@ The secret is \hideNoUnderline{hidden}.
 The commands \cmd{revealAll} and \cmd{hideAll} currently issue package warnings
 only; they are placeholders, not implemented global toggles.
 
-%% ---------------------------------------------------------------------------
-\subsection{Math Helpers}
-%% ---------------------------------------------------------------------------
-
-The math module exposes a small set of expression helpers.
-
-\begin{tabular}{@{}lp{8cm}@{}}
-\toprule
-\textbf{Command or Environment} & \textbf{Purpose} \\
-\midrule
-\cmd{StackRel\{top\}\{middle\}\{bottom\}} & Three-line relation symbol \\
-\cmd{tikzmarknode\{name\}\{content\}} & Named TikZ anchor for expression markup \\
-\cmd{ReplacementArrow\{from\}\{to\}} & Arrow between two marked nodes \\
-\env{ReplacementPicture} & Overlay environment for substitution sketches \\
-\bottomrule
-\end{tabular}
-
-The replacement-markup helpers are still marked experimental in the current
-implementation.
-
 %% ===========================================================================
 \section{License}
 %% ===========================================================================

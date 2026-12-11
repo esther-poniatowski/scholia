@@ -38,9 +38,11 @@
 }
 \ExplSyntaxOn
 
-\cs_new_protected:Npn \__scholia_classic_titlebar_begin:
+% Begins a block with a title bar in the style #1, which classic-outlined
+% shares.
+\cs_new_protected:Npn \__scholia_classic_titlebar_begin:n #1
   {
-    \__scholia_classic_options:n { scholia-classic~titlebar }
+    \__scholia_classic_options:n {#1}
     \__scholia_classic_size_keys:n { \c_true_bool }
     \__scholia_classic_title_align:
     \__scholia_classic_title_and_group:
@@ -49,4 +51,7 @@
 
 \scholiaDeclareSkin { classic-titlebar } { tcolorbox }
 \scholiaDeclareSkinForm { classic-titlebar } { block }
-  { begin = { \__scholia_classic_titlebar_begin: } , end = { \end { tcolorbox } } }
+  {
+    begin = { \__scholia_classic_titlebar_begin:n { scholia-classic~titlebar } } ,
+    end = { \end { tcolorbox } }
+  }

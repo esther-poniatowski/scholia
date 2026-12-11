@@ -733,14 +733,6 @@ A TikZ style embeds icons inside nodes:
 Runtime icon loading is PDF-only. The `noicons` option suppresses icon loads
 across callouts, cards, exercises, typed pages, summaries, and beamer banners.
 
-## Math Helpers
-
-`\StackRel` stacks three expressions vertically as a math relation:
-
-```latex
-$A \StackRel{=}{\neq}{\text{def}} B$
-```
-
 ## Next Steps
 
 - [Configuration](configuration.md) -- Package options and compatibility.

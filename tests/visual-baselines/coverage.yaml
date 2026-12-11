@@ -63,6 +63,10 @@ targets:
     gate: visual
   - id: skin-mark
     gate: visual
+  - id: skin-outlined
+    gate: visual
+  - id: skin-caption
+    gate: visual
   - id: skin-tag
     gate: visual
   - id: skin-run-in

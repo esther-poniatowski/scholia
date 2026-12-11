@@ -1,0 +1,56 @@
+%% scholia-classic/skins/scholia-classic-caption.tex
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Caption skin of the classic look, input by scholia-classic.sty after the
+% attached-title skin, whose style it extends. The skin classic-caption draws
+% the block of classic-attached in a thinner, lighter dotted frame, and
+% attaches a caption in place of the heading: the label of the role in small
+% italics, in a tint of the colour of its role, then the number, the title,
+% the provisional mark and the extras as in every heading. The caption draws
+% no icon, so the label signs the role even when the instance has no number.
+% The skin implements only the block; a theme that assigns it to a role leaves
+% the other forms of the role to the skins of the forms.
+\ProvidesExplFile{scholia-classic-caption.tex}{2026-12-10}{0.1.0}{Caption skin of the classic look}
+
+\ExplSyntaxOff
+% #1: the colour of the role. The style replaces the borderline of the
+% attached style, since tcolorbox draws every borderline that a box declares.
+\tcbset{
+  scholia-classic caption/.style={
+    scholia-classic attached=#1,
+    no borderline,
+    borderline={0.6pt}{0pt}{#1!50, dotted},
+    arc=1mm,
+    boxrule=0pt,
+    left=2.5mm,
+    right=2.5mm,
+    boxed title style={colback=white, colframe=white, boxrule=0pt, sharp corners},
+    fonttitle=\small\itshape,
+    coltitle=#1!70,
+  },
+}
+\ExplSyntaxOn
+
+\cs_new_protected:Npn \__scholia_classic_caption_begin:
+  {
+    \__scholia_classic_attached_options:n { scholia-classic~caption }
+    \__scholia_classic_text:e
+      {
+        \scholiaField { label }
+        \tl_if_blank:eF { \scholiaField { number } } { ~ \scholiaField { number } }
+      }
+    \tl_set_eq:NN \l__scholia_classic_heading_tl \l__scholia_classic_text_tl
+    \__scholia_classic_title_row:
+    \__scholia_classic_box_begin:V \l__scholia_classic_options_tl
+  }
+
+\scholiaDeclareSkin { classic-caption } { tcolorbox }
+\scholiaDeclareSkinForm { classic-caption } { block }
+  { begin = { \__scholia_classic_caption_begin: } , end = { \end { tcolorbox } } }

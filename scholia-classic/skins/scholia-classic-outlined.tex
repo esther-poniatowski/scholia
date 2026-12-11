@@ -1,0 +1,52 @@
+%% scholia-classic/skins/scholia-classic-outlined.tex
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Outlined skin of the classic look, input by scholia-classic.sty after the
+% title-bar skin and its mark, whose styles it extends. The skin
+% classic-outlined sets the heading in black and outlines the box in a darker
+% tint of the colour of its role:
+%   - the block is the block of classic-titlebar on a lighter tint, with a
+%     dotted frame and a dotted rule under the title bar;
+%   - the mark is the title-only bar of classic-titlebar, with a solid frame.
+\ProvidesExplFile{scholia-classic-outlined.tex}{2026-12-10}{0.1.0}{Outlined skin of the classic look}
+
+\ExplSyntaxOff
+% #1: the colour of the role.
+\tcbset{
+  scholia-classic outlined/.style={
+    scholia-classic titlebar=#1,
+    colback=#1!5,
+    colframe=#1!60,
+    colbacktitle=#1!5,
+    coltitle=black,
+    boxrule=1pt,
+    % tcolorbox fills its frame, and a fill ignores a dash pattern: hide
+    % the frame, then stroke a dotted line over the ring it leaves and over
+    % the title rule, which is the frame showing between title and body.
+    frame hidden,
+    borderline={1pt}{0pt}{tcbcolframe,dotted},
+    titlerule style={tcbcolframe,dotted},
+  },
+  scholia-classic outlined mark/.style={
+    scholia-classic titlebar mark=#1,
+    coltitle=black,
+    borderline={1pt}{0pt}{#1!60},
+  },
+}
+\ExplSyntaxOn
+
+\scholiaDeclareSkin { classic-outlined } { tcolorbox }
+\scholiaDeclareSkinForm { classic-outlined } { block }
+  {
+    begin = { \__scholia_classic_titlebar_begin:n { scholia-classic~outlined } } ,
+    end = { \end { tcolorbox } }
+  }
+\scholiaDeclareSkinForm { classic-outlined } { mark }
+  { code = { \__scholia_classic_mark:n { scholia-classic~outlined~mark } } }

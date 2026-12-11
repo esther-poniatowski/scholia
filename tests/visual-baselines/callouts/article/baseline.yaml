@@ -11,7 +11,7 @@ toolchain:
   page-inspector: pdfinfo 26.09.0
   rasterizer: pdftoppm 26.09.0
   comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
-  external-tex-inputs-sha256: 39aa6cd49a4555d8eeade35318a48f29fbd8199e4e65cf0044f3e30f19846ccd
+  external-tex-inputs-sha256: 2f0974bb1500a1279e8fafc267964e68716fbc8fd9458e5d0eff4fb13fa7e263
 images:
 - page: 1
   path: page-001.png
@@ -33,3 +33,5 @@ images:
   - skin-titlebar
   - skin-mark
   - skin-attached
+  - skin-outlined
+  - skin-caption
