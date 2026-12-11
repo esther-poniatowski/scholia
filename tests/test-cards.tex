@@ -1,44 +1,61 @@
+% FILE: tests/test-cards.tex
+% ==================================================================================================
+% Visual fixture of the card skin classic-card: the role idea, to which the theme classic assigns
+% the card, and cards of other roles drawn through the key skin, with and without a title, with
+% and without an icon, and with an icon or a colour of the instance. The baseline record
+% tests/visual-baselines/cards/article/baseline.yaml lists the target units of the page.
+
 \documentclass[10pt,a4paper]{article}
-\usepackage[english]{scholia}
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
+% The page geometry, the typography and the section format that the former entry point set, so
+% that the cards compare with the cards drawn before the grammar.
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.2}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{1em}{}
+\titlespacing*{\section}{0pt}{1.8\baselineskip}{0.7\baselineskip}
+\usepackage{scholia-blocks}
+\usepackage{scholia-plain}
+\usepackage{scholia-classic}
 
 \begin{document}
 
 \section*{Card Callout Tests}
 
-% --- Generic cardbox with explicit keys ---
-\begin{cardbox}[title={Generic Card}, icon={lightbulb.pdf}, color={blue}]
-  A generic card with explicit color, icon, and title.
-\end{cardbox}
+\begin{ideabox}[title={Generic Card}, icon=lightbulb, color=blue]
+  A card with the colour, the icon and the title of the instance.
+\end{ideabox}
 
-% --- Generic cardbox with no title (badge only) ---
-\begin{cardbox}[icon={search.pdf}, color={scholia-research}]
-  A card with an icon badge but no floating title label.
-\end{cardbox}
+\begin{remarkbox}[skin=classic-card]
+  A card of the role remark, drawn through the key skin, with the badge of its role and no
+  floating title label.
+\end{remarkbox}
 
-% --- Generic cardbox with no icon (title only) ---
-\begin{cardbox}[title={Title Only}, color={scholia-method}]
+\begin{methodbox}[skin=classic-card, title={Title Only}, icon=]
   A card with a floating title but no icon badge.
-\end{cardbox}
+\end{methodbox}
 
-% --- Generic cardbox with custom visual tuning ---
-\begin{cardbox}[title={Custom Tuning}, icon={star.pdf}, color={scholia-keypoint},
-                 fill tint=25, border tint=60, badge tint=40]
-  A card with custom fill, border, and badge tints.
-\end{cardbox}
+\begin{tipbox}[skin=classic-card, title={Icon Override}, icon=star]
+  A card of the role tip whose icon the instance replaces: the badge draws the icon in the
+  colour of the role.
+\end{tipbox}
 
-% --- Built-in ideacard preset ---
-\begin{ideacard}[title={Key Insight}]
-  The idea card preset uses the neutral gray color and the flat lightbulb icon.
-\end{ideacard}
+\begin{ideabox}[title={Key Insight}]
+  The theme classic draws the role idea as a card, in its neutral grey and with its light-bulb
+  icon.
+\end{ideabox}
 
-% --- ideacard with per-instance override ---
-\begin{ideacard}[title={Overridden Color}, color=scholia-tip]
-  Per-instance keys override the preset defaults.
-\end{ideacard}
+\begin{ideabox}[title={Overridden Color}, color=scholia-tip]
+  The keys of an instance override the defaults of its role.
+\end{ideabox}
 
-% --- Bare ideacard (no title, no icon override) ---
-\begin{ideacard}
+\begin{ideabox}
   An idea card with just the default badge and no title label.
-\end{ideacard}
+\end{ideabox}
 
 \end{document}
