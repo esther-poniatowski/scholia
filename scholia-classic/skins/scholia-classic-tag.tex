@@ -12,7 +12,9 @@
 % classic-tag draws the tag as an inline frame in the colour of its role, on
 % the baseline of the text. The frame holds the label of the role and the
 % number; the title follows the frame after an en dash, then the mark of
-% provisional content in italics and the extras.
+% provisional content in italics and the extras. The skin also draws the form
+% resource tag of paideia, with the same frame and title, after an arrow when
+% the field arrow is true.
 \ProvidesExplFile{scholia-classic-tag.tex}{2026-12-10}{0.1.0}{Tag skin of the classic look}
 
 \ExplSyntaxOff
@@ -39,7 +41,10 @@
 \cs_new_protected:Npn \__scholia_classic_tcbox:nn #1#2 { \tcbox [ #1 ] {#2} }
 \cs_generate_variant:Nn \__scholia_classic_tcbox:nn { ee }
 
-\cs_new_protected:Npn \__scholia_classic_tag:
+% The frame, which holds the label and the number, then the title after an
+% en dash. Both the tag of a role and the tag of a resource type read these
+% fields.
+\cs_new_protected:Npn \__scholia_classic_tag_frame:
   {
     \__scholia_classic_tcbox:ee
       { scholia-classic~tag = \scholiaField { color } , \scholiaField { engine } }
@@ -48,10 +53,31 @@
         \tl_if_blank:eF { \scholiaField { number } } { ~ \scholiaField { number } }
       }
     \tl_if_blank:eF { \scholiaField { title } } { ~ -- ~ \scholiaField { title } }
+  }
+
+\cs_new_protected:Npn \__scholia_classic_tag:
+  {
+    \__scholia_classic_tag_frame:
     \str_if_eq:eeT { \scholiaField { provisional } } { true }
       { ~ \textit { \scholiaString { scholia } { provisional } } }
     \tl_if_blank:eF { \scholiaField { extras } } { ~ \scholiaField { extras } }
   }
+
+% The tag of a resource type of paideia: the frame, after an arrow in a darker
+% tint of the colour when the field arrow is true. scholia-classic.sty
+% registers it for the form resource tag once paideia has loaded.
+\cs_new_protected:Npn \__scholia_classic_resource_tag:
+  {
+    \str_if_eq:eeT { \scholiaField { arrow } } { true }
+      {
+        \__scholia_classic_arrow:e { \scholiaField { color } ! 60 ! black }
+        \;
+      }
+    \__scholia_classic_tag_frame:
+  }
+\cs_new_protected:Npn \__scholia_classic_arrow:n #1
+  { \textcolor {#1} { \ensuremath { \rightarrow } } }
+\cs_generate_variant:Nn \__scholia_classic_arrow:n { e }
 
 \scholiaDeclareSkin { classic-tag } { tcolorbox }
 \scholiaDeclareSkinForm { classic-tag } { tag } { code = { \__scholia_classic_tag: } }

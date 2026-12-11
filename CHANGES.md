@@ -126,7 +126,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     frame, with the label of the role as a small italic caption, as the
     current example illustration
   - `classic-tag` draws the tag as an inline frame that holds the label and
-    the number, followed by the title
+    the number, followed by the title. Once `paideia` has loaded, in either
+    order, the skin also draws the resource tag, and the theme assigns the
+    skin to that form. An arrow precedes the frame when the key `arrow` is
+    `true`
   - `classic-badge` draws the badge as `\semeiabadge` in the colour of the
     role, sized for a line of text
   - `classic-sequence-list` draws a sequence as the current session list,
@@ -144,6 +147,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - the colour values of the neutral roles and of the roles of
     `scholia-math`, under the names `scholia-<role>`. The colour of the role
     `summary` takes the value of the former `scholia-summary-light`
+  - the colour values of the resource types of `paideia`, under the names
+    `paideia-resource-<type>`, with the values of the former type colours
+- The package `paideia`, the teaching concepts and mechanisms on the block
+  grammar:
+  - `\paideiaDeclareResourceType{<type>}{icon=<name>, label=<string>}`
+    declares or replaces a resource type, with the colour name
+    `paideia-resource-<type>` and the label string `resource <type>`
+  - `\paideiaresource[<keys>]{<type>}` draws a reference to a resource of the
+    type, in the form `resource tag`, and replaces the ten label commands,
+    such as `\notionlabel`, and `\summaryRef`. The keys `number`, `title` and
+    `arrow` give its number, its title and an arrow that points to the resource. The
+    plain skin prints the label and the number in bold, the title in
+    parentheses, in brackets
+  - the module `paideia-defaults` declares the eleven resource types, with
+    `knowledge` in place of `notion` and `selfcheck` in place of `autocheck`.
+    `\usepackage[defaults=false]{paideia}` omits the module
+  - `\paideiasetup{<component>/<key>=<value>}` sets the defaults of the
+    components of `paideia`
 
 ### Removed
 

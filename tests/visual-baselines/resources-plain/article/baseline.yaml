@@ -1,0 +1,21 @@
+---
+schema: 1
+fixture: tests/test-resources-plain.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: ca82567709a5a36acb0e29485dec6391cc9f02a13981cd9cb732c4666c82ea8e
+images:
+- page: 1
+  path: page-001.png
+  sha256: 6e3673b77539f0ee8b35fd6ff0916a9c9c257fec70781cadaba9daa3e97532af
+  target-units:
+  - paideia-plain
+  - paideia-defaults

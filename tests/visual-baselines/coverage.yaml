@@ -46,8 +46,8 @@ targets:
     reason: String tables hold text; parity checks that every locale defines every key.
   - id: sequence-model
     gate: behavior
-    evidence: the sequence cases of build.lua, which cover the declarations, the per-sequence defaults, a redeclared step, the readers and the states through a test skin, and the errors of each command
-    reason: The model holds steps and their states; the layouts own the rendered form.
+    evidence: the sequence cases of build.lua, which cover the declarations, the per-sequence defaults, a redeclared stage, the readers and the states through a test skin, and the errors of each command
+    reason: The model holds stages and their states; the layouts own the rendered form.
   - id: sequence-plain
     gate: visual
   - id: classic-entry
@@ -86,11 +86,11 @@ targets:
     gate: visual
   - id: paideia-entry
     gate: delivery
-    evidence: the teaching fixture and the installed-use smoke test
+    evidence: tests/test-resources-plain.tex, tests/test-resources-classic.tex, the resource cases of build.lua, which cover the load key defaults, and the installed-use smoke test
     reason: The entry point loads packages without defining a rendered form.
   - id: paideia-resources
     gate: behavior
-    evidence: the label fixture rendered with the contract-gate test skin
+    evidence: the resource cases of build.lua, which cover the keys of a reference and their setup defaults, a label string by setup and in French, a redeclared type with its place in the order, a type of the document, and the errors of both commands, and the classic resource cases, which cover the theme in either load order
     reason: The resource-type registry holds data; the skins own the rendered form.
   - id: paideia-defaults
     gate: visual
@@ -121,9 +121,8 @@ targets:
   - id: paideia-courses
     gate: behavior
     evidence: the sequence fixture for both adapters rendered with the contract-gate test skin
-    reason: The course sequence declares steps on the sequence module; the layouts own the rendered form.
+    reason: The course sequence declares stages on the sequence module; the layouts own the rendered form.
   - id: paideia-plain
     gate: visual
-    pending: slice-paideia
   - id: paideia-article
     gate: visual

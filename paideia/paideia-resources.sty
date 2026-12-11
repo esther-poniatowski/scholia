@@ -1,0 +1,173 @@
+%% paideia/paideia-resources.sty
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Resource types of paideia, loaded by paideia.sty. A resource type names a
+% kind of teaching resource, such as an exercise sheet or a method sheet. The
+% module declares the registry of the types, the form that draws a reference
+% to a resource, and the command that draws it.
+%
+% TYPES
+% A package or a document declares each type with its icon name and,
+% optionally, the name of its label string:
+%   \paideiaDeclareResourceType{lab}{icon=flask}
+%   \scholiaDeclareStrings{paideia}{en}{resource lab=Lab Sessions}
+% The type enters the registry resource type with the colour name
+% paideia-resource-<type>, which a look defines, and the label string
+% resource <type> of paideia, unless the key label names another string. A
+% declaration of a declared type replaces its entry and keeps its place.
+%
+% REFERENCES
+% \paideiaresource[<keys>]{<type>} draws a reference to a resource of the
+% type, in the form resource tag. The keys are the keys of the component
+% resource of \paideiasetup:
+%   \paideiaresource{knowledge}
+%   \paideiaresource[number=M3, title=Draw a graph]{method}
+%   \paideiaresource[arrow]{exercise}
+% number gives the number of the resource, title its title, and arrow=true
+% points to the resource. The portable keys color and icon replace the
+% colour and the icon of the type for one reference.
+% The record of the form holds the fields label, number and arrow; the label
+% is the label string of the type.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesExplPackage{paideia-resources}{2026-12-11}{0.1.0}{Resource types of paideia}
+\RequirePackage{scholia-core}
+
+% ---------------------------------------------------------------------------
+% Storage
+% ---------------------------------------------------------------------------
+\prop_new:N \l__paideia_resource_keys_prop
+\tl_new:N \l__paideia_resource_type_tl
+\bool_new:N \l__paideia_resource_valid_bool
+
+% ---------------------------------------------------------------------------
+% Messages
+% ---------------------------------------------------------------------------
+\msg_new:nnn { paideia } { resource-type-key }
+  { The~resource~type~'#1'~takes~the~keys~icon~and~label,~not~'#2'. }
+\msg_new:nnn { paideia } { resource-type-icon }
+  { The~resource~type~'#1'~needs~an~icon:~write~icon=<name>. }
+\msg_new:nnn { paideia } { unknown-resource-type }
+  {
+    No~resource~type~'#1'~is~declared;~declare~it~with~
+    \token_to_str:N \paideiaDeclareResourceType.
+  }
+
+% ---------------------------------------------------------------------------
+% Registry, form and component
+% ---------------------------------------------------------------------------
+\scholiaDeclareRegistry { resource~type } { required = { color , icon , label } }
+\scholiaDeclareForm { resource~tag }
+  { kind = command , fields = { label , number , arrow } , plain = paideia-plain }
+\scholiaDeclareComponent { paideia } { resource } { number = , arrow = false }
+
+% ---------------------------------------------------------------------------
+% Declaring a type
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__paideia_resource_type_declare:nn #1#2
+  {
+    \tl_set:Ne \l__paideia_resource_type_tl { \tl_trim_spaces:n {#1} }
+    \prop_clear:N \l__paideia_resource_keys_prop
+    \bool_set_true:N \l__paideia_resource_valid_bool
+    \keyval_parse:NNn \__paideia_resource_type_key:n \__paideia_resource_type_key:nn {#2}
+    \prop_if_in:NnF \l__paideia_resource_keys_prop { icon }
+      {
+        \bool_set_false:N \l__paideia_resource_valid_bool
+        \msg_error:nnV { paideia } { resource-type-icon } \l__paideia_resource_type_tl
+      }
+    \bool_if:NT \l__paideia_resource_valid_bool
+      {
+        \__paideia_resource_entry:eee
+          { paideia-resource- \l__paideia_resource_type_tl }
+          { \prop_item:Nn \l__paideia_resource_keys_prop { icon } }
+          {
+            \tl_if_blank:eTF { \prop_item:Nn \l__paideia_resource_keys_prop { label } }
+              { resource ~ \l__paideia_resource_type_tl }
+              { \prop_item:Nn \l__paideia_resource_keys_prop { label } }
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__paideia_resource_type_key:n #1
+  { \__paideia_resource_type_key:nn {#1} { } }
+
+\cs_new_protected:Npn \__paideia_resource_type_key:nn #1#2
+  {
+    \str_case:nnTF {#1} { { icon } { } { label } { } }
+      { \prop_put:Nnn \l__paideia_resource_keys_prop {#1} {#2} }
+      {
+        \bool_set_false:N \l__paideia_resource_valid_bool
+        \msg_error:nnVn { paideia } { resource-type-key } \l__paideia_resource_type_tl {#1}
+      }
+  }
+\cs_generate_variant:Nn \msg_error:nnnn { nnVn }
+
+% #1 colour, #2 icon, #3 label string.
+\cs_new_protected:Npn \__paideia_resource_entry:nnn #1#2#3
+  {
+    \scholiaDeclareEntry { resource~type } { \l__paideia_resource_type_tl }
+      { color = #1 , icon = #2 , label = #3 }
+  }
+\cs_generate_variant:Nn \__paideia_resource_entry:nnn { eee }
+
+% ---------------------------------------------------------------------------
+% References
+% ---------------------------------------------------------------------------
+% Applies the keys, then hands the record to the core. A blank key color or
+% icon takes the property of the type.
+\cs_new_protected:Npn \__paideia_resource:nn #1#2
+  {
+    \tl_set:Ne \l__paideia_resource_type_tl { \tl_trim_spaces:n {#1} }
+    \scholiaIfEntryTF { resource~type } { \l__paideia_resource_type_tl }
+      {
+        \scholiaSetKeys { paideia } { resource } {#2}
+        \use:e
+          {
+            \scholiaSkinUse { resource~tag }
+              {
+                color = \__paideia_resource_key_or_type:n { color } ,
+                icon = \__paideia_resource_key_or_type:n { icon } ,
+                label =
+                  {
+                    \exp_not:N \scholiaString { paideia }
+                      {
+                        \scholiaEntryProperty { resource~type }
+                          { \l__paideia_resource_type_tl } { label }
+                      }
+                  } ,
+                number = { \scholiaKeyValue { number } } ,
+                arrow = \scholiaKeyValue { arrow }
+              }
+          }
+      }
+      { \msg_error:nnV { paideia } { unknown-resource-type } \l__paideia_resource_type_tl }
+  }
+
+% The value of the key #1 of the reference, or the property #1 of the type
+% when the key is blank.
+\cs_new:Npn \__paideia_resource_key_or_type:n #1
+  {
+    \tl_if_blank:eTF { \scholiaKeyValue {#1} }
+      { \scholiaEntryProperty { resource~type } { \l__paideia_resource_type_tl } {#1} }
+      { \scholiaKeyValue {#1} }
+  }
+
+% ---------------------------------------------------------------------------
+% Public commands
+% ---------------------------------------------------------------------------
+\NewDocumentCommand \paideiaDeclareResourceType { m m }
+  { \__paideia_resource_type_declare:nn {#1} {#2} }
+\@onlypreamble \paideiaDeclareResourceType
+
+\NewDocumentCommand \paideiaresource { O { } m }
+  {
+    \group_begin:
+      \__paideia_resource:nn {#2} {#1}
+    \group_end:
+  }

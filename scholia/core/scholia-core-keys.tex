@@ -36,7 +36,7 @@
 % an error.
 % At the end of the document, one warning lists the engines that received a
 % group but have no registered skin; the core ignores those groups. A package
-% that stores groups outside a component, such as the groups of the steps of a
+% that stores groups outside a component, such as the groups of the stages of a
 % sequence, notes the engine of each:
 %   \scholiaNoteEngineGroup{<engine>}
 \ProvidesExplFile{scholia-core-keys.tex}{2026-12-10}{0.2.0}{Key scheme of scholia-core}
@@ -528,7 +528,7 @@
 
 % A group of the engine #1 was given: through a key of a component, or through
 % \scholiaNoteEngineGroup by a package that stores groups of its own objects,
-% such as the steps of a sequence.
+% such as the stages of a sequence.
 \cs_new_protected:Npn \__scholia_engine_note:n #1
   { \prop_gput:Nnn \g__scholia_engine_used_prop {#1} { } }
 \cs_generate_variant:Nn \__scholia_engine_note:n { V , e }

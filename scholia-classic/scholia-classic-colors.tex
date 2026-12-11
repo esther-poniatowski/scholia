@@ -12,7 +12,7 @@
 % holds the colour name <package>-<role>, and this file defines its value. A
 % document changes a colour by redefining its name after loading the look.
 % The values cover the neutral roles of scholia and the roles of scholia-math,
-% which a document may load or not.
+% which a document may load or not, and the resource types of paideia.
 \ProvidesExplFile{scholia-classic-colors.tex}{2026-12-10}{0.1.0}{Colours of the classic look}
 
 \definecolor { scholia-definition } { RGB } { 0 , 191 , 188 }
@@ -30,3 +30,17 @@
 \definecolor { scholia-theorem } { RGB } { 233 , 49 , 71 }
 \definecolor { scholia-tip } { RGB } { 250 , 220 , 18 }
 \definecolor { scholia-warning } { RGB } { 255 , 170 , 40 }
+
+% The resource types of paideia-defaults, whose entries hold the colour names
+% paideia-resource-<type>.
+\definecolor { paideia-resource-knowledge } { RGB } { 0 , 191 , 188 }
+\definecolor { paideia-resource-exercise } { RGB } { 255 , 170 , 40 }
+\definecolor { paideia-resource-solution } { RGB } { 8 , 185 , 78 }
+\definecolor { paideia-resource-selfcheck } { RGB } { 120 , 82 , 238 }
+\definecolor { paideia-resource-method } { RGB } { 8 , 109 , 221 }
+\definecolor { paideia-resource-assessment } { RGB } { 233 , 49 , 71 }
+\definecolor { paideia-resource-summary } { RGB } { 90 , 90 , 70 }
+\definecolor { paideia-resource-keypoint } { RGB } { 250 , 190 , 25 }
+\definecolor { paideia-resource-research } { RGB } { 230 , 100 , 50 }
+\definecolor { paideia-resource-presentation } { RGB } { 70 , 90 , 160 }
+\definecolor { paideia-resource-diagnostic } { RGB } { 100 , 140 , 180 }

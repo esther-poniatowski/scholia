@@ -27,6 +27,8 @@ local regression_test_files = {
   "test-labels.tex",
   "test-noicons.tex",
   "test-noicons-beamer.tex",
+  "test-resources-classic.tex",
+  "test-resources-plain.tex",
   "test-semeia.tex",
   "test-sequence-beamer.tex",
   "test-sequence-classic.tex",
@@ -71,6 +73,9 @@ sourcefiles    = {
   "scholia-classic/*.sty",
   "scholia-classic/*.tex",
   "scholia-classic/skins/*.tex",
+  "paideia/*.sty",
+  "paideia/i18n/*.tex",
+  "paideia/skins/*.tex",
 }
 
 checkfiles     = {}
@@ -134,6 +139,7 @@ tdsdirs = {
   ["scholia/skins"] = "tex/latex/scholia/scholia/skins",
   ["scholia/i18n"] = "tex/latex/scholia/scholia/i18n",
   ["scholia-classic"] = "tex/latex/scholia/scholia-classic",
+  ["paideia"] = "tex/latex/scholia/paideia",
 }
 
 -- checkinit_hook below runs the standalone regression documents, recorder
@@ -294,6 +300,21 @@ local manifest_code_layout = {
   {
     name = "Classic skins (`scholia-classic/skins/`)",
     dir = "scholia-classic/skins",
+    files = {"*.tex"},
+  },
+  {
+    name = "Paideia (`paideia/`)",
+    dir = "paideia",
+    files = {"*.sty"},
+  },
+  {
+    name = "Paideia string tables (`paideia/i18n/`)",
+    dir = "paideia/i18n",
+    files = {"*.tex"},
+  },
+  {
+    name = "Paideia plain skins (`paideia/skins/`)",
+    dir = "paideia/skins",
     files = {"*.tex"},
   },
 }
@@ -772,6 +793,19 @@ Inline \tiptag{} and \tipbadge.
   file:close()
 end
 
+local function write_paideia_smoke_doc(dir, filename)
+  local file = assert(io.open(dir .. "/" .. filename, "w"))
+  file:write([[\documentclass{article}
+\usepackage{paideia}
+
+\begin{document}
+\paideiaresource[number=M3, title=Smoke]{method}
+\paideiaresource[arrow]{knowledge}
+\end{document}
+]])
+  file:close()
+end
+
 -- Compile a smoke document against the installed tree in `passes` runs, then
 -- fail on any warning line of the last log, so that the smoke documents keep
 -- a zero warning baseline. A document with labels or a PDF outline needs two
@@ -956,6 +990,33 @@ local function run_installed_smoke_check()
   end
   if file_contains(classic_fls, "scholia.sty") then
     print("Installed smoke of the classic look loaded the entry point of Scholia.")
+    return 1
+  end
+
+  -- paideia loads by its bare name, with its defaults, its string tables and
+  -- its plain skins from its nested folder, without the entry point of
+  -- Scholia.
+  local paideia_file = "paideia-installed-smoke.tex"
+  local paideia_fls = smoke_root .. "/paideia-installed-smoke.fls"
+  write_paideia_smoke_doc(smoke_root, paideia_file)
+  errorlevel = compile_smoke_doc(smoke_root, smoke_tds, paideia_file, 1)
+  if errorlevel ~= 0 then
+    return errorlevel
+  end
+  for _, path in ipairs({
+    "tds/tex/latex/scholia/paideia/paideia.sty",
+    "tds/tex/latex/scholia/paideia/paideia-resources.sty",
+    "tds/tex/latex/scholia/paideia/paideia-defaults.sty",
+    "tds/tex/latex/scholia/paideia/i18n/paideia-strings-en.tex",
+    "tds/tex/latex/scholia/paideia/skins/paideia-plain.tex",
+  }) do
+    if not file_contains(paideia_fls, path) then
+      print("Installed smoke of paideia did not load " .. path .. " from the generated TDS tree.")
+      return 1
+    end
+  end
+  if file_contains(paideia_fls, "scholia.sty") then
+    print("Installed smoke of paideia loaded the entry point of Scholia.")
     return 1
   end
   return 0
@@ -1723,6 +1784,110 @@ local function classic_sequence_cases()
   }
 end
 
+-- The resource types of paideia, with the plain skin of the form resource tag.
+-- The search path holds neither semeia nor the entry point of Scholia: a type
+-- names its icon, and loads nothing.
+local resources_load = "\\usepackage{paideia}\n"
+
+local function resources_case(file, preamble, body, text, absent_text)
+  return {
+    file = file,
+    outcome = "success",
+    preamble = resources_load .. (preamble or ""),
+    body = body,
+    text = text,
+    absent_text = absent_text,
+    absent = "Warning:",
+  }
+end
+
+local function resources_error(file, preamble, body, expected)
+  return {file = file, outcome = "error", preamble = preamble or resources_load, body = body,
+    expected = expected}
+end
+
+local function resources_cases()
+  return {
+    name = "resources",
+    head = "\\documentclass{article}\n",
+    texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/paideia//:",
+    cases = {
+      -- The tag prints the label of the type, then the number, the title and
+      -- the arrow that the keys give.
+      resources_case("resources-plain.tex", nil,
+        [[\paideiaresource{knowledge} \paideiaresource[number=M3, title=Draw a graph]{method}
+\paideiaresource[arrow, number=2]{exercise}]],
+        {"[Notions] [Method M3 (Draw a graph)]", "→ [Exercises 2]"}),
+      -- The setup gives the default of a key, and an instance replaces it.
+      resources_case("resources-setup.tex", [[\paideiasetup{resource/arrow=true}]],
+        [[\paideiaresource{knowledge} \paideiaresource[arrow=false]{method}]],
+        "→ [Notions] [Method]", "→ [Method]"),
+      -- The setup replaces a label string, and the French table gives the
+      -- labels in French.
+      resources_case("resources-string.tex",
+        [[\paideiasetup{strings/resource knowledge=Theory}]],
+        [[\paideiaresource{knowledge}]], "[Theory]"),
+      resources_case("resources-french.tex", [[\scholiasetup{strings/language=french}]],
+        [[\paideiaresource{solution} \paideiaresource{diagnostic}]],
+        "[Corrections] [Diagnostic individuel]"),
+      -- A redeclared type takes its new label and keeps its place in the order
+      -- of the types; a type of the document follows the eleven defaults.
+      resources_case("resources-redeclare.tex",
+        [[\scholiaDeclareStrings{paideia}{en}{resource guide=Study Guide, resource lab=Lab Sessions}
+\paideiaDeclareResourceType{summary}{icon=clipboard-check, label=resource guide}
+\paideiaDeclareResourceType{lab}{icon=cog}]],
+        [[\paideiaresource{summary} \paideiaresource{lab}
+\newcommand\type[1]{#1, }\scholiaMapEntries{resource type}{\type}]],
+        {"[Study Guide] [Lab Sessions]",
+          "knowledge, exercise, solution, selfcheck, method, assessment, summary, keypoint, research, "
+            .. "presentation, diagnostic, lab,"}),
+      -- The load key defaults=false omits the eleven types.
+      resources_error("resources-no-defaults.tex", "\\usepackage[defaults=false]{paideia}\n",
+        [[\paideiaresource{knowledge}]], "No resource type 'knowledge' is declared;"),
+      resources_error("resources-unknown.tex", nil, [[\paideiaresource{lesson}]],
+        "No resource type 'lesson' is declared;"),
+      resources_error("resources-instance-key.tex", nil, [[\paideiaresource[points=2]{method}]],
+        "The component 'resource' of the package"),
+      resources_error("resources-type-key.tex",
+        resources_load .. [[\paideiaDeclareResourceType{lab}{icon=cog, colour=red}]], nil,
+        "The resource type 'lab' takes the keys icon and"),
+      resources_error("resources-type-icon.tex",
+        resources_load .. [[\paideiaDeclareResourceType{lab}{label=resource lab}]], nil,
+        "The resource type 'lab' needs an icon:"),
+    },
+  }
+end
+
+-- The resource tag of the classic look. The theme classic takes the skin
+-- classic-tag for the form in either load order of scholia-classic and
+-- paideia; the plain skin would print brackets, which no case may show.
+local function classic_resources_case(file, preamble)
+  return {
+    file = file,
+    outcome = "success",
+    preamble = preamble,
+    body = [[\paideiaresource[number=M3, title=Draw a graph]{method}]],
+    text = "Method M3 – Draw a graph",
+    absent_text = "[",
+    absent = "Warning:",
+  }
+end
+
+local function classic_resources_cases()
+  return {
+    name = "classic-resources",
+    head = "\\documentclass{article}\n",
+    texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/scholia-classic//:"
+      .. abspath(".") .. "/semeia//:" .. abspath(".") .. "/paideia//:",
+    cases = {
+      classic_resources_case("classic-resources-after.tex",
+        classic_blocks .. "\\usepackage{scholia-classic}\n\\usepackage{paideia}\n"),
+      classic_resources_case("classic-resources-before.tex",
+        "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n"),
+    },
+  }
+end
+
 -- The aliases of the string lookup must map every name that the installed
 -- babel and polyglossia set for English and French, and name only installed
 -- languages. A name with a region, such as french-ca, maps by the part before
@@ -1795,7 +1960,7 @@ end
 -- Each string table of a package holds the strings of its English table, which
 -- the core reads as the fallback and turns into the keys strings/<string>, and
 -- no other string. A braced value is dropped before the entries split at commas.
-local string_dir = "scholia/i18n"
+local string_dirs = {"scholia/i18n", "paideia/i18n"}
 
 local function string_keys(path)
   local file = assert(io.open(path, "r"))
@@ -1816,21 +1981,23 @@ end
 
 local function check_string_parity()
   local errorlevel = 0
-  for _, english in ipairs(filelist(string_dir, "*-en.tex")) do
-    local prefix = string.match(english, "^(.*)%-en%.tex$")
-    local reference = string_keys(string_dir .. "/" .. english)
-    for _, table_file in ipairs(filelist(string_dir, prefix .. "-*.tex")) do
-      local keys = string_keys(string_dir .. "/" .. table_file)
-      for key in pairs(reference) do
-        if not keys[key] then
-          print("The string table " .. table_file .. " lacks the string " .. key .. " of " .. english .. ".")
-          errorlevel = 1
+  for _, string_dir in ipairs(string_dirs) do
+    for _, english in ipairs(filelist(string_dir, "*-en.tex")) do
+      local prefix = string.match(english, "^(.*)%-en%.tex$")
+      local reference = string_keys(string_dir .. "/" .. english)
+      for _, table_file in ipairs(filelist(string_dir, prefix .. "-*.tex")) do
+        local keys = string_keys(string_dir .. "/" .. table_file)
+        for key in pairs(reference) do
+          if not keys[key] then
+            print("The string table " .. table_file .. " lacks the string " .. key .. " of " .. english .. ".")
+            errorlevel = 1
+          end
         end
-      end
-      for key in pairs(keys) do
-        if not reference[key] then
-          print("The string table " .. table_file .. " holds the string " .. key .. ", absent from " .. english .. ".")
-          errorlevel = 1
+        for key in pairs(keys) do
+          if not reference[key] then
+            print("The string table " .. table_file .. " holds the string " .. key .. ", absent from " .. english .. ".")
+            errorlevel = 1
+          end
         end
       end
     end
@@ -1848,7 +2015,7 @@ local function run_package_checks()
     return errorlevel
   end
   for _, group in ipairs({semeia_cases(), core_cases(), string_cases(), skin_cases(), blocks_cases(),
-      sequence_cases(), classic_sequence_cases()}) do
+      sequence_cases(), classic_sequence_cases(), resources_cases(), classic_resources_cases()}) do
     errorlevel = run_document_cases(group)
     if errorlevel ~= 0 then
       return errorlevel

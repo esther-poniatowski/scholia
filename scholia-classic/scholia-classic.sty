@@ -24,7 +24,7 @@
 %   classic-caption    the block of classic-attached in a thinner frame, with
 %                      the label as a small italic caption in place of the icon
 %   classic-card       the block with a floating label and an icon badge
-%   classic-tag        the tag, as an inline frame
+%   classic-tag        the tag, as an inline frame, and the resource tag of paideia
 %   classic-badge      the badge, as the icon badge of semeia, sized for a line of text
 %   classic-sequence-list     the list of a sequence, with circled numbers
 %   classic-sequence-diagram  the diagram of a sequence, with a box per stage
@@ -37,7 +37,9 @@
 % skin of the form.
 % The package draws the forms of scholia-sequence without requiring it: once
 % scholia-sequence has loaded, in either order, a package hook inputs the two
-% sequence skins and extends the theme classic with them.
+% sequence skins and extends the theme classic with them. In the same way, once
+% paideia has loaded, a package hook makes classic-tag draw the form resource
+% tag and assigns it to that form in the theme classic.
 %
 % SETUP
 % \scholiaclassicsetup sets the keys of the components of the look. The
@@ -282,4 +284,16 @@
         form/sequence~list = classic-sequence-list ,
         form/sequence~diagram = classic-sequence-diagram
       }
+  }
+
+% ---------------------------------------------------------------------------
+% Paideia
+% ---------------------------------------------------------------------------
+% The hook runs when paideia loads, and at once when it loaded before this
+% package; the form resource tag exists from then on.
+\hook_gput_code:nnn { package/paideia/after } { scholia-classic }
+  {
+    \scholiaDeclareSkinForm { classic-tag } { resource~tag }
+      { code = { \__scholia_classic_resource_tag: } }
+    \scholiaExtendTheme { classic } { form/resource~tag = classic-tag }
   }
