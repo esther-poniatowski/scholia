@@ -318,6 +318,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   higher than the physical page. Other pages now keep the page style of
   the document. The footer of a typed page prints the comma only between
   a non-empty author and a non-empty year
+- The body of a hint starts one space after its label. The label ended with
+  a control space, and the line break after `\begin{hint}` added a second
+  space. The skin `classic-run-in` now ignores the spaces that open the body
 
 ---
 

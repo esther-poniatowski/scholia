@@ -136,6 +136,4 @@ One check on ctan.org remains before the first release: the names `semeia`, `sch
 >
 > The visual baselines preserve one further defect: `\gradeitemtracked` never prints its second argument. The comment of the command calls that argument the description.
 >
-> The heading of a hint ends with a control space. The line break after `\begin{hint}` adds a second space, so the body starts two spaces after the label. The classic exercise baseline shows the gap, and task `repair-hint-space` closes the gap.
->
 > The badge of a card rises higher than the space before the card, so it touches a box just above the card. The cards baseline and the blocks-classic baseline show it.

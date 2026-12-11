@@ -32,7 +32,7 @@ images:
   - classic-entry
 - page: 3
   path: page-003.png
-  sha256: c1e5a168385446efa284eb3c7ce603b83a6dc367021f00aefd5198fd6ba2b25d
+  sha256: ed390fa7d1cd4677477a11144ebc7775f94519f848a197965178ee5541b49355
   target-units:
   - skin-run-in
   - skin-exercises
