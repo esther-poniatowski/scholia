@@ -797,6 +797,8 @@ local function write_classic_smoke_doc(dir, filename)
 \begin{proofbox}[title=Smoke]Body.\end{proofbox}
 \tipmark[title=Smoke]
 \summarymark[title=Smoke]
+\methodmark[skin=classic-run-in, title=Smoke]
+\begin{methodbox}[skin=classic-run-in]Body.\end{methodbox}
 Inline \tiptag{} and \tipbadge.
 \end{document}
 ]])
@@ -995,6 +997,7 @@ local function run_installed_smoke_check()
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-caption.tex",
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-card.tex",
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-tag.tex",
+    "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-run-in.tex",
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-sequence-list.tex",
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-sequence-diagram.tex",
     "tds/tex/latex/scholia/scholia/math/scholia-math.sty",
@@ -2065,6 +2068,19 @@ local function exercises_cases()
       exercises_case("exercises-columns.tex", [[\paideiasetup{columns/name=cols}]],
         [[\begin{cols}[columns=3, rule]\begin{exercise}a\end{exercise}\end{cols}]],
         "Exercise 1. a"),
+      -- The approaches restart at each solution, also at a solution numbered
+      -- by the key number, which leaves the counter of the exercises
+      -- unchanged; the hint prints its label before its body.
+      exercises_case("exercises-approach.tex", nil, [=[
+\begin{solution}\approachmark[title=A]\approachmark[title=B]\end{solution}
+\begin{solution}[number=5]\approachmark[title=C]\end{solution}
+\begin{solution}\approachmark[title=D]\end{solution}
+\begin{hint}h\end{hint}]=],
+        {"Exercise 1. Approach 1 (A) Approach 2 (B)", "Exercise 5. Approach 1 (C)",
+          "Exercise 2. Approach 1 (D)", "Hint. h"}),
+      exercises_case("exercises-french-approach.tex",
+        "\\usepackage[T1]{fontenc}\n\\scholiasetup{strings/language=french}\n",
+        [[\approachmark\begin{hint}h\end{hint}]], {"Approche 1", "Indication. h"}),
       resources_error("exercises-unknown-kind.tex", nil,
         [[\begin{exercise}[kind=easy]a\end{exercise}]], "No exercise kind 'easy' is declared;"),
       resources_error("exercises-level.tex", nil,
@@ -2087,7 +2103,8 @@ end
 
 -- The exercises of the classic look. In either load order of scholia-classic
 -- and paideia, the package hook inputs the skins classic-exercise and
--- classic-columns, and an exercise in columns compiles without a warning.
+-- classic-columns and assigns classic-run-in to the approach and the hint,
+-- and an exercise in columns compiles without a warning.
 local function classic_exercises_case(file, preamble)
   return {
     file = file,
@@ -2096,10 +2113,15 @@ local function classic_exercises_case(file, preamble)
     body = [[\begin{incolumns}[rule]
 \begin{exercise}[title=Limits, kind=guided, level=2]a\end{exercise}
 \begin{solution}[number=1]b\end{solution}
-\end{incolumns}]],
-    -- pdftotext reads the stars of the boxed title after the body.
-    text = {"Exercise 1 – Limits", "⋆⋆", "Exercise 1 b"},
-    expected = {"scholia-classic-exercises.tex", "scholia-classic-columns.tex"},
+\end{incolumns}
+\begin{solution}\approachmark[title=Ratio]\end{solution}
+\begin{hint}h\end{hint}]],
+    -- pdftotext reads the stars of the boxed title after the body. The theme
+    -- assigns classic-run-in to the approach and the hint: the mark sets the
+    -- title after the frame, without the parentheses of the plain skin.
+    text = {"Exercise 1 – Limits", "⋆⋆", "Exercise 1 b", "Approach 1 Ratio", "Hint. h"},
+    expected = {"scholia-classic-exercises.tex", "scholia-classic-columns.tex",
+      "scholia-classic-run-in.tex"},
     absent = "Warning:",
   }
 end

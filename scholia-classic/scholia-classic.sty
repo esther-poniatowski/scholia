@@ -25,6 +25,9 @@
 %                      the label as a small italic caption in place of the icon
 %   classic-card       the block with a floating label and an icon badge
 %   classic-tag        the tag, as an inline frame, and the resource tag of paideia
+%   classic-run-in     the mark as the frame of classic-tag followed by the
+%                      title, and the block as a bold heading run into an
+%                      italic body
 %   classic-badge      the badge, as the icon badge of semeia, sized for a line of text
 %   classic-sequence-list     the list of a sequence, with circled numbers
 %   classic-sequence-diagram  the diagram of a sequence, with a box per stage
@@ -47,7 +50,7 @@
 % paideia has loaded, a package hook makes classic-tag draw the form resource
 % tag, inputs the skins classic-page, classic-exercise and classic-columns,
 % and assigns these skins to the forms and the roles of paideia in the theme
-% classic.
+% classic, with classic-run-in to the roles approach and hint.
 %
 % SETUP
 % \scholiaclassicsetup sets the keys of the components of the look. The
@@ -236,6 +239,7 @@
 \file_input:n { scholia-classic-caption.tex }
 \file_input:n { scholia-classic-card.tex }
 \file_input:n { scholia-classic-tag.tex }
+\file_input:n { scholia-classic-run-in.tex }
 
 % The badge draws the icon badge of semeia in the colour of the role, with the
 % fill tint of the badge of the card, and at a size that keeps the line
@@ -313,6 +317,8 @@
         form/typed-page~frame = classic-page ,
         role/exercise = classic-exercise ,
         role/solution = classic-exercise ,
+        role/approach = classic-run-in ,
+        role/hint = classic-run-in ,
         form/exercise~level = classic-exercise ,
         form/columns = classic-columns
       }

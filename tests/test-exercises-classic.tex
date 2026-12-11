@@ -3,7 +3,9 @@
 % Visual fixture of the exercise skins of scholia-classic: the roles exercise and solution of
 % paideia in every kind, with and without a level, a heading that wraps, a solution that gives the
 % number of the exercise it solves, and the column layout with and without its rule, in two and in
-% three columns. The forms mark, tag and badge of the role exercise follow. The preamble sets the
+% three columns. The forms mark, tag and badge of the role exercise follow. The third page draws
+% the skin classic-run-in: the approach marks of two solutions, the second numbered by key, a hint
+% inside an exercise, and the mark of the role method under the key skin. The preamble sets the
 % page geometry, the font family and the spacing that the former scholia set, so that the first
 % page reproduces the former exercise environments. The baseline record
 % tests/visual-baselines/exercises-classic/article/baseline.yaml lists the target units of each
@@ -99,5 +101,35 @@
 
 A tag \exercisetag[number=3, title=Limits] refers to the third exercise, and a badge
 \exercisebadge{} signs an exercise in a line of text.
+
+\newpage
+
+\begin{solution}[title=Two approaches]
+  \approachmark[title={Via the proportion definition.}]
+  The first approach computes the proportion.
+
+  \approachmark[title={Via percentage of percentage.}]
+  The second approach multiplies the percentages.
+\end{solution}
+
+\begin{solution}[number=7, title=A solution numbered by key]
+  \approachmark[title={The approaches restart at each solution.}]
+  The number of the approach starts again at one.
+\end{solution}
+
+\begin{exercise}[title=An exercise with a hint, kind=guided]
+  Simplify the fraction.
+  \begin{hint}
+    Factor the numerator first, then simplify by the common factor.
+  \end{hint}
+\end{exercise}
+
+\approachmark[title={A provisional approach.}, provisional]
+
+\methodmark[skin=classic-run-in, title={The mark of the role method in the run-in skin.}]
+
+\begin{hint}[title=Factoring, provisional]
+  The heading of a hint holds its title in parentheses.
+\end{hint}
 
 \end{document}

@@ -25,3 +25,8 @@ images:
   target-units:
   - paideia-plain
   - scholia-plain
+- page: 3
+  path: page-003.png
+  sha256: 4e487b9ab90ec20674b6e1429985cb1e18353a6132139da62a6ed472329c985f
+  target-units:
+  - scholia-plain

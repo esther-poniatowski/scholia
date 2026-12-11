@@ -45,7 +45,7 @@ Each concern has one owner. A concern that serves the documents of one consumer 
 | neutral rendering of each form, without a box engine, TikZ or icons | the package that declares the form, in its plain skins |
 | the current look: skins, colour values and drawing of icons for the forms of `scholia` and `paideia` | `scholia-classic` |
 | teaching mechanisms: the resource-type registry, typed pages, numbered items with reset relations, grading marks and disclosure of solutions | `paideia` |
-| teaching concepts common to teachers: exercise, solution, question item, approach and grade | `paideia` |
+| teaching concepts common to teachers: exercise, solution, hint, question item, approach and grade | `paideia` |
 | default teaching configuration: eleven resource types and the competency grid | `paideia`, default module |
 | course sequences | `paideia`, course module, loaded on request |
 | frame chrome of Beamer slides: headline modes, progress, title band and the plain deck look | SlateFlow, in its own repository |
@@ -116,7 +116,7 @@ The packages declare these entries:
 
 - `scholia` declares the neutral roles `error`, `example`, `idea`, `instruction`, `method`, `objective`, `question`, `remark`, `summary`, `tip` and `warning`, and its plain skins;
 - `scholia-math` declares the roles of mathematical exposition: `definition`, `theorem`, `proof` and `notation`;
-- `paideia` declares its own roles `exercise`, `solution`, `approach` and `grade` in the same block-role registry;
+- `paideia` declares its own roles `exercise`, `solution`, `approach`, `hint` and `grade` in the same block-role registry;
 - `paideia` declares the registry `exercise kind`, with the kinds `guided`, `semiguided`, `autonomous` and `modeling`, each with its icon;
 - `paideia` declares the resource-type registry, and `paideia-defaults` declares eleven resource types in it.
 
@@ -131,9 +131,9 @@ Each registry owns its entries, and no entry reuses the colour name or the forms
 
 The resource types differ only by data, so one command with the type as argument serves all of them, as the criteria require. A look defines the value of each colour name that its skins read, and a document redefines a name after loading the look to apply its own palette. A plain skin reads no colour.
 
-A role entry may also name a counter. The block grammar steps that counter at each instance of a form of the role, and fills the title slot `number` with the counter value. A `\label` inside the instance records that value. The declared key `number` replaces that value for one instance, and that instance leaves the counter unchanged. A package resets the counter of a role with the standard command `\counterwithin*`. The roles `exercise` and `solution` of `paideia` name one counter, `paideia-exercise`, and one label string, so that the solutions of a sheet follow the numbering of its exercises. The counter does not take the name `exercise`, because `xsim` defines a counter of that name.
+A role entry may also name a counter. The block grammar steps that counter at each instance of a form of the role, and fills the title slot `number` with the counter value. A `\label` inside the instance records that value. The declared key `number` replaces that value for one instance, and that instance leaves the counter unchanged. A package resets the counter of a role with the standard command `\counterwithin*`. An instance numbered by key still opens a new unit, so the grammar resets the counters placed within the counter of its role. The roles `exercise` and `solution` of `paideia` name one counter, `paideia-exercise`, and one label string, so that the solutions of a sheet follow the numbering of its exercises. The counter does not take the name `exercise`, because `xsim` defines a counter of that name. The role `approach` names the counter `paideia-approach`, placed within `paideia-exercise`. Thus the approaches restart at each exercise and each solution. The declarations of the items `question` and `subquestion` must also reset that counter.
 
-Amended on 2026-12-10: the package of a role entry, and the instance that gives its number by key. Amended on 2026-12-11: the label string and the form of a resource type.
+Amended on 2026-12-10: the package of a role entry, and the instance that gives its number by key. Amended on 2026-12-11: the label string and the form of a resource type; the counters reset by an instance numbered by key, and the counter of the approaches.
 
 ### Blocks
 
@@ -144,7 +144,7 @@ A block combines two axes:
 
 A positive or a negative variant of content is a role of its own, such as `improvement` or `failure`. A document or a package declares such a role with the declaration command. The portable key `provisional` marks content that is not final, such as a draft, a pending task, an open question or a hypothesis. Every skin renders it, for example with a dashed border.
 
-A block appears in one of four forms: a *block* environment, a title-only *mark*, an inline *tag* and an inline *badge*. The badge draws the sign of the role: a look draws the icon of the role entry in its colour. In contrast, `\semeiabadge` takes an icon and a colour as arguments and carries no meaning. By default, the declaration command names the block form `<role>box`, the mark form `<role>mark`, the tag form `<role>tag` and the badge form `<role>badge`. A declaration may give an explicit name instead: `paideia` declares the roles `exercise` and `solution` with the environment names `exercise` and `solution`. Kind, level, skin and colour are keys with defaults, never parts of a name. For example, an exercise is `\begin{exercise}[kind=guided, level=2]`, and `autonomous` is the default kind. A consumer that wants a shorter name declares it in its own preamble with the same declaration command. `paideia` also declares the column layout `incolumns`. The layout sets exercises or any other content in columns, and takes the keys `columns` and `rule`. It is the form `columns` rather than a role: a role states what its content means, whereas the layout only arranges its content.
+A block appears in one of four forms: a *block* environment, a title-only *mark*, an inline *tag* and an inline *badge*. The badge draws the sign of the role: a look draws the icon of the role entry in its colour. In contrast, `\semeiabadge` takes an icon and a colour as arguments and carries no meaning. By default, the declaration command names the block form `<role>box`, the mark form `<role>mark`, the tag form `<role>tag` and the badge form `<role>badge`. A declaration may give an explicit name instead: `paideia` declares the roles `exercise`, `solution` and `hint` with the environment names `exercise`, `solution` and `hint`. Kind, level, skin and colour are keys with defaults, never parts of a name. For example, an exercise is `\begin{exercise}[kind=guided, level=2]`, and `autonomous` is the default kind. A consumer that wants a shorter name declares it in its own preamble with the same declaration command. `paideia` also declares the column layout `incolumns`. The layout sets exercises or any other content in columns, and takes the keys `columns` and `rule`. It is the form `columns` rather than a role: a role states what its content means, whereas the layout only arranges its content.
 
 Each form takes its options as keys in one optional argument. Thus the four forms share one syntax: `\begin{tipbox}[title=…, provisional]`, `\tipmark[title=…]`, `\tiptag[title=…]` and `\tipbadge[…]`. The rewrite script turns the title argument of a current call, `[<title>]`, into `[title={<title>}]`. A mark stands in a paragraph of its own, as the [skin interface](#skin-interface) states, whereas a tag stays in the line.
 
@@ -166,7 +166,7 @@ Thus a document renames a form in its preamble, such as `\scholiasetup{tip/block
 
 At each instance of the role, the grammar first applies the keys of the instance and steps the counter. It then runs the command of the key `prepare` inside the group of the instance. The command reads the keys with `\scholiaKeyValue`, and gives further fields of the record with `\scholiaBlockFields{<fields>}`. These fields follow the fields of the grammar, so they replace the empty `extras` or the icon of the role entry. Thus `paideia` turns the key `kind` of an exercise into the icon of the kind, and the key `level` into the form `exercise level` in the field `extras`. A role without the key `prepare` passes its fields unchanged.
 
-Amended on 2026-12-11: the keys `keys` and `prepare` and the command `\scholiaBlockFields`.
+Amended on 2026-12-11: the keys `keys` and `prepare` and the command `\scholiaBlockFields`, and the explicit name of the role `hint`.
 
 Amended on 2026-12-10: the syntax of the three forms, the paragraph of the mark, and the keys of the declaration command.
 

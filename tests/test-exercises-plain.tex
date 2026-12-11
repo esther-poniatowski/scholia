@@ -3,10 +3,12 @@
 % Visual fixture of the plain skins of the exercises of paideia, without a look: the roles exercise
 % and solution in every kind, with and without a level, a solution that gives the number of the
 % exercise it solves, and the column layout with and without its rule, in two and in three
-% columns. The forms mark, tag and badge of the role exercise follow. The plain skins print the
-% level as stars and draw no icon. The preamble is the preamble of test-exercises-classic.tex
-% without the look. No heading is longer than a line, because the plain block sets its heading in
-% a label that does not break, as the task list records. The baseline record
+% columns. The forms mark, tag and badge of the role exercise follow. The third page holds the
+% approach marks of two solutions, the second numbered by key, and two hints. The plain skins
+% print the level as stars and draw no icon. The preamble is the preamble of
+% test-exercises-classic.tex without the look. No heading is longer than a line, because the plain
+% block sets its heading in a label that does not break, as the task list records; for the same
+% reason, a mark that opens a block runs into the heading of the block. The baseline record
 % tests/visual-baselines/exercises-plain/article/baseline.yaml lists the target units of each
 % page.
 
@@ -98,5 +100,33 @@
 
 A tag \exercisetag[number=3, title=Limits] refers to the third exercise, and a badge
 \exercisebadge{} signs an exercise in a line of text.
+
+\newpage
+
+\begin{solution}[title=Approaches]
+  \approachmark[title={By the proportions.}]
+  The first approach computes the proportion.
+
+  \approachmark[title={By the percentages.}]
+  The second approach multiplies the percentages.
+\end{solution}
+
+\begin{solution}[number=7]
+  \approachmark[title={Again from one.}]
+  The approaches restart at each solution.
+\end{solution}
+
+\begin{exercise}[title=Hint, kind=guided]
+  Simplify the fraction.
+  \begin{hint}
+    Factor the numerator first.
+  \end{hint}
+\end{exercise}
+
+\approachmark[title={Provisional.}, provisional]
+
+\begin{hint}[title=Factoring, provisional]
+  The heading of a hint holds its title in parentheses.
+\end{hint}
 
 \end{document}

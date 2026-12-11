@@ -87,9 +87,9 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | `methodconcise` | `methodbox` with the key `title row=false` |
 | `ideacard` | `ideabox` |
 | key `title` of a card | the title of `ideabox` |
-| `\methodHint` | `\methodmark[skin=classic-run-in]` |
-| `\approachHint`, `\approachHint*` | `\approachmark` |
-| environment `hint` | the run-in form of `\methodHint` *(syntax open)* |
+| `\methodHint{<text>}` | `\methodmark[skin=classic-run-in, title={<text>}]` |
+| `\approachHint{<text>}`, `\approachHint*{<text>}` | `\approachmark[title={<text>}]`, numbered from 1 in each exercise, solution and question item |
+| environment `hint` | environment `hint`, unchanged |
 | style `centered` | key `title align=center` |
 | key `box icon` | key `icon`, with an icon name |
 | a raw `tcolorbox` key | the same key inside `engine/tcolorbox={…}`; a colour key that restates one base colour becomes `color` |

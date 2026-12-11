@@ -87,7 +87,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `title`, and the keys `provisional` and `number`
   - `\scholiaDeclareRole{<package>}{<role>}{icon=..., label=..., counter=...}`
     declares a role. A role with a counter numbers its instances, and the key
-    `number` gives the number of one instance without stepping the counter
+    `number` gives the number of one instance without stepping the counter.
+    That instance still resets the counters placed within the counter
   - the keys `block name`, `mark name`, `tag name` and `badge name` of a role
     rename its forms, as in `\scholiasetup{tip/block name=astuce}`. The names
     are defined at the end of the preamble, and a taken name raises an error
@@ -144,6 +145,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     in a thin grey frame, with the heading attached to its top left. It draws
     the level of an exercise as stars. `classic-columns` draws the column
     layout of `paideia` with a gap of 18pt and a dotted rule
+  - `classic-run-in` draws a mark as an inline frame followed by its title in
+    the colour of the role, and a block as a bold heading run into an italic
+    body. The theme takes it for the roles `approach` and `hint` of `paideia`,
+    and any role takes it through the key `skin`, as in
+    `\methodmark[skin=classic-run-in, title=...]`
   - `classic-sequence-list` draws a sequence as the current session list,
     with a circled number per stage, and `classic-sequence-diagram` draws it
     as the current outline, with a box per stage and an arrow per link. Once
@@ -195,6 +201,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     names are checked at the end of the preamble, and `xsim` takes them
   - the environment `incolumns` replaces `extwocol`, and sets any content in
     columns, with the keys `columns` and `rule`
+  - `\approachmark[title=...]` replaces `\approachHint` and its starred form,
+    and numbers the approaches. The numbers restart at each exercise and each
+    solution. The environment `hint` becomes the block of the role `hint`
   - the article adapter `paideia-article` sets the page style of each typed
     page. The header holds the reference and the chapter, and the footer the
     metadata and the number of the page within the typed page. The core loads

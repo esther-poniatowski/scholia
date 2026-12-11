@@ -57,7 +57,9 @@
 % NUMBERS
 % A role with a counter steps it at each instance of a form, and fills the
 % field number with the value. The key number replaces that value for one
-% instance, which then leaves the counter unchanged.
+% instance, which then leaves the counter unchanged. Either way, the instance
+% opens a new unit, so it resets the counters that \counterwithin* places
+% within the counter of the role.
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
 \ProvidesExplPackage{scholia-blocks}{2026-12-10}{0.2.0}{Block grammar of scholia}
 \RequirePackage{scholia-core}
@@ -282,25 +284,37 @@
     \group_end:
   }
 
-% Applies the keys of the instance, then steps the counter of the role, unless
-% the key number gives the number, then runs the command that prepares the
-% instances of the role, if the role declares one.
+% Applies the keys of the instance. For a role with a counter, steps the
+% counter, unless the key number gives the number; that instance resets the
+% counters placed within the counter of the role instead. Then runs the
+% command that prepares the instances of the role, if the role declares one.
 \cs_new_protected:Npn \__scholia_blocks_prepare:nnn #1#2#3
   {
     \scholiaSetKeys {#1} {#2} {#3}
     \tl_set:Ne \l__scholia_blocks_number_tl { \scholiaKeyValue { number } }
     \tl_set:Ne \l__scholia_blocks_counter_tl { \scholiaEntryProperty { role } {#2} { counter } }
-    \bool_lazy_and:nnT
-      { \tl_if_blank_p:V \l__scholia_blocks_number_tl }
-      { ! \tl_if_blank_p:V \l__scholia_blocks_counter_tl }
+    \tl_if_blank:VF \l__scholia_blocks_counter_tl
       {
-        \refstepcounter { \l__scholia_blocks_counter_tl }
-        \tl_set_eq:NN \l__scholia_blocks_number_tl \@currentlabel
+        \tl_if_blank:VTF \l__scholia_blocks_number_tl
+          {
+            \refstepcounter { \l__scholia_blocks_counter_tl }
+            \tl_set_eq:NN \l__scholia_blocks_number_tl \@currentlabel
+          }
+          { \__scholia_blocks_reset_within:V \l__scholia_blocks_counter_tl }
       }
     \tl_clear:N \l__scholia_blocks_fields_tl
     \prop_get:NnNT \g__scholia_blocks_prepare_prop {#2} \l__scholia_blocks_prepare_tl
       { \l__scholia_blocks_prepare_tl }
   }
+
+% Resets the counters placed within a counter, and leaves its value unchanged:
+% \stepcounter resets them, after the counter has been taken back by one.
+\cs_new_protected:Npn \__scholia_blocks_reset_within:n #1
+  {
+    \addtocounter {#1} { -1 }
+    \stepcounter {#1}
+  }
+\cs_generate_variant:Nn \__scholia_blocks_reset_within:n { V }
 
 % Hands the record to the core: the fields of the forms, and the role, then
 % the fields that the command of the role gives.

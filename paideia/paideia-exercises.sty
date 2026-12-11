@@ -8,8 +8,9 @@
 % This work has the LPPL maintenance status `maintained'.
 % The Current Maintainer of this work is Esther Poniatowski.
 %
-% Exercises of paideia, loaded by paideia.sty: the roles exercise and
-% solution, declared on the block grammar of scholia, and the column layout.
+% Exercises of paideia, loaded by paideia.sty: the roles exercise, solution,
+% approach and hint, declared on the block grammar of scholia, and the column
+% layout.
 %
 % EXERCISES
 % The block of the role exercise is the environment exercise. Its keys are the
@@ -34,6 +35,18 @@
 % the number of the exercise that a solution solves.
 % The counter paideia-exercise numbers both roles.
 %
+% APPROACHES
+% The mark of the role approach introduces one way to solve a question, with
+% the way as its title:
+%   \approachmark[title={By the proportions.}]
+% The counter paideia-approach numbers the approaches, and restarts at each
+% exercise and each solution, also one numbered by the key number.
+%
+% HINTS
+% The block of the role hint is the environment hint, which gives a clue
+% within an exercise:
+%   \begin{hint} Factor the numerator first. \end{hint}
+%
 % COLUMNS
 % The environment incolumns sets its content, such as exercises or other
 % blocks, in columns:
@@ -43,8 +56,8 @@
 % \paideiasetup, whose key name renames the environment.
 %
 % NAMES
-% The names exercise and solution are the explicit names of the block forms
-% of the two roles, and incolumns the name of the column layout. Each name is
+% The names exercise, solution and hint are the explicit names of the block
+% forms of three roles, and incolumns the name of the column layout. Each name is
 % checked at the end of the preamble; a taken name raises an error that names
 % its renaming key, such as exercise/block name, in either load order. The
 % package xsim takes the names exercise and solution unless it is loaded with
@@ -111,6 +124,13 @@
     counter = paideia-exercise ,
     block~name = solution
   }
+
+\newcounter { paideia-approach }
+\counterwithin* { paideia-approach } { paideia-exercise }
+\scholiaDeclareRole { paideia } { approach }
+  { icon = compass , label = approach , counter = paideia-approach }
+\scholiaDeclareRole { paideia } { hint }
+  { icon = lightbulb , label = hint , block~name = hint }
 
 % Checks the kind and the level of an exercise, then gives the icon of the
 % kind, unless the key icon replaced the icon of the role, and the form
