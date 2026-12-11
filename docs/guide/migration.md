@@ -174,7 +174,7 @@ If the document redefines a Scholia colour, the redefinition uses the colour nam
 
 - each role keeps the name `scholia-<role>`;
 - each resource type takes the name `paideia-resource-<type>`, and `scholia-notion` becomes `paideia-resource-knowledge`;
-- the light frame colour `scholia-summary-light` belongs to the skin of `summarybox` and has no colour name anymore.
+- `scholia-summary-light` becomes `scholia-summary`, the colour of the role `summary`, and the former value of `scholia-summary` becomes `paideia-resource-summary`.
 
 Each redefinition must follow `\usepackage{scholia-classic}`, which sets the colour values.
 

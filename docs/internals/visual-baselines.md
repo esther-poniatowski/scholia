@@ -46,6 +46,8 @@ The fresh recorder file supplies the external-input digest. The command construc
 
 The resulting digest remains equal when the same TeX files occupy different absolute roots.
 
+When a move rewrites a fixture, the fixture can read another set of external files. For example, a fixture that leaves the former entry point no longer reads the packages that this entry point loaded. Then the digest of the rewritten fixture differs, while the TeX Live revision stays the same, and the check rejects the record. The maintainer captures the rewritten fixture and compares each candidate image with its committed image. The move passes when every other toolchain field is equal and no page has an unequal pixel. Then the promote form rewrites only the digest of the record.
+
 ## Commands
 
 The capture form `scripts/visual-baseline capture <record>` builds the fixture in a clean build directory. Candidate images and a candidate record go to the ignored build tree. A maintainer inspects every candidate image before running the promote form.

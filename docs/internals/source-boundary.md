@@ -178,6 +178,8 @@ A package or a theme registers each skin with a name, the name of its engine and
 
 A skin may implement several forms. A theme assigns one skin to a role. Therefore, when a role changes the look of several forms, its skin implements each of these forms. Thus the skin `classic-attached` draws the block of the role `proof` with an attached title, and its mark as a dotted bar.
 
+When a look varies one of its drawings for some roles, it declares each variant as a skin of its own, named after its drawing, and its theme assigns that skin to the roles. Thus the theme `classic` assigns `classic-outlined` to the role `summary` and `classic-caption` to the role `example`. The code of a skin never names a role, so a role that a document declares can take any of these looks, through a theme or through the key `skin`. When the skin of a role does not implement a form, that form takes the skin of the form: the mark of the role `example` stays a title-bar mark.
+
 A document that loads one theme uses it. A document that loads several themes lists them in the key `skins/theme` of `\scholiasetup`, in order of preference. Like `strings`, the component `skins` is reserved: no package declares it, and the portable keys do not apply to it. Without that key, the core raises an error at `\begin{document}`, which names the key. The load order never decides between two themes.
 
 The core resolves the skin of each instance in this order:
@@ -226,7 +228,7 @@ Amended on 2026-12-10: the commands of the skin interface, the fields of the rec
 
 Amended on 2026-12-10: the kind `display` of the mark form, the four fields of the forms of a role, the heading of the plain skins, and the badge form.
 
-Amended on 2026-12-10: the requirement of `scholia-classic`, and the skins that implement several forms.
+Amended on 2026-12-10: the requirement of `scholia-classic`, the skins that implement several forms, and the variant looks of a drawing.
 
 ### Keys
 
@@ -453,7 +455,7 @@ Visual baseline files live below `tests/visual-baselines/<family>/<adapter>/`. T
 | `dpi` | 144 dots per inch |
 | `images` | selected pages, image paths, hashes and visual target identifiers |
 
-Before a feature moves, maintainers build its declared fixtures and commit the selected page images. After the move, they use the same toolchain releases and external TeX inputs to build those fixtures. The comparator decodes both images and counts pixels with unequal channel values. The boundary gate admits zero unequal pixels. Its report records the two hashes, the unequal-pixel count and a diff image under `build/visual-baselines/`.
+Before a feature moves, maintainers build its declared fixtures and commit the selected page images. After the move, they use the same toolchain releases and external TeX inputs to build those fixtures. The [visual-baseline protocol](visual-baselines.md) states the one exception: the external inputs of a rewritten fixture. The comparator decodes both images and counts pixels with unequal channel values. The boundary gate admits zero unequal pixels. Its report records the two hashes, the unequal-pixel count and a diff image under `build/visual-baselines/`.
 
 The coverage registry classifies every target unit as visual or assigns it to a nonvisual gate. A visual target must occur in at least one image record. Each image names the targets exercised by its selected page.
 

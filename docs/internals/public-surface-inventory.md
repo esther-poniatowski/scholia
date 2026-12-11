@@ -30,7 +30,7 @@ Each name appears in one place. The tables list every name that persists, change
 | `definitionbox`, `notationbox`, `theorembox`, `\definitionmark`, `\notationmark`, `\theoremmark` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced by the declarations of `scholia-math` | `generated` |
 | `summarybox`, `\summarymark` | `callouts/scholia-callouts-types.sty:73-101` | produced for the role `summary`; `scholia-classic` assigns to the role the skin that reproduces its dotted frame | `generated` |
 | `proofbox`, `\proofmark` | `callouts/scholia-callouts-types.sty:114-158` | produced for the role `proof` of `scholia-math`; `scholia-classic` assigns the attached-title skin to the role | `generated` |
-| `exampleillustration` | `callouts/scholia-callouts-types.sty:188-206` | `examplebox` of a role `example`, to which `scholia-classic` assigns the attached-title skin | `rewrite` (25) |
+| `exampleillustration` | `callouts/scholia-callouts-types.sty:188-206` | `examplebox` of a role `example`, to which `scholia-classic` assigns the caption skin | `rewrite` (25) |
 | `methodconcise` | `callouts/scholia-callouts-types.sty:106-108` | `methodbox` with the portable key `title row=false`, which omits the title row | `rewrite` (45) |
 | `ideacard` | `cards/scholia-cards-types.sty:27` | `ideabox` of a role `idea`, to which `scholia-classic` assigns the card skin | `rewrite` (11) |
 
@@ -165,7 +165,7 @@ No maintained document names a Scholia colour, so a renamed colour breaks no mai
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
 | `scholia-warning`, `scholia-definition`, `scholia-tip`, `scholia-method`, `scholia-notation`, `scholia-theorem`, `scholia-remark`, `scholia-question`, `scholia-proof`, `scholia-objective`, `scholia-error`, `scholia-instruction` | `base/scholia-colors.sty:24`, `:34-44` | the colour names `scholia-<role>` of the role entries of `scholia` and `scholia-math` | `required` |
-| `scholia-summary-light` | `base/scholia-colors.sty:52` | a visual token of the skin that `scholia-classic` assigns to the role `summary`, which reproduces its light frame | `required` |
+| `scholia-summary-light` | `base/scholia-colors.sty:52` | `scholia-summary`: the colour of the role `summary` takes this value, and the skin `classic-outlined` draws the light frame in the tints of the colour of the role | `required` |
 | `scholia-idea` | `base/scholia-colors.sty:55` | the colour name of the role `idea` | `required` |
 | `scholia-notion`, `scholia-exercise`, `scholia-solution`, `scholia-assessment`, `scholia-autocheck`, `scholia-keypoint`, `scholia-research`, `scholia-summary`, `scholia-presentation`, `scholia-diagnostic` | `base/scholia-colors.sty:21-31` | `paideia-resource-<type>` for the resource types of `paideia-defaults`, such as `paideia-resource-method`, with `paideia-resource-knowledge` in place of `scholia-notion` | `required` |
 | `codebackground`, `codebg`, `keywordcolor`, `stringcolor`, `commentcolor`, `functioncolor`, `numbercolor`, `operatorcolor`, `identifiercolor` | `base/scholia-code.sty:14-21`, `:99` | the consumer preamble, with the listing styles | `moved` |

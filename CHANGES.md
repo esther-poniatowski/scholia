@@ -94,6 +94,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   label of the role and the provisional mark, from the English and French
   string tables of `scholia`, and the number. Every form but the badge also
   prints the title
+- The module `scholia-math`, with the roles of mathematical exposition
+  `definition`, `notation`, `proof` and `theorem`. Their labels enter the
+  English and French string tables of `scholia`
 - The package `scholia-classic`, the current look on the block grammar, and
   its theme `classic`:
   - `classic-titlebar` draws the block with a title bar and the mark as a
@@ -102,13 +105,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     frame and the mark as a dotted bar, as the current proof box and mark
   - `classic-card` draws the block with a floating label and an icon badge,
     as the current idea card
+  - `classic-outlined` draws the block and the mark of `classic-titlebar`
+    outlined in a darker tint, with a black heading, as the current summary
+    box and mark
+  - `classic-caption` draws the block of `classic-attached` in a thinner
+    frame, with the label of the role as a small italic caption, as the
+    current example illustration
   - `classic-tag` draws the tag as an inline frame that holds the label and
     the number, followed by the title
   - `classic-badge` draws the badge as `\semeiabadge` in the colour of the
     role, sized for a line of text
   - a heading shows the icon and the title, the label and the number before
     the title when the instance has a number, and the provisional mark
-  - the colour values of the neutral roles, under the names `scholia-<role>`
+  - the theme assigns `classic-card` to the role `idea`, `classic-attached`
+    to `proof`, `classic-outlined` to `summary` and `classic-caption` to
+    `example`
+  - the colour values of the neutral roles and of the roles of
+    `scholia-math`, under the names `scholia-<role>`. The colour of the role
+    `summary` takes the value of the former `scholia-summary-light`
 
 ### Removed
 
@@ -123,6 +137,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   draws an icon with `\includegraphics{lightbulb.pdf}` draws it with
   `\semeiaicon{lightbulb}`
 - The TikZ style `icon`, which no module used
+- The mathematical helpers of `math/scholia-math.sty`, whose name the module
+  `scholia-math` now takes. A document copies `\StackRel` from the last release
+  into its preamble, and loads the TikZ library `tikzmark` for
+  `\tikzmarknode`. Nothing replaces the experimental `\ReplacementArrow`
+  and `ReplacementPicture`
 - The icon `message-circle-question-mark-black`. A document draws
   `message-circle-question-mark` with the key `color=black`
 
