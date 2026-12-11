@@ -102,16 +102,16 @@ The base names `squareditem`, `circleditem` and their marks have no known use. O
 | --- | --- | --- | --- |
 | `summaryTable`, `\summarySection`, `\summaryCompetenceStar` | `summary/scholia-summary.sty:71-123` | `paideia-defaults`: the environment of the competency grid on the table form; `\summarySection` becomes its group row, and `\summaryCompetenceStar` its competency row, whose star becomes a key for the empty checkbox | `rewrite` (20, 56, 237) |
 | `indexTypeTable`, `\indexEntry` | `summary/scholia-summary.sty:166-224` | `paideia`: the environment of the resource index, with the key `type` and a key for the header row in place of the star; `\indexEntry` becomes its entry row | `rewrite` (63, 184) |
-| `sessionList`, `\sessionItem` | `progression/scholia-progression.sty:44-89` | `paideia-courses`: the sequence `course`, declared on the sequence module with one step per session, which `\scholiasequence` draws | `rewrite` (37, 22) |
+| `sessionList`, `\sessionItem` | `progression/scholia-progression.sty:44-89` | `paideia-courses`: the sequence `course`, declared on the sequence module with one step per session, which `\scholiasequence` draws; the spacing argument of `sessionList` becomes the key `sequence/step skip` of `\scholiaclassicsetup` | `rewrite` (37, 22) |
 
 ## Sequences of `scholia`
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `\outlineStep`, `\outlineArrow` | `progression/scholia-outline.sty:117-153` | `scholia-sequence`: `\scholiaDeclareStep` and `\scholiaDeclareLink`; the position of a step and the path of a link move into the group `engine/tikz`, which the diagram skin of `scholia-classic` reads to draw each link as an arrow | `rewrite` (28, 23) |
-| `\outlineRender` | `progression/scholia-outline.sty:272-281` | `scholia-sequence`: `\scholiasequence`, the class-independent command that draws a declared sequence | `rewrite` (5) |
+| `\outlineStep`, `\outlineArrow` | `progression/scholia-outline.sty:117-153` | `scholia-sequence`: `\scholiaDeclareStep` and `\scholiaDeclareLink`, each naming a sequence declared by `\scholiaDeclareSequence`; the position of a step and the path of a link move into the group `engine/tikz`, which the diagram skin of `scholia-classic` reads to draw each link as an arrow | `rewrite` (28, 23) |
+| `\outlineRender` | `progression/scholia-outline.sty:272-281` | `scholia-sequence`: `\scholiasequence`, the class-independent command that draws a declared sequence from its name | `rewrite` (5) |
 | `\outlineFrame` | `progression/scholia-outline.sty:286-292` | a Beamer frame that holds `\scholiasequence`; the rewrite writes the current frame title into the frame | `rewrite` (13) |
-| `\outlineSet` | `progression/scholia-outline.sty:96` | the setup command of `scholia-classic`, with the `sequence` subtree | `rewrite` (3) |
+| `\outlineSet` | `progression/scholia-outline.sty:96` | `\scholiaclassicsetup`, the setup command of `scholia-classic`, with the `sequence` subtree | `rewrite` (3) |
 
 ## Core interfaces of `scholia`
 

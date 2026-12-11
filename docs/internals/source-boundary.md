@@ -68,7 +68,7 @@ A primitive belongs to `semeia` when it carries no meaning and no house value, w
 | `scholia` | `scholia-blocks` | the block grammar, the neutral roles, the declared keys `provisional` and `number`, the declaration command | `scholia-core` |
 | `scholia` | `scholia-plain` | the plain skins of the block, mark, tag and badge forms | `scholia-core` |
 | `scholia` | `scholia-math` | the roles of mathematical exposition | `scholia-blocks` |
-| `scholia` | `scholia-sequence` | declared steps, the current step and step states, with a list as the plain skin of both sequence forms | `scholia-core` |
+| `scholia` | `scholia-sequence` | named sequences of declared steps and links, the current step and step states, with a list as the plain skin of both sequence forms | `scholia-core` |
 | `scholia-classic` | its skin modules | the skins of the current look for the forms of `scholia` and `paideia`, the colour values, the drawing of icons and the sequence diagram | `scholia-blocks`, `tcolorbox`, TikZ, `semeia` |
 | `paideia` | its feature modules | the teaching mechanisms and concepts listed under [owners](#^owners), each declared on the block grammar, with plain skins for the forms of `paideia` | `scholia` |
 | `paideia` | `paideia-defaults` | the eleven resource types and the competency grid | the feature modules of `paideia` |
@@ -163,6 +163,35 @@ Thus a document renames a form in its preamble, such as `\scholiasetup{tip/block
 
 Amended on 2026-12-10: the syntax of the three forms, the paragraph of the mark, and the keys of the declaration command.
 
+### Sequences
+
+A sequence orders named steps. A link joins two of its steps, and a drawing marks one step as current. A document declares each sequence by name, and each step, each link and each drawing names its sequence. The package raises an error for an undeclared sequence or step. Thus the course sequence of `paideia-courses` and the outline of a document never share their steps, and a document can draw more than one outline. Four commands declare and draw a sequence:
+
+- `\scholiaDeclareSequence{<sequence>}{<keys>}` declares a sequence with keys of the component `sequence`;
+- `\scholiaDeclareStep{<sequence>}{<step>}{<keys>}` declares a step with the keys `title`, `subtitle`, `color` and `engine/<engine>={…}`;
+- `\scholiaDeclareLink{<sequence>}{<from>}{<to>}{<keys>}` declares a link between two steps, with engine groups as its only keys;
+- `\scholiasequence[<keys>]{<sequence>}` draws the sequence with keys of the component `sequence`.
+
+The keys of a sequence declaration give the defaults of that sequence. These defaults take effect after the setup and before the keys of a drawing. A step requires the key `title`. The order of declaration gives the number of each step. A second declaration of a step replaces its keys and keeps its place. A step name may be a number, such as `1`, so the rewrite keeps the indices of the current steps as names.
+
+A document declares a sequence, a step or a link in the preamble or in the body, before the drawing. A session deck needs the body, because it inputs its list of sessions inside a frame. At each drawing, the package checks that both ends of each link exist.
+
+The component `sequence` declares two keys. The key `form` takes the value `list` or `diagram` and selects the form `sequence list` or `sequence diagram`. Both forms are of kind `display`. The key `current` names the current step. Within a drawing, the current step has the state `current`, and every other step has the state `other`. When `current` is empty, every step has the state `neutral`.
+
+The record of both forms holds the fields `sequence` and `current`. A skin reads the steps and links of the sequence through five commands:
+
+- `\scholiaMapSteps{<sequence>}{<command>}` applies `<command>{<step>}` to each step, in order;
+- `\scholiaStepProperty{<sequence>}{<step>}{<property>}` expands to the property `title`, `subtitle`, `color`, `number` or `engine/<engine>` of a step;
+- `\scholiaStepState{<step>}` expands to the state of a step within the current drawing;
+- `\scholiaMapLinks{<sequence>}{<command>}` applies `<command>{<link>}` to each link, in order;
+- `\scholiaLinkProperty{<sequence>}{<link>}{<property>}` expands to the property `from`, `to` or `engine/<engine>` of a link.
+
+The package stores the engine groups of steps and links itself, and it notes the engine of each group to the core. The core treats these engines as the engines of component groups. The warning at the end of the document lists each of them that has no registered skin.
+
+The diagram skin of `scholia-classic` names the node of each step after the step, so the path of a link may name a step node, such as `5.north`.
+
+Amended on 2026-12-11: the sequences.
+
 ### Skin interface
 
 A *form* is a type of rendered output, such as a block or an inline tag. Each form declares its own record of fields. Two packages declare forms:
@@ -232,7 +261,7 @@ Amended on 2026-12-10: the requirement of `scholia-classic`, the skins that impl
 
 ### Keys
 
-Each package takes its defaults from one setup command: `\semeiasetup`, `\scholiasetup`, `\paideiasetup` and a command of `scholia-classic` whose exact name remains open. A setup command sets defaults under one subtree per component, `<component>/<key>`. An instance option uses the same key name as its default. An instance accepts three kinds of keys:
+Each package takes its defaults from one setup command: `\semeiasetup`, `\scholiasetup`, `\paideiasetup` and `\scholiaclassicsetup`. A setup command sets defaults under one subtree per component, `<component>/<key>`. An instance option uses the same key name as its default. An instance accepts three kinds of keys:
 
 - the keys of the component: the portable keys and the keys declared by its package;
 - `engine/<engine>={…}` groups: only a skin of that engine reads them;
@@ -246,22 +275,23 @@ The core fixes the portable keys. Every component accepts them, and every skin m
 
 A package declares each further key of a component together with its default. A declared key may serve the skins as well: every block skin reads the declared keys `provisional` and `number` of the block. A declared key whose default is `true` or `false` is boolean: it takes the value `true` or `false`, and `true` when the key has no value.
 
-The packages call five commands of the core:
+The packages call six commands of the core:
 
 - `\scholiaDeclareSetup{<command>}{<package>}` declares the setup command of a package, and the core declares `\scholiasetup` with it;
 - `\scholiaDeclareComponent{<package>}{<component>}{<key>=<default>, …}` declares a component and its keys;
 - `\scholiaSetKeys{<package>}{<component>}{<keys>}` applies the keys of one instance;
-- `\scholiaKeyValue{<key>}` and `\scholiaEngineGroup{<engine>}` read the keys of the current instance.
+- `\scholiaKeyValue{<key>}` and `\scholiaEngineGroup{<engine>}` read the keys of the current instance;
+- `\scholiaNoteEngineGroup{<engine>}` notes the engine of a group that a package stores outside a component, such as the group of a step.
 
 Because `semeia` loads without Scholia, it defines the keys of `\semeiasetup` itself.
 
 The group of an engine joins two sources. A setup replaces the setup group of that engine, and the group of an instance follows the setup group.
 
-The core ignores each group addressed to an engine without an active skin. At the end of the document, one warning lists these engines.
+The core ignores each group addressed to an engine without an active skin. At the end of the document, one warning lists these engines, together with each engine noted by `\scholiaNoteEngineGroup` that has no active skin.
 
 The core is written in expl3 and defines its keys with the key interface of the LaTeX kernel, so it requires no package. Amended on 2026-12-09.
 
-Amended on 2026-12-10: the key scheme of the core, and the boolean declared keys.
+Amended on 2026-12-10: the key scheme of the core, and the boolean declared keys. Amended on 2026-12-11: the name of the setup command of `scholia-classic`, and the command that notes the engine of a group stored outside a component.
 
 ### Names
 
