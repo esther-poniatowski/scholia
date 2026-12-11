@@ -4,13 +4,11 @@
 % and solution in every kind, with and without a level, a solution that gives the number of the
 % exercise it solves, and the column layout with and without its rule, in two and in three
 % columns. The forms mark, tag and badge of the role exercise follow. The third page holds the
-% approach marks of two solutions, the second numbered by key, and two hints. The plain skins
-% print the level as stars and draw no icon. The preamble is the preamble of
-% test-exercises-classic.tex without the look. No heading is longer than a line, because the plain
-% block sets its heading in a label that does not break, as the task list records; for the same
-% reason, a mark that opens a block runs into the heading of the block. The baseline record
-% tests/visual-baselines/exercises-plain/article/baseline.yaml lists the target units of each
-% page.
+% approach marks of two solutions, the second numbered by key, two hints, and headings longer than
+% the line and than a column, which break across lines. The plain skins print the level as stars
+% and draw no icon. The preamble is the preamble of test-exercises-classic.tex without the look.
+% The baseline record tests/visual-baselines/exercises-plain/article/baseline.yaml lists the
+% target units of each page.
 
 \documentclass[10pt,a4paper]{article}
 \usepackage[T1]{fontenc}
@@ -128,5 +126,19 @@ A tag \exercisetag[number=3, title=Limits] refers to the third exercise, and a b
 \begin{hint}[title=Factoring, provisional]
   The heading of a hint holds its title in parentheses.
 \end{hint}
+
+\begin{exercise}[title=An autonomous exercise with a title long enough to break the heading across two lines, level=3]
+  The heading breaks like the words of a paragraph.
+\end{exercise}
+
+\begin{incolumns}
+  \begin{exercise}[title=A heading much wider than the column that holds it, kind=guided, level=2]
+    The heading breaks inside the column.
+  \end{exercise}
+  \columnbreak
+  \begin{solution}[title=The solution of the exercise in the first column]
+    So does the heading of the solution.
+  \end{solution}
+\end{incolumns}
 
 \end{document}

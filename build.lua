@@ -2045,6 +2045,17 @@ local function exercises_xsim_renamed()
   return case
 end
 
+-- The plain heading breaks like the words of a paragraph, so a heading longer
+-- than the line or than a column raises no overfull box.
+local function exercises_long_heading()
+  local case = exercises_case("exercises-long-heading.tex", nil, [=[
+\begin{exercise}[title=An exercise with a title long enough to break the heading across two lines, level=3]a\end{exercise}
+\begin{incolumns}\begin{exercise}[title=A heading much wider than the column that holds it]b\end{exercise}\end{incolumns}]=],
+    {"Exercise 1 (An exercise with a title", "Exercise 2 (A heading much wider"})
+  case.absent = {"Warning:", "Overfull"}
+  return case
+end
+
 local function exercises_cases()
   return {
     name = "exercises",
@@ -2097,6 +2108,7 @@ local function exercises_cases()
       resources_error("exercises-xsim-after.tex", resources_load .. "\\usepackage{xsim}\n", nil,
         {"role 'exercise' is already taken. Rename it", "with the key exercise/block name of the"}),
       exercises_xsim_renamed(),
+      exercises_long_heading(),
     },
   }
 end

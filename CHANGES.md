@@ -321,6 +321,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The body of a hint starts one space after its label. The label ended with
   a control space, and the line break after `\begin{hint}` added a second
   space. The skin `classic-run-in` now ignores the spaces that open the body
+- The heading of a plain block breaks across lines. The block set its
+  heading as the label of a list item, a box that does not break, so a
+  heading longer than the line or than a column ran into the margin with an
+  overfull box. LaTeX also held that label back until the first paragraph of
+  the body, so a mark that opened the block ran into the heading. The
+  heading now forms the first words of the first paragraph
 
 ---
 

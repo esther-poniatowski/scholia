@@ -16,9 +16,10 @@
 %     holds.
 % The block, the mark and the tag add the title, in parentheses, when the key
 % title is not empty, then the extras that a role gives, such as the level of
-% an exercise; the sign, the title and the extras form the heading. The block sets
-% the heading as the run-in label of a list item, so the body follows it; the
-% key title row=false omits the heading. The mark sets the heading as the only
+% an exercise; the sign, the title and the extras form the heading. The block
+% sets the heading as the first words of the paragraph of a list item, so the
+% body follows it, a long heading breaks across lines, and a mark that opens
+% the body ends that paragraph; the key title row=false omits the heading. The mark sets the heading as the only
 % item of a list, so that it takes the vertical space of a block, and the tag
 % sets it in brackets, inline. The badge sets the sign alone, inline, as the
 % badge of a look draws the icon of the role alone.
@@ -51,9 +52,9 @@
 \cs_new_protected:Npn \__scholia_plain_block_begin:
   {
     \trivlist
-    \str_if_eq:eeTF { \scholiaField { title~row } } { false }
-      { \item \scan_stop: }
-      { \item [ \hskip \labelsep \__scholia_plain_heading: . ] }
+    \item \scan_stop:
+    \str_if_eq:eeF { \scholiaField { title~row } } { false }
+      { \__scholia_plain_heading: . \hskip \labelsep }
     \ignorespaces
   }
 

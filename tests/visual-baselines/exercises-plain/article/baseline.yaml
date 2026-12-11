@@ -15,18 +15,18 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: 12c7e9b3d7323d9a1336fd9774fb645382ca8bbcc53f83e7c6aeea0771d4f0de
+  sha256: 185eb3938ab2dea98ad982b0eac83c1d15134b426a09f635fb0c2c7a649190a8
   target-units:
   - paideia-plain
   - scholia-plain
 - page: 2
   path: page-002.png
-  sha256: fc62b9a1f59619695a7a8acd41ffbb8c50d6234ff11c688cc1787f6a526b826d
+  sha256: a49cda39d517520df84e6837824f7e932299cb074f7f3778235408f54a398fd7
   target-units:
   - paideia-plain
   - scholia-plain
 - page: 3
   path: page-003.png
-  sha256: 4e487b9ab90ec20674b6e1429985cb1e18353a6132139da62a6ed472329c985f
+  sha256: d0c20a9fc93755582db954dc6773fb5cbd4e84cb68eb85d1b1d7918389a504ab
   target-units:
   - scholia-plain
