@@ -132,6 +132,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `true`
   - `classic-badge` draws the badge as `\semeiabadge` in the colour of the
     role, sized for a line of text
+  - `classic-page` draws the banner of a typed page of `paideia` and its
+    full-page frame. The banner holds the icon badge and the label of the
+    type, then a box for the chapter and the title. Once `paideia` has
+    loaded, in either order, the theme takes the skin for both forms
   - `classic-sequence-list` draws a sequence as the current session list,
     with a circled number per stage, and `classic-sequence-diagram` draws it
     as the current outline, with a box per stage and an arrow per link. Once
@@ -148,7 +152,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `scholia-math`, under the names `scholia-<role>`. The colour of the role
     `summary` takes the value of the former `scholia-summary-light`
   - the colour values of the resource types of `paideia`, under the names
-    `paideia-resource-<type>`, with the values of the former type colours
+    `paideia-resource-<type>`, with the values of the former type colours,
+    and the gold of the star icon of the banner, under the name
+    `scholia-classic-icon-star`
 - The package `paideia`, the teaching concepts and mechanisms on the block
   grammar:
   - `\paideiaDeclareResourceType{<type>}{icon=<name>, label=<string>}`
@@ -165,6 +171,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `\usepackage[defaults=false]{paideia}` omits the module
   - `\paideiasetup{<component>/<key>=<value>}` sets the defaults of the
     components of `paideia`
+  - the environment `typedpage` opens a resource on a new page, with a banner
+    that shows its type, its chapter and its title, and replaces
+    `\newTypedPage`, `summarypage`, `keypointpage` and `typedpagefull`. The
+    keys `type`, `reference`, `chapter` and `title` describe the resource;
+    `frame` surrounds its pages with a frame, `rules=false` removes the rules
+    of the header and the footer, and `headings=false` removes both. The keys
+    `typedpage/author` and `typedpage/year` of `\paideiasetup` replace
+    `\Author` and `\Year`
+  - the article adapter `paideia-article` sets the page style of each typed
+    page. The header holds the reference and the chapter, and the footer the
+    metadata and the number of the page within the typed page. The core loads
+    the adapter for the class `article` and for any class without an adapter
+    of its own
 
 ### Removed
 

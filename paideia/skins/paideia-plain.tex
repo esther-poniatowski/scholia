@@ -13,7 +13,10 @@
 % colour or an icon, as the skin scholia-plain draws the forms of the roles.
 % The form resource tag prints the label of the type and the number in bold,
 % then the title in parentheses, all in brackets, inline; the key arrow puts
-% an arrow before the brackets.
+% an arrow before the brackets. The form typed-page banner prints the label of
+% the type in bold, the chapter on the next line, then the title, large and in
+% bold. The form typed-page frame draws nothing, since a plain skin draws no
+% frame.
 \ProvidesExplFile{paideia-plain.tex}{2026-12-11}{0.1.0}{Plain skins of paideia}
 
 \cs_new_protected:Npn \__paideia_plain_resource_tag:
@@ -29,6 +32,18 @@
     ]
   }
 
+\cs_new_protected:Npn \__paideia_plain_banner:
+  {
+    \noindent \textbf { \scholiaField { label } }
+    \tl_if_blank:eF { \scholiaField { chapter } } { \par \noindent \scholiaField { chapter } }
+    \tl_if_blank:eF { \scholiaField { title } }
+      { \par \noindent { \large \bfseries \scholiaField { title } } }
+    \par \bigskip
+  }
+
 \scholiaDeclareSkin { paideia-plain } { }
 \scholiaDeclareSkinForm { paideia-plain } { resource~tag }
   { code = { \__paideia_plain_resource_tag: } }
+\scholiaDeclareSkinForm { paideia-plain } { typed-page~banner }
+  { code = { \__paideia_plain_banner: } }
+\scholiaDeclareSkinForm { paideia-plain } { typed-page~frame } { begin = { } , end = { } }

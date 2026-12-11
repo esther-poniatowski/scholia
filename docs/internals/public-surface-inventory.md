@@ -49,8 +49,8 @@ Each name appears in one place. The tables list every name that persists, change
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `\newTypedPage` | `typedpages/scholia-typedpages-framework.sty:233-245` | `paideia`: the environment `typedpage` with keys for the type, the reference, the chapter title and the topic; the rewrite closes each page before the next page or the end of the document | `rewrite` (179) |
-| `summarypage`, `keypointpage` | `typedpages/scholia-typedpages-types.sty:85-109` | `paideia`: the environment `typedpage` with the key `type`; `keypointpage` also sets `rules=false`, which keeps its header and footer without rules | `rewrite` (39, 30) |
+| `\newTypedPage` | `typedpages/scholia-typedpages-framework.sty:233-245` | `paideia`: the environment `typedpage` with the keys `type`, `reference`, `chapter` and `title`; the rewrite closes each page before the next page or the end of the document | `rewrite` (179) |
+| `summarypage`, `keypointpage` | `typedpages/scholia-typedpages-types.sty:85-109` | `paideia`: the environment `typedpage` with the keys `type` and `frame`; `summarypage` also sets `headings=false` to omit its header and footer, and `keypointpage` sets `rules=false` to keep its header and footer without rules | `rewrite` (39, 30) |
 | `\Author`, `\Year` | `typedpages/scholia-typedpages-framework.sty:32-33` | `paideia`: the keys `typedpage/author` and `typedpage/year` of `\paideiasetup`, which the footer reads | `rewrite` (261, 258) |
 
 ### Exercises

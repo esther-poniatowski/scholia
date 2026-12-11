@@ -28,6 +28,11 @@
 % \paideiasetup sets the defaults of the components of paideia, under the
 % paths <component>/<key>:
 %   \paideiasetup{resource/arrow=true, strings/resource knowledge=Theory}
+%
+% ADAPTERS
+% The package declares its article adapter, paideia-article, for the class
+% article and for every class without an adapter of its own; the core loads it
+% once the package has loaded. The adapter sets the page style of typed pages.
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
 \ProvidesExplPackage{paideia}{2026-12-11}{0.1.0}{Teaching concepts and mechanisms on scholia}
 
@@ -57,5 +62,12 @@
 % Features, defaults and plain skins
 % ---------------------------------------------------------------------------
 \RequirePackage{paideia-resources}
+\RequirePackage{paideia-pages}
 \bool_if:NT \l__paideia_defaults_bool { \RequirePackage{paideia-defaults} }
 \file_input:n { paideia-plain.tex }
+
+% ---------------------------------------------------------------------------
+% Adapters
+% ---------------------------------------------------------------------------
+\scholiaDeclareAdapter { article } { paideia-article }
+\scholiaDeclareAdapter { * } { paideia-article }

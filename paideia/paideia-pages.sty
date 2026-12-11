@@ -1,0 +1,163 @@
+%% paideia/paideia-pages.sty
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Typed pages of paideia, loaded by paideia.sty. A typed page opens a resource
+% of one resource type, such as a summary sheet, on a new page: a banner shows
+% the type, the chapter and the title, and the pages of the resource carry its
+% reference and their own page numbers.
+%
+% PAGES
+% The environment typedpage takes the keys of the component typedpage of
+% \paideiasetup:
+%   \begin{typedpage}[type=summary, reference=ch1-summary, chapter=Functions,
+%       title=Summary, frame]
+%     ...
+%   \end{typedpage}
+% type names a declared resource type, reference the reference of the
+% resource, chapter the chapter and title the title of the resource. frame=true
+% surrounds the pages of the resource with a frame. headings=false omits the
+% header and the footer, and rules=false keeps them without their rules. The
+% keys author and year give the metadata that the footer prints, usually once
+% for the document:
+%   \paideiasetup{typedpage/author=A. Teacher, typedpage/year=2025--2026}
+% The portable keys color and icon replace the colour and the icon of the type
+% for one page. The environment starts and ends on a new page, and numbers its
+% pages from 1.
+%
+% FORMS
+% The form typed-page banner, of kind display, holds the fields label, chapter
+% and frame; the label is the label string of the type, and frame is true
+% inside a frame. The form typed-page frame, of kind environment, holds no
+% field of its own and reads the portable key color.
+%
+% PAGE STYLE
+% The hook paideia/typedpage runs at the start of each typed page, once its
+% state is set. An adapter of paideia sets the page style there, and reads the
+% state of the page through the variables below, which hold until the page
+% ends.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesExplPackage{paideia-pages}{2026-12-11}{0.1.0}{Typed pages of paideia}
+\RequirePackage{scholia-core}
+\RequirePackage{paideia-resources}
+
+% ---------------------------------------------------------------------------
+% State of the current typed page
+% ---------------------------------------------------------------------------
+% The adapters read these variables at shipout, so the page sets them in the
+% group of the environment and not through the keys of an instance.
+\tl_new:N \l__paideia_page_reference_tl
+\tl_new:N \l__paideia_page_chapter_tl
+\tl_new:N \l__paideia_page_author_tl
+\tl_new:N \l__paideia_page_year_tl
+\int_new:N \l__paideia_page_start_int
+\bool_new:N \l__paideia_page_rules_bool
+\bool_new:N \l__paideia_page_headings_bool
+\bool_new:N \l__paideia_page_frame_bool
+
+% The number of the current page within the typed page, from 1.
+\cs_new:Npn \__paideia_page_number:
+  { \int_eval:n { \value { page } - \l__paideia_page_start_int + 1 } }
+
+% ---------------------------------------------------------------------------
+% Messages
+% ---------------------------------------------------------------------------
+\msg_new:nnn { paideia } { typedpage-type }
+  { A~typed~page~needs~a~resource~type:~write~type=<type>. }
+
+% ---------------------------------------------------------------------------
+% Forms, component and hook
+% ---------------------------------------------------------------------------
+\scholiaDeclareForm { typed-page~banner }
+  { kind = display , fields = { label , chapter , frame } , plain = paideia-plain }
+\scholiaDeclareForm { typed-page~frame } { kind = environment , plain = paideia-plain }
+\scholiaDeclareComponent { paideia } { typedpage }
+  {
+    type = , reference = , chapter = , frame = false , rules = true , headings = true ,
+    author = , year =
+  }
+\hook_new:n { paideia/typedpage }
+
+% ---------------------------------------------------------------------------
+% Typed page
+% ---------------------------------------------------------------------------
+% Applies the keys and checks the type, sets the state, runs the hook, then
+% opens the frame and draws the banner. Without a valid type, the page holds
+% its body alone.
+\cs_new_protected:Npn \__paideia_page_begin:n #1
+  {
+    \clearpage
+    \scholiaSetKeys { paideia } { typedpage } {#1}
+    \tl_set:Ne \l__paideia_resource_type_tl { \tl_trim_spaces:e { \scholiaKeyValue { type } } }
+    \bool_set_false:N \l__paideia_page_frame_bool
+    \tl_if_blank:VTF \l__paideia_resource_type_tl
+      { \msg_error:nn { paideia } { typedpage-type } }
+      {
+        \scholiaIfEntryTF { resource~type } { \l__paideia_resource_type_tl }
+          { \__paideia_page_open: }
+          {
+            \msg_error:nnV { paideia } { unknown-resource-type }
+              \l__paideia_resource_type_tl
+          }
+      }
+  }
+\cs_generate_variant:Nn \tl_trim_spaces:n { e }
+
+\cs_new_protected:Npn \__paideia_page_open:
+  {
+    \tl_set:Ne \l__paideia_page_reference_tl { \scholiaKeyValue { reference } }
+    \tl_set:Ne \l__paideia_page_chapter_tl { \scholiaKeyValue { chapter } }
+    \tl_set:Ne \l__paideia_page_author_tl { \scholiaKeyValue { author } }
+    \tl_set:Ne \l__paideia_page_year_tl { \scholiaKeyValue { year } }
+    \int_set:Nn \l__paideia_page_start_int { \value { page } }
+    \__paideia_page_bool_set:Nn \l__paideia_page_rules_bool { rules }
+    \__paideia_page_bool_set:Nn \l__paideia_page_headings_bool { headings }
+    \__paideia_page_bool_set:Nn \l__paideia_page_frame_bool { frame }
+    \hook_use:n { paideia/typedpage }
+    \bool_if:NT \l__paideia_page_frame_bool
+      {
+        \use:e
+          {
+            \scholiaSkinBegin { typed-page~frame }
+              { color = \__paideia_resource_key_or_type:n { color } }
+          }
+      }
+    \use:e
+      {
+        \scholiaSkinUse { typed-page~banner }
+          {
+            color = \__paideia_resource_key_or_type:n { color } ,
+            icon = \__paideia_resource_key_or_type:n { icon } ,
+            label =
+              {
+                \exp_not:N \scholiaString { paideia }
+                  { \scholiaEntryProperty { resource~type } { \l__paideia_resource_type_tl } { label } }
+              } ,
+            chapter = { \exp_not:V \l__paideia_page_chapter_tl } ,
+            frame = \bool_if:NTF \l__paideia_page_frame_bool { true } { false }
+          }
+      }
+  }
+
+% Sets the boolean #1 from the key #2, whose value is true or false.
+\cs_new_protected:Npn \__paideia_page_bool_set:Nn #1#2
+  { \bool_set:Nn #1 { \str_if_eq_p:ee { \scholiaKeyValue {#2} } { true } } }
+
+\cs_new_protected:Npn \__paideia_page_end:
+  {
+    \bool_if:NT \l__paideia_page_frame_bool { \scholiaSkinEnd { typed-page~frame } }
+    \clearpage
+  }
+
+% ---------------------------------------------------------------------------
+% Public environment
+% ---------------------------------------------------------------------------
+\NewDocumentEnvironment { typedpage } { O { } }
+  { \__paideia_page_begin:n {#1} }
+  { \__paideia_page_end: }

@@ -1,0 +1,92 @@
+%% paideia/adapters/paideia-article.sty
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Article adapter of paideia, which the core loads once paideia has loaded,
+% for the class article and for a class without an adapter of its own. The
+% adapter sets the page style of each typed page in the hook paideia/typedpage
+% of paideia-pages: the header holds the reference and the chapter, and the
+% footer the author and the year, then the number of the page within the
+% typed page, all in small grey type above and below grey rules; the header
+% of a framed page omits the chapter. The key
+% rules=false omits the rules, and headings=false sets the page style empty.
+% The page style holds until the typed page ends; the pages outside typed
+% pages keep the page style of the document.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesExplPackage{paideia-article}{2026-12-11}{0.1.0}{Article adapter of paideia}
+\RequirePackage{xcolor}
+\RequirePackage{fancyhdr}
+
+% ---------------------------------------------------------------------------
+% Header and footer
+% ---------------------------------------------------------------------------
+% The author and the year, with a comma only between two values.
+\cs_new:Npn \__paideia_article_metadata:
+  {
+    \tl_use:N \l__paideia_page_author_tl
+    \bool_lazy_or:nnF
+      { \tl_if_blank_p:V \l__paideia_page_author_tl }
+      { \tl_if_blank_p:V \l__paideia_page_year_tl }
+      { , ~ }
+    \tl_use:N \l__paideia_page_year_tl
+  }
+
+% The chapter. A framed page prints none, as the former environment
+% typedpagefull, which set the chapter inside its frame group; the task
+% repair-typedpage-chapter of TODO.md prints it in a separate reviewed change.
+\cs_new:Npn \__paideia_article_chapter:
+  { \bool_if:NF \l__paideia_page_frame_bool { \tl_use:N \l__paideia_page_chapter_tl } }
+
+\cs_new_protected:Npn \__paideia_article_rule:
+  { { \color { gray!50 } \hrule width \headwidth height \headrulewidth \vskip - \headrulewidth } }
+\cs_new_protected:Npn \__paideia_article_footrule:
+  { { \color { gray!50 } \hrule width \headwidth height \footrulewidth \vskip - \footrulewidth } }
+
+\fancypagestyle { paideia-typedpage }
+  {
+    \fancyhf { }
+    \cs_set_eq:NN \headrule \__paideia_article_rule:
+    \cs_set_eq:NN \footrule \__paideia_article_footrule:
+    \cs_set:Npn \headrulewidth { 0.4pt }
+    \cs_set:Npn \footrulewidth { 0.4pt }
+    \fancyhead [ L ]
+      {
+        \small \color { gray!80 }
+        \scholiaString { paideia } { typedpage~reference } \;
+        \tl_use:N \l__paideia_page_reference_tl
+      }
+    \fancyhead [ R ] { \small \color { gray!80 } \__paideia_article_chapter: }
+    \fancyfoot [ L ] { \small \color { gray!80 } \__paideia_article_metadata: }
+    \fancyfoot [ R ]
+      {
+        \small \color { gray!80 }
+        \scholiaString { paideia } { typedpage~page } ~ \__paideia_page_number:
+      }
+  }
+
+% The same header and footer without rules.
+\fancypagestyle { paideia-typedpage-norules } [ paideia-typedpage ]
+  {
+    \cs_set:Npn \headrulewidth { 0pt }
+    \cs_set:Npn \footrulewidth { 0pt }
+  }
+
+% ---------------------------------------------------------------------------
+% Page style of a typed page
+% ---------------------------------------------------------------------------
+\hook_gput_code:nnn { paideia/typedpage } { paideia-article }
+  {
+    \bool_if:NTF \l__paideia_page_headings_bool
+      {
+        \bool_if:NTF \l__paideia_page_rules_bool
+          { \pagestyle { paideia-typedpage } }
+          { \pagestyle { paideia-typedpage-norules } }
+      }
+      { \pagestyle { empty } }
+  }

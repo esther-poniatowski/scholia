@@ -29,6 +29,8 @@
 %   classic-sequence-list     the list of a sequence, with circled numbers
 %   classic-sequence-diagram  the diagram of a sequence, with a box per stage
 %                             and an arrow per link
+%   classic-page       the banner of a typed page of paideia, with an icon
+%                      badge and a title box, and its full-page frame
 % The theme classic assigns classic-titlebar to the forms block and mark,
 % classic-tag to the form tag and classic-badge to the form badge. It assigns
 % to the role example classic-caption, to idea classic-card, to proof
@@ -39,7 +41,8 @@
 % scholia-sequence has loaded, in either order, a package hook inputs the two
 % sequence skins and extends the theme classic with them. In the same way, once
 % paideia has loaded, a package hook makes classic-tag draw the form resource
-% tag and assigns it to that form in the theme classic.
+% tag, inputs the skin classic-page, and assigns both skins to the forms of
+% paideia in the theme classic.
 %
 % SETUP
 % \scholiaclassicsetup sets the keys of the components of the look. The
@@ -295,5 +298,11 @@
   {
     \scholiaDeclareSkinForm { classic-tag } { resource~tag }
       { code = { \__scholia_classic_resource_tag: } }
-    \scholiaExtendTheme { classic } { form/resource~tag = classic-tag }
+    \file_input:n { scholia-classic-page.tex }
+    \scholiaExtendTheme { classic }
+      {
+        form/resource~tag = classic-tag ,
+        form/typed-page~banner = classic-page ,
+        form/typed-page~frame = classic-page
+      }
   }

@@ -1,0 +1,58 @@
+---
+schema: 1
+fixture: tests/test-pages-classic.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: d6bce319d4897a016bbee31e29327486a702821e350f5e8f3950154960f1d856
+images:
+- page: 1
+  path: page-001.png
+  sha256: 7bbf7b5a66acc1af1f49140aea58301199809872858fda2b5911bf9147ed2af8
+  target-units:
+  - paideia-article
+- page: 2
+  path: page-002.png
+  sha256: 8cfce0d2a88c7c2fd0f9771b237327ec694fa4e3b5415db17f52fefcd7b2ddb2
+  target-units:
+  - skin-pages
+  - semeia-shapes
+  - paideia-defaults
+  - paideia-article
+  - classic-entry
+  - classic-palette
+- page: 3
+  path: page-003.png
+  sha256: 452e95db378eb98dd0b90bc097451c15a6eda913a9c2cb3d0adbf25b3729c9ca
+  target-units:
+  - paideia-article
+- page: 4
+  path: page-004.png
+  sha256: c087d7152b47ee20fa16cd3e83564323132637939b3317c804f1e39fc06c7054
+  target-units:
+  - skin-pages
+  - semeia-shapes
+  - paideia-defaults
+  - paideia-article
+  - classic-entry
+  - classic-palette
+- page: 5
+  path: page-005.png
+  sha256: db3e98af38e195034e1778c84ab0af7f933c9d30c2ba0658faeedf5884e20c30
+  target-units:
+  - skin-pages
+  - semeia-shapes
+  - paideia-article
+  - classic-entry
+- page: 6
+  path: page-006.png
+  sha256: df81f13cafb55efe3b53371c0b69fedb880659892ac601946f6a585a6caa1c76
+  target-units:
+  - paideia-article

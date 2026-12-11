@@ -27,6 +27,8 @@ local regression_test_files = {
   "test-labels.tex",
   "test-noicons.tex",
   "test-noicons-beamer.tex",
+  "test-pages-classic.tex",
+  "test-pages-plain.tex",
   "test-resources-classic.tex",
   "test-resources-plain.tex",
   "test-semeia.tex",
@@ -74,6 +76,7 @@ sourcefiles    = {
   "scholia-classic/*.tex",
   "scholia-classic/skins/*.tex",
   "paideia/*.sty",
+  "paideia/adapters/*.sty",
   "paideia/i18n/*.tex",
   "paideia/skins/*.tex",
 }
@@ -305,6 +308,11 @@ local manifest_code_layout = {
   {
     name = "Paideia (`paideia/`)",
     dir = "paideia",
+    files = {"*.sty"},
+  },
+  {
+    name = "Paideia adapters (`paideia/adapters/`)",
+    dir = "paideia/adapters",
     files = {"*.sty"},
   },
   {
@@ -801,6 +809,9 @@ local function write_paideia_smoke_doc(dir, filename)
 \begin{document}
 \paideiaresource[number=M3, title=Smoke]{method}
 \paideiaresource[arrow]{knowledge}
+\begin{typedpage}[type=summary, reference=smoke-1, chapter=Smoke, title=Summary]
+The typed page loads the page style of the article adapter.
+\end{typedpage}
 \end{document}
 ]])
   file:close()
@@ -993,9 +1004,9 @@ local function run_installed_smoke_check()
     return 1
   end
 
-  -- paideia loads by its bare name, with its defaults, its string tables and
-  -- its plain skins from its nested folder, without the entry point of
-  -- Scholia.
+  -- paideia loads by its bare name, with its defaults, its string tables, its
+  -- plain skins and its article adapter from their nested folders, without the
+  -- entry point of Scholia.
   local paideia_file = "paideia-installed-smoke.tex"
   local paideia_fls = smoke_root .. "/paideia-installed-smoke.fls"
   write_paideia_smoke_doc(smoke_root, paideia_file)
@@ -1006,7 +1017,9 @@ local function run_installed_smoke_check()
   for _, path in ipairs({
     "tds/tex/latex/scholia/paideia/paideia.sty",
     "tds/tex/latex/scholia/paideia/paideia-resources.sty",
+    "tds/tex/latex/scholia/paideia/paideia-pages.sty",
     "tds/tex/latex/scholia/paideia/paideia-defaults.sty",
+    "tds/tex/latex/scholia/paideia/adapters/paideia-article.sty",
     "tds/tex/latex/scholia/paideia/i18n/paideia-strings-en.tex",
     "tds/tex/latex/scholia/paideia/skins/paideia-plain.tex",
   }) do
@@ -1888,6 +1901,98 @@ local function classic_resources_cases()
   }
 end
 
+-- The typed pages of paideia, with the plain skins and the page style of the
+-- article adapter, which the core loads for the class article. The typed page
+-- of the default body spans two pages, and a page of the document follows it.
+local pages_body = [[\begin{typedpage}[type=knowledge, reference=ch1-n1, chapter=Functions,
+    title=Limits]
+First page.\newpage Second page.
+\end{typedpage}
+After the typed page.]]
+
+local function pages_case(file, preamble, body, text, absent_text)
+  return resources_case(file, preamble, body or pages_body, text, absent_text)
+end
+
+local function pages_cases()
+  return {
+    name = "pages",
+    head = "\\documentclass{article}\n",
+    texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/paideia//:",
+    cases = {
+      -- The banner prints the label of the type, the chapter and the title;
+      -- the header prints the reference and the chapter, and the footer the
+      -- metadata and the number of each page within the typed page. The page
+      -- after the typed page takes the page style of the document again.
+      pages_case("pages-plain.tex",
+        [[\paideiasetup{typedpage/author=A. Teacher, typedpage/year=2026}]], nil,
+        {"Ref.:", "ch1-n1", "Notions", "Functions", "Limits", "A. Teacher, 2026", "Page 1",
+          "Page 2"},
+        "Page 3"),
+      -- headings=false omits the header and the footer.
+      pages_case("pages-headings.tex", nil,
+        [[\begin{typedpage}[type=knowledge, reference=ch1-n1, title=Limits, headings=false]
+Body.
+\end{typedpage}]],
+        "Limits", {"Ref.:", "Page 1"}),
+      -- The footer prints one value of the metadata without a comma.
+      pages_case("pages-metadata.tex", [[\paideiasetup{typedpage/author=A. Teacher}]], nil,
+        "A. Teacher", "A. Teacher,"),
+      -- The French table gives the label and the words of the header.
+      pages_case("pages-french.tex",
+        "\\usepackage[T1]{fontenc}\n\\scholiasetup{strings/language=french}\n",
+        [[\begin{typedpage}[type=summary, reference=ch1-s1, title=Bilan]
+Corps.
+\end{typedpage}]],
+        {"Réf.:", "Sommaire", "Page 1"}),
+      resources_error("pages-no-type.tex", nil,
+        [[\begin{typedpage}[reference=ch1-n1] Body. \end{typedpage}]],
+        "A typed page needs a resource type:"),
+      resources_error("pages-unknown-type.tex", nil,
+        [[\begin{typedpage}[type=lesson] Body. \end{typedpage}]],
+        "No resource type 'lesson' is declared;"),
+      resources_error("pages-key.tex", nil,
+        [[\begin{typedpage}[type=knowledge, topic=Limits] Body. \end{typedpage}]],
+        "The component 'typedpage' of the package"),
+    },
+  }
+end
+
+-- The typed pages of the classic look. In either load order of
+-- scholia-classic and paideia, the package hook inputs the skin classic-page,
+-- and a framed typed page compiles without a warning.
+local function classic_pages_case(file, preamble)
+  return {
+    file = file,
+    outcome = "success",
+    preamble = preamble,
+    body = [[\begin{typedpage}[type=knowledge, reference=ch1-n1, chapter=Functions,
+    title=Limits, frame]
+Body.
+\end{typedpage}]],
+    text = {"Notions", "Functions", "Limits"},
+    expected = "scholia-classic-page.tex",
+    absent = "Warning:",
+  }
+end
+
+local function classic_pages_cases()
+  return {
+    name = "classic-pages",
+    head = "\\documentclass{article}\n",
+    -- The banner draws an icon, whose file semeia registers under the path
+    -- semeia/icons/, so the search path holds the root without its subfolders.
+    texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/scholia-classic//:"
+      .. abspath(".") .. "/semeia//:" .. abspath(".") .. "/paideia//:" .. abspath(".") .. ":",
+    cases = {
+      classic_pages_case("classic-pages-after.tex",
+        classic_blocks .. "\\usepackage{scholia-classic}\n\\usepackage{paideia}\n"),
+      classic_pages_case("classic-pages-before.tex",
+        "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n"),
+    },
+  }
+end
+
 -- The aliases of the string lookup must map every name that the installed
 -- babel and polyglossia set for English and French, and name only installed
 -- languages. A name with a region, such as french-ca, maps by the part before
@@ -2015,7 +2120,8 @@ local function run_package_checks()
     return errorlevel
   end
   for _, group in ipairs({semeia_cases(), core_cases(), string_cases(), skin_cases(), blocks_cases(),
-      sequence_cases(), classic_sequence_cases(), resources_cases(), classic_resources_cases()}) do
+      sequence_cases(), classic_sequence_cases(), resources_cases(), classic_resources_cases(),
+      pages_cases(), classic_pages_cases()}) do
     errorlevel = run_document_cases(group)
     if errorlevel ~= 0 then
       return errorlevel
