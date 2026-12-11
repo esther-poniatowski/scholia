@@ -39,7 +39,7 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   - [x] Decide in which slice `scholia.sty` becomes the target `scholia-entry`. The task `deletions` replaces it, because the last fixtures leave the current entry point there. ✅ 2026-12-11
 - [ ] **slice-sequence:** Build `scholia-sequence`, with a list as the plain skin of both forms, and the list and diagram skins of `scholia-classic`. The diagram skin reads the position of each step and the path of each link from the group `engine/tikz`. A document declares each sequence by name, and each step, link and drawing names its sequence, as the [source boundary](docs/internals/source-boundary.md#sequences) states.
   - [x] Add `scholia-sequence` and its plain list skin, with a fixture without a look.
-  - [ ] Add the skins `classic-sequence-list` and `classic-sequence-diagram`, the setup command `\scholiaclassicsetup` with its subtree `sequence`, and their assignment in the theme `classic`.
+  - [x] Add the skins `classic-sequence-list` and `classic-sequence-diagram`, the setup command `\scholiaclassicsetup` with its subtree `sequence`, and their assignment in the theme `classic`.
   - [ ] Add the sequence fixtures in `article` and in `beamer`, and move `test-sequence-beamer.tex` onto the new packages, whose baseline must pass unchanged.
 - [ ] **sequence-states:** Only when a consumer marks completed steps, divide the state `other` of a sequence drawing into the states `past` and `ahead`, and draw them in the sequence skins of `scholia-classic`.
 - [ ] **naming:** Before `slice-paideia`, apply the [rule of one name per concept](docs/internals/source-boundary.md#^one-name).

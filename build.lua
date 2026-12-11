@@ -748,8 +748,15 @@ local function write_classic_smoke_doc(dir, filename)
   local file = assert(io.open(dir .. "/" .. filename, "w"))
   file:write([[\documentclass{article}
 \usepackage{scholia-blocks,scholia-plain,scholia-math,scholia-classic}
+\usepackage{scholia-sequence}
+\scholiaDeclareSequence{smoke}{}
+\scholiaDeclareStep{smoke}{1}{title=First, engine/tikz={at={(0,0)}}}
+\scholiaDeclareStep{smoke}{2}{title=Second, engine/tikz={at={(4,0)}}}
+\scholiaDeclareLink{smoke}{1}{2}{}
 
 \begin{document}
+\scholiasequence[current=2]{smoke}
+\scholiasequence[form=diagram, current=2]{smoke}
 \begin{tipbox}[title=Smoke]Body.\end{tipbox}
 \begin{tipbox}[skin=classic-attached, title=Smoke]Body.\end{tipbox}
 \begin{tipbox}[skin=classic-card, title=Smoke]Body.\end{tipbox}
@@ -936,6 +943,8 @@ local function run_installed_smoke_check()
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-caption.tex",
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-card.tex",
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-tag.tex",
+    "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-sequence-list.tex",
+    "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-sequence-diagram.tex",
     "tds/tex/latex/scholia/scholia/math/scholia-math.sty",
     "tds/tex/latex/scholia/semeia/icons/lightbulb.pdf",
   }) do
@@ -954,8 +963,9 @@ end
 -- A case group compiles one small document per case. A case with the outcome
 -- "error" must fail, and a case with the outcome "success" must compile. The
 -- log must then hold each line fragment of `expected`, and no fragment of
--- `absent`, and the printed text must hold each fragment of `text`; each of
--- the three is one fragment or a list of fragments.
+-- `absent`, and the printed text must hold each fragment of `text` and, in a
+-- case that gives `text`, no fragment of `absent_text`; each of the four is one
+-- fragment or a list of fragments.
 -- `preamble` lines precede \begin{document}, and `body` lines follow it.
 local function document_case_source(group, case)
   return (case.class and ("\\documentclass{" .. case.class .. "}\n") or group.head)
@@ -1026,6 +1036,12 @@ local function run_document_cases(group)
       for _, fragment in ipairs(fragments(case.text)) do
         if not string.find(text, fragment, 1, true) then
           print("The text of " .. case.file .. " does not hold " .. fragment .. ".")
+          return 1
+        end
+      end
+      for _, fragment in ipairs(fragments(case.absent_text)) do
+        if string.find(text, fragment, 1, true) then
+          print("The text of " .. case.file .. " holds " .. fragment .. ".")
           return 1
         end
       end
@@ -1401,6 +1417,13 @@ local function skin_cases()
         "No skin 'ghost' is declared."),
       skin_error("skin-theme-twice.tex", [[\scholiaDeclareTheme{a}{}\scholiaDeclareTheme{a}{}]], nil,
         "The theme 'a' is already declared."),
+      -- A theme extended after its declaration assigns the added skin; without
+      -- the extension, the tag of the role idea takes the plain skin.
+      skin_case("skin-theme-extend.tex",
+        skin_alpha .. [[\scholiaExtendTheme{alpha}{form/probetag=probe-chip}]],
+        "RECORD=[probe-chip|probetag|idea|"),
+      skin_error("skin-theme-extend-unknown.tex", [[\scholiaExtendTheme{ghost}{form/probetag=probe-chip}]],
+        nil, "No theme 'ghost' is declared."),
       skin_error("skin-theme-key.tex", [[\scholiaDeclareTheme{a}{probebox=probe-card}]], nil,
         "The theme 'a' takes keys form/<form> and"),
       skin_error("skin-plain-unknown.tex", [[\scholiaDeclareForm{f}{kind=command, plain=ghost}]], nil,
@@ -1644,6 +1667,61 @@ local function sequence_cases()
   }
 end
 
+-- The sequence skins of the classic look. The theme classic takes them in
+-- either load order of scholia-classic and scholia-sequence; the plain skin
+-- would print "1. Session", which no case may show. The diagram names each
+-- node after its step, so a path that names a step node compiles.
+local classic_blocks = "\\usepackage{scholia-blocks,scholia-plain}\n"
+local classic_sequence = [[
+\scholiaDeclareSequence{deck}{}
+\scholiaDeclareStep{deck}{1}{title=Session, engine/tikz={at={(0,0)}}}
+\scholiaDeclareStep{deck}{2}{title=Model, subtitle=Micro\\dynamics, color=red, engine/tikz={at={(4,-2)}}}
+\scholiaDeclareLink{deck}{1}{2}{engine/tikz={path={|- (2.west) --}, dashed}}
+]]
+local classic_after = classic_blocks .. "\\usepackage{scholia-classic}\n\\usepackage{scholia-sequence}\n"
+  .. classic_sequence
+
+local function classic_sequence_case(file, preamble, body, text, expected)
+  return {
+    file = file,
+    outcome = "success",
+    preamble = preamble,
+    body = body,
+    text = text,
+    absent_text = {"1. Session", "2. Model"},
+    expected = expected,
+    absent = "Warning:",
+  }
+end
+
+local function classic_sequence_cases()
+  return {
+    name = "classic-sequence",
+    head = "\\documentclass{article}\n",
+    texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/scholia-classic//:"
+      .. abspath(".") .. "/semeia//:",
+    cases = {
+      classic_sequence_case("classic-sequence-after.tex", classic_after,
+        [[\scholiasequence[form=list, current=2]{deck}]], {"Session", "Model (Micro dynamics)"}),
+      classic_sequence_case("classic-sequence-before.tex",
+        classic_blocks .. "\\usepackage{scholia-sequence}\n\\usepackage{scholia-classic}\n" .. classic_sequence,
+        [[\scholiasequence[form=list]{deck}]], "Session"),
+      -- The diagram reads the setup keys of the look: a font key that writes to
+      -- the log shows that each box takes the key step font.
+      classic_sequence_case("classic-sequence-diagram.tex",
+        classic_after .. [[\scholiaclassicsetup{sequence/step font={\typeout{STEP-FONT}\scriptsize}}]],
+        [[\scholiasequence[form=diagram, current=1]{deck}\scholiasequence[form=diagram]{deck}]],
+        {"Session", "Model"}, "STEP-FONT"),
+      {
+        file = "classic-sequence-setup-key.tex",
+        outcome = "error",
+        preamble = classic_after .. [[\scholiaclassicsetup{sequence/box width=3cm}]],
+        expected = "The component 'sequence' of the package",
+      },
+    },
+  }
+end
+
 -- The aliases of the string lookup must map every name that the installed
 -- babel and polyglossia set for English and French, and name only installed
 -- languages. A name with a region, such as french-ca, maps by the part before
@@ -1769,7 +1847,7 @@ local function run_package_checks()
     return errorlevel
   end
   for _, group in ipairs({semeia_cases(), core_cases(), string_cases(), skin_cases(), blocks_cases(),
-      sequence_cases()}) do
+      sequence_cases(), classic_sequence_cases()}) do
     errorlevel = run_document_cases(group)
     if errorlevel ~= 0 then
       return errorlevel

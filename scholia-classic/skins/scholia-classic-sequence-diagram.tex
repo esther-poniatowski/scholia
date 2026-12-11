@@ -1,0 +1,145 @@
+%% scholia-classic/skins/scholia-classic-sequence-diagram.tex
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Diagram skin of the sequences in the classic look, input by
+% scholia-classic.sty once scholia-sequence has loaded. The skin
+% classic-sequence-diagram draws one TikZ picture: a box per step, then an
+% arrow per link.
+%   - a box holds the title of the step in bold, then its subtitle, and the
+%     node of the box takes the name of the step, so that the path of a link
+%     may name it, as in 5.north;
+%   - the current step fills its box with a tint of its colour, every other
+%     step is grey, and without a current step every box takes a light tint
+%     of its colour; the colour of a step is its key color, else the portable
+%     key color of the drawing, else black;
+%   - the group engine/tikz of a step holds the options of its node, such as
+%     at={(4.2,0)};
+%   - the group engine/tikz of a link holds the options of its arrow, and the
+%     key path, the path between both ends, which is -- by default;
+%   - the group engine/tikz of the drawing joins the options of the picture;
+%   - the keys sequence/step width, step height, step font and scale of
+%     \scholiaclassicsetup size the boxes and the picture.
+\ProvidesExplFile{scholia-classic-sequence-diagram.tex}{2026-12-11}{0.1.0}{Diagram skin of the sequences in the classic look}
+
+\ExplSyntaxOff
+% The arrows end in the tip Stealth of arrows.meta, which loads only with the
+% sequences, so a document without them reads no further library.
+\usetikzlibrary{arrows.meta}
+% The box of a step takes its font before its alignment, since the alignment
+% spaces the lines of the box with the font that is current when TikZ reads it.
+% #1: the colour of the step.
+\tikzset{
+  scholia-classic sequence step/.style={
+    align=center,
+    inner sep=5pt,
+    thick,
+  },
+  scholia-classic sequence current/.style={very thick, fill=#1!25, draw=#1},
+  scholia-classic sequence neutral/.style={fill=#1!8, draw=#1},
+  scholia-classic sequence other/.style={fill=black!3, draw=black!25, text=black!40},
+  scholia-classic sequence link/.style={-{Stealth[length=6pt]}, very thick, black!40},
+}
+\ExplSyntaxOn
+
+\tl_new:N \l__scholia_classic_sequence_color_tl
+\tl_new:N \l__scholia_classic_sequence_path_tl
+\tl_new:N \l__scholia_classic_sequence_options_tl
+
+\cs_new_protected:Npn \__scholia_classic_sequence_diagram:
+  {
+    \scholiaSetKeys { scholia-classic } { sequence } { }
+    \use:e
+      {
+        \exp_not:N \begin { tikzpicture }
+          [ scale = \scholiaKeyValue { scale } , \scholiaField { engine } ]
+      }
+    \scholiaMapSteps { \scholiaField { sequence } } \__scholia_classic_sequence_node:n
+    \scholiaMapLinks { \scholiaField { sequence } } \__scholia_classic_sequence_link:n
+    \end { tikzpicture }
+  }
+
+% The colour of the step #1: its key color, else the key color of the drawing,
+% else black.
+\cs_new_protected:Npn \__scholia_classic_sequence_color:n #1
+  {
+    \tl_set:Ne \l__scholia_classic_sequence_color_tl
+      { \scholiaStepProperty { \scholiaField { sequence } } {#1} { color } }
+    \tl_if_blank:VT \l__scholia_classic_sequence_color_tl
+      { \tl_set:Ne \l__scholia_classic_sequence_color_tl { \scholiaField { color } } }
+    \tl_if_blank:VT \l__scholia_classic_sequence_color_tl
+      { \tl_set:Nn \l__scholia_classic_sequence_color_tl { black } }
+  }
+
+\cs_new_protected:Npn \__scholia_classic_sequence_node:n #1
+  {
+    \__scholia_classic_sequence_color:n {#1}
+    \use:e
+      {
+        \exp_not:N \node
+          [
+            draw ,
+            rounded~corners = 5pt ,
+            minimum~width = \scholiaKeyValue { step~width } ,
+            minimum~height = \scholiaKeyValue { step~height } ,
+            font = \scholiaKeyValue { step~font } ,
+            scholia-classic~sequence~step ,
+            scholia-classic~sequence~ \scholiaStepState {#1}
+              = \exp_not:V \l__scholia_classic_sequence_color_tl ,
+            \scholiaStepProperty { \scholiaField { sequence } } {#1} { engine/tikz }
+          ]
+          (#1)
+          {
+            \exp_not:N \textbf
+              { \scholiaStepProperty { \scholiaField { sequence } } {#1} { title } }
+            \tl_if_blank:eF { \scholiaStepProperty { \scholiaField { sequence } } {#1} { subtitle } }
+              {
+                \exp_not:N \\ [3pt]
+                \scholiaStepProperty { \scholiaField { sequence } } {#1} { subtitle }
+              }
+          } ;
+      }
+  }
+
+% The key path of the group of a link gives the path between its ends; every
+% other key joins the options of the arrow.
+\cs_new_protected:Npn \__scholia_classic_sequence_link:n #1
+  {
+    \tl_clear:N \l__scholia_classic_sequence_path_tl
+    \tl_clear:N \l__scholia_classic_sequence_options_tl
+    \keyval_parse:nne
+      \__scholia_classic_sequence_link_bare:n
+      \__scholia_classic_sequence_link_key:nn
+      { \scholiaLinkProperty { \scholiaField { sequence } } {#1} { engine/tikz } }
+    \tl_if_empty:NT \l__scholia_classic_sequence_path_tl
+      { \tl_set:Nn \l__scholia_classic_sequence_path_tl { -- } }
+    \use:e
+      {
+        \exp_not:N \draw
+          [ scholia-classic~sequence~link \exp_not:V \l__scholia_classic_sequence_options_tl ]
+          ( \scholiaLinkProperty { \scholiaField { sequence } } {#1} { from } )
+          \exp_not:V \l__scholia_classic_sequence_path_tl
+          ( \scholiaLinkProperty { \scholiaField { sequence } } {#1} { to } ) ;
+      }
+  }
+\cs_new_protected:Npn \__scholia_classic_sequence_link_bare:n #1
+  { \tl_put_right:Nn \l__scholia_classic_sequence_options_tl { , #1 } }
+\cs_new_protected:Npn \__scholia_classic_sequence_link_key:nn #1#2
+  {
+    \str_if_eq:nnTF {#1} { path }
+      { \tl_set:Nn \l__scholia_classic_sequence_path_tl {#2} }
+      { \tl_put_right:Nn \l__scholia_classic_sequence_options_tl { , #1 = {#2} } }
+  }
+
+\cs_generate_variant:Nn \keyval_parse:nnn { nne }
+\cs_generate_variant:Nn \tl_if_blank:nF { e }
+
+\scholiaDeclareSkin { classic-sequence-diagram } { tikz }
+\scholiaDeclareSkinForm { classic-sequence-diagram } { sequence~diagram }
+  { code = { \__scholia_classic_sequence_diagram: } }

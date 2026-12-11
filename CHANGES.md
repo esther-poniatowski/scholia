@@ -67,7 +67,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `\scholiaDeclareTheme{<theme>}{form/<form>=<skin>, role/<role>=<skin>}`
     assigns skins to forms and roles, and the key `skins/theme` of
     `\scholiasetup` orders several themes. Without it, several themes raise
-    an error at `\begin{document}`
+    an error at `\begin{document}`. `\scholiaExtendTheme{<theme>}{...}` adds
+    assignments to a declared theme, with the same keys
   - `\scholiaSkinBegin{<form>}{<fields>}` and `\scholiaSkinEnd{<form>}` draw an
     environment form, and `\scholiaSkinUse{<form>}{<fields>}` draws a command
     form or a display form, which stands in a paragraph of its own. The skin
@@ -128,6 +129,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     the number, followed by the title
   - `classic-badge` draws the badge as `\semeiabadge` in the colour of the
     role, sized for a line of text
+  - `classic-sequence-list` draws a sequence as the current session list,
+    with a circled number per step, and `classic-sequence-diagram` draws it
+    as the current outline, with a box per step and an arrow per link. Once
+    `scholia-sequence` has loaded, in either order, the theme takes both skins
+  - `\scholiaclassicsetup` sets the keys of the look. Its keys
+    `sequence/step width`, `step height`, `step font` and `scale` size the
+    diagram, and `sequence/step skip` spaces the list
   - a heading shows the icon and the title, the label and the number before
     the title when the instance has a number, and the provisional mark
   - the theme assigns `classic-card` to the role `idea`, `classic-attached`

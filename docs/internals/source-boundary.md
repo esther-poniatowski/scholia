@@ -78,7 +78,7 @@ A base file of `semeia` defines `\semeiasetup`, and both modules load it and tak
 
 `\usepackage{scholia}` loads `scholia-core`, `scholia-blocks` and `scholia-plain`, so a document renders every block without a theme. A document loads `scholia-math`, `scholia-sequence` and `paideia-courses` separately when it uses them. `\usepackage{paideia}` loads `scholia`, the teaching features and `paideia-defaults`. A load key of `paideia` omits `paideia-defaults`, and a document redeclares any entry of that module with the declaration command.
 
-`\usepackage{scholia-classic}` loads the current look. The package declares the theme `classic`, and that theme assigns a skin to each form of a role. The package requires `scholia-blocks`, because at `\begin{document}` the core rejects any skin of an undeclared form. The package registers the skins of the forms of `scholia-sequence` and `paideia` through the hooks `package/scholia-sequence/after` and `package/paideia/after`. Thus the load order does not matter, and neither package depends on the look.
+`\usepackage{scholia-classic}` loads the current look. The package declares the theme `classic`, and that theme assigns a skin to each form of a role. The package requires `scholia-blocks`, because at `\begin{document}` the core rejects any skin of an undeclared form. The package registers the skins of the forms of `scholia-sequence` and `paideia` through the hooks `package/scholia-sequence/after` and `package/paideia/after`. In each hook, it adds these skins to the theme `classic` with `\scholiaExtendTheme`. Thus the load order does not matter, and neither package depends on the look.
 
 The direction of each dependency between packages follows two references. The Stable Dependencies Principle reads "Depend in the direction of stability" (R. C. Martin, column "Engineering Notebook", *C++ Report*, February 1997; *Clean Architecture*, Prentice Hall, 2017, chapter 14). A general package serves the documents of many consumers, whereas a house style serves the documents of one consumer and changes with them. Hence a house style may depend on a general package, and a general package never depends on a house style. The Composition Root places the code that connects independent modules in the application, near its entry point, and never in a library (M. Seemann, "Composition Root", 2011, <https://blog.ploeh.dk/2011/07/28/CompositionRoot/>; *Dependency Injection in .NET*, Manning, 2011). For a document, the composition root is its preamble, or the house style that its preamble loads.
 ^dependency-direction
@@ -188,9 +188,9 @@ The record of both forms holds the fields `sequence` and `current`. A skin reads
 
 The package stores the engine groups of steps and links itself, and it notes the engine of each group to the core. The core treats these engines as the engines of component groups. The warning at the end of the document lists each of them that has no registered skin.
 
-The diagram skin of `scholia-classic` names the node of each step after the step, so the path of a link may name a step node, such as `5.north`.
+The diagram skin of `scholia-classic` names the node of each step after the step, so the path of a link may name a step node, such as `5.north`. A link gives the path between its ends in the key `path` of its group `engine/tikz`, by default `--`. Every other key of that group styles the arrow. A step without the key `color` takes the portable key `color` of the drawing, else black.
 
-Amended on 2026-12-11: the sequences.
+Amended on 2026-12-11: the sequences, the path of a link and the colour of a step.
 
 ### Skin interface
 
@@ -236,12 +236,13 @@ The skin decides where and in which order the title slots appear. A block skin s
 
 A skin reads the data that only its drawing uses from the option group addressed to its engine. Thus the sequence diagram of `scholia-classic` reads the position of each step and the path of each link from the group `engine/tikz` of the step or the link, and the plain list skin ignores that group.
 
-Packages, themes and features call eight commands of the core:
+Packages, themes and features call nine commands of the core:
 
 - `\scholiaDeclareForm{<form>}{kind=<kind>, fields={…}, plain=<skin>}` declares a form with its kind, its fields and its plain skin; the kind is `environment`, as for the block, `display`, as for the mark, or `command`, as for the tag and the badge;
 - `\scholiaDeclareSkin{<skin>}{<engine>}` registers a skin with its engine; a skin without an engine gives an empty engine name;
 - `\scholiaDeclareSkinForm{<skin>}{<form>}{…}` gives the code of a skin for one form: the parts `begin` and `end` for an environment form, and the part `code` for a command or display form;
 - `\scholiaDeclareTheme{<theme>}{form/<form>=<skin>, role/<role>=<skin>, …}` declares a theme with its assignments;
+- `\scholiaExtendTheme{<theme>}{form/<form>=<skin>, role/<role>=<skin>, …}` assigns further skins to forms and roles in a declared theme, so that a look can add the skins of the forms of another package once that package has loaded;
 - `\scholiaSkinBegin{<form>}{<fields>}` and `\scholiaSkinEnd{<form>}` open and close an instance of an environment form;
 - `\scholiaSkinUse{<form>}{<fields>}` draws an instance of a command or display form;
 - `\scholiaField{<field>}` reads a field of the current record; a declared field absent from the call reads as empty.
@@ -258,6 +259,8 @@ Amended on 2026-12-10: the commands of the skin interface, the fields of the rec
 Amended on 2026-12-10: the kind `display` of the mark form, the four fields of the forms of a role, the heading of the plain skins, and the badge form.
 
 Amended on 2026-12-10: the requirement of `scholia-classic`, the skins that implement several forms, and the variant looks of a drawing.
+
+Amended on 2026-12-11: the command that extends a theme.
 
 ### Keys
 

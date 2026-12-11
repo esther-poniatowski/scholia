@@ -26,12 +26,26 @@
 %   classic-card       the block with a floating label and an icon badge
 %   classic-tag        the tag, as an inline frame
 %   classic-badge      the badge, as the icon badge of semeia, sized for a line of text
+%   classic-sequence-list     the list of a sequence, with circled numbers
+%   classic-sequence-diagram  the diagram of a sequence, with a box per step
+%                             and an arrow per link
 % The theme classic assigns classic-titlebar to the forms block and mark,
 % classic-tag to the form tag and classic-badge to the form badge. It assigns
 % to the role example classic-caption, to idea classic-card, to proof
 % classic-attached and to summary classic-outlined; a form that the skin of a
 % role does not implement, such as the mark of the role example, takes the
 % skin of the form.
+% The package draws the forms of scholia-sequence without requiring it: once
+% scholia-sequence has loaded, in either order, a package hook inputs the two
+% sequence skins and extends the theme classic with them.
+%
+% SETUP
+% \scholiaclassicsetup sets the keys of the components of the look. The
+% component sequence sizes the sequence skins:
+%   \scholiaclassicsetup{sequence/step width=3.2cm, sequence/step height=1.6cm,
+%     sequence/step font=\scriptsize, sequence/scale=0.82, sequence/step skip=0.4em}
+% step width, step height and step font size each box of a diagram, scale
+% scales the diagram, and step skip separates the steps of a list.
 %
 % HEADING
 % A skin draws the heading of a block or a mark from the fields of its record:
@@ -59,6 +73,19 @@
 \tcbuselibrary{skins,breakable}
 \RequirePackage{semeia-icons}
 \RequirePackage{semeia-shapes}
+
+% ---------------------------------------------------------------------------
+% Setup
+% ---------------------------------------------------------------------------
+\scholiaDeclareSetup { \scholiaclassicsetup } { scholia-classic }
+\scholiaDeclareComponent { scholia-classic } { sequence }
+  {
+    step~width = 3.2cm ,
+    step~height = 1.6cm ,
+    step~font = \scriptsize ,
+    scale = 0.82 ,
+    step~skip = 0.4em
+  }
 
 % ---------------------------------------------------------------------------
 % Heading
@@ -239,4 +266,20 @@
     role/idea = classic-card ,
     role/proof = classic-attached ,
     role/summary = classic-outlined
+  }
+
+% ---------------------------------------------------------------------------
+% Sequences
+% ---------------------------------------------------------------------------
+% The hook runs when scholia-sequence loads, and at once when it loaded
+% before this package.
+\hook_gput_code:nnn { package/scholia-sequence/after } { scholia-classic }
+  {
+    \file_input:n { scholia-classic-sequence-list.tex }
+    \file_input:n { scholia-classic-sequence-diagram.tex }
+    \scholiaExtendTheme { classic }
+      {
+        form/sequence~list = classic-sequence-list ,
+        form/sequence~diagram = classic-sequence-diagram
+      }
   }

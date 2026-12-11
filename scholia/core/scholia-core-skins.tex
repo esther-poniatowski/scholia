@@ -33,6 +33,9 @@
 % THEMES
 % A theme assigns skins to forms, and optionally to roles:
 %   \scholiaDeclareTheme{classic}{form/block=classic-titlebar, role/idea=classic-card}
+% A package that draws the forms of another package extends its theme with the
+% same keys once that package has loaded, for instance in a package hook:
+%   \scholiaExtendTheme{classic}{form/sequence list=classic-sequence-list}
 % A document that declares several themes orders them with
 %   \scholiasetup{skins/theme={classic, other}}
 %
@@ -282,6 +285,18 @@
             \seq_gput_right:NV \g__scholia_theme_seq \l__scholia_theme_tl
             \keyval_parse:nnn \__scholia_theme_bare:n \__scholia_theme_key:nn {#2}
           }
+      }
+  }
+% A package that draws the forms of another package adds their skins to its
+% theme once that package has loaded; the theme must exist.
+\cs_new_protected:Npn \__scholia_theme_extend:nn #1#2
+  {
+    \__scholia_name_check:nnT { theme } {#1}
+      {
+        \tl_set_eq:NN \l__scholia_theme_tl \l__scholia_name_tl
+        \prop_if_in:NVTF \g__scholia_theme_prop \l__scholia_theme_tl
+          { \keyval_parse:nnn \__scholia_theme_bare:n \__scholia_theme_key:nn {#2} }
+          { \msg_error:nnV { scholia-core } { unknown-theme } \l__scholia_theme_tl }
       }
   }
 \cs_new_protected:Npn \__scholia_theme_bare:n #1 { \__scholia_theme_key:nn {#1} { } }
@@ -585,6 +600,8 @@
 \@onlypreamble \scholiaDeclareSkinForm
 \NewDocumentCommand \scholiaDeclareTheme { m m } { \__scholia_theme_declare:nn {#1} {#2} }
 \@onlypreamble \scholiaDeclareTheme
+\NewDocumentCommand \scholiaExtendTheme { m m } { \__scholia_theme_extend:nn {#1} {#2} }
+\@onlypreamble \scholiaExtendTheme
 \NewDocumentCommand \scholiaSkinBegin { m +m } { \__scholia_skin_begin:nn {#1} {#2} }
 \NewDocumentCommand \scholiaSkinEnd { m } { \__scholia_skin_end:n {#1} }
 \NewDocumentCommand \scholiaSkinUse { m +m } { \__scholia_skin_use:nn {#1} {#2} }
