@@ -1,0 +1,22 @@
+---
+schema: 1
+fixture: tests/test-sequence-classic.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: '0294860ab326d5dfc04f0f841fd48194cb86658aaea73e4ecd47035f60cdcd1f'
+images:
+- page: 1
+  path: page-001.png
+  sha256: 3cd44b66ecd5b363841725b7c767b3a5f6dca04fca5eecda6f0a5c0a3f0112b0
+  target-units:
+  - skin-sequence-list
+  - skin-sequence-diagram
+  - classic-entry

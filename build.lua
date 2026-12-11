@@ -29,6 +29,7 @@ local regression_test_files = {
   "test-noicons-beamer.tex",
   "test-semeia.tex",
   "test-sequence-beamer.tex",
+  "test-sequence-classic.tex",
   "test-sequence-plain.tex",
   "test-typedpagefull.tex",
   "test-typedpages.tex",

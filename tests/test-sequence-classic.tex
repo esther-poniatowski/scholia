@@ -1,0 +1,42 @@
+% FILE: tests/test-sequence-classic.tex
+% ==================================================================================================
+% Visual fixture of the sequences of scholia in the classic look, in article: the list and the
+% diagram, each with one current step and with none. The colour of a diagram step comes from the
+% step, else from the drawing, else black, and a link takes its path and its style from its group
+% engine/tikz. The baseline record tests/visual-baselines/sequence-classic/article/baseline.yaml
+% lists the target units of the page.
+
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{scholia-plain}
+\usepackage{scholia-classic}
+\usepackage{scholia-sequence}
+
+% Steps 1 and 2 carry a colour, step 3 none. The link from 1 to 3 names both step nodes in its
+% path and dashes its arrow.
+\scholiaDeclareSequence{talk}{form=diagram}
+\scholiaDeclareStep{talk}{1}{title=Model, subtitle=Microscopic\\dynamics, color=blue,
+  engine/tikz={at={(0,0)}}}
+\scholiaDeclareStep{talk}{2}{title=Reduction, subtitle=Pattern\\decomposition, color=orange,
+  engine/tikz={at={(4.2,0)}}}
+\scholiaDeclareStep{talk}{3}{title=Analysis, engine/tikz={at={(8.4,0)}}}
+\scholiaDeclareLink{talk}{1}{2}{}
+\scholiaDeclareLink{talk}{2}{3}{}
+\scholiaDeclareLink{talk}{1}{3}{engine/tikz={
+  path={.. controls ([yshift=-1.2cm]1.south) and ([yshift=-1.2cm]3.south) ..}, dashed}}
+
+\begin{document}
+
+\section*{Diagram, current step 3, which has no colour}
+\scholiasequence[current=3]{talk}
+
+\section*{Diagram, no current step, drawing colour teal}
+\scholiasequence[color=teal]{talk}
+
+\section*{List, current step 2}
+\scholiasequence[form=list, current=2]{talk}
+
+\section*{List, no current step}
+\scholiasequence[form=list]{talk}
+
+\end{document}

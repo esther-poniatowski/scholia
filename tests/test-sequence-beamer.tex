@@ -1,47 +1,62 @@
 % FILE: tests/test-sequence-beamer.tex
 % ==================================================================================================
-% Visual fixture of the sequence layouts in Beamer: the session list with one current session, the
-% outline diagram with one highlighted step and with none, and the halo. Scholia loads these
-% layouts only in Beamer mode. The baseline record
-% tests/visual-baselines/sequence/beamer/baseline.yaml lists the target units of each frame.
+% Visual fixture of the sequences of scholia in the classic look, in Beamer: the list with one
+% current step, the diagram with one current step and with none, and the halo of semeia. The
+% baseline record tests/visual-baselines/sequence/beamer/baseline.yaml lists the target units of
+% each frame.
 
 \documentclass{beamer}
 % T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
 \usepackage[T1]{fontenc}
-\usepackage[beamer,english]{scholia}
-% The outline draws its arrows with the tip Stealth of arrows.meta, which Scholia does not load.
-\usetikzlibrary{arrows.meta}
+\usepackage{scholia-plain}
+\usepackage{scholia-classic}
+\usepackage{scholia-sequence}
+% The baseline was recorded with the former entry point, which set the line spread, the paragraph
+% spacing and the frame font, and removed the navigation symbols. The fixture keeps these settings,
+% so the frames still match their images.
+\usepackage{setspace}
+\setstretch{1.2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setbeamertemplate{navigation symbols}{}
+\usefonttheme{professionalfonts}
+\setbeamerfont{normal text}{size=\small}
 % The headline and the frame number belong to the headline module, which SlateFlow takes over,
 % so the frames draw neither.
 \setbeamertemplate{headline}{}
 \setbeamertemplate{footline}{}
 
-\outlineStep{1}{0}{0}{scholia-method}{Model}{Microscopic\\dynamics}
-\outlineStep{2}{4.2}{0}{scholia-tip}{Reduction}{Pattern\\decomposition}
-\outlineStep{3}{8.4}{0}{scholia-warning}{Analysis}{Fixed points}
-\outlineArrow{s1}{s2}{}
-\outlineArrow{s2}{s3}{}
+\scholiaDeclareSequence{course}{form=list}
+\scholiaDeclareStep{course}{1}{title=The first session is past.}
+\scholiaDeclareStep{course}{2}{title=The second session is current.}
+\scholiaDeclareStep{course}{3}{title=The third session is ahead.}
+
+\scholiaDeclareSequence{outline}{form=diagram}
+\scholiaDeclareStep{outline}{1}{title=Model, subtitle=Microscopic\\dynamics,
+  color=scholia-method, engine/tikz={at={(0,0)}}}
+\scholiaDeclareStep{outline}{2}{title=Reduction, subtitle=Pattern\\decomposition,
+  color=scholia-tip, engine/tikz={at={(4.2,0)}}}
+\scholiaDeclareStep{outline}{3}{title=Analysis, subtitle=Fixed points,
+  color=scholia-warning, engine/tikz={at={(8.4,0)}}}
+\scholiaDeclareLink{outline}{1}{2}{}
+\scholiaDeclareLink{outline}{2}{3}{}
 
 \begin{document}
 
 \begin{frame}
-  \begin{sessionList}{2}
-    \sessionItem{1}{The first session is past.}
-    \sessionItem{2}{The second session is current.}
-    \sessionItem{3}{The third session is ahead.}
-  \end{sessionList}
+  \scholiasequence[current=2]{course}
 \end{frame}
 
 \begin{frame}
-  \outlineRender{2}
+  \scholiasequence[current=2]{outline}
 \end{frame}
 
 \begin{frame}
-  \outlineRender{0}
+  \scholiasequence{outline}
 \end{frame}
 
 \begin{frame}
-  \fadedoval[color=scholia-method, horizontal radius=3cm]{The halo shades an ellipse behind its text.}
+  \semeiahalo[color=scholia-method, horizontal radius=3cm]{The halo shades an ellipse behind its text.}
 \end{frame}
 
 \end{document}
