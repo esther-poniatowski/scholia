@@ -18,8 +18,10 @@
 %                header row, in a tint of the colour of the table, repeats on
 %                each page. A label column takes 0.22 of the text width, the
 %                text columns share the rest of 0.85, and each other column
-%                takes its natural width, aligned right. A text cell sits in a
-%                minipage, so that it may hold a list; a score cell writes a
+%                takes its natural width, aligned right. A text cell starts as
+%                a minipage starts, so that a list in it adds no space above
+%                its first line, which stands on the line of the label; a
+%                score cell writes a
 %                blank before the points; a group row spans the columns.
 \ProvidesExplFile{scholia-classic-tables.tex}{2026-12-15}{0.1.0}{Table skin of the classic look}
 \RequirePackage{array}
@@ -86,13 +88,22 @@
             \str_case:nnF {##1}
               {
                 { label } { p { 0.22 \exp_not:N \textwidth } }
-                { text } { p { \l__scholia_classic_tables_text_tl \exp_not:N \textwidth } }
+                { text }
+                  {
+                    > { \exp_not:N \__scholia_classic_tables_cell_top: }
+                    p { \l__scholia_classic_tables_text_tl \exp_not:N \textwidth }
+                  }
               }
               { r }
             |
           }
       }
   }
+
+% Starts a text cell as a minipage starts, so that a list opening the cell adds
+% no space above its first line.
+\cs_new_protected:Npn \__scholia_classic_tables_cell_top:
+  { \legacy_if_set_true:n { @minipage } }
 
 % One cell: #1 the kind of its row, #2 the kind of its column, #3 its content.
 \cs_new_protected:Npn \__scholia_classic_tables_cell:nnn #1#2#3
@@ -103,14 +114,6 @@
         \str_case:nnF {#2}
           {
             { label } { \textbf {#3} }
-            { text }
-              {
-                \begin { minipage } [ t ] { \linewidth }
-                  \vspace { 2pt }
-                  #3
-                  \vspace { 2pt }
-                \end { minipage }
-              }
             { score } { \textunderscore \textunderscore / #3 }
           }
           {#3}

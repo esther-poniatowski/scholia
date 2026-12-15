@@ -145,5 +145,3 @@ One check on ctan.org remains before the first release: the names `semeia`, `sch
 > The badge of a card rises higher than the space before the card, so it touches a box just above the card. The cards baseline and the blocks-classic baseline show it.
 >
 > The section [items](source-boundary.md#items) lists four defects of the former numbering that the classic look reproduces. The exercises-classic baseline shows them, and the task `repair-item-layout` repairs them.
->
-> The section [grading](source-boundary.md#grading) names one defect of the former rubric that the classic look reproduces. The grading-classic baseline shows it, and the task `repair-rubric-row` repairs it.

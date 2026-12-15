@@ -25,7 +25,7 @@ images:
   - classic-entry
 - page: 2
   path: page-002.png
-  sha256: d43d28e6715e29f7a3e5e9f4dcb8840b30222ef8b6757f8eac68c7be44705b86
+  sha256: '029eed95d10c9501792ed67982e06935360a4d933e4f49b579a480236365cc79'
   target-units:
   - skin-tables
   - classic-palette

@@ -217,9 +217,11 @@ The grade box is `gradebox`, the block of the role `grade`. Inside it, `\gradeit
 
 The plain skin draws every table in one layout. The classic look draws the grade box and the points with the skin `classic-grading`, and the tables with the skin `classic-tables`. That skin draws a scale as lines, and every other table as a bordered table with a tinted header. The layouts of the competency grid and of the resource index come with their features.
 
-The classic look reproduces one defect of the former rubric: the criteria of a row start one line below its label, because their cell opens on vertical space. The bordered layout of every other table with a text column shares the defect. The task `repair-rubric-row` repairs it in a separate reviewed change.
+In the bordered layout, a text cell starts as a minipage starts, so that a list opening the cell adds no space above its first line. Therefore, the criteria of each row start on the line of its label. The strut of the table pads their last line as it pads the other cells.
 
 Amended on 2026-12-15: the forms `points` and `table`, the grade box, the scale and the rubric.
+
+Amended on 2026-12-15: the first line of a text cell. The former rubric set that line one line below the label.
 
 ### Sequences
 

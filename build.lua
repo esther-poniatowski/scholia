@@ -2237,11 +2237,11 @@ Solve. \gradepoints{1 pt}
     -- assigns classic-numbering to the items, which print the number without
     -- the full stop of the plain skin. The theme assigns classic-grading to
     -- the role grade and the points, whose heading leads with the label, and
-    -- classic-tables to the tables. pdftotext reads the label of the first
-    -- row of the rubric between the first cell of the header and the others.
+    -- classic-tables to the tables. pdftotext reads the column of the points
+    -- of the rubric after its other columns.
     text = {"Exercise 1 – Limits", "⋆⋆", "Exercise 1 b", "Approach 1 Ratio", "Hint. h",
       "1 The statement.", "The answer. 2", "a First part.", "Grading Scale Method 2",
-      "Solve. [1 pt]", "Success Criteria Points /1"},
+      "Solve. [1 pt]", "Question Success Criteria 1.a c"},
     expected = {"scholia-classic-exercises.tex", "scholia-classic-columns.tex",
       "scholia-classic-run-in.tex", "scholia-classic-numbering.tex",
       "scholia-classic-grading.tex", "scholia-classic-tables.tex"},

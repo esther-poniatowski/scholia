@@ -299,6 +299,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The criteria of a rubric row start on the line of their label, also when
+  they form a list. The last line of the criteria keeps the padding of the
+  other cells. The former `graderubric` set the criteria one line below the
+  label
 - Beamer’s `enumerate` is preserved when Scholia loads `enumitem`. The
   regression test `test-beamer-lists.tex` covers that load order. Preloading
   `enumitem` before Scholia can still break numbered lists.
