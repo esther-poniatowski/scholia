@@ -421,10 +421,11 @@ The task `naming` applied this rule to five names:
 
 Amended on 2026-12-11: the names settled by the task `naming`.
 
-A package defines the body names of its declarations at the end of the preamble, after checking each name. A taken name raises an error, which names the form and its renaming key, such as `exercise/block name`, `columns/name` or `disclosure/name`. The check runs after every package has loaded, so it detects a clash in either load order. Three clashes occur with current packages:
+A package defines the body names of its declarations at the end of the preamble, after checking each name. A taken name raises an error, which names the form and its renaming key, such as `exercise/block name`, `columns/name` or `disclosure/name`. The check runs after every package has loaded, so it detects a clash in either load order. Four clashes occur with current packages:
 
 - the environments `exercise` and `solution` of `xsim`, unless a document loads `xsim` with its option `blank`;
 - the environment `solution` of the class `exam`;
+- the environment `solution` of the class `beamer`, unless a presentation loads `beamer` with its option `notheorems`;
 - the command `\answer` of several exam-sheet packages.
 
 The block grammar defines the names of its forms in the hook `begindocument/before`, under the label `scholia-blocks`. A consumer changes a body through the hooks `env/<name>/begin` and `env/<name>/end` of the kernel, or redefines the body in `\AtBeginDocument`. A `\renewenvironment` of a body name in the preamble fails with an error, because the name does not exist yet. Amended on 2026-12-10: the ways in which a consumer changes a body.

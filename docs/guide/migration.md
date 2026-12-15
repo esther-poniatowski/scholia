@@ -71,6 +71,7 @@ The following preamble of an exercise sheet shows the change:
 Two cases require one more key:
 
 - If the preamble also loads `xsim`, or a package of exam sheets that defines `\answer`, the names `exercise` or `\answer` are taken. The renaming keys `exercise/block name` and `disclosure/name` of `\paideiasetup` select free names.
+- If the class is `beamer`, the class defines the environment `solution`. The key `solution/block name` of `\paideiasetup` selects a free name, or the option `notheorems` of `beamer` leaves the name free.
 - If the document loads a second look besides `scholia-classic`, the key `theme` of `\scholiasetup` lists the looks, the preferred one first. Without that key, Scholia raises an error at `\begin{document}`.
 
 ## Step 2: run the rewrite script

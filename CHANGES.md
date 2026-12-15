@@ -214,7 +214,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     the default, or `modeling`, and gives the icon of the exercise; its key
     `level` gives the difficulty. The environment `solution` replaces
     `excorrection`, with the label and the counter of the exercises. Both
-    names are checked at the end of the preamble, and `xsim` takes them
+    names are checked at the end of the preamble, and `xsim` takes them.
+    The class `beamer` takes `solution`, unless it is loaded with its option
+    `notheorems`
   - the environment `incolumns` replaces `extwocol`, and sets any content in
     columns, with the keys `columns` and `rule`
   - `\approachmark[title=...]` replaces `\approachHint` and its starred form,

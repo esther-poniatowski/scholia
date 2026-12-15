@@ -28,8 +28,6 @@ local regression_test_files = {
   "test-grading.tex",
   "test-grading-classic.tex",
   "test-grading-plain.tex",
-  "test-interactive.tex",
-  "test-interactive-beamer.tex",
   "test-labels.tex",
   "test-noicons.tex",
   "test-noicons-beamer.tex",
@@ -2193,6 +2191,32 @@ local function exercises_cases()
       exercises_case("disclosure-width.tex", nil,
         [[\setbox0\hbox{\answer{x}}W\the\wd0{} \setbox0\hbox{\answer[width=2cm]{x}}V\the\wd0]],
         {"W85.35826pt V56.9055pt"}),
+      -- The class beamer defines the environment solution, so a presentation
+      -- renames the block of the role solution; then each policy prints as in
+      -- an article. Beamer rewrites its outline file, hence the second pass.
+      {
+        file = "disclosure-beamer-taken.tex",
+        outcome = "error",
+        class = "beamer",
+        preamble = resources_load,
+        body = [[\begin{frame}x\end{frame}]],
+        expected = {"The name 'solution' of the block form of the", "role 'solution' is already taken. Rename it"},
+      },
+      {
+        file = "disclosure-beamer.tex",
+        outcome = "success",
+        class = "beamer",
+        preamble = resources_load .. "\\paideiasetup{solution/block name=correction}\n",
+        body = [[\begin{frame}
+a \answer[width=2cm]{Paris} b \answer[placeholder=dots, count=2]{42} c
+\paideiasetup{disclosure/policy=shown}
+e \answer[width=2cm]{Paris} f \answer[placeholder=dots, count=2]{42} g
+\end{frame}]],
+        text = {"b . . . . . . c e Paris f 42 g"},
+        absent_text = "a Paris",
+        absent = "Warning:",
+        passes = 2,
+      },
       resources_error("exercises-unknown-kind.tex", nil,
         [[\begin{exercise}[kind=easy]a\end{exercise}]], "No exercise kind 'easy' is declared;"),
       resources_error("exercises-level.tex", nil,

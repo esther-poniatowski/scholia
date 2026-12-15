@@ -141,8 +141,6 @@ One check on ctan.org remains before the first release: the names `semeia`, `sch
 > [!WARNING] Preserved defects
 > A regression fixture covers the headline. No registered visual baseline covers it. The regression gate compiles every fixture without rejecting its boxes. The cards baseline does not cover the headline.
 >
-> One article fixture reports an overfull `\hbox`: `test-interactive.tex`, at lines 186–189, by 464.55 pt. It does not load the headline.
->
 > The visual baselines preserve one further defect: `\gradeitemtracked` never prints its second argument. The comment of the command calls that argument the description.
 >
 > The badge of a card rises higher than the space before the card, so it touches a box just above the card. The cards baseline and the blocks-classic baseline show it.
