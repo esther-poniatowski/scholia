@@ -92,9 +92,9 @@ The base names `squareditem`, `circleditem` and their marks have no known use. O
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `\solutionBlank`, `\solutionDotsBlank` | `base/scholia-text.sty:61-62` | `\answer`, the disclosure command of `paideia`, with the keys `policy` and `placeholder` | `rewrite` (477, 256) |
-| `\dotsBlank` | `base/scholia-text.sty:46-55` | `paideia`: `\answer[placeholder=dots, policy=blank]{}`, so that the dots remain when the document default is `shown` | `rewrite` (32) |
-| `\ForceSolutions` | `exercises/scholia-exercises.sty:27-29` | unchanged; a definition before loading sets the document-level default `disclosure/policy` to `shown` | `build` |
+| `\solutionBlank`, `\solutionDotsBlank` | `base/scholia-text.sty:61-62` | `\answer`, the disclosure command of `paideia`: `\answer[width=<width>]{<answer>}` and `\answer[placeholder=dots, count=<n>]{<answer>}` | `rewrite` (477, 256) |
+| `\dotsBlank` | `base/scholia-text.sty:46-55` | `paideia`: `\answer[placeholder=dots, count=<n>, policy=blank]{}`, so that the dots remain when the document default is `shown` | `rewrite` (32) |
+| `\ForceSolutions` | `exercises/scholia-exercises.sty:27-29` | unchanged; defined before the end of the preamble, the macro sets the policy to `shown` over the document-level default `disclosure/policy`, and the key `policy` of an answer overrides the macro | `build` |
 | `\solutionstrue` | `exercises/scholia-exercises.sty:19-24` | `\paideiasetup{disclosure/policy=shown}` | `rewrite` (6) |
 
 ### Competency grids, resource index and course sequences

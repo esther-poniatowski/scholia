@@ -20,6 +20,8 @@ local regression_test_files = {
   "test-cards.tex",
   "test-core.tex",
   "test-disclosure.tex",
+  "test-disclosure-classic.tex",
+  "test-disclosure-plain.tex",
   "test-exercises.tex",
   "test-exercises-classic.tex",
   "test-exercises-plain.tex",
@@ -1032,6 +1034,7 @@ local function run_installed_smoke_check()
     "tds/tex/latex/scholia/paideia/paideia-exercises.sty",
     "tds/tex/latex/scholia/paideia/paideia-numbering.sty",
     "tds/tex/latex/scholia/paideia/paideia-grading.sty",
+    "tds/tex/latex/scholia/paideia/paideia-disclosure.sty",
     "tds/tex/latex/scholia/paideia/paideia-defaults.sty",
     "tds/tex/latex/scholia/paideia/adapters/paideia-article.sty",
     "tds/tex/latex/scholia/paideia/i18n/paideia-strings-en.tex",
@@ -2063,8 +2066,8 @@ end
 -- its exercises to the auxiliary file and warns until a second pass reads them.
 local function exercises_xsim_renamed()
   local case = exercises_case("exercises-xsim-renamed.tex",
-    "\\usepackage{xsim}\n\\paideiasetup{exercise/block name=task, solution/block name=answer}\n",
-    [[\begin{task}a\end{task}\begin{answer}b\end{answer}]], {"Exercise 1. a", "Exercise 2. b"})
+    "\\usepackage{xsim}\n\\paideiasetup{exercise/block name=task, solution/block name=correction}\n",
+    [[\begin{task}a\end{task}\begin{correction}b\end{correction}]], {"Exercise 1. a", "Exercise 2. b"})
   case.passes = 2
   return case
 end
@@ -2164,6 +2167,32 @@ local function exercises_cases()
         "\\usepackage[T1]{fontenc}\n\\scholiasetup{strings/language=french}\n",
         [[\begin{gradebox}\gradetotal{2 pts}\end{gradebox}\begin{rubric}\criterion{1.a}{a}{1}\end{rubric}]],
         {"Barème.", "Critères de réussite", "__/1"}),
+      -- The disclosure prints a placeholder under the default policy blank,
+      -- and the answer under the policy shown of the setup; an instance with
+      -- policy=blank keeps its placeholder. pdftotext reads an underlined
+      -- line as a gap.
+      exercises_case("disclosure-blank.tex", nil, [[a \answer[width=2cm]{Paris} b \answer[placeholder=dots, count=2]{42} c \answer[placeholder=dots, count=2, policy=blank]{} d]],
+        {"a b ...... c ...... d"}, "Paris"),
+      exercises_case("disclosure-shown.tex", "\\paideiasetup{disclosure/policy=shown}\n", [[a \answer[width=2cm]{Paris} b \answer[placeholder=dots, count=2]{42} c \answer[placeholder=dots, count=2, policy=blank]{} d]],
+        {"a Paris b 42 c . . . . . . d"}),
+      -- A build that defines \ForceSolutions prints the answers over the
+      -- default of the document, not over the key of an instance.
+      {
+        file = "disclosure-force.tex",
+        outcome = "success",
+        preamble = "\\def\\ForceSolutions{}\n" .. resources_load .. "\\paideiasetup{disclosure/policy=blank}\n",
+        body = [[a \answer[width=2cm]{Paris} b \answer[placeholder=dots, count=2]{42} c \answer[placeholder=dots, count=2, policy=blank]{} d]],
+        text = {"a Paris b 42 c . . . . . . d"},
+        absent = "Warning:",
+      },
+      exercises_case("disclosure-renamed.tex",
+        "\\newcommand{\\answer}{}\n\\paideiasetup{disclosure/name=reponse}\n",
+        [[a \reponse[policy=shown]{Paris} b]], {"a Paris b"}),
+      -- The line of a placeholder spans 3cm, 85.35826pt, unless the instance
+      -- gives its width.
+      exercises_case("disclosure-width.tex", nil,
+        [[\setbox0\hbox{\answer{x}}W\the\wd0{} \setbox0\hbox{\answer[width=2cm]{x}}V\the\wd0]],
+        {"W85.35826pt V56.9055pt"}),
       resources_error("exercises-unknown-kind.tex", nil,
         [[\begin{exercise}[kind=easy]a\end{exercise}]], "No exercise kind 'easy' is declared;"),
       resources_error("exercises-level.tex", nil,
@@ -2194,6 +2223,12 @@ local function exercises_cases()
       resources_error("exercises-columns-taken.tex",
         resources_load .. [[\newenvironment{incolumns}{}{}]], nil,
         {"The name 'incolumns' of the column layout is already", "taken. Rename it with the key columns/name of the"}),
+      resources_error("disclosure-name-taken.tex", resources_load .. "\\newcommand{\\answer}{}\n", nil,
+        {"The name 'answer' of the disclosure command is", "already taken. Rename it with the key", "disclosure/name of the setup of 'paideia'."}),
+      resources_error("disclosure-policy.tex", nil, [[\answer[policy=hidden]{x}]],
+        {"The key policy of the disclosure takes blank or", "shown, not 'hidden'."}),
+      resources_error("disclosure-placeholder.tex", nil, [[\answer[placeholder=box]{x}]],
+        {"The key placeholder of the disclosure takes line or", "dots, not 'box'."}),
       resources_error("grading-rubric-taken.tex",
         resources_load .. [[\newenvironment{rubric}{}{}]], nil,
         {"The name 'rubric' of the rubric is already taken.", "Rename it with the key rubric/name of the setup of"}),
@@ -2244,7 +2279,8 @@ Solve. \gradepoints{1 pt}
       "Solve. [1 pt]", "Question Success Criteria 1.a c"},
     expected = {"scholia-classic-exercises.tex", "scholia-classic-columns.tex",
       "scholia-classic-run-in.tex", "scholia-classic-numbering.tex",
-      "scholia-classic-grading.tex", "scholia-classic-tables.tex"},
+      "scholia-classic-grading.tex", "scholia-classic-tables.tex",
+      "scholia-classic-disclosure.tex"},
     absent = "Warning:",
   }
 end
@@ -2268,6 +2304,12 @@ local function classic_exercises_cases()
           .. "\\newcounter{c}\\paideiaDeclareItem{x}{counter=c, marker=starred}\n",
         body = [[\begin{x}a\end{x}]],
         expected = {"The skin classic-numbering draws the markers", "circled, squared and parenthesized, not"}},
+      -- The dotted line of a placeholder spans 3cm, 85.35826pt, unless the
+      -- instance gives its width.
+      {file = "classic-disclosure-width.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n",
+        body = [[\setbox0\hbox{\answer{x}}W\the\wd0{} \setbox0\hbox{\answer[width=2cm]{x}}V\the\wd0]],
+        text = {"W85.35826pt V56.9055pt"}, absent = "Warning:"},
     },
   }
 end

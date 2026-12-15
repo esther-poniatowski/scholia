@@ -120,8 +120,8 @@ targets:
     reason: The grading feature collects the rows of its tables and places the points; the skins classic-grading and classic-tables own the rendered forms.
   - id: paideia-disclosure
     gate: behavior
-    evidence: the disclosure fixture for both adapters rendered with the contract-gate test skin
-    reason: The disclosure policy decides visibility; the disclosure skin owns the placeholders.
+    evidence: the disclosure cases of build.lua, which cover the placeholder under the default policy blank, the answer under the policy shown of the setup and under \ForceSolutions, the key policy of an instance over \ForceSolutions, the renaming of the command, the default width of the line in both skins, and the errors of a taken name, of a policy and of a placeholder; tests/test-disclosure-plain.tex and tests/test-disclosure-classic.tex, whose placeholders take the plain skin and the skin classic-disclosure
+    reason: The disclosure policy decides whether an answer prints; the skins own the placeholders and the default length of the line.
   - id: paideia-courses
     gate: behavior
     evidence: the sequence fixture for both adapters rendered with the contract-gate test skin

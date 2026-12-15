@@ -50,7 +50,7 @@ The load-time options of `scholia` disappear:
 | --- | --- |
 | `english`, `french` | the language of `babel` or `polyglossia`, which the preamble loads; the key `language` of `\scholiasetup` overrides it, and English applies when neither is set |
 | `solutions` | `\paideiasetup{disclosure/policy=shown}`; a `\ForceSolutions` defined before loading still shows the solutions |
-| `interactive` | none: the clickable reveal disappears; the command `\answer` takes the key `policy`, with the values `hidden`, `blank` and `shown` |
+| `interactive` | none: the clickable reveal disappears; the command `\answer` takes the key `policy`, with the values `blank` and `shown` |
 | `beamer` | none: the packages detect the class |
 | `noicons` | none; the document omits `\usepackage{scholia-classic}` |
 | `minimal`, `draft` | none |
@@ -119,8 +119,9 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | `\gradeq`, `\gradesubq` | `\gradepoints{<points>}` |
 | `\gradeitem`, `\gradetotal` | the same names inside `gradebox`, whose title becomes the key `title`, as in `\begin{gradebox}[title={Exercise 1}]` |
 | `graderubric` | the environment `rubric`, whose rows are `\criterion{<label>}{<criteria>}{<points>}`; the positional widths are dropped |
-| `\solutionBlank`, `\solutionDotsBlank` | `\answer`, with the keys `policy` and `placeholder` |
-| `\dotsBlank` | `\answer[placeholder=dots, policy=blank]{}` |
+| `\solutionBlank{<width>}{<answer>}` | `\answer[width=<width>]{<answer>}` |
+| `\solutionDotsBlank{<n>}{<answer>}` | `\answer[placeholder=dots, count=<n>]{<answer>}` |
+| `\dotsBlank{<n>}` | `\answer[placeholder=dots, count=<n>, policy=blank]{}` |
 | `\solutionstrue` | `\paideiasetup{disclosure/policy=shown}` |
 
 ### Summaries, indexes and sequences

@@ -44,6 +44,8 @@
 %                      grade box, and the points of a question in brackets
 %   classic-tables     the tables of paideia: the grading scale as lines, and
 %                      every other table as a longtable with a tinted header
+%   classic-disclosure the placeholders of the answers of paideia, as the
+%                      former blanks: a dotted underline and ellipses
 % The theme classic assigns classic-titlebar to the forms block and mark,
 % classic-tag to the form tag and classic-badge to the form badge. It assigns
 % to the role example classic-caption, to idea classic-card, to proof
@@ -55,8 +57,9 @@
 % sequence skins and extends the theme classic with them. In the same way, once
 % paideia has loaded, a package hook makes classic-tag draw the form resource
 % tag, inputs the skins classic-page, classic-exercise, classic-columns,
-% classic-numbering, classic-grading and classic-tables, and assigns these
-% skins to the forms and the roles of paideia in the theme classic, with
+% classic-numbering, classic-grading, classic-tables and classic-disclosure,
+% and assigns these skins to the forms and the roles of paideia in the theme
+% classic, with
 % classic-run-in to the roles approach and hint.
 %
 % SETUP
@@ -327,6 +330,7 @@
     \file_input:n { scholia-classic-numbering.tex }
     \file_input:n { scholia-classic-grading.tex }
     \file_input:n { scholia-classic-tables.tex }
+    \file_input:n { scholia-classic-disclosure.tex }
     \scholiaExtendTheme { classic }
       {
         form/resource~tag = classic-tag ,
@@ -341,6 +345,7 @@
         form/item = classic-numbering ,
         role/grade = classic-grading ,
         form/points = classic-grading ,
-        form/table = classic-tables
+        form/table = classic-tables ,
+        form/disclosure~placeholder = classic-disclosure
       }
   }

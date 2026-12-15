@@ -223,6 +223,32 @@ Amended on 2026-12-15: the forms `points` and `table`, the grade box, the scale 
 
 Amended on 2026-12-15: the first line of a text cell. The former rubric set that line one line below the label.
 
+### Disclosure
+
+The module `paideia-disclosure` prints the answer of a worksheet, or a placeholder in its place. `\answer[<keys>]{<answer>}` replaces `\solutionBlank` and `\solutionDotsBlank`. The component `disclosure` of `\paideiasetup` declares four keys:
+
+- `policy`, `blank` or `shown`: `blank` prints the placeholder, and `shown` prints the answer;
+- `placeholder`, `line` or `dots`: a line to write on, or a row of ellipses;
+- `count`, the number of ellipses, `3` by default;
+- `name`, the name of the command, `answer` by default.
+
+The portable key `width` gives the length of the line. The static gate admits no length in a feature, so the component declares no default for `width`. Each skin draws a line of 3cm when the instance gives no width. An invalid value of `policy` or `placeholder` raises an error, and so does a taken name, whose message names the key `disclosure/name`.
+
+The policy of an answer is the first value given in this order:
+
+1. the key `policy` of the answer;
+2. `shown`, when the build defines `\ForceSolutions` before the end of the preamble;
+3. the key `disclosure/policy` of `\paideiasetup`;
+4. `blank`.
+
+A build prints the solutions through `\ForceSolutions` without editing the document, so the macro overrides the default of the document. The key of an answer overrides the macro in turn. Thus the former `\dotsBlank`, whose dots stay in every version, becomes an answer with `policy=blank`.
+
+The form `disclosure placeholder` is a command form with the fields `placeholder` and `count`. The package declares the form with `box=false`, so its skin draws on the line in progress. In the classic look, `\dotuline` of `ulem` draws the dotted line with leaders. Leaders align their dots on the enclosing box. Therefore, a box around the form would set the dots at other positions than the former blanks. The skin `classic-disclosure` draws the dotted underline and the ellipses. That skin loads `ulem` with its option `normalem`, unless the document loaded `ulem` before.
+
+The package drops two values of the former blanks. The policy `hidden` served only the clickable answers of the deleted option `interactive`. The blank line, an unmarked placeholder, has no known use.
+
+Amended on 2026-12-15: the disclosure command, its policy and its placeholder.
+
 ### Sequences
 
 A sequence orders named stages. A link joins two of its stages, and a drawing marks one stage as current. A document declares each sequence by name, and each stage, each link and each drawing names its sequence. The package raises an error for an undeclared sequence or stage. Thus the course sequence of `paideia-courses` and the outline of a document never share their stages, and a document can draw more than one outline. Four commands declare and draw a sequence:
@@ -259,9 +285,9 @@ A *form* is a type of rendered output, such as a block or an inline tag. Each fo
 - `scholia`: block, mark, tag, badge, sequence list and sequence diagram;
 - `paideia`: resource tag, typed-page frame, typed-page banner, table, points, item and disclosure placeholder.
 
-The table form of `paideia` draws the grading tables, the competency grid and the resource index. The section [Grading](#grading) defines the fields of the table form and of the form `points`.
+The table form of `paideia` draws the grading tables, the competency grid and the resource index. The section [Grading](#grading) defines the fields of the table form and of the form `points`, and the section [Disclosure](#disclosure) those of the form `disclosure placeholder`.
 
-Each package that declares a form ships a plain skin for that form, written without a box engine, TikZ or icons. The plain skin of each form of a role prints the label of the role, so that the role remains legible without colour or icon. Its sign holds the label and the number in bold and the provisional string of `scholia` in italics, and its heading adds the title in parentheses, then the extras. The block opens its body with the heading, unless the key `title row` is `false`. The heading forms the first words of the first paragraph of the body, so a long heading breaks across lines. The mark prints the heading as its paragraph, with the vertical space of a block, and the tag prints it in brackets. The badge prints the sign alone, as a look draws the icon alone. The plain skins draw no box, so they ignore the keys `width`, `breakable` and `title align` and every engine group. The plain skin of both sequence forms is a list. The plain skin of the resource tag prints the label of the type and the number in bold, then the title in parentheses, all in brackets. When the key `arrow` is `true`, an arrow precedes the brackets. The plain skin of the typed-page banner prints the label of the type in bold, the chapter on the next line, then the title, large and in bold. The plain skin of the typed-page frame draws no border around the pages. The plain skin of the exercise level prints one star per level. The plain skin of the column layout sets the columns of `multicol`, and draws the default rule of `multicol` when the key `rule` is `true`. The plain skin of the item prints the number in bold with a full stop for every marker, and indents the continuation lines by 2em, or by 4em in a nested item. The plain skin of the points prints them in brackets at the right margin of the line. The plain skin of the table sets every table in one layout: the header, the labels and a total in bold, a rule under the header and above a total, and a blank before the points of a score. The word *plain* means without colour, frame or icon, and the plain colour and font themes of SlateFlow use the word in the same sense.
+Each package that declares a form ships a plain skin for that form, written without a box engine, TikZ or icons. The plain skin of each form of a role prints the label of the role, so that the role remains legible without colour or icon. Its sign holds the label and the number in bold and the provisional string of `scholia` in italics, and its heading adds the title in parentheses, then the extras. The block opens its body with the heading, unless the key `title row` is `false`. The heading forms the first words of the first paragraph of the body, so a long heading breaks across lines. The mark prints the heading as its paragraph, with the vertical space of a block, and the tag prints it in brackets. The badge prints the sign alone, as a look draws the icon alone. The plain skins draw no box, so they ignore the keys `breakable` and `title align` and every engine group. These skins read the key `width` only as the length of a placeholder line. The plain skin of both sequence forms is a list. The plain skin of the resource tag prints the label of the type and the number in bold, then the title in parentheses, all in brackets. When the key `arrow` is `true`, an arrow precedes the brackets. The plain skin of the typed-page banner prints the label of the type in bold, the chapter on the next line, then the title, large and in bold. The plain skin of the typed-page frame draws no border around the pages. The plain skin of the exercise level prints one star per level. The plain skin of the column layout sets the columns of `multicol`, and draws the default rule of `multicol` when the key `rule` is `true`. The plain skin of the item prints the number in bold with a full stop for every marker, and indents the continuation lines by 2em, or by 4em in a nested item. The plain skin of the points prints them in brackets at the right margin of the line. The plain skin of the disclosure placeholder underlines a blank as long as the key `width`, or 3cm without that key. For dots, that skin prints the ellipses. The plain skin of the table sets every table in one layout: the header, the labels and a total in bold, a rule under the header and above a total, and a blank before the points of a score. The word *plain* means without colour, frame or icon, and the plain colour and font themes of SlateFlow use the word in the same sense.
 
 A package or a theme registers each skin with a name, the name of its engine and the forms that the skin implements. A registered skin serves any instance that names it with the key `skin`. A *theme*, such as `scholia-classic`, also assigns skins: one skin to each form that it draws, and optionally one skin to a role. The bridge of Diakosmos for a card only registers a skin, so it assigns no skin to a form or a role. Registering a skin activates its engine, so the warning at the end of the document no longer lists that engine.
 
@@ -442,8 +468,8 @@ Each former load-time option of `scholia.sty` becomes a key or disappears:
 | Former option | Replacement |
 | --- | --- |
 | `english`, `french` | automatic detection; the key `language` overrides it |
-| `solutions` | the document-level default of the disclosure policy, the key `disclosure/policy` of `\paideiasetup`; a `\ForceSolutions` defined before loading still sets it to `shown`, because builds select solutions through that macro |
-| `interactive` | deleted; the disclosure command of `paideia` takes a `policy` key: `hidden`, `blank` or `shown` |
+| `solutions` | the document-level default of the disclosure policy, the key `disclosure/policy` of `\paideiasetup`; a `\ForceSolutions` defined before the end of the preamble still sets it to `shown`, because builds select solutions through that macro |
+| `interactive` | deleted; the disclosure command of `paideia` takes a `policy` key: `blank` or `shown` |
 | `noicons` | deleted; no maintained document uses it, and the plain skins draw no icon |
 | `beamer` | deleted; the adapter registry loads the adapters declared for the loaded class |
 | `minimal` | deleted; a document loads only the modules that it uses |

@@ -164,6 +164,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     margin, in the colour of the role `grade`. `classic-tables` draws the tables of
     `paideia`: a grading scale as lines, and the rubric as a bordered table
     with a tinted header
+  - `classic-disclosure` draws the placeholders of the answers of `paideia`
+    as the former blanks: a dotted underline, drawn by `ulem`, and ellipses
   - `classic-sequence-list` draws a sequence as the current session list,
     with a circled number per stage, and `classic-sequence-diagram` draws it
     as the current outline, with a box per stage and an arrow per link. Once
@@ -237,6 +239,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     replaces `graderubric`, with one row per `\criterion{<label>}{<criteria>}{<points>}`,
     and the key `rubric/name` of `\paideiasetup` renames it. The positional
     widths of `graderubric` are dropped
+  - `\answer[<keys>]{<answer>}` prints an answer, or a placeholder in its
+    place, and replaces `\solutionBlank`, `\solutionDotsBlank` and
+    `\dotsBlank`. The key `policy` prints the placeholder, `blank`, or the
+    answer, `shown`. The key `placeholder` selects a line or dots, whose
+    sizes the keys `width` and `count` give. A build that defines `\ForceSolutions` prints the
+    answers over the key `disclosure/policy` of `\paideiasetup`, and the key
+    `policy` of an answer overrides both. The key `disclosure/name` renames
+    the command
   - the article adapter `paideia-article` sets the page style of each typed
     page. The header holds the reference and the chapter, and the footer the
     metadata and the number of the page within the typed page. The core loads

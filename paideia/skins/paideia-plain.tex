@@ -27,8 +27,9 @@
 % ignored. A statement prints the number and the statement in italics,
 % between medium skips. The end of an item opened as an environment ends its
 % paragraph. The form points prints the points in brackets at the right
-% margin of the line. The form table
-% sets every table in one layout: the header, the labels and a total in bold,
+% margin of the line. The form disclosure placeholder underlines a line over
+% its width, and prints dots as count ellipses. The form table sets every
+% table in one layout: the header, the labels and a total in bold,
 % a rule under the header and above a total, a group row across the columns,
 % and a blank before the points of a score. The columns label and text share
 % the line, and each other column takes 4em. A table of one row is a tabular,
@@ -103,6 +104,21 @@
         \__paideia_plain_item_number:
         \textit { \scholiaField { statement } }
         \par \medskip
+      }
+  }
+
+% The placeholder of an answer: a line, underlined over its width, 3cm when the
+% instance gives none, or count ellipses.
+\tl_new:N \l__paideia_plain_width_tl
+\cs_new_protected:Npn \__paideia_plain_placeholder:
+  {
+    \str_if_eq:eeTF { \scholiaField { placeholder } } { dots }
+      { \prg_replicate:nn { \scholiaField { count } } { \ldots } }
+      {
+        \tl_set:Ne \l__paideia_plain_width_tl { \scholiaField { width } }
+        \tl_if_empty:NT \l__paideia_plain_width_tl
+          { \tl_set:Nn \l__paideia_plain_width_tl { 3cm } }
+        \underline { \hspace* { \l__paideia_plain_width_tl } }
       }
   }
 
@@ -272,6 +288,8 @@
 \cs_generate_variant:Nn \__paideia_plain_table:nnn { nVV }
 
 \scholiaDeclareSkin { paideia-plain } { }
+\scholiaDeclareSkinForm { paideia-plain } { disclosure~placeholder }
+  { code = { \__paideia_plain_placeholder: } }
 \scholiaDeclareSkinForm { paideia-plain } { points }
   { code = { \__paideia_plain_points: } }
 \scholiaDeclareSkinForm { paideia-plain } { table }

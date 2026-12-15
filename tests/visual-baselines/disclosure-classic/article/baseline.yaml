@@ -1,0 +1,21 @@
+---
+schema: 1
+fixture: tests/test-disclosure-classic.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: 8164b697eea514920668e9929cec9e28110f0e7e004bea66fa0bf02fe8ebc61f
+images:
+- page: 1
+  path: page-001.png
+  sha256: 2abb586f3a157e80012a44460506159d079bee8873d97da60ff6732ff18ac5e3
+  target-units:
+  - skin-disclosure
+  - classic-entry
