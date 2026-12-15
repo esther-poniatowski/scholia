@@ -1028,6 +1028,7 @@ local function run_installed_smoke_check()
     "tds/tex/latex/scholia/paideia/paideia-resources.sty",
     "tds/tex/latex/scholia/paideia/paideia-pages.sty",
     "tds/tex/latex/scholia/paideia/paideia-exercises.sty",
+    "tds/tex/latex/scholia/paideia/paideia-numbering.sty",
     "tds/tex/latex/scholia/paideia/paideia-defaults.sty",
     "tds/tex/latex/scholia/paideia/adapters/paideia-article.sty",
     "tds/tex/latex/scholia/paideia/i18n/paideia-strings-en.tex",
@@ -2056,6 +2057,14 @@ local function exercises_long_heading()
   return case
 end
 
+-- A document declares its own items on the item mechanism, as the steps of a
+-- method with nested substeps numbered in capital roman numerals.
+local exercises_items_declared = [[\newcounter{step}
+\paideiaDeclareItem{step}{counter=step, marker=squared}
+\newcounter{substep}
+\paideiaDeclareItem{substep}{counter=substep, marker=parenthesized, parent=step, numbering=Roman}
+]]
+
 local function exercises_cases()
   return {
     name = "exercises",
@@ -2092,11 +2101,56 @@ local function exercises_cases()
       exercises_case("exercises-french-approach.tex",
         "\\usepackage[T1]{fontenc}\n\\scholiasetup{strings/language=french}\n",
         [[\approachmark\begin{hint}h\end{hint}]], {"Approche 1", "Indication. h"}),
+      -- The questions restart at each exercise and each solution, and a
+      -- question called bare within a block leaves the block its record, so
+      -- the block closes. The subquestions are lettered; the approaches
+      -- restart at each question and each subquestion; the key statement
+      -- prints the statement before the answer. pdftotext reads the numbers
+      -- of the first lines as a column, so the fragments start lower.
+      exercises_case("exercises-items.tex", nil, [=[
+\begin{question}First question.\end{question}
+\begin{question}\begin{subquestion}First part.\end{subquestion}\begin{subquestion}Second part.\end{subquestion}\end{question}
+\begin{exercise}\question Bare question. \question Next question.\end{exercise}
+\begin{solution}\question[statement=The statement.]The answer.\end{solution}
+\begin{solution}\question\approachmark\approachmark\subquestion\approachmark\question\approachmark\end{solution}]=],
+        {"a. First part. b. Second part.", "Exercise 1. 1. Bare question. 2. Next question.",
+          "Exercise 2. 1. The statement. The answer.",
+          "Exercise 3. 1. Approach 1 Approach 2 a. Approach 1 2. Approach 1"}),
+      exercises_case("exercises-declared-items.tex", exercises_items_declared,
+        [[\begin{step}[title=Title]Step text.\begin{substep}Substep text.\end{substep}\end{step}]],
+        "1. Title Step text.I. Substep text."),
+      -- The setup renames an item whose name is taken.
+      exercises_case("exercises-items-renamed.tex",
+        "\\newcommand{\\question}{}\n\\paideiasetup{question/name=exquestion}\n",
+        [[\begin{exquestion}Renamed question.\end{exquestion}]],
+        "1. Renamed question."),
       resources_error("exercises-unknown-kind.tex", nil,
         [[\begin{exercise}[kind=easy]a\end{exercise}]], "No exercise kind 'easy' is declared;"),
       resources_error("exercises-level.tex", nil,
         [[\begin{exercise}[level=two]a\end{exercise}]],
         {"The key level of an exercise takes a whole number,", "not 'two'."}),
+      -- The name check of the items, and the checks of an item declaration.
+      resources_error("exercises-item-taken.tex", resources_load .. "\\newcommand{\\question}{}\n", nil,
+        {"The name 'question' of the item 'question' is already",
+          "taken. Rename it with the key question/name of the"}),
+      resources_error("exercises-item-exists.tex",
+        resources_load .. "\\paideiaDeclareItem{question}{counter=paideia-question, marker=circled}\n",
+        nil, "The item 'question' is already declared."),
+      resources_error("exercises-item-key.tex",
+        resources_load .. "\\newcounter{c}\\paideiaDeclareItem{x}{counter=c, marker=m, colour=red}\n",
+        nil, {"The item 'x' takes the keys counter, marker, parent", "and numbering, not 'colour'."}),
+      resources_error("exercises-item-marker.tex",
+        resources_load .. "\\newcounter{c}\\paideiaDeclareItem{x}{counter=c}\n",
+        nil, "The item 'x' needs a marker: write marker=<marker>."),
+      resources_error("exercises-item-parent.tex",
+        resources_load .. "\\newcounter{c}\\paideiaDeclareItem{x}{counter=c, marker=m, parent=y}\n",
+        nil, "The parent 'y' of the item 'x' is not a declared"),
+      resources_error("exercises-item-nested.tex",
+        resources_load .. "\\newcounter{c}\\paideiaDeclareItem{x}{counter=c, marker=m, parent=subquestion}\n",
+        nil, {"The item 'x' cannot nest in 'subquestion', which", "nests in another item."}),
+      resources_error("exercises-item-numbering.tex",
+        resources_load .. "\\newcounter{c}\\paideiaDeclareItem{x}{counter=c, marker=m, numbering=greek}\n",
+        nil, {"The key numbering of the item 'x' takes arabic, alph,", "Alph, roman or Roman, not 'greek'."}),
       resources_error("exercises-columns-taken.tex",
         resources_load .. [[\newenvironment{incolumns}{}{}]], nil,
         {"The name 'incolumns' of the column layout is already", "taken. Rename it with the key columns/name of the"}),
@@ -2127,13 +2181,19 @@ local function classic_exercises_case(file, preamble)
 \begin{solution}[number=1]b\end{solution}
 \end{incolumns}
 \begin{solution}\approachmark[title=Ratio]\end{solution}
-\begin{hint}h\end{hint}]],
-    -- pdftotext reads the stars of the boxed title after the body. The theme
-    -- assigns classic-run-in to the approach and the hint: the mark sets the
-    -- title after the frame, without the parentheses of the plain skin.
-    text = {"Exercise 1 – Limits", "⋆⋆", "Exercise 1 b", "Approach 1 Ratio", "Hint. h"},
+\begin{hint}h\end{hint}
+\begin{solution}\question[statement=The statement.]The answer.
+\begin{question}\begin{subquestion}First part.\end{subquestion}\end{question}\end{solution}]],
+    -- pdftotext reads the stars of the boxed title after the body, and the
+    -- circle of a marker after the text of its line. The theme assigns
+    -- classic-run-in to the approach and the hint: the mark sets the title
+    -- after the frame, without the parentheses of the plain skin. The theme
+    -- assigns classic-numbering to the items, which print the number without
+    -- the full stop of the plain skin.
+    text = {"Exercise 1 – Limits", "⋆⋆", "Exercise 1 b", "Approach 1 Ratio", "Hint. h",
+      "1 The statement.", "The answer. 2", "a First part."},
     expected = {"scholia-classic-exercises.tex", "scholia-classic-columns.tex",
-      "scholia-classic-run-in.tex"},
+      "scholia-classic-run-in.tex", "scholia-classic-numbering.tex"},
     absent = "Warning:",
   }
 end
@@ -2151,6 +2211,12 @@ local function classic_exercises_cases()
         classic_blocks .. "\\usepackage{scholia-classic}\n\\usepackage{paideia}\n"),
       classic_exercises_case("classic-exercises-before.tex",
         "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n"),
+      -- The skin of the items draws three markers, and names them for any other.
+      {file = "classic-item-marker.tex", outcome = "error",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n"
+          .. "\\newcounter{c}\\paideiaDeclareItem{x}{counter=c, marker=starred}\n",
+        body = [[\begin{x}a\end{x}]],
+        expected = {"The skin classic-numbering draws the markers", "circled, squared and parenthesized, not"}},
     },
   }
 end

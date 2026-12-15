@@ -44,6 +44,11 @@
 %   \scholiaSkinBegin{block}{role=tip, label=Tip, title=...} ... \scholiaSkinEnd{block}
 %   \scholiaSkinUse{tag}{role=tip, label=Tip}
 % \scholiaSkinUse serves the command and display forms.
+% A feature that opens an instance of an environment form that no end closes,
+% such as an item called as a bare command, runs the begin code alone:
+%   \scholiaSkinOpen{item}{number=3, marker=circled}
+% The record of that instance holds only while the begin code runs; then the
+% record of the enclosing instance returns, so that its end still finds it.
 % The core adds the fields form, skin and engine, and the portable keys that
 % \scholiaSetKeys applied. The skin of the instance is, in this order:
 %   1. the portable key skin of the instance;
@@ -70,12 +75,15 @@
 %   <theme>/role/<role>       the skin that the theme assigns to the role
 % \l__scholia_record_prop, local to an instance
 %   <field>                   the value of that field
+% \l__scholia_open_record_prop keeps the record of the enclosing instance while
+% the begin code of an instance opened by \scholiaSkinOpen runs.
 % The sequences keep the declaration order of the forms, the implementations
 % as {<skin>}{<form>}, the themes, and the theme order of the document.
 \prop_new:N \g__scholia_form_prop
 \prop_new:N \g__scholia_skin_prop
 \prop_new:N \g__scholia_theme_prop
 \prop_new:N \l__scholia_record_prop
+\prop_new:N \l__scholia_open_record_prop
 \seq_new:N \g__scholia_form_seq
 \seq_new:N \g__scholia_skin_form_seq
 \seq_new:N \g__scholia_theme_seq
@@ -539,6 +547,19 @@
       }
   }
 
+% Runs the begin code of an instance that no end closes, then restores the
+% record that held before it.
+\cs_new_protected:Npn \__scholia_skin_open:nn #1#2
+  {
+    \__scholia_form_call_check:nnT {#1} { environment }
+      {
+        \prop_set_eq:NN \l__scholia_open_record_prop \l__scholia_record_prop
+        \__scholia_record_build:nn {#1} {#2}
+        \prop_item:Ne \g__scholia_skin_prop { \l__scholia_skin_tl / #1 / begin }
+        \prop_set_eq:NN \l__scholia_record_prop \l__scholia_open_record_prop
+      }
+  }
+
 \cs_new_protected:Npn \__scholia_skin_end:n #1
   {
     \str_if_eq:enTF { \prop_item:Nn \l__scholia_record_prop { form } } {#1}
@@ -604,5 +625,6 @@
 \@onlypreamble \scholiaExtendTheme
 \NewDocumentCommand \scholiaSkinBegin { m +m } { \__scholia_skin_begin:nn {#1} {#2} }
 \NewDocumentCommand \scholiaSkinEnd { m } { \__scholia_skin_end:n {#1} }
+\NewDocumentCommand \scholiaSkinOpen { m +m } { \__scholia_skin_open:nn {#1} {#2} }
 \NewDocumentCommand \scholiaSkinUse { m +m } { \__scholia_skin_use:nn {#1} {#2} }
 \NewExpandableDocumentCommand \scholiaField { m } { \__scholia_field:n {#1} }

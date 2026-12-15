@@ -162,8 +162,9 @@ Some commands served the documents of one project, so the packages no longer def
 | --- | --- |
 | typography, page geometry, section formats and section numbering | the packages `geometry` and `titlesec`, or the preamble of the project |
 | the load of `enumitem` | `\usepackage{enumitem}`, when the document uses its keys |
-| the items `step`, `\step`, `\q`, `\subq`, `\s` and the counter `stepnum` | declarations with `\paideiaDeclareItem` and the squared marker *(syntax open)* |
-| the item `\exstep` | a declaration with `\paideiaDeclareItem` and a letter marker *(syntax open)* |
+| the items `step` and `substep`, and the counter `stepnum` | `\newcounter{step}` and `\paideiaDeclareItem{step}{counter=step, marker=squared}`, with `[title={<title>}]` in place of `[<title>]`; `\newcounter{substep}` and `\paideiaDeclareItem{substep}{counter=substep, marker=parenthesized, parent=step, numbering=alph}`; the counter `step` in place of `stepnum` |
+| `\step`, `\s`, `\q` and `\subq` | `\NewDocumentCommand{\s}{}{\step}`, `\NewDocumentCommand{\q}{}{\question}` and `\NewDocumentCommand{\subq}{}{\par\subquestion}`; `\step` is the bare call of the declared item `step` |
+| the item `\exstep` | a declaration with `\paideiaDeclareItem` and `numbering=alph`; the markers of `scholia-classic` draw the letter circled, squared or in parentheses, not as the former bold *a)* |
 | `\code`, the listing styles and their colours | their definitions in `base/scholia-code.sty` of the last release |
 | `\StackRel` | its definition in `math/scholia-math.sty` of the last release |
 | `\bottomtext` | its definition in `beamer/scholia-utilities.sty` of the last release |

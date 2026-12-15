@@ -38,6 +38,8 @@
 %                      in a thin frame with an attached heading, and the
 %                      level of an exercise as stars
 %   classic-columns    the column layout of paideia, with a dotted rule
+%   classic-numbering  the items of paideia, with circled, squared or
+%                      parenthesized numbers and a shaded statement
 % The theme classic assigns classic-titlebar to the forms block and mark,
 % classic-tag to the form tag and classic-badge to the form badge. It assigns
 % to the role example classic-caption, to idea classic-card, to proof
@@ -48,9 +50,10 @@
 % scholia-sequence has loaded, in either order, a package hook inputs the two
 % sequence skins and extends the theme classic with them. In the same way, once
 % paideia has loaded, a package hook makes classic-tag draw the form resource
-% tag, inputs the skins classic-page, classic-exercise and classic-columns,
-% and assigns these skins to the forms and the roles of paideia in the theme
-% classic, with classic-run-in to the roles approach and hint.
+% tag, inputs the skins classic-page, classic-exercise, classic-columns and
+% classic-numbering, and assigns these skins to the forms and the roles of
+% paideia in the theme classic, with classic-run-in to the roles approach and
+% hint.
 %
 % SETUP
 % \scholiaclassicsetup sets the keys of the components of the look. The
@@ -310,6 +313,7 @@
     \file_input:n { scholia-classic-page.tex }
     \file_input:n { scholia-classic-exercises.tex }
     \file_input:n { scholia-classic-columns.tex }
+    \file_input:n { scholia-classic-numbering.tex }
     \scholiaExtendTheme { classic }
       {
         form/resource~tag = classic-tag ,
@@ -320,6 +324,7 @@
         role/approach = classic-run-in ,
         role/hint = classic-run-in ,
         form/exercise~level = classic-exercise ,
-        form/columns = classic-columns
+        form/columns = classic-columns ,
+        form/item = classic-numbering
       }
   }

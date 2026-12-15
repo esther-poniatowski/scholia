@@ -131,7 +131,7 @@ Each registry owns its entries, and no entry reuses the colour name or the forms
 
 The resource types differ only by data, so one command with the type as argument serves all of them, as the criteria require. A look defines the value of each colour name that its skins read, and a document redefines a name after loading the look to apply its own palette. A plain skin reads no colour.
 
-A role entry may also name a counter. The block grammar steps that counter at each instance of a form of the role, and fills the title slot `number` with the counter value. A `\label` inside the instance records that value. The declared key `number` replaces that value for one instance, and that instance leaves the counter unchanged. A package resets the counter of a role with the standard command `\counterwithin*`. An instance numbered by key still opens a new unit, so the grammar resets the counters placed within the counter of its role. The roles `exercise` and `solution` of `paideia` name one counter, `paideia-exercise`, and one label string, so that the solutions of a sheet follow the numbering of its exercises. The counter does not take the name `exercise`, because `xsim` defines a counter of that name. The role `approach` names the counter `paideia-approach`, placed within `paideia-exercise`. Thus the approaches restart at each exercise and each solution. The declarations of the items `question` and `subquestion` must also reset that counter.
+A role entry may also name a counter. The block grammar steps that counter at each instance of a form of the role, and fills the title slot `number` with the counter value. A `\label` inside the instance records that value. The declared key `number` replaces that value for one instance, and that instance leaves the counter unchanged. A package resets the counter of a role with the standard command `\counterwithin*`. An instance numbered by key still opens a new unit, so the grammar resets the counters placed within the counter of its role. The roles `exercise` and `solution` of `paideia` name one counter, `paideia-exercise`, and one label string, so that the solutions of a sheet follow the numbering of its exercises. The counter does not take the name `exercise`, because `xsim` defines a counter of that name. The role `approach` names the counter `paideia-approach`, placed within `paideia-exercise`. Thus the approaches restart at each exercise and each solution. The items `question` and `subquestion` also restart that counter, as the section [items](#items) states.
 
 Amended on 2026-12-10: the package of a role entry, and the instance that gives its number by key. Amended on 2026-12-11: the label string and the form of a resource type; the counters reset by an instance numbered by key, and the counter of the approaches.
 
@@ -170,6 +170,34 @@ Amended on 2026-12-11: the keys `keys` and `prepare` and the command `\scholiaBl
 
 Amended on 2026-12-10: the syntax of the three forms, the paragraph of the mark, and the keys of the declaration command.
 
+### Items
+
+An *item* is a numbered unit of text inside an exercise or a method, such as a question. A role names a type of content, such as a warning, and a block draws a frame around its text; an item does neither. A package or a document declares each item with `\paideiaDeclareItem{<item>}{<keys>}`. The command takes four keys:
+
+- `counter`, the name of an existing counter, required;
+- `marker`, the name of the marker that a skin draws, required;
+- `parent`, the item in which the item nests;
+- `numbering`, the representation of the counter: `arabic`, `alph`, `Alph`, `roman` or `Roman`.
+
+Each item of the parent restarts the counter of the nested item. A nested item cannot itself be a parent: the former numbering has two levels, and each skin would need a layout for a third. `paideia` declares the item `question` on the counter `paideia-question`, placed within `paideia-exercise`. The package also declares the item `subquestion`, nested in `question` and lettered. Each question and each subquestion restarts the counter `paideia-approach`. A consumer declares its own items, such as the steps of a method, with the same command.
+
+A document opens an item as an environment, `\begin{question}[<keys>]`, or as a bare command, `\question[<keys>]`. The text of a bare item runs until the next item or the end of the paragraph. The thoth corpus calls `\question` bare 88 times. The keys of an instance are the portable keys and the key `statement`. That key sets the statement of a question apart before its answer, and replaces `\qstatement`. The setup of `paideia` holds one component per item, named after the item. The key `name` of that component renames both the environment and the bare command.
+
+The form `item` is an environment form with the fields `number`, `marker`, `parent marker` and `statement`. Its skin draws the whole opening of the item: the marker, the hanging indentation and the statement. The layout belongs to the skin, because the indentation follows the width of the marker that the look draws. A bare call runs the begin code through `\scholiaSkinOpen`. After the begin code, that command restores the record of the enclosing instance. Otherwise a bare question inside an exercise would replace the record of the exercise, and `\end{exercise}` would find the record of an item.
+
+The mechanism uses neither a list environment nor `enumitem`. A list environment opens with `\begin` and closes with `\end`, so it cannot serve the bare call. A list also sets its own spacing and indentation, and the classic look reproduces the former numbering only after undoing both.
+
+The classic look reproduces four defects of the former numbering:
+
+- a question closed as an environment loses its hanging indentation when its paragraph ends after the environment;
+- the space that follows the opening of an environment stays before the text;
+- the continuation lines of a nested item hang one quad further than its text;
+- the nested width of the marker `parenthesized` holds empty parentheses.
+
+The task `repair-item-layout` repairs these defects in a separate reviewed change.
+
+Amended on 2026-12-15: the item mechanism, its form and the bare call.
+
 ### Sequences
 
 A sequence orders named stages. A link joins two of its stages, and a drawing marks one stage as current. A document declares each sequence by name, and each stage, each link and each drawing names its sequence. The package raises an error for an undeclared sequence or stage. Thus the course sequence of `paideia-courses` and the outline of a document never share their stages, and a document can draw more than one outline. Four commands declare and draw a sequence:
@@ -204,11 +232,11 @@ Amended on 2026-12-11: the sequences, the path of a link and the colour of a sta
 A *form* is a type of rendered output, such as a block or an inline tag. Each form declares its own record of fields. Two packages declare forms:
 
 - `scholia`: block, mark, tag, badge, sequence list and sequence diagram;
-- `paideia`: resource tag, typed-page frame, typed-page banner, table, item marker and disclosure placeholder.
+- `paideia`: resource tag, typed-page frame, typed-page banner, table, item and disclosure placeholder.
 
 The table form of `paideia` draws the grading tables, the competency grid and the resource index.
 
-Each package that declares a form ships a plain skin for that form, written without a box engine, TikZ or icons. The plain skin of each form of a role prints the label of the role, so that the role remains legible without colour or icon. Its sign holds the label and the number in bold and the provisional string of `scholia` in italics, and its heading adds the title in parentheses, then the extras. The block opens its body with the heading, unless the key `title row` is `false`. The heading forms the first words of the first paragraph of the body, so a long heading breaks across lines. The mark prints the heading as its paragraph, with the vertical space of a block, and the tag prints it in brackets. The badge prints the sign alone, as a look draws the icon alone. The plain skins draw no box, so they ignore the keys `width`, `breakable` and `title align` and every engine group. The plain skin of both sequence forms is a list. The plain skin of the resource tag prints the label of the type and the number in bold, then the title in parentheses, all in brackets. When the key `arrow` is `true`, an arrow precedes the brackets. The plain skin of the typed-page banner prints the label of the type in bold, the chapter on the next line, then the title, large and in bold. The plain skin of the typed-page frame draws no border around the pages. The plain skin of the exercise level prints one star per level. The plain skin of the column layout sets the columns of `multicol`, and draws the default rule of `multicol` when the key `rule` is `true`. The word *plain* means without colour, frame or icon, and the plain colour and font themes of SlateFlow use the word in the same sense.
+Each package that declares a form ships a plain skin for that form, written without a box engine, TikZ or icons. The plain skin of each form of a role prints the label of the role, so that the role remains legible without colour or icon. Its sign holds the label and the number in bold and the provisional string of `scholia` in italics, and its heading adds the title in parentheses, then the extras. The block opens its body with the heading, unless the key `title row` is `false`. The heading forms the first words of the first paragraph of the body, so a long heading breaks across lines. The mark prints the heading as its paragraph, with the vertical space of a block, and the tag prints it in brackets. The badge prints the sign alone, as a look draws the icon alone. The plain skins draw no box, so they ignore the keys `width`, `breakable` and `title align` and every engine group. The plain skin of both sequence forms is a list. The plain skin of the resource tag prints the label of the type and the number in bold, then the title in parentheses, all in brackets. When the key `arrow` is `true`, an arrow precedes the brackets. The plain skin of the typed-page banner prints the label of the type in bold, the chapter on the next line, then the title, large and in bold. The plain skin of the typed-page frame draws no border around the pages. The plain skin of the exercise level prints one star per level. The plain skin of the column layout sets the columns of `multicol`, and draws the default rule of `multicol` when the key `rule` is `true`. The plain skin of the item prints the number in bold with a full stop for every marker, and indents the continuation lines by 2em, or by 4em in a nested item. The word *plain* means without colour, frame or icon, and the plain colour and font themes of SlateFlow use the word in the same sense.
 
 A package or a theme registers each skin with a name, the name of its engine and the forms that the skin implements. A registered skin serves any instance that names it with the key `skin`. A *theme*, such as `scholia-classic`, also assigns skins: one skin to each form that it draws, and optionally one skin to a role. The bridge of Diakosmos for a card only registers a skin, so it assigns no skin to a form or a role. Registering a skin activates its engine, so the warning at the end of the document no longer lists that engine.
 
@@ -251,6 +279,7 @@ Packages, themes and features call nine commands of the core:
 - `\scholiaDeclareTheme{<theme>}{form/<form>=<skin>, role/<role>=<skin>, …}` declares a theme with its assignments;
 - `\scholiaExtendTheme{<theme>}{form/<form>=<skin>, role/<role>=<skin>, …}` assigns further skins to forms and roles in a declared theme, so that a look can add the skins of the forms of another package once that package has loaded;
 - `\scholiaSkinBegin{<form>}{<fields>}` and `\scholiaSkinEnd{<form>}` open and close an instance of an environment form;
+- `\scholiaSkinOpen{<form>}{<fields>}` opens an instance of an environment form without a matching end, and restores the record of the enclosing instance after the begin code;
 - `\scholiaSkinUse{<form>}{<fields>}` draws an instance of a command or display form;
 - `\scholiaField{<field>}` reads a field of the current record; a declared field absent from the call reads as empty.
 
@@ -268,6 +297,8 @@ Amended on 2026-12-10: the kind `display` of the mark form, the four fields of t
 Amended on 2026-12-10: the requirement of `scholia-classic`, the skins that implement several forms, and the variant looks of a drawing.
 
 Amended on 2026-12-11: the command that extends a theme, and the form `resource tag` with its plain skin. Amended on 2026-12-11: the heading of the plain block, which breaks across lines.
+
+Amended on 2026-12-15: the form `item` and its plain skin, and `\scholiaSkinOpen`.
 
 ### Keys
 

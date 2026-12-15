@@ -110,7 +110,7 @@ targets:
     reason: The exercise roles resolve keys and numbers; the skins own the rendered form.
   - id: paideia-numbering
     gate: behavior
-    evidence: the numbering fixture rendered with the contract-gate test skin
+    evidence: the item cases of build.lua, which cover the restart of the questions at each exercise and each solution, the lettered subquestions, the restart of the approaches at each question and subquestion, the key statement, bare questions within an exercise, items that a document declares with a parent and a numbering, the renaming of a taken name, and the errors of a declaration and of a taken name
     reason: The item mechanism counts and declares items; the numbering skin owns the markers.
   - id: paideia-grading
     gate: behavior

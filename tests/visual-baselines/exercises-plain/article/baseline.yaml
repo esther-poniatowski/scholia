@@ -30,3 +30,8 @@ images:
   sha256: d0c20a9fc93755582db954dc6773fb5cbd4e84cb68eb85d1b1d7918389a504ab
   target-units:
   - scholia-plain
+- page: 4
+  path: page-004.png
+  sha256: fd225a207fc60c1602641e7ac170e980aec980b349407e17b76f8a905f4f24f2
+  target-units:
+  - paideia-plain

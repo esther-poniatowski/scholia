@@ -74,7 +74,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     form or a display form, which stands in a paragraph of its own. The skin
     of an instance is its key `skin`, else the skin that the first theme
     assigns to its role or its form, else the plain skin of the form. A skin
-    reads the record of the instance with `\scholiaField{<field>}`
+    reads the record of the instance with `\scholiaField{<field>}`.
+    `\scholiaSkinOpen{<form>}{<fields>}` draws the opening of an environment
+    form that no `\scholiaSkinEnd` closes, and keeps the record of the
+    enclosing instance
   - A declared key whose default is `true` or `false` takes only these values,
     and alone it means `true`
 - The module `scholia-blocks`, the block grammar, with the eleven neutral roles
@@ -150,6 +153,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     body. The theme takes it for the roles `approach` and `hint` of `paideia`,
     and any role takes it through the key `skin`, as in
     `\methodmark[skin=classic-run-in, title=...]`
+  - `classic-numbering` draws the numbered items of `paideia` with their
+    current markers and hanging indents: a circled, squared or parenthesized
+    number, and a statement in a grey box. The theme takes it for the form
+    `item`
   - `classic-sequence-list` draws a sequence as the current session list,
     with a circled number per stage, and `classic-sequence-diagram` draws it
     as the current outline, with a box per stage and an arrow per link. Once
@@ -204,6 +211,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `\approachmark[title=...]` replaces `\approachHint` and its starred form,
     and numbers the approaches. The numbers restart at each exercise and each
     solution. The environment `hint` becomes the block of the role `hint`
+  - `\paideiaDeclareItem{<item>}{counter=..., marker=..., parent=..., numbering=...}`
+    declares a numbered item, as an environment and as a bare command that
+    runs until the next item. The key `marker` names the marker that a skin
+    draws, `parent` numbers the item within a declared item, and `numbering`
+    sets the style of its number. The key `statement` of an item sets its
+    statement apart from its answer. `paideia` declares `question`, numbered
+    within the exercise, and `subquestion`, lettered within the question.
+    Both items restart the numbers of the approaches, and replace the
+    environments `question` and `subquestion` of `scholia`. The key
+    `<item>/name` of `\paideiasetup` renames an item
   - the article adapter `paideia-article` sets the page style of each typed
     page. The header holds the reference and the chapter, and the footer the
     metadata and the number of the page within the typed page. The core loads

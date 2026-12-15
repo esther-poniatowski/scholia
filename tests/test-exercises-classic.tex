@@ -5,9 +5,12 @@
 % number of the exercise it solves, and the column layout with and without its rule, in two and in
 % three columns. The forms mark, tag and badge of the role exercise follow. The third page draws
 % the skin classic-run-in: the approach marks of two solutions, the second numbered by key, a hint
-% inside an exercise, and the mark of the role method under the key skin. The preamble sets the
-% page geometry, the font family and the spacing that the former scholia set, so that the first
-% page reproduces the former exercise environments. The baseline record
+% inside an exercise, and the mark of the role method under the key skin. The fourth page draws
+% the skin classic-numbering: questions opened as environments and as bare commands, subquestions
+% in and after the line of their question, a statement, the items step and substep that the
+% preamble declares, and bare questions inside an exercise. The preamble sets the page geometry,
+% the font family and the spacing that the former scholia set, so that the first page reproduces
+% the former exercise environments and the fourth page the former numbering. The baseline record
 % tests/visual-baselines/exercises-classic/article/baseline.yaml lists the target units of each
 % page.
 
@@ -21,6 +24,11 @@
 \setstretch{1.2}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt}
+\NewDocumentCommand\subq{}{\par\subquestion}
+\newcounter{step}
+\paideiaDeclareItem{step}{counter=step, marker=squared}
+\newcounter{substep}
+\paideiaDeclareItem{substep}{counter=substep, marker=parenthesized, parent=step, numbering=alph}
 
 \begin{document}
 
@@ -132,4 +140,60 @@ A tag \exercisetag[number=3, title=Limits] refers to the third exercise, and a b
   The heading of a hint holds its title in parentheses.
 \end{hint}
 
+\newpage
+
+\begin{question}
+A question whose text runs long enough to wrap onto a second line of the
+page, so that the hanging indentation of its continuation lines shows.
+\end{question}
+
+\begin{question}
+A second question whose text runs long enough to wrap onto a second line of
+the page, closed by a paragraph end inside the environment.\par
+\end{question}
+
+\begin{question}
+\begin{subquestion}
+A first subquestion that opens on the line of its question and runs long
+enough to wrap onto a second line of the page, under its question.
+\end{subquestion}
+\begin{subquestion}
+A second subquestion that opens on a line of its own and runs long enough to
+wrap onto a second line of the page, under its question.
+\end{subquestion}
+\end{question}
+
+\question A bare question whose text runs long enough to wrap onto a second
+line of the page, ended by a blank line.
+
+\begin{question}
+A question with lettered parts called bare.
+\subq A first part called bare, whose text runs long enough to wrap onto a
+second line of the page, under its question.
+\subq A second part called bare.
+\end{question}
+
+\question[statement={Calculate the image of 4, in a statement long enough to wrap onto a second line of the shaded box.}]
+The answer follows the statement.
+
+\begin{step}[title=Isolate the unknown]
+Move every term that holds the unknown to the left side, in a step whose text
+runs long enough to wrap onto a second line of the page.
+\end{step}
+\begin{step}
+A step without a title, whose text runs long enough to wrap onto a second
+line of the page.
+\begin{substep}
+A substep whose text runs long enough to wrap onto a second line of the page,
+under its step.
+\end{substep}
+\end{step}
+
+\begin{exercise}[title=Questions in an exercise, level=1]
+\question A first question called bare in an exercise.
+\question A second question called bare in an exercise.
+\end{exercise}
+\begin{question}
+A question after the exercise.
+\end{question}
 \end{document}

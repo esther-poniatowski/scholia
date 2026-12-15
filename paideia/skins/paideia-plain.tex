@@ -18,7 +18,15 @@
 % bold. The form typed-page frame draws nothing, since a plain skin draws no
 % frame. The form exercise level prints one star per level, the star of
 % amssymb. The form columns sets its content in the columns of multicol, with
-% the rule of multicol when the key rule holds.
+% the rule of multicol when the key rule holds. The form item prints the number
+% in bold with a full stop, in a box 2em wide, whatever the marker, at the
+% start of a paragraph whose continuation lines hang under the text; a nested
+% item adds 2em, and opens in the paragraph in progress when one is open, as
+% after the number of its parent. A title follows in bold, on a line of its
+% own. The spaces after the opening of an item opened as an environment are
+% ignored. A statement prints the number and the statement in italics,
+% between medium skips. The end of an item opened as an environment ends its
+% paragraph.
 \ProvidesExplFile{paideia-plain.tex}{2026-12-11}{0.1.0}{Plain skins of paideia}
 \RequirePackage{amssymb}
 \RequirePackage{multicol}
@@ -57,6 +65,39 @@
     \begin { multicols } { \scholiaField { columns } }
   }
 
+% The number of an item, in a box of the width of one level.
+\cs_new_protected:Npn \__paideia_plain_item_number:
+  { \hbox_to_wd:nn { 2em } { \textbf { \scholiaField { number } . } \hfil } }
+
+\cs_new_protected:Npn \__paideia_plain_item_begin:
+  {
+    \tl_if_blank:eTF { \scholiaField { statement } }
+      {
+        \tl_if_blank:eTF { \scholiaField { parent~marker } }
+          {
+            \par \noindent
+            \dim_set:Nn \hangindent { 2em }
+          }
+          {
+            \mode_if_horizontal:F { \par \noindent \skip_horizontal:n { 2em } }
+            \dim_set:Nn \hangindent { 4em }
+          }
+        \int_set:Nn \hangafter { 1 }
+        \__paideia_plain_item_number:
+        \tl_if_blank:eF { \scholiaField { title } }
+          { \textbf { \scholiaField { title } } \par \noindent }
+        \ignorespaces
+      }
+      {
+        \par \medskip \noindent
+        \dim_set:Nn \hangindent { 2em }
+        \int_set:Nn \hangafter { 1 }
+        \__paideia_plain_item_number:
+        \textit { \scholiaField { statement } }
+        \par \medskip
+      }
+  }
+
 \scholiaDeclareSkin { paideia-plain } { }
 \scholiaDeclareSkinForm { paideia-plain } { resource~tag }
   { code = { \__paideia_plain_resource_tag: } }
@@ -67,3 +108,5 @@
   { code = { \__paideia_plain_level: } }
 \scholiaDeclareSkinForm { paideia-plain } { columns }
   { begin = { \__paideia_plain_columns_begin: } , end = { \end { multicols } } }
+\scholiaDeclareSkinForm { paideia-plain } { item }
+  { begin = { \__paideia_plain_item_begin: } , end = { \par } }
