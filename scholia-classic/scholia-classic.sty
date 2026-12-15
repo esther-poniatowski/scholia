@@ -40,6 +40,10 @@
 %   classic-columns    the column layout of paideia, with a dotted rule
 %   classic-numbering  the items of paideia, with circled, squared or
 %                      parenthesized numbers and a shaded statement
+%   classic-grading    the block of the role grade of paideia, as the former
+%                      grade box, and the points of a question in brackets
+%   classic-tables     the tables of paideia: the grading scale as lines, and
+%                      every other table as a longtable with a tinted header
 % The theme classic assigns classic-titlebar to the forms block and mark,
 % classic-tag to the form tag and classic-badge to the form badge. It assigns
 % to the role example classic-caption, to idea classic-card, to proof
@@ -50,10 +54,10 @@
 % scholia-sequence has loaded, in either order, a package hook inputs the two
 % sequence skins and extends the theme classic with them. In the same way, once
 % paideia has loaded, a package hook makes classic-tag draw the form resource
-% tag, inputs the skins classic-page, classic-exercise, classic-columns and
-% classic-numbering, and assigns these skins to the forms and the roles of
-% paideia in the theme classic, with classic-run-in to the roles approach and
-% hint.
+% tag, inputs the skins classic-page, classic-exercise, classic-columns,
+% classic-numbering, classic-grading and classic-tables, and assigns these
+% skins to the forms and the roles of paideia in the theme classic, with
+% classic-run-in to the roles approach and hint.
 %
 % SETUP
 % \scholiaclassicsetup sets the keys of the components of the look. The
@@ -158,6 +162,13 @@
 \cs_new_protected:Npn \__scholia_classic_heading:
   {
     \__scholia_classic_text:
+    \__scholia_classic_heading_icon:
+  }
+
+% Sets the heading from the text already set in \l__scholia_classic_text_tl:
+% the icon, then that text.
+\cs_new_protected:Npn \__scholia_classic_heading_icon:
+  {
     \tl_clear:N \l__scholia_classic_heading_tl
     \tl_if_blank:eF { \scholiaField { icon } }
       {
@@ -314,6 +325,8 @@
     \file_input:n { scholia-classic-exercises.tex }
     \file_input:n { scholia-classic-columns.tex }
     \file_input:n { scholia-classic-numbering.tex }
+    \file_input:n { scholia-classic-grading.tex }
+    \file_input:n { scholia-classic-tables.tex }
     \scholiaExtendTheme { classic }
       {
         form/resource~tag = classic-tag ,
@@ -325,6 +338,9 @@
         role/hint = classic-run-in ,
         form/exercise~level = classic-exercise ,
         form/columns = classic-columns ,
-        form/item = classic-numbering
+        form/item = classic-numbering ,
+        role/grade = classic-grading ,
+        form/points = classic-grading ,
+        form/table = classic-tables
       }
   }

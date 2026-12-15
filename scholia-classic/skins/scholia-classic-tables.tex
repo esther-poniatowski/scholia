@@ -1,0 +1,217 @@
+%% scholia-classic/skins/scholia-classic-tables.tex
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Table skin of the classic look, input by the paideia hook of
+% scholia-classic.sty. The skin classic-tables draws the form table of
+% paideia in two layouts, chosen by the name of the table:
+%   scale        the former grading scale: one line per row, the label in
+%                bold on the left and the points on the right; a total
+%                follows a rule, in bold.
+%   other names  the former rubric: a longtable with light grey rules, whose
+%                header row, in a tint of the colour of the table, repeats on
+%                each page. A label column takes 0.22 of the text width, the
+%                text columns share the rest of 0.85, and each other column
+%                takes its natural width, aligned right. A text cell sits in a
+%                minipage, so that it may hold a list; a score cell writes a
+%                blank before the points; a group row spans the columns.
+\ProvidesExplFile{scholia-classic-tables.tex}{2026-12-15}{0.1.0}{Table skin of the classic look}
+\RequirePackage{array}
+\RequirePackage{longtable}
+\RequirePackage{colortbl}
+
+\clist_new:N \l__scholia_classic_tables_columns_clist
+\int_new:N \l__scholia_classic_tables_label_int
+\int_new:N \l__scholia_classic_tables_text_int
+\tl_new:N \l__scholia_classic_tables_spec_tl
+\tl_new:N \l__scholia_classic_tables_header_tl
+\tl_new:N \l__scholia_classic_tables_body_tl
+\tl_new:N \l__scholia_classic_tables_text_tl
+
+% ---------------------------------------------------------------------------
+% Scale
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__scholia_classic_tables_scale_row:nn #1#2
+  {
+    \str_if_eq:nnTF {#1} { total }
+      {
+        \vspace { 4pt }
+        \noindent \rule { \linewidth } { 0.4pt } \par
+        \vspace { 2pt }
+        \noindent \textbf { \tl_item:nn {#2} { 1 } } \hfill \textbf { \tl_item:nn {#2} { 2 } } \par
+      }
+      {
+        \noindent \textbf { \tl_item:nn {#2} { 1 } } \hfill \tl_item:nn {#2} { 2 } \par
+        \vspace { 2pt }
+      }
+  }
+
+% ---------------------------------------------------------------------------
+% Bordered table
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__scholia_classic_tables_spec:
+  {
+    \int_zero:N \l__scholia_classic_tables_label_int
+    \int_zero:N \l__scholia_classic_tables_text_int
+    \clist_map_inline:Nn \l__scholia_classic_tables_columns_clist
+      {
+        \str_case:nn {##1}
+          {
+            { label } { \int_incr:N \l__scholia_classic_tables_label_int }
+            { text } { \int_incr:N \l__scholia_classic_tables_text_int }
+          }
+      }
+    \tl_set:Ne \l__scholia_classic_tables_text_tl
+      {
+        \int_compare:nNnF { \l__scholia_classic_tables_text_int } = { 0 }
+          {
+            \fp_eval:n
+              {
+                ( 0.85 - 0.22 * \l__scholia_classic_tables_label_int )
+                / \l__scholia_classic_tables_text_int
+              }
+          }
+      }
+    \tl_set:Nn \l__scholia_classic_tables_spec_tl { | }
+    \clist_map_inline:Nn \l__scholia_classic_tables_columns_clist
+      {
+        \tl_put_right:Ne \l__scholia_classic_tables_spec_tl
+          {
+            \str_case:nnF {##1}
+              {
+                { label } { p { 0.22 \exp_not:N \textwidth } }
+                { text } { p { \l__scholia_classic_tables_text_tl \exp_not:N \textwidth } }
+              }
+              { r }
+            |
+          }
+      }
+  }
+
+% One cell: #1 the kind of its row, #2 the kind of its column, #3 its content.
+\cs_new_protected:Npn \__scholia_classic_tables_cell:nnn #1#2#3
+  {
+    \bool_lazy_or:nnTF { \str_if_eq_p:nn {#1} { header } } { \str_if_eq_p:nn {#1} { total } }
+      { \textbf {#3} }
+      {
+        \str_case:nnF {#2}
+          {
+            { label } { \textbf {#3} }
+            { text }
+              {
+                \begin { minipage } [ t ] { \linewidth }
+                  \vspace { 2pt }
+                  #3
+                  \vspace { 2pt }
+                \end { minipage }
+              }
+            { score } { \textunderscore \textunderscore / #3 }
+          }
+          {#3}
+      }
+  }
+
+% Appends to #1 a row of the kind #2 with the cells #3, one per column.
+\cs_new_protected:Npn \__scholia_classic_tables_cells:Nnn #1#2#3
+  {
+    \int_step_inline:nn { \clist_count:N \l__scholia_classic_tables_columns_clist }
+      {
+        \int_compare:nNnF {##1} = { 1 } { \tl_put_right:Nn #1 { & } }
+        \tl_put_right:Ne #1
+          {
+            \exp_not:N \__scholia_classic_tables_cell:nnn {#2}
+              { \clist_item:Nn \l__scholia_classic_tables_columns_clist {##1} }
+              { \tl_item:nn {#3} {##1} }
+          }
+      }
+    \tl_put_right:Nn #1 { \\ }
+  }
+\cs_generate_variant:Nn \__scholia_classic_tables_cells:Nnn { Nne }
+
+% The header row, tinted in the colour of the table, between rules.
+\cs_new_protected:Npn \__scholia_classic_tables_header:
+  {
+    \tl_set:Ne \l__scholia_classic_tables_header_tl
+      { \exp_not:N \hline \exp_not:N \rowcolor { \scholiaField { color } ! 10 } }
+    \__scholia_classic_tables_cells:Nne \l__scholia_classic_tables_header_tl { header }
+      { \scholiaField { header } }
+    \tl_put_right:Nn \l__scholia_classic_tables_header_tl { \hline }
+  }
+
+\cs_new_protected:Npn \__scholia_classic_tables_row:nn #1#2
+  {
+    \str_case:nnF {#1}
+      {
+        { group }
+          {
+            \tl_put_right:Ne \l__scholia_classic_tables_body_tl
+              {
+                \exp_not:N \multicolumn
+                  { \clist_count:N \l__scholia_classic_tables_columns_clist } { | l | }
+                  { \exp_not:N \textbf { \tl_item:nn {#2} { 1 } } }
+                \exp_not:N \\ \exp_not:N \hline
+              }
+          }
+        { total }
+          {
+            \__scholia_classic_tables_cells:Nnn \l__scholia_classic_tables_body_tl { total } {#2}
+            \tl_put_right:Nn \l__scholia_classic_tables_body_tl { \hline }
+          }
+      }
+      {
+        \__scholia_classic_tables_cells:Nnn \l__scholia_classic_tables_body_tl { entry } {#2}
+        \tl_put_right:Nn \l__scholia_classic_tables_body_tl { \hline }
+      }
+  }
+
+\cs_new_protected:Npn \__scholia_classic_tables_bordered:
+  {
+    \__scholia_classic_tables_spec:
+    \tl_clear:N \l__scholia_classic_tables_body_tl
+    \tl_if_blank:eTF { \scholiaField { header } }
+      {
+        \tl_put_right:Nn \l__scholia_classic_tables_body_tl { \hline }
+      }
+      {
+        \__scholia_classic_tables_header:
+        \tl_put_right:Ne \l__scholia_classic_tables_body_tl
+          {
+            \exp_not:V \l__scholia_classic_tables_header_tl
+            \exp_not:N \endfirsthead
+            \exp_not:V \l__scholia_classic_tables_header_tl
+            \exp_not:N \endhead
+          }
+      }
+    \paideia_table_map_rows:n { \__scholia_classic_tables_row:nn {##1} {##2} }
+    \par \vspace { 10pt }
+    \arrayrulecolor { black!25 }
+    \cs_set:Npn \arraystretch { 1.3 }
+    \__scholia_classic_tables_longtable:VV
+      \l__scholia_classic_tables_spec_tl \l__scholia_classic_tables_body_tl
+    \arrayrulecolor { black }
+    \par \vspace { 10pt }
+  }
+\cs_new_protected:Npn \__scholia_classic_tables_longtable:nn #1#2
+  { \begin { longtable } {#1} #2 \end { longtable } }
+\cs_generate_variant:Nn \__scholia_classic_tables_longtable:nn { VV }
+
+% ---------------------------------------------------------------------------
+% Skin
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__scholia_classic_tables:
+  {
+    \clist_set:Ne \l__scholia_classic_tables_columns_clist { \scholiaField { columns } }
+    \str_if_eq:eeTF { \scholiaField { table } } { scale }
+      { \paideia_table_map_rows:n { \__scholia_classic_tables_scale_row:nn {##1} {##2} } }
+      { \__scholia_classic_tables_bordered: }
+  }
+
+\scholiaDeclareSkin { classic-tables } { }
+\scholiaDeclareSkinForm { classic-tables } { table }
+  { code = { \__scholia_classic_tables: } }

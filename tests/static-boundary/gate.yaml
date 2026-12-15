@@ -25,6 +25,9 @@ name-builders:
   - target: paideia-numbering
     interface: '\__paideia_item_store:'
     reason: sets the representation of the counter of a declared item, the command \the<counter> that its key numbering names
+  - target: paideia-grading
+    interface: '\__paideia_rubric_define_name:'
+    reason: checks, at the end of the preamble, that the name that the component rubric holds is free, before defining the environment of the rubric
   - target: paideia-numbering
     interface: \__paideia_item_define_name:n
     reason: checks, at the end of the preamble, that the name that the component of each item holds is free, before defining the environment of the item

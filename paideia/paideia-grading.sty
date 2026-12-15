@@ -1,0 +1,199 @@
+%% paideia/paideia-grading.sty
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Grading of paideia, loaded by paideia.sty after the table form: the role
+% grade, the points of a question, the grading scale and the rubric.
+%
+% GRADE BOX
+% The block of the role grade is the environment gradebox, which holds the
+% grading scale of an exercise:
+%   \begin{gradebox}[title={Exercise 1}] ... \end{gradebox}
+%
+% POINTS
+% \gradepoints[<keys>]{<points>} prints the points of a question on the line in
+% progress, in the form points, whose skin places them on the line:
+%   Solve the equation. \gradepoints{1,5 pt}
+% The points are free text, so a document writes the unit and the decimal mark
+% of its language. The keys are the portable keys of the component points.
+%
+% SCALE
+% \gradeitem{<label>}{<points>} prints one line of a grading scale, and
+% \gradetotal{<points>} its total, after a rule:
+%   \gradeitem{Question 1}{2 points}
+%   \gradetotal{5 points}
+% Each line is a table of one row, named scale, with the columns label and
+% points: a scale aligns nothing across its lines, so a line needs no
+% enclosing environment.
+%
+% RUBRIC
+% The environment rubric lists the success criteria of each question, with
+% the points out of which a reader scores them:
+%   \begin{rubric}
+%     \criterion{1.a}{The definition is stated.}{1}
+%   \end{rubric}
+% \criterion{<label>}{<criteria>}{<points>} adds a row, and is defined inside
+% the environment only. The rubric is a table named rubric, with the columns
+% label, text and score, and a header row. The keys are the portable keys of
+% the component rubric of \paideiasetup, whose key name renames the
+% environment.
+%
+% COLOUR
+% The points and the tables take the colour of the role grade, unless the key
+% color gives another.
+%
+% NAMES
+% The name rubric is checked at the end of the preamble; a taken name raises
+% an error that names the key rubric/name.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesExplPackage{paideia-grading}{2026-12-15}{0.1.0}{Grading of paideia}
+\RequirePackage{scholia-blocks}
+
+% ---------------------------------------------------------------------------
+% Storage
+% ---------------------------------------------------------------------------
+\tl_new:N \l__paideia_grade_rows_tl
+\tl_new:N \g__paideia_rubric_name_tl
+
+% ---------------------------------------------------------------------------
+% Messages
+% ---------------------------------------------------------------------------
+\msg_new:nnn { paideia } { rubric-name-taken }
+  {
+    The~name~'#1'~of~the~rubric~is~already~taken.~Rename~it~with~the~
+    key~rubric/name~of~the~setup~of~'paideia'.
+  }
+
+% ---------------------------------------------------------------------------
+% Role, form and components
+% ---------------------------------------------------------------------------
+\scholiaDeclareRole { paideia } { grade } { icon = clipboard-check , label = grade }
+\scholiaDeclareForm { points }
+  { kind = command , box = false , fields = { points } , plain = paideia-plain }
+\scholiaDeclareComponent { paideia } { points } { }
+\scholiaDeclareComponent { paideia } { scale } { }
+\scholiaDeclareComponent { paideia } { rubric } { name = rubric }
+
+% The value of the key color, or the colour of the role grade when the key is
+% blank.
+\cs_new:Npn \__paideia_grade_color:
+  {
+    \tl_if_blank:eTF { \scholiaKeyValue { color } }
+      { \scholiaEntryProperty { role } { grade } { color } }
+      { \scholiaKeyValue { color } }
+  }
+
+% ---------------------------------------------------------------------------
+% Points
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__paideia_grade_points:nn #1#2
+  {
+    \scholiaSetKeys { paideia } { points } {#1}
+    \use:e
+      {
+        \scholiaSkinUse { points }
+          { color = \__paideia_grade_color: , points = { \exp_not:n {#2} } }
+      }
+  }
+
+% ---------------------------------------------------------------------------
+% Tables
+% ---------------------------------------------------------------------------
+% #1 component, #2 name of the table, #3 columns, #4 header, #5 rows.
+\cs_new_protected:Npn \__paideia_grade_table:nnnnn #1#2#3#4#5
+  {
+    \use:e
+      {
+        \scholiaSkinUse { table }
+          {
+            table = #2 ,
+            columns = { #3 } ,
+            header = { \exp_not:n {#4} } ,
+            rows = { \exp_not:n {#5} } ,
+            color = \__paideia_grade_color:
+          }
+      }
+  }
+\cs_generate_variant:Nn \__paideia_grade_table:nnnnn { nnnnV }
+
+% One line of a scale, of the row kind #1, with the cells #2.
+\cs_new_protected:Npn \__paideia_grade_scale:nn #1#2
+  {
+    \group_begin:
+      \scholiaSetKeys { paideia } { scale } { }
+      \__paideia_grade_table:nnnnn { scale } { scale } { label , points } { }
+        { \paideia_table_row:nn {#1} {#2} }
+    \group_end:
+  }
+
+\cs_new_protected:Npn \__paideia_rubric_begin:n #1
+  {
+    \scholiaSetKeys { paideia } { rubric } {#1}
+    \tl_clear:N \l__paideia_grade_rows_tl
+    \cs_set_protected:Npn \criterion ##1##2##3
+      {
+        \tl_put_right:Nn \l__paideia_grade_rows_tl
+          { \paideia_table_row:nn { entry } { {##1} {##2} {##3} } }
+      }
+  }
+
+\cs_new_protected:Npn \__paideia_rubric_end:
+  {
+    \__paideia_grade_table:nnnnV { rubric } { rubric } { label , text , score }
+      {
+        { \scholiaString { paideia } { grade~question } }
+        { \scholiaString { paideia } { grade~criteria } }
+        { \scholiaString { paideia } { grade~points } }
+      }
+      \l__paideia_grade_rows_tl
+  }
+
+% Defines the rubric under the name that the component rubric holds, at the
+% end of the preamble, once every package has loaded, unless the name is
+% taken.
+\hook_gput_code:nnn { begindocument / before } { paideia-grading }
+  { \__paideia_rubric_define_name: }
+\cs_new_protected:Npn \__paideia_rubric_define_name:
+  {
+    \group_begin:
+      \scholiaSetKeys { paideia } { rubric } { }
+      \tl_gset:Ne \g__paideia_rubric_name_tl { \scholiaKeyValue { name } }
+    \group_end:
+    \bool_lazy_or:nnTF
+      { \cs_if_exist_p:c { \g__paideia_rubric_name_tl } }
+      { \cs_if_exist_p:c { end \g__paideia_rubric_name_tl } }
+      { \msg_error:nnV { paideia } { rubric-name-taken } \g__paideia_rubric_name_tl }
+      { \__paideia_rubric_define:V \g__paideia_rubric_name_tl }
+  }
+
+% The kernel defines the environment globally.
+\cs_new_protected:Npn \__paideia_rubric_define:n #1
+  {
+    \NewDocumentEnvironment {#1} { O { } }
+      { \__paideia_rubric_begin:n {##1} }
+      { \__paideia_rubric_end: }
+  }
+\cs_generate_variant:Nn \__paideia_rubric_define:n { V }
+
+% ---------------------------------------------------------------------------
+% Public commands
+% ---------------------------------------------------------------------------
+\NewDocumentCommand \gradepoints { O { } m }
+  {
+    \group_begin:
+      \__paideia_grade_points:nn {#1} {#2}
+    \group_end:
+  }
+\NewDocumentCommand \gradeitem { m m }
+  { \__paideia_grade_scale:nn { entry } { {#1} {#2} } }
+\NewDocumentCommand \gradetotal { m }
+  {
+    \__paideia_grade_scale:nn { total }
+      { { \scholiaString { paideia } { grade~total } } {#1} }
+  }

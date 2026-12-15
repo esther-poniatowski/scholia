@@ -26,10 +26,18 @@
 % own. The spaces after the opening of an item opened as an environment are
 % ignored. A statement prints the number and the statement in italics,
 % between medium skips. The end of an item opened as an environment ends its
-% paragraph.
+% paragraph. The form points prints the points in brackets at the right
+% margin of the line. The form table
+% sets every table in one layout: the header, the labels and a total in bold,
+% a rule under the header and above a total, a group row across the columns,
+% and a blank before the points of a score. The columns label and text share
+% the line, and each other column takes 4em. A table of one row is a tabular,
+% and a longer one a longtable, which breaks across pages.
 \ProvidesExplFile{paideia-plain.tex}{2026-12-11}{0.1.0}{Plain skins of paideia}
 \RequirePackage{amssymb}
 \RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{longtable}
 
 \cs_new_protected:Npn \__paideia_plain_resource_tag:
   {
@@ -98,7 +106,176 @@
       }
   }
 
+% The points of a question, in brackets at the right margin of the line.
+\cs_new_protected:Npn \__paideia_plain_points:
+  { \hfill \hbox:n { [ \scholiaField { points } ] } }
+
+% A table: the columns label and text share the line, a label taking a
+% quarter of the shared width when a text column exists, and each other column
+% takes 4em, aligned right. A table of one row is a tabular, and a longer one
+% a longtable.
+\clist_new:N \l__paideia_plain_columns_clist
+\int_new:N \l__paideia_plain_label_int
+\int_new:N \l__paideia_plain_text_int
+\int_new:N \l__paideia_plain_narrow_int
+\int_new:N \l__paideia_plain_rows_int
+\dim_new:N \l__paideia_plain_free_dim
+\dim_new:N \l__paideia_plain_label_dim
+\dim_new:N \l__paideia_plain_text_dim
+\tl_new:N \l__paideia_plain_spec_tl
+\tl_new:N \l__paideia_plain_body_tl
+\tl_const:Nn \c__paideia_plain_narrow_tl { 4em }
+
+\cs_new_protected:Npn \__paideia_plain_table_spec:
+  {
+    \int_zero:N \l__paideia_plain_label_int
+    \int_zero:N \l__paideia_plain_text_int
+    \int_zero:N \l__paideia_plain_narrow_int
+    \clist_map_inline:Nn \l__paideia_plain_columns_clist
+      {
+        \str_case:nnF {##1}
+          {
+            { label } { \int_incr:N \l__paideia_plain_label_int }
+            { text } { \int_incr:N \l__paideia_plain_text_int }
+          }
+          { \int_incr:N \l__paideia_plain_narrow_int }
+      }
+    \dim_set:Nn \l__paideia_plain_free_dim
+      {
+        \linewidth
+        - 2 \tabcolsep * \clist_count:N \l__paideia_plain_columns_clist
+        - \c__paideia_plain_narrow_tl * \l__paideia_plain_narrow_int
+      }
+    \int_compare:nNnTF { \l__paideia_plain_text_int } = { 0 }
+      {
+        \int_compare:nNnF { \l__paideia_plain_label_int } = { 0 }
+          {
+            \dim_set:Nn \l__paideia_plain_label_dim
+              { \l__paideia_plain_free_dim / \l__paideia_plain_label_int }
+          }
+      }
+      {
+        \dim_set:Nn \l__paideia_plain_label_dim { 0.25 \l__paideia_plain_free_dim }
+        \dim_set:Nn \l__paideia_plain_text_dim
+          {
+            ( \l__paideia_plain_free_dim
+              - \l__paideia_plain_label_dim * \l__paideia_plain_label_int )
+            / \l__paideia_plain_text_int
+          }
+      }
+    \tl_clear:N \l__paideia_plain_spec_tl
+    \clist_map_inline:Nn \l__paideia_plain_columns_clist
+      {
+        \tl_put_right:Ne \l__paideia_plain_spec_tl
+          {
+            > { \exp_not:N \__paideia_plain_cell_top: }
+            \str_case:nnF {##1}
+              {
+                { label } { p { \dim_use:N \l__paideia_plain_label_dim } }
+                { text } { p { \dim_use:N \l__paideia_plain_text_dim } }
+              }
+              {
+                > { \exp_not:N \raggedleft \exp_not:N \arraybackslash }
+                p { \c__paideia_plain_narrow_tl }
+              }
+          }
+      }
+  }
+
+% Starts a cell as a minipage starts, so that a list opening the cell adds no
+% space above its first line, which then sits on the line of the other cells.
+\cs_new_protected:Npn \__paideia_plain_cell_top:
+  { \legacy_if_set_true:n { @minipage } }
+
+% One cell: #1 the kind of its row, #2 the kind of its column, #3 its content.
+% A header, a total and a label are bold; a score leaves a blank before the
+% points.
+\cs_new_protected:Npn \__paideia_plain_cell:nnn #1#2#3
+  {
+    \bool_lazy_any:nTF
+      {
+        { \str_if_eq_p:nn {#1} { header } }
+        { \str_if_eq_p:nn {#1} { total } }
+        { \str_if_eq_p:nn {#2} { label } }
+      }
+      { \textbf {#3} }
+      {
+        \bool_lazy_and:nnTF { \str_if_eq_p:nn {#2} { score } } { ! \str_if_eq_p:nn {#1} { header } }
+          { \textunderscore \textunderscore / #3 }
+          {#3}
+      }
+  }
+
+% Appends a row of the kind #1 with the cells #2, one per column.
+\cs_new_protected:Npn \__paideia_plain_cells:nn #1#2
+  {
+    \int_step_inline:nn { \clist_count:N \l__paideia_plain_columns_clist }
+      {
+        \int_compare:nNnF {##1} = { 1 }
+          { \tl_put_right:Nn \l__paideia_plain_body_tl { & } }
+        \tl_put_right:Ne \l__paideia_plain_body_tl
+          {
+            \exp_not:N \__paideia_plain_cell:nnn {#1}
+              { \clist_item:Nn \l__paideia_plain_columns_clist {##1} }
+              { \tl_item:nn {#2} {##1} }
+          }
+      }
+    \tl_put_right:Nn \l__paideia_plain_body_tl { \\ }
+  }
+\cs_generate_variant:Nn \__paideia_plain_cells:nn { ne }
+
+\cs_new_protected:Npn \__paideia_plain_row:nn #1#2
+  {
+    \int_incr:N \l__paideia_plain_rows_int
+    \str_case:nnF {#1}
+      {
+        { group }
+          {
+            \tl_put_right:Ne \l__paideia_plain_body_tl
+              {
+                \exp_not:N \multicolumn
+                  { \clist_count:N \l__paideia_plain_columns_clist } { l }
+                  { \exp_not:N \textbf { \tl_item:nn {#2} { 1 } } }
+                \exp_not:N \\
+              }
+          }
+        { total }
+          {
+            \tl_put_right:Nn \l__paideia_plain_body_tl { \hline }
+            \__paideia_plain_cells:nn { total } {#2}
+          }
+      }
+      { \__paideia_plain_cells:nn { entry } {#2} }
+  }
+
+\cs_new_protected:Npn \__paideia_plain_table:
+  {
+    \clist_set:Ne \l__paideia_plain_columns_clist { \scholiaField { columns } }
+    \__paideia_plain_table_spec:
+    \tl_clear:N \l__paideia_plain_body_tl
+    \int_zero:N \l__paideia_plain_rows_int
+    \tl_if_blank:eF { \scholiaField { header } }
+      {
+        \__paideia_plain_cells:ne { header } { \scholiaField { header } }
+        \tl_put_right:Nn \l__paideia_plain_body_tl { \hline }
+      }
+    \paideia_table_map_rows:n { \__paideia_plain_row:nn {##1} {##2} }
+    \int_compare:nNnTF { \l__paideia_plain_rows_int } > { 1 }
+      { \__paideia_plain_table:nVV { longtable } \l__paideia_plain_spec_tl \l__paideia_plain_body_tl }
+      {
+        \noindent
+        \__paideia_plain_table:nVV { tabular } \l__paideia_plain_spec_tl \l__paideia_plain_body_tl
+      }
+  }
+\cs_new_protected:Npn \__paideia_plain_table:nnn #1#2#3
+  { \begin {#1} {#2} #3 \end {#1} }
+\cs_generate_variant:Nn \__paideia_plain_table:nnn { nVV }
+
 \scholiaDeclareSkin { paideia-plain } { }
+\scholiaDeclareSkinForm { paideia-plain } { points }
+  { code = { \__paideia_plain_points: } }
+\scholiaDeclareSkinForm { paideia-plain } { table }
+  { code = { \__paideia_plain_table: } }
 \scholiaDeclareSkinForm { paideia-plain } { resource~tag }
   { code = { \__paideia_plain_resource_tag: } }
 \scholiaDeclareSkinForm { paideia-plain } { typed-page~banner }

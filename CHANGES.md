@@ -77,7 +77,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     reads the record of the instance with `\scholiaField{<field>}`.
     `\scholiaSkinOpen{<form>}{<fields>}` draws the opening of an environment
     form that no `\scholiaSkinEnd` closes, and keeps the record of the
-    enclosing instance
+    enclosing instance. A command form declared with `box=false` runs the code
+    of its skin on the line in progress, without a box, so that the skin
+    places its output on the line
   - A declared key whose default is `true` or `false` takes only these values,
     and alone it means `true`
 - The module `scholia-blocks`, the block grammar, with the eleven neutral roles
@@ -157,6 +159,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     current markers and hanging indents: a circled, squared or parenthesized
     number, and a statement in a grey box. The theme takes it for the form
     `item`
+  - `classic-grading` draws the grade box of `paideia` as the former grade
+    box. It also draws the points of a question in brackets at the right
+    margin, in the colour of the role `grade`. `classic-tables` draws the tables of
+    `paideia`: a grading scale as lines, and the rubric as a bordered table
+    with a tinted header
   - `classic-sequence-list` draws a sequence as the current session list,
     with a circled number per stage, and `classic-sequence-diagram` draws it
     as the current outline, with a box per stage and an arrow per link. Once
@@ -221,6 +228,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     Both items restart the numbers of the approaches, and replace the
     environments `question` and `subquestion` of `scholia`. The key
     `<item>/name` of `\paideiasetup` renames an item
+  - the display form `table`: a skin draws a table from its name, the kinds
+    of its columns, a header and the rows that a feature collects
+  - `\gradepoints{<points>}` prints the points of a question and replaces
+    `\gradeq` and `\gradesubq`. The points are free text, such as `1,5 pt`.
+    `\gradeitem` and `\gradetotal` draw the lines of a grading scale inside
+    `gradebox`, whose title becomes the key `title`. The environment `rubric`
+    replaces `graderubric`, with one row per `\criterion{<label>}{<criteria>}{<points>}`,
+    and the key `rubric/name` of `\paideiasetup` renames it. The positional
+    widths of `graderubric` are dropped
   - the article adapter `paideia-article` sets the page style of each typed
     page. The header holds the reference and the chapter, and the footer the
     metadata and the number of the page within the typed page. The core loads

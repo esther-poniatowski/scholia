@@ -29,6 +29,24 @@
 % paths <component>/<key>:
 %   \paideiasetup{resource/arrow=true, strings/resource knowledge=Theory}
 %
+% TABLES
+% The display form table draws every table of paideia, such as the grading
+% scale and the rubric of paideia-grading. A feature collects the rows of a
+% table, then hands the whole table to the skin, which builds it at once. The
+% record holds four fields:
+%   table    the name of the table, such as scale or rubric, which a skin may
+%            read to draw that table in a layout of its own
+%   columns  the kind of each column, in order: label, a short bold heading of
+%            the row; text, a cell that wraps; points, a value in points;
+%            score, the points out of which the reader writes a score
+%   header   the cells of the header row, each in braces, or nothing
+%   rows     the rows, each written \paideia_table_row:nn {<kind>} {<cells>},
+%            whose kind is entry, a cell per column; group, one cell across
+%            the columns; or total, a cell per column after a rule
+% The portable keys title, icon and color complete the record. A skin maps the
+% rows with \paideia_table_map_rows:n {<code>}, in which #1 is the kind of a
+% row and #2 its cells, read with \tl_item:nn; the mapping does not nest.
+%
 % ADAPTERS
 % The package declares its article adapter, paideia-article, for the class
 % article and for every class without an adapter of its own; the core loads it
@@ -59,12 +77,28 @@
 \scholiaDeclareStringFiles { paideia } { paideia-strings }
 
 % ---------------------------------------------------------------------------
+% Table form
+% ---------------------------------------------------------------------------
+\scholiaDeclareForm { table }
+  { kind = display , fields = { table , columns , header , rows } , plain = paideia-plain }
+
+% A row marker does nothing outside a mapping; a mapping gives it the code of
+% the skin, then runs the rows of the current record.
+\cs_new_protected:Npn \paideia_table_row:nn #1#2 { }
+\cs_new_protected:Npn \paideia_table_map_rows:n #1
+  {
+    \cs_set_protected:Npn \paideia_table_row:nn ##1##2 {#1}
+    \scholiaField { rows }
+  }
+
+% ---------------------------------------------------------------------------
 % Features, defaults and plain skins
 % ---------------------------------------------------------------------------
 \RequirePackage{paideia-resources}
 \RequirePackage{paideia-pages}
 \RequirePackage{paideia-exercises}
 \RequirePackage{paideia-numbering}
+\RequirePackage{paideia-grading}
 \bool_if:NT \l__paideia_defaults_bool { \RequirePackage{paideia-defaults} }
 \file_input:n { paideia-plain.tex }
 

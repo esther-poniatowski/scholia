@@ -1,0 +1,86 @@
+% FILE: tests/test-grading-classic.tex
+% ==================================================================================================
+% Visual fixture of the grading skins of scholia-classic: the grade box of paideia with and without
+% a title, holding the lines of a grading scale and their total, and the points of a question at
+% the end of a short line, of a line that wraps, and of the items of an exercise. The second page
+% draws the rubric, with a criterion in one line, a criterion that holds a list and a criterion
+% that wraps, then a table that the preamble builds on the form table, with a group row, two entry
+% rows and a total row, in the layout that the skin classic-tables gives to any table other than
+% the scale. The preamble sets the page geometry, the font family, the spacing and the lists that
+% the former scholia set, so that the first page and the rubric reproduce the former grading box,
+% question indicators and rubric. The baseline record
+% tests/visual-baselines/grading-classic/article/baseline.yaml lists the target units of each page.
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper, margin=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{paideia}
+\usepackage{scholia-classic}
+\renewcommand{\familydefault}{\sfdefault}
+\setstretch{1.2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist[itemize]{label=\raisebox{0.25ex}{\scriptsize\textbullet}, leftmargin=*,
+  topsep=2pt, itemsep=2pt, parsep=1pt}
+% A table on the form table, with every row kind.
+\ExplSyntaxOn
+\NewDocumentCommand \testtable { }
+  {
+    \scholiaSkinUse { table }
+      {
+        table = plan ,
+        columns = { label , text , points } ,
+        header = { { Part } { Content } { Points } } ,
+        rows =
+          {
+            \paideia_table_row:nn { group } { { Algebra } }
+            \paideia_table_row:nn { entry } { { 1 } { Solve~a~linear~equation. } { 2 } }
+            \paideia_table_row:nn { entry } { { 2 } { Factor~a~quadratic~expression. } { 3 } }
+            \paideia_table_row:nn { total } { { Total } { } { 5 } }
+          } ,
+        color = blue
+      }
+  }
+\ExplSyntaxOff
+
+\begin{document}
+
+\section*{Grade boxes and points}
+
+\begin{gradebox}[title={Exercise 1}]
+  \gradeitem{Question 1}{2 points}
+  \gradeitem{Question 2}{3 points}
+  \gradetotal{5 points}
+\end{gradebox}
+
+\begin{gradebox}
+  \gradeitem{Method}{2}
+  \gradetotal{2}
+\end{gradebox}
+
+A question indicator prints brackets. \gradepoints{3 pts}
+
+A subquestion indicator prints brackets, at the end of a text long enough to
+wrap onto a second line of the page, so that the points close that line. \gradepoints{1 pt}
+
+\begin{exercise}[title=Functions]
+\begin{question}Compute the image of 2. \gradepoints{1 pt}\end{question}
+\question Solve the equation.
+\begin{subquestion}By factoring. \gradepoints{0,5 pt}\end{subquestion}
+\begin{subquestion}By the discriminant. \gradepoints{1,5 pt}\end{subquestion}
+\end{exercise}
+
+\clearpage
+\section*{Rubric and table}
+
+\begin{rubric}
+  \criterion{Question 1.a}{The definition is stated.}{1}
+  \criterion{Question 1.b}{\begin{itemize}\item The method is named.\item The result is exact.\end{itemize}}{2}
+  \criterion{Reasoning}{The argument is complete, and its text runs long enough to wrap onto a second line of the cell.}{3}
+\end{rubric}
+
+\testtable
+
+\end{document}

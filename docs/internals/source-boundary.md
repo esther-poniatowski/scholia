@@ -198,6 +198,29 @@ The task `repair-item-layout` repairs these defects in a separate reviewed chang
 
 Amended on 2026-12-15: the item mechanism, its form and the bare call.
 
+### Grading
+
+The module `paideia-grading` prints the points of a question, the grading scale of an exercise and the rubric of an assessment. The points and the tables are forms, so a look decides where the points stand and how it rules a table.
+
+The form `points` is a command form with the field `points`. `\gradepoints{<points>}` replaces `\gradeq` and `\gradesubq`. The command takes the points as free text, such as `1,5 pt`, so that a document writes the unit and the decimal mark of its language. The package declares the form with `box=false`, so its skin places the points on the line in progress. The plain and classic skins set them at the right margin, whereas another skin may set them in the margin of the page.
+
+The form `table` is a display form with four fields:
+
+- `table`, the name of the table, such as `scale` or `rubric`; a skin draws a name that it does not know in its generic layout;
+- `columns`, the kind of each column: `label`, `text`, `points` or `score`;
+- `header`, the cells of the header row, empty for a table without a header;
+- `rows`, the rows of the table.
+
+A feature writes each row as `\paideia_table_row:nn {<kind>}{<cells>}`, with the kind `entry`, `group` or `total`. A group row holds one cell, and that cell spans the columns. A skin reads the rows through `\paideia_table_map_rows:n`. That command applies the code of the skin to the kind and the cells of each row. The feature collects the rows before it calls the skin, and the skin builds the whole table at once. In an alignment, `\hline` and `\rowcolor` must open a row before any assignment. A document command sets its keys before it draws, so a skin cannot draw each row when the document gives it.
+
+The grade box is `gradebox`, the block of the role `grade`. Inside it, `\gradeitem{<label>}{<points>}` draws one line of a grading scale, and `\gradetotal{<points>}` its total. Each line is a table `scale` of one row, so the lines of a scale need no environment of their own. The environment `rubric` replaces `graderubric`, and `\criterion{<label>}{<criteria>}{<points>}` adds one of its rows. The rubric is a table `rubric` with the columns `label`, `text` and `score`, under a header of three strings. The key `rubric/name` of `\paideiasetup` renames the environment. The skin sets the widths of the columns, so the rubric drops the positional widths of `graderubric`.
+
+The plain skin draws every table in one layout. The classic look draws the grade box and the points with the skin `classic-grading`, and the tables with the skin `classic-tables`. That skin draws a scale as lines, and every other table as a bordered table with a tinted header. The layouts of the competency grid and of the resource index come with their features.
+
+The classic look reproduces one defect of the former rubric: the criteria of a row start one line below its label, because their cell opens on vertical space. The bordered layout of every other table with a text column shares the defect. The task `repair-rubric-row` repairs it in a separate reviewed change.
+
+Amended on 2026-12-15: the forms `points` and `table`, the grade box, the scale and the rubric.
+
 ### Sequences
 
 A sequence orders named stages. A link joins two of its stages, and a drawing marks one stage as current. A document declares each sequence by name, and each stage, each link and each drawing names its sequence. The package raises an error for an undeclared sequence or stage. Thus the course sequence of `paideia-courses` and the outline of a document never share their stages, and a document can draw more than one outline. Four commands declare and draw a sequence:
@@ -232,11 +255,11 @@ Amended on 2026-12-11: the sequences, the path of a link and the colour of a sta
 A *form* is a type of rendered output, such as a block or an inline tag. Each form declares its own record of fields. Two packages declare forms:
 
 - `scholia`: block, mark, tag, badge, sequence list and sequence diagram;
-- `paideia`: resource tag, typed-page frame, typed-page banner, table, item and disclosure placeholder.
+- `paideia`: resource tag, typed-page frame, typed-page banner, table, points, item and disclosure placeholder.
 
-The table form of `paideia` draws the grading tables, the competency grid and the resource index.
+The table form of `paideia` draws the grading tables, the competency grid and the resource index. The section [Grading](#grading) defines the fields of the table form and of the form `points`.
 
-Each package that declares a form ships a plain skin for that form, written without a box engine, TikZ or icons. The plain skin of each form of a role prints the label of the role, so that the role remains legible without colour or icon. Its sign holds the label and the number in bold and the provisional string of `scholia` in italics, and its heading adds the title in parentheses, then the extras. The block opens its body with the heading, unless the key `title row` is `false`. The heading forms the first words of the first paragraph of the body, so a long heading breaks across lines. The mark prints the heading as its paragraph, with the vertical space of a block, and the tag prints it in brackets. The badge prints the sign alone, as a look draws the icon alone. The plain skins draw no box, so they ignore the keys `width`, `breakable` and `title align` and every engine group. The plain skin of both sequence forms is a list. The plain skin of the resource tag prints the label of the type and the number in bold, then the title in parentheses, all in brackets. When the key `arrow` is `true`, an arrow precedes the brackets. The plain skin of the typed-page banner prints the label of the type in bold, the chapter on the next line, then the title, large and in bold. The plain skin of the typed-page frame draws no border around the pages. The plain skin of the exercise level prints one star per level. The plain skin of the column layout sets the columns of `multicol`, and draws the default rule of `multicol` when the key `rule` is `true`. The plain skin of the item prints the number in bold with a full stop for every marker, and indents the continuation lines by 2em, or by 4em in a nested item. The word *plain* means without colour, frame or icon, and the plain colour and font themes of SlateFlow use the word in the same sense.
+Each package that declares a form ships a plain skin for that form, written without a box engine, TikZ or icons. The plain skin of each form of a role prints the label of the role, so that the role remains legible without colour or icon. Its sign holds the label and the number in bold and the provisional string of `scholia` in italics, and its heading adds the title in parentheses, then the extras. The block opens its body with the heading, unless the key `title row` is `false`. The heading forms the first words of the first paragraph of the body, so a long heading breaks across lines. The mark prints the heading as its paragraph, with the vertical space of a block, and the tag prints it in brackets. The badge prints the sign alone, as a look draws the icon alone. The plain skins draw no box, so they ignore the keys `width`, `breakable` and `title align` and every engine group. The plain skin of both sequence forms is a list. The plain skin of the resource tag prints the label of the type and the number in bold, then the title in parentheses, all in brackets. When the key `arrow` is `true`, an arrow precedes the brackets. The plain skin of the typed-page banner prints the label of the type in bold, the chapter on the next line, then the title, large and in bold. The plain skin of the typed-page frame draws no border around the pages. The plain skin of the exercise level prints one star per level. The plain skin of the column layout sets the columns of `multicol`, and draws the default rule of `multicol` when the key `rule` is `true`. The plain skin of the item prints the number in bold with a full stop for every marker, and indents the continuation lines by 2em, or by 4em in a nested item. The plain skin of the points prints them in brackets at the right margin of the line. The plain skin of the table sets every table in one layout: the header, the labels and a total in bold, a rule under the header and above a total, and a blank before the points of a score. The word *plain* means without colour, frame or icon, and the plain colour and font themes of SlateFlow use the word in the same sense.
 
 A package or a theme registers each skin with a name, the name of its engine and the forms that the skin implements. A registered skin serves any instance that names it with the key `skin`. A *theme*, such as `scholia-classic`, also assigns skins: one skin to each form that it draws, and optionally one skin to a role. The bridge of Diakosmos for a card only registers a skin, so it assigns no skin to a form or a role. Registering a skin activates its engine, so the warning at the end of the document no longer lists that engine.
 
@@ -267,13 +290,13 @@ The four forms of a role declare four fields:
 
 The colour name and the icon name of the role reach the record through the portable keys `color` and `icon`, whose defaults the component of the role takes from the role entry. The title slot `title` is the portable key of that name.
 
-The skin decides where and in which order the title slots appear. A block skin supplies begin code and end code, and TeX typesets the body between them. The skin never receives the body as a macro argument, so verbatim content remains valid inside a block. A tag or badge skin supplies one code, which the core sets in a horizontal box. A mark skin also supplies one code. The core ends the paragraph in progress, runs the code, and ends the paragraph of the mark, so the mark stands in a paragraph of its own.
+The skin decides where and in which order the title slots appear. A block skin supplies begin code and end code, and TeX typesets the body between them. The skin never receives the body as a macro argument, so verbatim content remains valid inside a block. A tag or badge skin supplies one code, which the core sets in a horizontal box. A command form declared with `box=false` runs its code in a group on the line in progress, without the box. Then its skin places the output on the line and boxes each part that must not break, as the skins of the points do at the right margin. A mark skin also supplies one code. The core ends the paragraph in progress, runs the code, and ends the paragraph of the mark, so the mark stands in a paragraph of its own.
 
 A skin reads the data that only its drawing uses from the option group addressed to its engine. Thus the sequence diagram of `scholia-classic` reads the position of each stage and the path of each link from the group `engine/tikz` of the stage or the link, and the plain list skin ignores that group.
 
 Packages, themes and features call nine commands of the core:
 
-- `\scholiaDeclareForm{<form>}{kind=<kind>, fields={…}, plain=<skin>}` declares a form with its kind, its fields and its plain skin; the kind is `environment`, as for the block, `display`, as for the mark, or `command`, as for the tag and the badge;
+- `\scholiaDeclareForm{<form>}{kind=<kind>, fields={…}, plain=<skin>}` declares a form with its kind, its fields and its plain skin; the kind is `environment`, as for the block, `display`, as for the mark, or `command`, as for the tag and the badge; the key `box=false` of a command form runs its code on the line in progress without a box;
 - `\scholiaDeclareSkin{<skin>}{<engine>}` registers a skin with its engine; a skin without an engine gives an empty engine name;
 - `\scholiaDeclareSkinForm{<skin>}{<form>}{…}` gives the code of a skin for one form: the parts `begin` and `end` for an environment form, and the part `code` for a command or display form;
 - `\scholiaDeclareTheme{<theme>}{form/<form>=<skin>, role/<role>=<skin>, …}` declares a theme with its assignments;
@@ -299,6 +322,8 @@ Amended on 2026-12-10: the requirement of `scholia-classic`, the skins that impl
 Amended on 2026-12-11: the command that extends a theme, and the form `resource tag` with its plain skin. Amended on 2026-12-11: the heading of the plain block, which breaks across lines.
 
 Amended on 2026-12-15: the form `item` and its plain skin, and `\scholiaSkinOpen`.
+
+Amended on 2026-12-15: the key `box` of a command form, and the forms `points` and `table` with their plain skins.
 
 ### Keys
 

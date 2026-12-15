@@ -78,6 +78,8 @@ targets:
     gate: visual
   - id: skin-tables
     gate: visual
+  - id: skin-grading
+    gate: visual
   - id: skin-numbering
     gate: visual
   - id: skin-disclosure
@@ -114,8 +116,8 @@ targets:
     reason: The item mechanism counts and declares items; the numbering skin owns the markers.
   - id: paideia-grading
     gate: behavior
-    evidence: the grading fixture rendered with the contract-gate test skin
-    reason: Grading computes points; the tables skin owns the rendered form.
+    evidence: the grading cases of build.lua, which cover the lines of a scale with their total, the points of a question, the rubric with its header strings in English and in French, the renaming of the rubric and the error of a taken name, and the classic exercise cases, whose grade box, points and rubric take the classic skins
+    reason: The grading feature collects the rows of its tables and places the points; the skins classic-grading and classic-tables own the rendered forms.
   - id: paideia-disclosure
     gate: behavior
     evidence: the disclosure fixture for both adapters rendered with the contract-gate test skin

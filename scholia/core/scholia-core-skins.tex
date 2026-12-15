@@ -17,6 +17,9 @@
 %   - an environment form receives begin and end code, between which TeX
 %     typesets the body;
 %   - a command form receives one code, which the core sets inline in a box;
+%     declared with box=false, the code runs in a group on the current line,
+%     so that the skin places its output on the line, as with \hfill, and
+%     boxes what must not break;
 %   - a display form receives one code, which the core sets between paragraphs.
 % A form declares its fields and names its plain skin:
 %   \scholiaDeclareForm{block}{kind=environment, fields={label, title}, plain=scholia-plain}
@@ -64,6 +67,7 @@
 % \g__scholia_form_prop
 %   <form>                    its kind: environment, command or display
 %   <form>/plain              its plain skin
+%   <form>/unboxed            present for a command form declared with box=false
 %   <form>/field/<field>      present for each declared field
 % \g__scholia_skin_prop
 %   <skin>                    its engine, possibly empty
@@ -95,6 +99,7 @@
 \tl_new:N \l__scholia_role_tl
 \tl_new:N \l__scholia_theme_tl
 \tl_new:N \l__scholia_value_tl
+\tl_new:N \l__scholia_box_tl
 \clist_new:N \l__scholia_fields_clist
 
 % The fields that the core fills or reserves in every record.
@@ -106,9 +111,11 @@
 % ---------------------------------------------------------------------------
 \msg_new:nnn { scholia-core } { form-exists } { The~form~'#1'~is~already~declared. }
 \msg_new:nnn { scholia-core } { form-keys }
-  { The~form~'#1'~takes~the~keys~kind,~fields~and~plain,~not~'#2'. }
+  { The~form~'#1'~takes~the~keys~kind,~fields,~plain~and~box,~not~'#2'. }
 \msg_new:nnn { scholia-core } { form-kind }
   { The~kind~of~the~form~'#1'~is~environment,~command~or~display,~not~'#2'. }
+\msg_new:nnn { scholia-core } { form-box }
+  { The~key~box~of~the~form~'#1'~takes~true~or~false,~for~a~command~form~only. }
 \msg_new:nnn { scholia-core } { form-plain } { The~form~'#1'~needs~a~plain~skin:~write~plain=<skin>. }
 \msg_new:nnn { scholia-core } { reserved-field }
   { The~form~'#2'~cannot~declare~the~field~'#1',~which~every~record~holds. }
@@ -171,7 +178,7 @@
 \cs_new_protected:Npn \__scholia_form_bare:n #1 { \__scholia_form_key:nn {#1} { } }
 \cs_new_protected:Npn \__scholia_form_key:nn #1#2
   {
-    \str_case:nnTF {#1} { { kind } { } { fields } { } { plain } { } }
+    \str_case:nnTF {#1} { { kind } { } { fields } { } { plain } { } { box } { } }
       { \prop_put:Nnn \l__scholia_values_prop {#1} {#2} }
       {
         \bool_set_false:N \l__scholia_valid_bool
@@ -187,6 +194,20 @@
       {
         \bool_set_false:N \l__scholia_valid_bool
         \msg_error:nnVV { scholia-core } { form-kind } \l__scholia_form_tl \l__scholia_value_tl
+      }
+    \prop_get:NnNT \l__scholia_values_prop { box } \l__scholia_box_tl
+      {
+        \bool_lazy_and:nnF
+          { \str_if_eq_p:Vn \l__scholia_value_tl { command } }
+          {
+            \bool_lazy_or_p:nn
+              { \str_if_eq_p:Vn \l__scholia_box_tl { true } }
+              { \str_if_eq_p:Vn \l__scholia_box_tl { false } }
+          }
+          {
+            \bool_set_false:N \l__scholia_valid_bool
+            \msg_error:nnV { scholia-core } { form-box } \l__scholia_form_tl
+          }
       }
     \tl_if_blank:eT { \prop_item:Nn \l__scholia_values_prop { plain } }
       {
@@ -220,6 +241,11 @@
       { \tl_trim_spaces:e { \prop_item:Nn \l__scholia_values_prop { plain } } }
     \clist_map_inline:Nn \l__scholia_fields_clist
       { \prop_gput:Nen \g__scholia_form_prop { \l__scholia_form_tl / field / ##1 } { } }
+    \prop_get:NnNT \l__scholia_values_prop { box } \l__scholia_box_tl
+      {
+        \str_if_eq:VnT \l__scholia_box_tl { false }
+          { \prop_gput:Nen \g__scholia_form_prop { \l__scholia_form_tl / unboxed } { } }
+      }
   }
 \cs_generate_variant:Nn \tl_trim_spaces:n { e }
 
@@ -571,8 +597,9 @@
   }
 \cs_generate_variant:Nn \str_if_eq:nnTF { en }
 
-% A command form is set inline in a box; a display form ends the paragraph in
-% progress and stands between paragraphs, in a group.
+% A command form is set inline in a box, or in a group on the current line when
+% it is declared with box=false; a display form ends the paragraph in progress
+% and stands between paragraphs, in a group.
 \cs_new_protected:Npn \__scholia_skin_use:nn #1#2
   {
     \prop_get:NnNTF \g__scholia_form_prop {#1} \l__scholia_value_tl
@@ -580,7 +607,12 @@
         \str_case:VnF \l__scholia_value_tl
           {
             { command }
-              { \mode_leave_vertical: \hbox:n { \__scholia_skin_code:nn {#1} {#2} } }
+              {
+                \mode_leave_vertical:
+                \prop_if_in:NnTF \g__scholia_form_prop { #1 / unboxed }
+                  { \group_begin: \__scholia_skin_code:nn {#1} {#2} \group_end: }
+                  { \hbox:n { \__scholia_skin_code:nn {#1} {#2} } }
+              }
             { display }
               { \par \group_begin: \__scholia_skin_code:nn {#1} {#2} \par \group_end: }
           }

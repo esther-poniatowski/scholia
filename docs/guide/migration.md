@@ -116,9 +116,9 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | `excorrection` | `solution` |
 | `extwocol` | the environment that sets exercises in two columns *(name open)* |
 | `\qstatement` | key `statement` of the item `question` |
-| `\gradeq`, `\gradesubq` | the inline points mark *(name open)* |
-| `\gradeitem`, `\gradetotal` | rows of the grading table *(name open)* inside `gradebox` |
-| `graderubric` | the grading table *(name open)* |
+| `\gradeq`, `\gradesubq` | `\gradepoints{<points>}` |
+| `\gradeitem`, `\gradetotal` | the same names inside `gradebox`, whose title becomes the key `title`, as in `\begin{gradebox}[title={Exercise 1}]` |
+| `graderubric` | the environment `rubric`, whose rows are `\criterion{<label>}{<criteria>}{<points>}`; the positional widths are dropped |
 | `\solutionBlank`, `\solutionDotsBlank` | `\answer`, with the keys `policy` and `placeholder` |
 | `\dotsBlank` | `\answer[placeholder=dots, policy=blank]{}` |
 | `\solutionstrue` | `\paideiasetup{disclosure/policy=shown}` |

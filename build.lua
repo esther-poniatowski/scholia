@@ -24,6 +24,8 @@ local regression_test_files = {
   "test-exercises-classic.tex",
   "test-exercises-plain.tex",
   "test-grading.tex",
+  "test-grading-classic.tex",
+  "test-grading-plain.tex",
   "test-interactive.tex",
   "test-interactive-beamer.tex",
   "test-labels.tex",
@@ -1029,6 +1031,7 @@ local function run_installed_smoke_check()
     "tds/tex/latex/scholia/paideia/paideia-pages.sty",
     "tds/tex/latex/scholia/paideia/paideia-exercises.sty",
     "tds/tex/latex/scholia/paideia/paideia-numbering.sty",
+    "tds/tex/latex/scholia/paideia/paideia-grading.sty",
     "tds/tex/latex/scholia/paideia/paideia-defaults.sty",
     "tds/tex/latex/scholia/paideia/adapters/paideia-article.sty",
     "tds/tex/latex/scholia/paideia/i18n/paideia-strings-en.tex",
@@ -1478,6 +1481,26 @@ local function skin_cases()
         expected = {"MODE=v", "RECORD=[probe-plain|probemark|idea|idea|||]"},
         absent = "MODE=h",
       },
+      -- A command form declared with box=false runs its code on the line in
+      -- progress, outside a box; without the key, or with box=true, in a box.
+      {
+        file = "skin-unboxed.tex",
+        outcome = "success",
+        preamble = [[\usepackage{skinprobe}
+\scholiaDeclareForm{probeline}{kind=command, box=false, plain=probe-plain}
+\scholiaDeclareForm{probeinline}{kind=command, box=true, plain=probe-plain}
+\scholiaDeclareSkinForm{probe-plain}{probeline}{code={\ifinner\typeout{LINE=y}\else\typeout{LINE=n}\fi}}
+\scholiaDeclareSkinForm{probe-plain}{probeinline}{code={\ifinner\typeout{BOX=y}\else\typeout{BOX=n}\fi}}]],
+        body = [[before \scholiaSkinUse{probeline}{} \scholiaSkinUse{probeinline}{} after]],
+        expected = {"LINE=n", "BOX=y"},
+        absent = "LINE=y",
+      },
+      skin_error("skin-form-box-kind.tex",
+        [[\scholiaDeclareForm{f}{kind=display, box=false, plain=probe-plain}]], nil,
+        "The key box of the form 'f' takes true or false,"),
+      skin_error("skin-form-box-value.tex",
+        [[\scholiaDeclareForm{f}{kind=command, box=no, plain=probe-plain}]], nil,
+        "The key box of the form 'f' takes true or false,"),
       skin_error("skin-themes-without-order.tex", skin_alpha .. skin_beta, nil,
         "The document declares the themes alpha, beta;"),
       skin_error("skin-order-unknown.tex", skin_alpha .. [[\scholiasetup{skins/theme={alpha, ghost}}]],
@@ -1492,7 +1515,7 @@ local function skin_cases()
         [[\scholiaDeclareForm{probebox}{kind=command, plain=probe-plain}]], nil,
         "The form 'probebox' is already declared."),
       skin_error("skin-form-key.tex", [[\scholiaDeclareForm{f}{kind=command, plain=probe-plain, size=2}]],
-        nil, "The form 'f' takes the keys kind, fields and"),
+        nil, "The form 'f' takes the keys kind, fields, plain"),
       skin_error("skin-form-kind.tex", [[\scholiaDeclareForm{f}{kind=box, plain=probe-plain}]], nil,
         "The kind of the form 'f' is environment, command"),
       skin_error("skin-form-plain.tex", [[\scholiaDeclareForm{f}{kind=command}]], nil,
@@ -2124,6 +2147,23 @@ local function exercises_cases()
         "\\newcommand{\\question}{}\n\\paideiasetup{question/name=exquestion}\n",
         [[\begin{exquestion}Renamed question.\end{exquestion}]],
         "1. Renamed question."),
+      -- The plain skins of grading: the grade box prints its label and its
+      -- title, a line of the scale its label and its points, the points of a
+      -- question close its line in brackets, and the rubric, here renamed,
+      -- prints its header and its criteria. pdftotext reads the cells of a
+      -- table column by column.
+      exercises_case("grading.tex", "\\paideiasetup{rubric/name=grille}\n", [=[
+\begin{gradebox}[title=Exercise 1]\gradeitem{Question 1}{2 points}\gradetotal{2 points}\end{gradebox}
+\begin{exercise}\question Solve. \gradepoints{1,5 pt}\end{exercise}
+\begin{grille}\criterion{1.a}{The definition is stated.}{1}\criterion{1.b}{The method is named.}{2}\end{grille}]=],
+        {"Grading Scale (Exercise 1).", "Question 1 Total 2 points 2 points", "Solve.", "[1,5 pt]",
+          "Success Criteria The definition is stated. The method is named."}),
+      -- The French table gives the label of the grade box and the words of
+      -- the tables.
+      exercises_case("grading-french.tex",
+        "\\usepackage[T1]{fontenc}\n\\scholiasetup{strings/language=french}\n",
+        [[\begin{gradebox}\gradetotal{2 pts}\end{gradebox}\begin{rubric}\criterion{1.a}{a}{1}\end{rubric}]],
+        {"Barème.", "Critères de réussite", "__/1"}),
       resources_error("exercises-unknown-kind.tex", nil,
         [[\begin{exercise}[kind=easy]a\end{exercise}]], "No exercise kind 'easy' is declared;"),
       resources_error("exercises-level.tex", nil,
@@ -2154,6 +2194,9 @@ local function exercises_cases()
       resources_error("exercises-columns-taken.tex",
         resources_load .. [[\newenvironment{incolumns}{}{}]], nil,
         {"The name 'incolumns' of the column layout is already", "taken. Rename it with the key columns/name of the"}),
+      resources_error("grading-rubric-taken.tex",
+        resources_load .. [[\newenvironment{rubric}{}{}]], nil,
+        {"The name 'rubric' of the rubric is already taken.", "Rename it with the key rubric/name of the setup of"}),
       -- xsim takes the names exercise and solution. The name check reports
       -- the clash in either load order, with the renaming key; the option
       -- blank of xsim and a renamed block avoid it.
@@ -2183,17 +2226,25 @@ local function classic_exercises_case(file, preamble)
 \begin{solution}\approachmark[title=Ratio]\end{solution}
 \begin{hint}h\end{hint}
 \begin{solution}\question[statement=The statement.]The answer.
-\begin{question}\begin{subquestion}First part.\end{subquestion}\end{question}\end{solution}]],
+\begin{question}\begin{subquestion}First part.\end{subquestion}\end{question}\end{solution}
+\begin{gradebox}\gradeitem{Method}{2}\end{gradebox}
+Solve. \gradepoints{1 pt}
+\begin{rubric}\criterion{1.a}{c}{1}\end{rubric}]],
     -- pdftotext reads the stars of the boxed title after the body, and the
     -- circle of a marker after the text of its line. The theme assigns
     -- classic-run-in to the approach and the hint: the mark sets the title
     -- after the frame, without the parentheses of the plain skin. The theme
     -- assigns classic-numbering to the items, which print the number without
-    -- the full stop of the plain skin.
+    -- the full stop of the plain skin. The theme assigns classic-grading to
+    -- the role grade and the points, whose heading leads with the label, and
+    -- classic-tables to the tables. pdftotext reads the label of the first
+    -- row of the rubric between the first cell of the header and the others.
     text = {"Exercise 1 – Limits", "⋆⋆", "Exercise 1 b", "Approach 1 Ratio", "Hint. h",
-      "1 The statement.", "The answer. 2", "a First part."},
+      "1 The statement.", "The answer. 2", "a First part.", "Grading Scale Method 2",
+      "Solve. [1 pt]", "Success Criteria Points /1"},
     expected = {"scholia-classic-exercises.tex", "scholia-classic-columns.tex",
-      "scholia-classic-run-in.tex", "scholia-classic-numbering.tex"},
+      "scholia-classic-run-in.tex", "scholia-classic-numbering.tex",
+      "scholia-classic-grading.tex", "scholia-classic-tables.tex"},
     absent = "Warning:",
   }
 end

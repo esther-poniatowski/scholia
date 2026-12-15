@@ -11,7 +11,7 @@ toolchain:
   page-inspector: pdfinfo 26.09.0
   rasterizer: pdftoppm 26.09.0
   comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
-  external-tex-inputs-sha256: fb15a2084fc4ce5fe6ca4dfc4729d0eef3279866ce3955dc45b6af49dc9d87b6
+  external-tex-inputs-sha256: 4369b85625d2b464253afa6ba2cbca4a64b768609624b44586859111ff0c0246
 images:
 - page: 1
   path: page-001.png

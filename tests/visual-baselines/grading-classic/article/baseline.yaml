@@ -1,0 +1,32 @@
+---
+schema: 1
+fixture: tests/test-grading-classic.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: 160dcec36fc680e09920f11958b7b0097422d7f7ebda8dc913655e48bf7c0292
+images:
+- page: 1
+  path: page-001.png
+  sha256: f145f49bd3621fe10cb634c472e6cc0282561eef086945c9c29384401f4b630d
+  target-units:
+  - skin-grading
+  - skin-tables
+  - skin-exercises
+  - skin-numbering
+  - classic-palette
+  - classic-entry
+- page: 2
+  path: page-002.png
+  sha256: d43d28e6715e29f7a3e5e9f4dcb8840b30222ef8b6757f8eac68c7be44705b86
+  target-units:
+  - skin-tables
+  - classic-palette
+  - classic-entry

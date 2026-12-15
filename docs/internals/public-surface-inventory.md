@@ -84,9 +84,9 @@ The base names `squareditem`, `circleditem` and their marks have no known use. O
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
 | `gradebox` | `grading/scholia-grading.sty:55-65` | the same name, produced as `<role>box` for the `paideia` role `grade` | `generated` |
-| `\gradeq` | `grading/scholia-grading.sty:144-146` | `paideia`: an inline points mark of the role `grade`, aligned at the right margin | `rewrite` (203) |
-| `\gradeitem`, `\gradetotal` | `grading/scholia-grading.sty:68-78` | `paideia`: rows of the table form inside the grade box | `rewrite` (9, 3) |
-| `graderubric` | `grading/scholia-grading.sty:209-236` | `paideia`: the table form | `rewrite` (1) |
+| `\gradeq` | `grading/scholia-grading.sty:144-146` | `paideia`: `\gradepoints{<points>}`, the command form `points` of the role `grade`; the skin places the points on the line | `rewrite` (203) |
+| `\gradeitem`, `\gradetotal` | `grading/scholia-grading.sty:68-78` | `paideia`: the same names, each drawing a table `scale` of one row inside the grade box | `moved` |
+| `graderubric` | `grading/scholia-grading.sty:209-236` | `paideia`: the environment `rubric`, a table `rubric` whose rows are `\criterion{<label>}{<criteria>}{<points>}`; the positional widths are dropped | `rewrite` (1) |
 
 ### Disclosure
 
@@ -212,4 +212,4 @@ duplicate_of:
 
 ^deleted-interfaces
 
-The 86 calls of `\gradesubq` migrate, like `\gradeq`, to the inline points mark. The surviving names `\gradeinline` and `\gradedetailedrow` have no known use, so they are deleted as well. The two names in `math` are also nonfunctional (`math/scholia-math.sty:33`). No maintained document uses `\Hide`, so its overlay behavior is deleted with it and with the option `interactive` of the [flag map](source-boundary.md#^flag-map).
+The 86 calls of `\gradesubq` migrate, like `\gradeq`, to `\gradepoints`. The surviving names `\gradeinline` and `\gradedetailedrow` have no known use, so they are deleted as well. The two names in `math` are also nonfunctional (`math/scholia-math.sty:33`). No maintained document uses `\Hide`, so its overlay behavior is deleted with it and with the option `interactive` of the [flag map](source-boundary.md#^flag-map).
