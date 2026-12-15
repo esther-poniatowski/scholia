@@ -70,8 +70,7 @@ The following preamble of an exercise sheet shows the change:
 
 Two cases require one more key:
 
-- If the preamble also loads `xsim`, or a package of exam sheets that defines `\answer`, the names `exercise` or `\answer` are taken. The renaming keys `exercise/block name` and `disclosure/name` of `\paideiasetup` select free names.
-- If the class is `beamer`, the class defines the environment `solution`. The key `solution/block name` of `\paideiasetup` selects a free name, or the option `notheorems` of `beamer` leaves the name free.
+- If the preamble also loads a package of exam sheets that defines `\answer`, the name `\answer` is taken. The renaming key `disclosure/name` of `\paideiasetup` selects a free name.
 - If the document loads a second look besides `scholia-classic`, the key `theme` of `\scholiasetup` lists the looks, the preferred one first. Without that key, Scholia raises an error at `\begin{document}`.
 
 ## Step 2: run the rewrite script
@@ -90,7 +89,7 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | key `title` of a card | the title of `ideabox` |
 | `\methodHint{<text>}` | `\methodmark[skin=classic-run-in, title={<text>}]` |
 | `\approachHint{<text>}`, `\approachHint*{<text>}` | `\approachmark[title={<text>}]`, numbered from 1 in each exercise, solution and question item |
-| environment `hint` | environment `hint`, unchanged |
+| environment `hint` | `hintbox` |
 | style `centered` | key `title align=center` |
 | key `box icon` | key `icon`, with an icon name |
 | a raw `tcolorbox` key | the same key inside `engine/tcolorbox={…}`; a colour key that restates one base colour becomes `color` |
@@ -112,9 +111,9 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 
 | Former name | Replacement |
 | --- | --- |
-| `exauto` | `exercise`; the second optional argument becomes the key `level` |
-| `exguided`, `exsemiguided`, `exmodel` | `exercise` with `kind=guided`, `kind=semiguided` or `kind=modeling` |
-| `excorrection` | `solution` |
+| `exauto` | `exercisebox`; the second optional argument becomes the key `level` |
+| `exguided`, `exsemiguided`, `exmodel` | `exercisebox` with `kind=guided`, `kind=semiguided` or `kind=modeling` |
+| `excorrection` | `solutionbox` |
 | `extwocol` | the environment that sets exercises in two columns *(name open)* |
 | `\qstatement` | key `statement` of the item `question` |
 | `\gradeq`, `\gradesubq` | `\gradepoints{<points>}` |

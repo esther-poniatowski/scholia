@@ -209,19 +209,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     of the header and the footer, and `headings=false` removes both. The keys
     `typedpage/author` and `typedpage/year` of `\paideiasetup` replace
     `\Author` and `\Year`
-  - the environment `exercise` replaces `exauto`, `exguided`, `exsemiguided`
+  - the environment `exercisebox` replaces `exauto`, `exguided`, `exsemiguided`
     and `exmodel`. Its key `kind` takes `guided`, `semiguided`, `autonomous`,
     the default, or `modeling`, and gives the icon of the exercise; its key
-    `level` gives the difficulty. The environment `solution` replaces
+    `level` gives the difficulty. The environment `solutionbox` replaces
     `excorrection`, with the label and the counter of the exercises. Both
-    names are checked at the end of the preamble, and `xsim` takes them.
-    The class `beamer` takes `solution`, unless it is loaded with its option
-    `notheorems`
+    names follow the rule `<role>box` of the blocks, so they leave the names
+    `exercise` and `solution` to `xsim` and the class `beamer`
   - the environment `incolumns` replaces `extwocol`, and sets any content in
     columns, with the keys `columns` and `rule`
   - `\approachmark[title=...]` replaces `\approachHint` and its starred form,
     and numbers the approaches. The numbers restart at each exercise and each
-    solution. The environment `hint` becomes the block of the role `hint`
+    solution. The environment `hintbox`, the block of the role `hint`,
+    replaces the environment `hint`
   - `\paideiaDeclareItem{<item>}{counter=..., marker=..., parent=..., numbering=...}`
     declares a numbered item, as an environment and as a bare command that
     runs until the next item. The key `marker` names the marker that a skin

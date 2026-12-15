@@ -13,10 +13,10 @@
 % layout.
 %
 % EXERCISES
-% The block of the role exercise is the environment exercise. Its keys are the
-% keys of every role, and two keys of its own:
-%   \begin{exercise}[title=Limits, kind=guided] ... \end{exercise}
-%   \begin{exercise}[title=Limits, level=2] ... \end{exercise}
+% The block of the role exercise is the environment exercisebox. Its keys are
+% the keys of every role, and two keys of its own:
+%   \begin{exercisebox}[title=Limits, kind=guided] ... \end{exercisebox}
+%   \begin{exercisebox}[title=Limits, level=2] ... \end{exercisebox}
 % kind names an entry of the registry exercise kind: guided, semiguided,
 % autonomous, the default, or modeling. The entry gives the icon of the
 % exercise, unless the key icon gives another icon. A document declares a
@@ -27,9 +27,9 @@
 % a look draws it, for instance as stars.
 %
 % SOLUTIONS
-% The block of the role solution is the environment solution:
-%   \begin{solution}[title=Limits] ... \end{solution}
-%   \begin{solution}[number=3] ... \end{solution}
+% The block of the role solution is the environment solutionbox:
+%   \begin{solutionbox}[title=Limits] ... \end{solutionbox}
+%   \begin{solutionbox}[number=3] ... \end{solutionbox}
 % A solution takes the label and the counter of the exercise, so that the
 % solutions of a sheet of exercises follow its numbering. The key number gives
 % the number of the exercise that a solution solves.
@@ -43,9 +43,9 @@
 % exercise and each solution, also one numbered by the key number.
 %
 % HINTS
-% The block of the role hint is the environment hint, which gives a clue
+% The block of the role hint is the environment hintbox, which gives a clue
 % within an exercise:
-%   \begin{hint} Factor the numerator first. \end{hint}
+%   \begin{hintbox} Factor the numerator first. \end{hintbox}
 %
 % COLUMNS
 % The environment incolumns sets its content, such as exercises or other
@@ -56,12 +56,13 @@
 % \paideiasetup, whose key name renames the environment.
 %
 % NAMES
-% The names exercise, solution and hint are the explicit names of the block
-% forms of three roles, and incolumns the name of the column layout. Each name is
-% checked at the end of the preamble; a taken name raises an error that names
-% its renaming key, such as exercise/block name, in either load order. The
-% package xsim takes the names exercise and solution unless it is loaded with
-% its option blank.
+% The block forms of the roles take the default names of the block grammar,
+% <role>box, such as exercisebox, and incolumns is the name of the column
+% layout. Each name is checked at the end of the preamble; a taken name raises
+% an error that names its renaming key, such as exercise/block name, in either
+% load order. The names exercise, solution and hint stay free for xsim, the
+% class beamer and the many packages that define them; the class exam takes
+% solutionbox.
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
 \ProvidesExplPackage{paideia-exercises}{2026-12-11}{0.1.0}{Exercises of paideia}
 \RequirePackage{scholia-blocks}
@@ -113,7 +114,6 @@
     icon = map-pin-pen ,
     label = exercise ,
     counter = paideia-exercise ,
-    block~name = exercise ,
     keys = { kind = autonomous , level = } ,
     prepare = \__paideia_exercise_prepare:
   }
@@ -121,8 +121,7 @@
   {
     icon = map-pin-pen ,
     label = exercise ,
-    counter = paideia-exercise ,
-    block~name = solution
+    counter = paideia-exercise
   }
 
 \newcounter { paideia-approach }
@@ -130,7 +129,7 @@
 \scholiaDeclareRole { paideia } { approach }
   { icon = compass , label = approach , counter = paideia-approach }
 \scholiaDeclareRole { paideia } { hint }
-  { icon = lightbulb , label = hint , block~name = hint }
+  { icon = lightbulb , label = hint }
 
 % Checks the kind and the level of an exercise, then gives the icon of the
 % kind, unless the key icon replaced the icon of the role, and the form

@@ -144,7 +144,7 @@ A block combines two axes:
 
 A positive or a negative variant of content is a role of its own, such as `improvement` or `failure`. A document or a package declares such a role with the declaration command. The portable key `provisional` marks content that is not final, such as a draft, a pending task, an open question or a hypothesis. Every skin renders it, for example with a dashed border.
 
-A block appears in one of four forms: a *block* environment, a title-only *mark*, an inline *tag* and an inline *badge*. The badge draws the sign of the role: a look draws the icon of the role entry in its colour. In contrast, `\semeiabadge` takes an icon and a colour as arguments and carries no meaning. By default, the declaration command names the block form `<role>box`, the mark form `<role>mark`, the tag form `<role>tag` and the badge form `<role>badge`. A declaration may give an explicit name instead: `paideia` declares the roles `exercise`, `solution` and `hint` with the environment names `exercise`, `solution` and `hint`. Kind, level, skin and colour are keys with defaults, never parts of a name. For example, an exercise is `\begin{exercise}[kind=guided, level=2]`, and `autonomous` is the default kind. A consumer that wants a shorter name declares it in its own preamble with the same declaration command. `paideia` also declares the column layout `incolumns`. The layout sets exercises or any other content in columns, and takes the keys `columns` and `rule`. It is the form `columns` rather than a role: a role states what its content means, whereas the layout only arranges its content.
+A block appears in one of four forms: a *block* environment, a title-only *mark*, an inline *tag* and an inline *badge*. The badge draws the sign of the role: a look draws the icon of the role entry in its colour. In contrast, `\semeiabadge` takes an icon and a colour as arguments and carries no meaning. By default, the declaration command names the block form `<role>box`, the mark form `<role>mark`, the tag form `<role>tag` and the badge form `<role>badge`. A declaration may give an explicit name instead. The roles of `paideia` keep the default names, such as `exercisebox` and `solutionbox`. Bare names such as `solution` would clash with the many classes and packages that define them, `beamer` and `xsim` among them. Kind, level, skin and colour are keys with defaults, never parts of a name. For example, an exercise is `\begin{exercisebox}[kind=guided, level=2]`, and `autonomous` is the default kind. A consumer that wants a shorter name declares it in its own preamble with the same declaration command. `paideia` also declares the column layout `incolumns`. The layout sets exercises or any other content in columns, and takes the keys `columns` and `rule`. It is the form `columns` rather than a role: a role states what its content means, whereas the layout only arranges its content.
 
 Each form takes its options as keys in one optional argument. Thus the four forms share one syntax: `\begin{tipbox}[title=…, provisional]`, `\tipmark[title=…]`, `\tiptag[title=…]` and `\tipbadge[…]`. The rewrite script turns the title argument of a current call, `[<title>]`, into `[title={<title>}]`. A mark stands in a paragraph of its own, as the [skin interface](#skin-interface) states, whereas a tag stays in the line.
 
@@ -168,6 +168,8 @@ At each instance of the role, the grammar first applies the keys of the instance
 
 Amended on 2026-12-11: the keys `keys` and `prepare` and the command `\scholiaBlockFields`, and the explicit name of the role `hint`.
 
+Amended on 2026-12-15: the roles `exercise`, `solution` and `hint` of `paideia` take the default names `exercisebox`, `solutionbox` and `hintbox`.
+
 Amended on 2026-12-10: the syntax of the three forms, the paragraph of the mark, and the keys of the declaration command.
 
 ### Items
@@ -183,7 +185,7 @@ Each item of the parent restarts the counter of the nested item. A nested item c
 
 A document opens an item as an environment, `\begin{question}[<keys>]`, or as a bare command, `\question[<keys>]`. The text of a bare item runs until the next item or the end of the paragraph. The thoth corpus calls `\question` bare 88 times. The keys of an instance are the portable keys and the key `statement`. That key sets the statement of a question apart before its answer, and replaces `\qstatement`. The setup of `paideia` holds one component per item, named after the item. The key `name` of that component renames both the environment and the bare command.
 
-The form `item` is an environment form with the fields `number`, `marker`, `parent marker` and `statement`. Its skin draws the whole opening of the item: the marker, the hanging indentation and the statement. The layout belongs to the skin, because the indentation follows the width of the marker that the look draws. A bare call runs the begin code through `\scholiaSkinOpen`. After the begin code, that command restores the record of the enclosing instance. Otherwise a bare question inside an exercise would replace the record of the exercise, and `\end{exercise}` would find the record of an item.
+The form `item` is an environment form with the fields `number`, `marker`, `parent marker` and `statement`. Its skin draws the whole opening of the item: the marker, the hanging indentation and the statement. The layout belongs to the skin, because the indentation follows the width of the marker that the look draws. A bare call runs the begin code through `\scholiaSkinOpen`. After the begin code, that command restores the record of the enclosing instance. Otherwise a bare question inside an exercise would replace the record of the exercise, and `\end{exercisebox}` would find the record of an item.
 
 The mechanism uses neither a list environment nor `enumitem`. A list environment opens with `\begin` and closes with `\end`, so it cannot serve the bare call. A list also sets its own spacing and indentation, and the classic look reproduces the former numbering only after undoing both.
 
@@ -421,12 +423,12 @@ The task `naming` applied this rule to five names:
 
 Amended on 2026-12-11: the names settled by the task `naming`.
 
-A package defines the body names of its declarations at the end of the preamble, after checking each name. A taken name raises an error, which names the form and its renaming key, such as `exercise/block name`, `columns/name` or `disclosure/name`. The check runs after every package has loaded, so it detects a clash in either load order. Four clashes occur with current packages:
+A package defines the body names of its declarations at the end of the preamble, after checking each name. A taken name raises an error, which names the form and its renaming key, such as `exercise/block name`, `columns/name` or `disclosure/name`. The check runs after every package has loaded, so it detects a clash in either load order. Two clashes occur with current packages:
 
-- the environments `exercise` and `solution` of `xsim`, unless a document loads `xsim` with its option `blank`;
-- the environment `solution` of the class `exam`;
-- the environment `solution` of the class `beamer`, unless a presentation loads `beamer` with its option `notheorems`;
+- the environment `solutionbox` of the class `exam`;
 - the command `\answer` of several exam-sheet packages.
+
+Under the class `exam`, `paideia` fails before the check: its article adapter loads `fancyhdr`, whose `\lhead` the class already defines.
 
 The block grammar defines the names of its forms in the hook `begindocument/before`, under the label `scholia-blocks`. A consumer changes a body through the hooks `env/<name>/begin` and `env/<name>/end` of the kernel, or redefines the body in `\AtBeginDocument`. A `\renewenvironment` of a body name in the preamble fails with an error, because the name does not exist yet. Amended on 2026-12-10: the ways in which a consumer changes a body.
 

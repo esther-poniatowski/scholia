@@ -819,8 +819,8 @@ local function write_paideia_smoke_doc(dir, filename)
 The typed page loads the page style of the article adapter.
 \end{typedpage}
 \begin{incolumns}[rule]
-\begin{exercise}[title=Smoke, kind=guided, level=2]Body.\end{exercise}
-\begin{solution}[number=1]Body.\end{solution}
+\begin{exercisebox}[title=Smoke, kind=guided, level=2]Body.\end{exercisebox}
+\begin{solutionbox}[number=1]Body.\end{solutionbox}
 \end{incolumns}
 \end{document}
 ]])
@@ -2049,24 +2049,30 @@ end
 -- The exercises of paideia, with the plain skins. The default body holds an
 -- exercise of each kind, with and without a level, and two solutions, which
 -- follow the numbering of the exercises unless the key number gives it.
-local exercises_body = [=[\begin{exercise}[title=Limits, kind=guided]a\end{exercise}
-\begin{exercise}[level=2]b\end{exercise}
-\begin{exercise}[kind=modeling, level=0]c\end{exercise}
-\begin{solution}[title=Limits]d\end{solution}
-\begin{solution}[number=1]e\end{solution}
+local exercises_body = [=[\begin{exercisebox}[title=Limits, kind=guided]a\end{exercisebox}
+\begin{exercisebox}[level=2]b\end{exercisebox}
+\begin{exercisebox}[kind=modeling, level=0]c\end{exercisebox}
+\begin{solutionbox}[title=Limits]d\end{solutionbox}
+\begin{solutionbox}[number=1]e\end{solutionbox}
 \exercisemark[level=1]]=]
 
 local function exercises_case(file, preamble, body, text, absent_text)
   return resources_case(file, preamble, body or exercises_body, text, absent_text)
 end
 
--- Renamed blocks leave the names of xsim free. xsim writes the properties of
--- its exercises to the auxiliary file and warns until a second pass reads them.
-local function exercises_xsim_renamed()
-  local case = exercises_case("exercises-xsim-renamed.tex",
-    "\\usepackage{xsim}\n\\paideiasetup{exercise/block name=task, solution/block name=correction}\n",
-    [[\begin{task}a\end{task}\begin{correction}b\end{correction}]], {"Exercise 1. a", "Exercise 2. b"})
-  case.passes = 2
+-- The blocks exercisebox and solutionbox leave the names of xsim free, in
+-- either load order. xsim writes the properties of its exercises to the
+-- auxiliary file and warns until a second pass reads them.
+local function exercises_xsim(file, preamble)
+  local case = {
+    file = file,
+    outcome = "success",
+    preamble = preamble,
+    body = [[\begin{exercisebox}a\end{exercisebox}\begin{solutionbox}b\end{solutionbox}]],
+    text = {"Exercise 1. a", "Exercise 2. b"},
+    absent = "Warning:",
+    passes = 2,
+  }
   return case
 end
 
@@ -2074,8 +2080,8 @@ end
 -- than the line or than a column raises no overfull box.
 local function exercises_long_heading()
   local case = exercises_case("exercises-long-heading.tex", nil, [=[
-\begin{exercise}[title=An exercise with a title long enough to break the heading across two lines, level=3]a\end{exercise}
-\begin{incolumns}\begin{exercise}[title=A heading much wider than the column that holds it]b\end{exercise}\end{incolumns}]=],
+\begin{exercisebox}[title=An exercise with a title long enough to break the heading across two lines, level=3]a\end{exercisebox}
+\begin{incolumns}\begin{exercisebox}[title=A heading much wider than the column that holds it]b\end{exercisebox}\end{incolumns}]=],
     {"Exercise 1 (An exercise with a title", "Exercise 2 (A heading much wider"})
   case.absent = {"Warning:", "Overfull"}
   return case
@@ -2103,28 +2109,28 @@ local function exercises_cases()
       -- The French table gives the label.
       exercises_case("exercises-french.tex",
         "\\usepackage[T1]{fontenc}\n\\scholiasetup{strings/language=french}\n",
-        [[\begin{exercise}a\end{exercise}]], "Exercice 1. a"),
+        [[\begin{exercisebox}a\end{exercisebox}]], "Exercice 1. a"),
       -- A document declares a further kind with the command of the core.
       exercises_case("exercises-kind.tex", [[\scholiaDeclareEntry{exercise kind}{project}{icon=rocket}]],
-        [[\begin{exercise}[kind=project]a\end{exercise}]], "Exercise 1. a"),
+        [[\begin{exercisebox}[kind=project]a\end{exercisebox}]], "Exercise 1. a"),
       -- The column layout sets its content in columns, under a name that the
       -- setup renames.
       exercises_case("exercises-columns.tex", [[\paideiasetup{columns/name=cols}]],
-        [[\begin{cols}[columns=3, rule]\begin{exercise}a\end{exercise}\end{cols}]],
+        [[\begin{cols}[columns=3, rule]\begin{exercisebox}a\end{exercisebox}\end{cols}]],
         "Exercise 1. a"),
       -- The approaches restart at each solution, also at a solution numbered
       -- by the key number, which leaves the counter of the exercises
       -- unchanged; the hint prints its label before its body.
       exercises_case("exercises-approach.tex", nil, [=[
-\begin{solution}\approachmark[title=A]\approachmark[title=B]\end{solution}
-\begin{solution}[number=5]\approachmark[title=C]\end{solution}
-\begin{solution}\approachmark[title=D]\end{solution}
-\begin{hint}h\end{hint}]=],
+\begin{solutionbox}\approachmark[title=A]\approachmark[title=B]\end{solutionbox}
+\begin{solutionbox}[number=5]\approachmark[title=C]\end{solutionbox}
+\begin{solutionbox}\approachmark[title=D]\end{solutionbox}
+\begin{hintbox}h\end{hintbox}]=],
         {"Exercise 1. Approach 1 (A) Approach 2 (B)", "Exercise 5. Approach 1 (C)",
           "Exercise 2. Approach 1 (D)", "Hint. h"}),
       exercises_case("exercises-french-approach.tex",
         "\\usepackage[T1]{fontenc}\n\\scholiasetup{strings/language=french}\n",
-        [[\approachmark\begin{hint}h\end{hint}]], {"Approche 1", "Indication. h"}),
+        [[\approachmark\begin{hintbox}h\end{hintbox}]], {"Approche 1", "Indication. h"}),
       -- The questions restart at each exercise and each solution, and a
       -- question called bare within a block leaves the block its record, so
       -- the block closes. The subquestions are lettered; the approaches
@@ -2134,9 +2140,9 @@ local function exercises_cases()
       exercises_case("exercises-items.tex", nil, [=[
 \begin{question}First question.\end{question}
 \begin{question}\begin{subquestion}First part.\end{subquestion}\begin{subquestion}Second part.\end{subquestion}\end{question}
-\begin{exercise}\question Bare question. \question Next question.\end{exercise}
-\begin{solution}\question[statement=The statement.]The answer.\end{solution}
-\begin{solution}\question\approachmark\approachmark\subquestion\approachmark\question\approachmark\end{solution}]=],
+\begin{exercisebox}\question Bare question. \question Next question.\end{exercisebox}
+\begin{solutionbox}\question[statement=The statement.]The answer.\end{solutionbox}
+\begin{solutionbox}\question\approachmark\approachmark\subquestion\approachmark\question\approachmark\end{solutionbox}]=],
         {"a. First part. b. Second part.", "Exercise 1. 1. Bare question. 2. Next question.",
           "Exercise 2. 1. The statement. The answer.",
           "Exercise 3. 1. Approach 1 Approach 2 a. Approach 1 2. Approach 1"}),
@@ -2155,7 +2161,7 @@ local function exercises_cases()
       -- table column by column.
       exercises_case("grading.tex", "\\paideiasetup{rubric/name=grille}\n", [=[
 \begin{gradebox}[title=Exercise 1]\gradeitem{Question 1}{2 points}\gradetotal{2 points}\end{gradebox}
-\begin{exercise}\question Solve. \gradepoints{1,5 pt}\end{exercise}
+\begin{exercisebox}\question Solve. \gradepoints{1,5 pt}\end{exercisebox}
 \begin{grille}\criterion{1.a}{The definition is stated.}{1}\criterion{1.b}{The method is named.}{2}\end{grille}]=],
         {"Grading Scale (Exercise 1).", "Question 1 Total 2 points 2 points", "Solve.", "[1,5 pt]",
           "Success Criteria The definition is stated. The method is named."}),
@@ -2191,22 +2197,14 @@ local function exercises_cases()
       exercises_case("disclosure-width.tex", nil,
         [[\setbox0\hbox{\answer{x}}W\the\wd0{} \setbox0\hbox{\answer[width=2cm]{x}}V\the\wd0]],
         {"W85.35826pt V56.9055pt"}),
-      -- The class beamer defines the environment solution, so a presentation
-      -- renames the block of the role solution; then each policy prints as in
-      -- an article. Beamer rewrites its outline file, hence the second pass.
-      {
-        file = "disclosure-beamer-taken.tex",
-        outcome = "error",
-        class = "beamer",
-        preamble = resources_load,
-        body = [[\begin{frame}x\end{frame}]],
-        expected = {"The name 'solution' of the block form of the", "role 'solution' is already taken. Rename it"},
-      },
+      -- In a presentation, each policy prints as in an article. The class
+      -- beamer defines the environment solution, which the block solutionbox
+      -- leaves free. Beamer rewrites its outline file, hence the second pass.
       {
         file = "disclosure-beamer.tex",
         outcome = "success",
         class = "beamer",
-        preamble = resources_load .. "\\paideiasetup{solution/block name=correction}\n",
+        preamble = resources_load,
         body = [[\begin{frame}
 a \answer[width=2cm]{Paris} b \answer[placeholder=dots, count=2]{42} c
 \paideiasetup{disclosure/policy=shown}
@@ -2218,9 +2216,9 @@ e \answer[width=2cm]{Paris} f \answer[placeholder=dots, count=2]{42} g
         passes = 2,
       },
       resources_error("exercises-unknown-kind.tex", nil,
-        [[\begin{exercise}[kind=easy]a\end{exercise}]], "No exercise kind 'easy' is declared;"),
+        [[\begin{exercisebox}[kind=easy]a\end{exercisebox}]], "No exercise kind 'easy' is declared;"),
       resources_error("exercises-level.tex", nil,
-        [[\begin{exercise}[level=two]a\end{exercise}]],
+        [[\begin{exercisebox}[level=two]a\end{exercisebox}]],
         {"The key level of an exercise takes a whole number,", "not 'two'."}),
       -- The name check of the items, and the checks of an item declaration.
       resources_error("exercises-item-taken.tex", resources_load .. "\\newcommand{\\question}{}\n", nil,
@@ -2256,14 +2254,16 @@ e \answer[width=2cm]{Paris} f \answer[placeholder=dots, count=2]{42} g
       resources_error("grading-rubric-taken.tex",
         resources_load .. [[\newenvironment{rubric}{}{}]], nil,
         {"The name 'rubric' of the rubric is already taken.", "Rename it with the key rubric/name of the setup of"}),
-      -- xsim takes the names exercise and solution. The name check reports
-      -- the clash in either load order, with the renaming key; the option
-      -- blank of xsim and a renamed block avoid it.
-      resources_error("exercises-xsim-before.tex", "\\usepackage{xsim}\n" .. resources_load, nil,
-        {"The name 'exercise' of the block form of the", "role 'exercise' is already taken."}),
-      resources_error("exercises-xsim-after.tex", resources_load .. "\\usepackage{xsim}\n", nil,
-        {"role 'exercise' is already taken. Rename it", "with the key exercise/block name of the"}),
-      exercises_xsim_renamed(),
+      -- A taken block name raises an error that names the renaming key, and
+      -- the key block name gives a free name.
+      resources_error("exercises-block-taken.tex", resources_load .. "\\newenvironment{exercisebox}{}{}\n", nil,
+        {"The name 'exercisebox' of the block form of", "the role 'exercise' is already taken. Rename",
+          "it with the key exercise/block name of the"}),
+      exercises_case("exercises-renamed.tex",
+        "\\paideiasetup{exercise/block name=task, solution/block name=answers}\n",
+        [[\begin{task}a\end{task}\begin{answers}b\end{answers}]], {"Exercise 1. a", "Exercise 2. b"}),
+      exercises_xsim("exercises-xsim-before.tex", "\\usepackage{xsim}\n" .. resources_load),
+      exercises_xsim("exercises-xsim-after.tex", resources_load .. "\\usepackage{xsim}\n"),
       exercises_long_heading(),
     },
   }
@@ -2279,13 +2279,13 @@ local function classic_exercises_case(file, preamble)
     outcome = "success",
     preamble = preamble,
     body = [[\begin{incolumns}[rule]
-\begin{exercise}[title=Limits, kind=guided, level=2]a\end{exercise}
-\begin{solution}[number=1]b\end{solution}
+\begin{exercisebox}[title=Limits, kind=guided, level=2]a\end{exercisebox}
+\begin{solutionbox}[number=1]b\end{solutionbox}
 \end{incolumns}
-\begin{solution}\approachmark[title=Ratio]\end{solution}
-\begin{hint}h\end{hint}
-\begin{solution}\question[statement=The statement.]The answer.
-\begin{question}\begin{subquestion}First part.\end{subquestion}\end{question}\end{solution}
+\begin{solutionbox}\approachmark[title=Ratio]\end{solutionbox}
+\begin{hintbox}h\end{hintbox}
+\begin{solutionbox}\question[statement=The statement.]The answer.
+\begin{question}\begin{subquestion}First part.\end{subquestion}\end{question}\end{solutionbox}
 \begin{gradebox}\gradeitem{Method}{2}\end{gradebox}
 Solve. \gradepoints{1 pt}
 \begin{rubric}\criterion{1.a}{c}{1}\end{rubric}]],
