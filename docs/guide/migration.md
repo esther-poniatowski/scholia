@@ -37,8 +37,7 @@ Each loading line provides one group of features, so the preamble keeps only the
 | the current look | `\usepackage{scholia-classic}` |
 | blocks and marks of the roles `definition`, `theorem`, `proof` and `notation` | `\usepackage{scholia-math}` |
 | teaching features: exercises, solutions, approach marks, typed pages, resource tags, grading, answers, the items `question` and `subquestion` | `\usepackage{paideia}`, which also loads `scholia` |
-| the session list | `\usepackage{paideia-courses}` |
-| the outline diagram | `\usepackage{scholia-sequence}` |
+| the session list and the outline diagram | `\usepackage{scholia-sequence}`; a deck declares its session list as the sequence `course` with `\scholiaDeclareSequence{course}{form=list}` |
 | icons that the document draws itself, without blocks | `\usepackage{semeia-icons}` |
 | inline arrows and halos | `\usepackage{semeia-shapes}` |
 
@@ -130,7 +129,8 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | --- | --- |
 | `summaryTable`, `\summarySection`, `\summaryCompetenceStar` | the competency grid *(name open)*, with a group row and a competency row; the star becomes a key for the empty checkbox |
 | `indexTypeTable`, `\indexEntry` | the resource index *(name open)*, with the key `type`, a key for the header row and an entry row |
-| `sessionList`, `\sessionItem` | the sequence `course`, drawn by `\scholiasequence` |
+| `\sessionItem{<n>}{<title>}` | `\scholiaDeclareStage{course}{<n>}{title={<title>}}` |
+| `sessionList` with the current session `<n>` | `\scholiasequence[current=<n>]{course}`; the session `0` becomes an empty `current`. The former list drew every session in grey for `0`, whereas `scholia-classic` draws a list without a current stage in black |
 | `\outlineStep`, `\outlineArrow` | `\scholiaDeclareStage`, `\scholiaDeclareLink`; the position and the path move into `engine/tikz={…}` |
 | `\outlineRender` | `\scholiasequence` |
 | `\outlineFrame` | a frame that holds `\scholiasequence`, with the former frame title |

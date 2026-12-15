@@ -47,7 +47,6 @@ Each concern has one owner. A concern that serves the documents of one consumer 
 | teaching mechanisms: the resource-type registry, typed pages, numbered items with reset relations, grading marks and disclosure of solutions | `paideia` |
 | teaching concepts common to teachers: exercise, solution, hint, question item, approach and grade | `paideia` |
 | default teaching configuration: eleven resource types and the competency grid | `paideia`, default module |
-| course sequences | `paideia`, course module, loaded on request |
 | frame chrome of Beamer slides: headline modes, progress, title band and the plain deck look | SlateFlow, in its own repository |
 | typography, page geometry and section numbering of a consumer's documents | the consumer's preamble |
 | commands that serve the documents of one consumer: short aliases, code-listing styles, special symbols and names that only select a variant offered through a key | the consumer's preamble |
@@ -72,11 +71,10 @@ A primitive belongs to `semeia` when it carries no meaning and no house value, w
 | `scholia-classic` | its skin modules | the skins of the current look for the forms of `scholia` and `paideia`, the colour values, the drawing of icons and the sequence diagram | `scholia-blocks`, `tcolorbox`, TikZ, `semeia` |
 | `paideia` | its feature modules | the teaching mechanisms and concepts listed under [owners](#^owners), each declared on the block grammar, with plain skins for the forms of `paideia` | `scholia` |
 | `paideia` | `paideia-defaults` | the eleven resource types and the competency grid | the feature modules of `paideia` |
-| `paideia` | `paideia-courses` | the course sequence | `paideia`, `scholia-sequence` |
 
 A base file of `semeia` defines `\semeiasetup`, and both modules load it and take their defaults from it. Both modules belong to the skins layer, because `semeia` holds no semantic state.
 
-`\usepackage{scholia}` loads `scholia-core`, `scholia-blocks` and `scholia-plain`, so a document renders every block without a theme. A document loads `scholia-math`, `scholia-sequence` and `paideia-courses` separately when it uses them. `\usepackage{paideia}` loads `scholia`, the teaching features and `paideia-defaults`. A load key of `paideia` omits `paideia-defaults`, and a document redeclares any entry of that module with the declaration command.
+`\usepackage{scholia}` loads `scholia-core`, `scholia-blocks` and `scholia-plain`, so a document renders every block without a theme. A document loads `scholia-math` and `scholia-sequence` separately when it uses them. `\usepackage{paideia}` loads `scholia`, the teaching features and `paideia-defaults`. A load key of `paideia` omits `paideia-defaults`, and a document redeclares any entry of that module with the declaration command.
 
 `\usepackage{scholia-classic}` loads the current look. The package declares the theme `classic`, and that theme assigns a skin to each form of a role. The package requires `scholia-blocks`, because at `\begin{document}` the core rejects any skin of an undeclared form. The package registers the skins of the forms of `scholia-sequence` and `paideia` through the hooks `package/scholia-sequence/after` and `package/paideia/after`. In each hook, it adds these skins to the theme `classic` with `\scholiaExtendTheme`. Thus the load order does not matter, and neither package depends on the look.
 
@@ -253,7 +251,7 @@ Amended on 2026-12-15: the disclosure command, its policy and its placeholder.
 
 ### Sequences
 
-A sequence orders named stages. A link joins two of its stages, and a drawing marks one stage as current. A document declares each sequence by name, and each stage, each link and each drawing names its sequence. The package raises an error for an undeclared sequence or stage. Thus the course sequence of `paideia-courses` and the outline of a document never share their stages, and a document can draw more than one outline. Four commands declare and draw a sequence:
+A sequence orders named stages. A link joins two of its stages, and a drawing marks one stage as current. A document declares each sequence by name, and each stage, each link and each drawing names its sequence. The package raises an error for an undeclared sequence or stage. Thus the course sequence and the outline of a deck never share their stages, and a document can draw more than one outline. Four commands declare and draw a sequence:
 
 - `\scholiaDeclareSequence{<sequence>}{<keys>}` declares a sequence with keys of the component `sequence`;
 - `\scholiaDeclareStage{<sequence>}{<stage>}{<keys>}` declares a stage with the keys `title`, `subtitle`, `color` and `engine/<engine>={…}`;
@@ -278,7 +276,11 @@ The package stores the engine groups of stages and links itself, and it notes th
 
 The diagram skin of `scholia-classic` names the node of each stage after the stage, so the path of a link may name a stage node, such as `5.north`. A link gives the path between its ends in the key `path` of its group `engine/tikz`, by default `--`. Every other key of that group styles the arrow. A stage without the key `color` takes the portable key `color` of the drawing, else black.
 
+A course deck declares its sessions as the stages of a sequence `course`. The deck declares that sequence with `\scholiaDeclareSequence{course}{form=list}`. A deck writes that declaration in one line, and each session uses only a number and a title. Therefore, `paideia` ships no course module. A deck inputs the sessions of its chapter inside a frame. Then the deck draws the sequence with `\scholiasequence[current=<session>]{course}`.
+
 Amended on 2026-12-11: the sequences, the path of a link and the colour of a stage.
+
+Amended on 2026-12-15: a deck declares the course sequence without a module of `paideia`.
 
 ### Skin interface
 
@@ -482,7 +484,7 @@ Each former load-time option of `scholia.sty` becomes a key or disappears:
 
 ## Public boundary
 
-The public entry points are `\usepackage{semeia-icons}`, `\usepackage{semeia-shapes}`, `\usepackage{scholia}`, `\usepackage{scholia-math}`, `\usepackage{scholia-sequence}`, `\usepackage{scholia-classic}`, `\usepackage{paideia}` and `\usepackage{paideia-courses}`. No umbrella package remains. Maintained documents migrate in the same change set as the release that introduces the packages. A document that stays at an earlier release keeps its behavior there.
+The public entry points are `\usepackage{semeia-icons}`, `\usepackage{semeia-shapes}`, `\usepackage{scholia}`, `\usepackage{scholia-math}`, `\usepackage{scholia-sequence}`, `\usepackage{scholia-classic}` and `\usepackage{paideia}`. No umbrella package remains. Maintained documents migrate in the same change set as the release that introduces the packages. A document that stays at an earlier release keeps its behavior there.
 
 An interface persists only for one of three reasons:
 
@@ -617,7 +619,7 @@ The source moves in five slices:
 1. the `semeia` primitives, because the skins of `scholia-classic` draw icons, badges and arrows with them;
 2. the core, the block grammar, the plain skins, `scholia-math` and the block skins of `scholia-classic`, with the callout roles as the first instances, because they exercise roles, icons and box geometry together;
 3. the sequence module with its plain list skin, and the sequence skins of `scholia-classic`;
-4. the `paideia` features, `paideia-defaults` and `paideia-courses`, with their plain skins and the skins of `scholia-classic` for their forms;
+4. the `paideia` features and `paideia-defaults`, with their plain skins and the skins of `scholia-classic` for their forms;
 5. the transfer of the headline modes and the deck look to the repository of SlateFlow, and their deletion from this repository.
 
 Each slice deletes each replaced interface that has no reason to persist. In return for the up-front design of the grammar, a new role costs one declaration. A new theme restyles every block through one to three skins.

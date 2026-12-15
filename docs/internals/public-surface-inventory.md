@@ -97,18 +97,18 @@ The base names `squareditem`, `circleditem` and their marks have no known use. O
 | `\ForceSolutions` | `exercises/scholia-exercises.sty:27-29` | unchanged; defined before the end of the preamble, the macro sets the policy to `shown` over the document-level default `disclosure/policy`, and the key `policy` of an answer overrides the macro | `build` |
 | `\solutionstrue` | `exercises/scholia-exercises.sty:19-24` | `\paideiasetup{disclosure/policy=shown}` | `rewrite` (6) |
 
-### Competency grids, resource index and course sequences
+### Competency grids and resource index
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
 | `summaryTable`, `\summarySection`, `\summaryCompetenceStar` | `summary/scholia-summary.sty:71-123` | `paideia-defaults`: the environment of the competency grid on the table form; `\summarySection` becomes its group row, and `\summaryCompetenceStar` its competency row, whose star becomes a key for the empty checkbox | `rewrite` (20, 56, 237) |
 | `indexTypeTable`, `\indexEntry` | `summary/scholia-summary.sty:166-224` | `paideia`: the environment of the resource index, with the key `type` and a key for the header row in place of the star; `\indexEntry` becomes its entry row | `rewrite` (63, 184) |
-| `sessionList`, `\sessionItem` | `progression/scholia-progression.sty:44-89` | `paideia-courses`: the sequence `course`, declared on the sequence module with one stage per session, which `\scholiasequence` draws; the spacing argument of `sessionList` becomes the key `sequence/stage skip` of `\scholiaclassicsetup` | `rewrite` (37, 22) |
 
 ## Sequences of `scholia`
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
+| `sessionList`, `\sessionItem` | `progression/scholia-progression.sty:44-89` | `scholia-sequence`: the sequence `course`, declared by the deck with `\scholiaDeclareSequence{course}{form=list}`; `\sessionItem{<n>}{<title>}` becomes `\scholiaDeclareStage{course}{<n>}{title={<title>}}`, and `sessionList` with the current session `<n>` becomes `\scholiasequence[current=<n>]{course}`, with an empty `current` for `0`, which the classic list draws in black where the former list drew every session in grey; the spacing argument becomes the key `sequence/stage skip` of `\scholiaclassicsetup` | `rewrite` (37, 22) |
 | `\outlineStep`, `\outlineArrow` | `progression/scholia-outline.sty:117-153` | `scholia-sequence`: `\scholiaDeclareStage` and `\scholiaDeclareLink`, each naming a sequence declared by `\scholiaDeclareSequence`; the position of a stage and the path of a link move into the group `engine/tikz`, which the diagram skin of `scholia-classic` reads to draw each link as an arrow | `rewrite` (28, 23) |
 | `\outlineRender` | `progression/scholia-outline.sty:272-281` | `scholia-sequence`: `\scholiasequence`, the class-independent command that draws a declared sequence from its name | `rewrite` (5) |
 | `\outlineFrame` | `progression/scholia-outline.sty:286-292` | a Beamer frame that holds `\scholiasequence`; the rewrite writes the current frame title into the frame | `rewrite` (13) |
