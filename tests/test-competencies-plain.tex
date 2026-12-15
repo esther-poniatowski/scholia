@@ -1,0 +1,23 @@
+% FILE: tests/test-competencies-plain.tex
+% ==================================================================================================
+% Visual fixture of the plain skin of the competency grid of paideia, without a look. The grid holds
+% two group rows and three competencies: one that wraps, one that holds one reference, and one that
+% holds two. The baseline record tests/visual-baselines/competencies-plain/article/baseline.yaml
+% lists the target units of the page.
+
+\documentclass[10pt,a4paper]{article}
+\usepackage{paideia}
+
+\begin{document}
+
+\begin{competencies}
+  \competencygroup{1. Notion of function}
+  \competency{Define a function as a correspondence that assigns to each value of a starting set
+    one value of an arrival set}{\paideiaresource[number=N1, title=Definition]{knowledge}}
+  \competency{Name the image of a value}{\paideiaresource[number=N1]{knowledge}}
+  \competencygroup{2. Representations}
+  \competency{Determine images and antecedents in each representation}{%
+    \paideiaresource[number=N2]{knowledge} \paideiaresource[number=M1]{method}}
+\end{competencies}
+
+\end{document}

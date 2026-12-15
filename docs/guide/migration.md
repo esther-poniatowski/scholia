@@ -127,8 +127,11 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 
 | Former name | Replacement |
 | --- | --- |
-| `summaryTable`, `\summarySection`, `\summaryCompetenceStar` | the competency grid *(name open)*, with a group row and a competency row; the star becomes a key for the empty checkbox |
-| `indexTypeTable`, `\indexEntry` | the resource index *(name open)*, with the key `type`, a key for the header row and an entry row |
+| `summaryTable` | the environment `competencies` |
+| `\summarySection{<title>}` | `\competencygroup{<title>}` |
+| `\summaryCompetenceStar*{<statement>}{<resources>}` | `\competency{<statement>}{<resources>}`; every row draws the empty square |
+| `indexTypeTable{<type>}` | the environment `resourceindex{<type>}`, with `knowledge` in place of `notion` and `selfcheck` in place of `autocheck`; the header row of the starred form is dropped |
+| `\indexEntry{<number>}{<title>}` | `\resource{<number>}{<title>}` |
 | `\sessionItem{<n>}{<title>}` | `\scholiaDeclareStage{course}{<n>}{title={<title>}}` |
 | `sessionList` with the current session `<n>` | `\scholiasequence[current=<n>]{course}`; the session `0` becomes an empty `current`. The former list drew every session in grey for `0`, whereas `scholia-classic` draws a list without a current stage in black |
 | `\outlineStep`, `\outlineArrow` | `\scholiaDeclareStage`, `\scholiaDeclareLink`; the position and the path move into `engine/tikz={…}` |

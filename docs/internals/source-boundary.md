@@ -44,9 +44,9 @@ Each concern has one owner. A concern that serves the documents of one consumer 
 | ordered sequences of stages with one current stage | `scholia`, sequence module |
 | neutral rendering of each form, without a box engine, TikZ or icons | the package that declares the form, in its plain skins |
 | the current look: skins, colour values and drawing of icons for the forms of `scholia` and `paideia` | `scholia-classic` |
-| teaching mechanisms: the resource-type registry, typed pages, numbered items with reset relations, grading marks and disclosure of solutions | `paideia` |
+| teaching mechanisms: the resource-type registry and the resource index, typed pages, numbered items with reset relations, grading marks, the competency grid and disclosure of solutions | `paideia` |
 | teaching concepts common to teachers: exercise, solution, hint, question item, approach and grade | `paideia` |
-| default teaching configuration: eleven resource types and the competency grid | `paideia`, default module |
+| default teaching configuration: eleven resource types | `paideia`, default module |
 | frame chrome of Beamer slides: headline modes, progress, title band and the plain deck look | SlateFlow, in its own repository |
 | typography, page geometry and section numbering of a consumer's documents | the consumer's preamble |
 | commands that serve the documents of one consumer: short aliases, code-listing styles, special symbols and names that only select a variant offered through a key | the consumer's preamble |
@@ -70,7 +70,7 @@ A primitive belongs to `semeia` when it carries no meaning and no house value, w
 | `scholia` | `scholia-sequence` | named sequences of declared stages and links, the current stage and stage states, with a list as the plain skin of both sequence forms | `scholia-core` |
 | `scholia-classic` | its skin modules | the skins of the current look for the forms of `scholia` and `paideia`, the colour values, the drawing of icons and the sequence diagram | `scholia-blocks`, `tcolorbox`, TikZ, `semeia` |
 | `paideia` | its feature modules | the teaching mechanisms and concepts listed under [owners](#^owners), each declared on the block grammar, with plain skins for the forms of `paideia` | `scholia` |
-| `paideia` | `paideia-defaults` | the eleven resource types and the competency grid | the feature modules of `paideia` |
+| `paideia` | `paideia-defaults` | the eleven resource types | the feature modules of `paideia` |
 
 A base file of `semeia` defines `\semeiasetup`, and both modules load it and take their defaults from it. Both modules belong to the skins layer, because `semeia` holds no semantic state.
 
@@ -207,7 +207,7 @@ The form `points` is a command form with the field `points`. `\gradepoints{<poin
 The form `table` is a display form with four fields:
 
 - `table`, the name of the table, such as `scale` or `rubric`; a skin draws a name that it does not know in its generic layout;
-- `columns`, the kind of each column: `label`, `text`, `points` or `score`;
+- `columns`, the kind of each column: `label`, `text`, `points`, `score` or `check`;
 - `header`, the cells of the header row, empty for a table without a header;
 - `rows`, the rows of the table.
 
@@ -215,13 +215,43 @@ A feature writes each row as `\paideia_table_row:nn {<kind>}{<cells>}`, with the
 
 The grade box is `gradebox`, the block of the role `grade`. Inside it, `\gradeitem{<label>}{<points>}` draws one line of a grading scale, and `\gradetotal{<points>}` its total. Each line is a table `scale` of one row, so the lines of a scale need no environment of their own. The environment `rubric` replaces `graderubric`, and `\criterion{<label>}{<criteria>}{<points>}` adds one of its rows. The rubric is a table `rubric` with the columns `label`, `text` and `score`, under a header of three strings. The key `rubric/name` of `\paideiasetup` renames the environment. The skin sets the widths of the columns, so the rubric drops the positional widths of `graderubric`.
 
-The plain skin draws every table in one layout. The classic look draws the grade box and the points with the skin `classic-grading`, and the tables with the skin `classic-tables`. That skin draws a scale as lines, and every other table as a bordered table with a tinted header. The layouts of the competency grid and of the resource index come with their features.
+The plain skin draws every table in one layout. The classic look draws the grade box and the points with the skin `classic-grading`, and the tables with the skin `classic-tables`. That skin draws a scale as lines, and every other table as a bordered table with a tinted header. The section [Competency grid and resource index](#competency-grid-and-resource-index) describes the layouts of those two tables.
 
 In the bordered layout, a text cell starts as a minipage starts, so that a list opening the cell adds no space above its first line. Therefore, the criteria of each row start on the line of its label. The strut of the table pads their last line as it pads the other cells.
 
 Amended on 2026-12-15: the forms `points` and `table`, the grade box, the scale and the rubric.
 
 Amended on 2026-12-15: the first line of a text cell. The former rubric set that line one line below the label.
+
+### Competency grid and resource index
+
+The module `paideia-competencies` prints the competency grid of a chapter. The module `paideia-resources` prints the resource index of a chapter. Each draws its table on the table form.
+
+The environment `competencies` replaces `summaryTable`, and two row commands serve inside it:
+
+- `\competencygroup{<title>}` replaces `\summarySection` and adds a group row;
+- `\competency{<statement>}{<resources>}` replaces `\summaryCompetenceStar*` and adds an entry row.
+
+The grid is a table `competencies`. Its columns are `check`, `text` and `text`, and its header holds an empty cell and two strings. A check column draws an empty square for the reader to tick, so its cells hold no content. Every row of the thoth corpus draws the square, so the grid always draws it. The corpus calls neither the unstarred `\summaryCompetenceStar` nor `\summarySetRowColor`, so the grid drops both. The key `competencies/name` of `\paideiasetup` renames the environment.
+
+The grid has a module of its own, apart from `paideia-defaults`. The load key `defaults=false` omits the resource types of that module. A document that declares its own types still uses the grid.
+
+The environment `resourceindex` replaces `indexTypeTable`, and `\resource{<number>}{<title>}` replaces `\indexEntry`. The environment takes the resource type as its argument, as `\paideiaresource` does, and an undeclared type raises the error of that command. The index is a table `index` with the columns `label` and `text` and no header row. Its title is the label string of the type, and its colour and its icon are those of the type. The keys `title`, `color` and `icon` replace each of the three. The thoth corpus never draws the header row of the starred `indexTypeTable`, so the index drops that row. The key `resource index/name` renames the environment.
+
+Each row command exists inside its environment only, as `\criterion` exists inside the rubric.
+
+The skin `classic-tables` draws the grid and the index in the layouts of `summaryTable` and `indexTypeTable`. The header row of the grid takes the colour of the table, or black when the table has none. The index opens on a banner. The banner holds the icon of the type in the icon badge of `semeia`, then the title in the colour of the type. Each number of the index stands in the frame of a tag. In a cell of the grid, `\paideiaresource` frames the label of the type with the number, whereas the former `\summaryRef` framed the number alone.
+
+The classic look reproduces two defects of the former grid:
+
+- the empty square overflows its column of `0.01\linewidth`, by 2.9pt in the classic fixture, so each row reports an overfull box;
+- the three columns take 0.91 of the line and their padding adds 36pt, so the table exceeds any line narrower than 400pt.
+
+The task `repair-competency-grid` repairs these defects in a separate reviewed change.
+
+The plain skin sets the title of a table in a row across the columns. A table with a title is a `longtable`, so the plain skin separates each index from the next by the space of a display.
+
+Amended on 2026-12-15: the competency grid, its module and the resource index.
 
 ### Disclosure
 
@@ -289,9 +319,9 @@ A *form* is a type of rendered output, such as a block or an inline tag. Each fo
 - `scholia`: block, mark, tag, badge, sequence list and sequence diagram;
 - `paideia`: resource tag, typed-page frame, typed-page banner, table, points, item and disclosure placeholder.
 
-The table form of `paideia` draws the grading tables, the competency grid and the resource index. The section [Grading](#grading) defines the fields of the table form and of the form `points`, and the section [Disclosure](#disclosure) those of the form `disclosure placeholder`.
+The table form of `paideia` draws the grading tables, the competency grid and the resource index. The section [Grading](#grading) defines the fields of the table form and of the form `points`, and the section [Disclosure](#disclosure) those of the form `disclosure placeholder`. The section [Competency grid and resource index](#competency-grid-and-resource-index) defines the column kind `check`.
 
-Each package that declares a form ships a plain skin for that form, written without a box engine, TikZ or icons. The plain skin of each form of a role prints the label of the role, so that the role remains legible without colour or icon. Its sign holds the label and the number in bold and the provisional string of `scholia` in italics, and its heading adds the title in parentheses, then the extras. The block opens its body with the heading, unless the key `title row` is `false`. The heading forms the first words of the first paragraph of the body, so a long heading breaks across lines. The mark prints the heading as its paragraph, with the vertical space of a block, and the tag prints it in brackets. The badge prints the sign alone, as a look draws the icon alone. The plain skins draw no box, so they ignore the keys `breakable` and `title align` and every engine group. These skins read the key `width` only as the length of a placeholder line. The plain skin of both sequence forms is a list. The plain skin of the resource tag prints the label of the type and the number in bold, then the title in parentheses, all in brackets. When the key `arrow` is `true`, an arrow precedes the brackets. The plain skin of the typed-page banner prints the label of the type in bold, the chapter on the next line, then the title, large and in bold. The plain skin of the typed-page frame draws no border around the pages. The plain skin of the exercise level prints one star per level. The plain skin of the column layout sets the columns of `multicol`, and draws the default rule of `multicol` when the key `rule` is `true`. The plain skin of the item prints the number in bold with a full stop for every marker, and indents the continuation lines by 2em, or by 4em in a nested item. The plain skin of the points prints them in brackets at the right margin of the line. The plain skin of the disclosure placeholder underlines a blank as long as the key `width`, or 3cm without that key. For dots, that skin prints the ellipses. The plain skin of the table sets every table in one layout: the header, the labels and a total in bold, a rule under the header and above a total, and a blank before the points of a score. The word *plain* means without colour, frame or icon, and the plain colour and font themes of SlateFlow use the word in the same sense.
+Each package that declares a form ships a plain skin for that form, written without a box engine, TikZ or icons. The plain skin of each form of a role prints the label of the role, so that the role remains legible without colour or icon. Its sign holds the label and the number in bold and the provisional string of `scholia` in italics, and its heading adds the title in parentheses, then the extras. The block opens its body with the heading, unless the key `title row` is `false`. The heading forms the first words of the first paragraph of the body, so a long heading breaks across lines. The mark prints the heading as its paragraph, with the vertical space of a block, and the tag prints it in brackets. The badge prints the sign alone, as a look draws the icon alone. The plain skins draw no box, so they ignore the keys `breakable` and `title align` and every engine group. These skins read the key `width` only as the length of a placeholder line. The plain skin of both sequence forms is a list. The plain skin of the resource tag prints the label of the type and the number in bold, then the title in parentheses, all in brackets. When the key `arrow` is `true`, an arrow precedes the brackets. The plain skin of the typed-page banner prints the label of the type in bold, the chapter on the next line, then the title, large and in bold. The plain skin of the typed-page frame draws no border around the pages. The plain skin of the exercise level prints one star per level. The plain skin of the column layout sets the columns of `multicol`, and draws the default rule of `multicol` when the key `rule` is `true`. The plain skin of the item prints the number in bold with a full stop for every marker, and indents the continuation lines by 2em, or by 4em in a nested item. The plain skin of the points prints them in brackets at the right margin of the line. The plain skin of the disclosure placeholder underlines a blank as long as the key `width`, or 3cm without that key. For dots, that skin prints the ellipses. The plain skin of the table sets every table in one layout. That layout sets the title row, the header, the labels and a total in bold. It draws a rule under the header and above a total, a blank before the points of a score, and an empty square in a check cell. The word *plain* means without colour, frame or icon, and the plain colour and font themes of SlateFlow use the word in the same sense.
 
 A package or a theme registers each skin with a name, the name of its engine and the forms that the skin implements. A registered skin serves any instance that names it with the key `skin`. A *theme*, such as `scholia-classic`, also assigns skins: one skin to each form that it draws, and optionally one skin to a role. The bridge of Diakosmos for a card only registers a skin, so it assigns no skin to a form or a role. Registering a skin activates its engine, so the warning at the end of the document no longer lists that engine.
 

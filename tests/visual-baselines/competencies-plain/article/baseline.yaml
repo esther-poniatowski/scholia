@@ -1,0 +1,20 @@
+---
+schema: 1
+fixture: tests/test-competencies-plain.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: 56dd360d86129a4d4c9d0a08c9cb8d3b816f7095decdfa790e0c0a88ac09dbef
+images:
+- page: 1
+  path: page-001.png
+  sha256: 37e7808ce2ebfe0e36caa6391c067a9d8c53371d3429d1cab67c460979473df7
+  target-units:
+  - paideia-plain

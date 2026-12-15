@@ -3,8 +3,9 @@
 % Visual fixture of the plain skin of the form resource tag of paideia, without a look. The page
 % shows the label of each resource type of paideia-defaults, then each state of a reference: a
 % number, a title, both, the arrow, a tag inside a paragraph, and a type that the document declares.
-% The baseline record tests/visual-baselines/resources-plain/article/baseline.yaml lists the target
-% units of the page.
+% The second page shows the resource index: an index of two resources, one of whose titles wraps,
+% the index of the type keypoint, and an index whose title comes by key. The baseline record
+% tests/visual-baselines/resources-plain/article/baseline.yaml lists the target units of each page.
 
 \documentclass[10pt,a4paper]{article}
 \usepackage{paideia}
@@ -42,5 +43,22 @@ A reference in a paragraph that runs over more than one line, so that the page s
 \section*{Type of the document}
 
 A type that the document declares: \paideiaresource[number=1]{lab}.
+
+\clearpage
+\section*{Resource index}
+
+\begin{resourceindex}{knowledge}
+  \resource{N1}{Vocabulary: function, image, antecedent}
+  \resource{N2}{Representations of a function, with a title long enough to wrap onto a second line
+    of the cell}
+\end{resourceindex}
+
+\begin{resourceindex}{keypoint}
+  \resource{K1}{Key points of the chapter}
+\end{resourceindex}
+
+\begin{resourceindex}[title=Methods to know, color=gray, icon=flag]{method}
+  \resource{M1}{Compute images and antecedents}
+\end{resourceindex}
 
 \end{document}

@@ -19,3 +19,9 @@ images:
   target-units:
   - paideia-plain
   - paideia-defaults
+- page: 2
+  path: page-002.png
+  sha256: c628456912e2dc23b6c01be48baf368236bac2cca8375c8a6db199a50e56e6bb
+  target-units:
+  - paideia-plain
+  - paideia-defaults

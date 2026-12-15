@@ -18,6 +18,8 @@ local regression_test_files = {
   "test-blocks-plain.tex",
   "test-callouts.tex",
   "test-cards.tex",
+  "test-competencies-classic.tex",
+  "test-competencies-plain.tex",
   "test-core.tex",
   "test-disclosure.tex",
   "test-disclosure-classic.tex",
@@ -822,6 +824,8 @@ The typed page loads the page style of the article adapter.
 \begin{exercisebox}[title=Smoke, kind=guided, level=2]Body.\end{exercisebox}
 \begin{solutionbox}[number=1]Body.\end{solutionbox}
 \end{incolumns}
+\begin{competencies}\competencygroup{Smoke}\competency{Statement.}{Resources.}\end{competencies}
+\begin{resourceindex}{method}\resource{M1}{Smoke}\end{resourceindex}
 \end{document}
 ]])
   file:close()
@@ -1032,6 +1036,7 @@ local function run_installed_smoke_check()
     "tds/tex/latex/scholia/paideia/paideia-exercises.sty",
     "tds/tex/latex/scholia/paideia/paideia-numbering.sty",
     "tds/tex/latex/scholia/paideia/paideia-grading.sty",
+    "tds/tex/latex/scholia/paideia/paideia-competencies.sty",
     "tds/tex/latex/scholia/paideia/paideia-disclosure.sty",
     "tds/tex/latex/scholia/paideia/paideia-defaults.sty",
     "tds/tex/latex/scholia/paideia/adapters/paideia-article.sty",
@@ -2167,6 +2172,23 @@ local function exercises_cases()
           "Success Criteria The definition is stated. The method is named."}),
       -- The French table gives the label of the grade box and the words of
       -- the tables.
+      -- The plain skin of the competency grid prints its header, its group
+      -- rows and its competencies after an empty square, and the setup renames
+      -- the environment; the French table gives the words of its header.
+      exercises_case("competencies.tex", "\\paideiasetup{competencies/name=skillgrid}\n", [=[
+\begin{skillgrid}\competencygroup{1. Functions}\competency{Define a function.}{N1}\end{skillgrid}]=],
+        {"Competency 1. Functions □ Define a function.", "Resources N1"}),
+      exercises_case("competencies-french.tex",
+        "\\usepackage[T1]{fontenc}\n\\scholiasetup{strings/language=french}\n",
+        [[\begin{competencies}\competency{a}{b}\end{competencies}]],
+        {"Compétence", "Ressources à consulter"}),
+      -- The plain skin of the resource index prints the label of the type as
+      -- its title, then the number and the title of each resource; the key
+      -- title replaces the label, and the setup renames the environment.
+      exercises_case("resource-index.tex", "\\paideiasetup{resource index/name=resources}\n", [=[
+\begin{resources}{knowledge}\resource{N1}{Functions}\resource{N2}{Graphs}\end{resources}
+\begin{resources}[title=Methods to know]{method}\resource{M1}{Images}\end{resources}]=],
+        {"Notions N1 N2 Functions Graphs", "Methods to know M1 Images"}, "Method M1"),
       exercises_case("grading-french.tex",
         "\\usepackage[T1]{fontenc}\n\\scholiasetup{strings/language=french}\n",
         [[\begin{gradebox}\gradetotal{2 pts}\end{gradebox}\begin{rubric}\criterion{1.a}{a}{1}\end{rubric}]],
@@ -2254,6 +2276,15 @@ e \answer[width=2cm]{Paris} f \answer[placeholder=dots, count=2]{42} g
       resources_error("grading-rubric-taken.tex",
         resources_load .. [[\newenvironment{rubric}{}{}]], nil,
         {"The name 'rubric' of the rubric is already taken.", "Rename it with the key rubric/name of the setup of"}),
+      resources_error("competencies-taken.tex",
+        resources_load .. [[\newenvironment{competencies}{}{}]], nil,
+        {"The name 'competencies' of the competency grid is", "already taken. Rename it with the key", "competencies/name of the setup of 'paideia'."}),
+      resources_error("resource-index-taken.tex",
+        resources_load .. [[\newenvironment{resourceindex}{}{}]], nil,
+        {"The name 'resourceindex' of the resource index is", "already taken. Rename it with the key resource", "index/name of the setup of 'paideia'."}),
+      resources_error("resource-index-unknown.tex", nil,
+        [[\begin{resourceindex}{lesson}\resource{L1}{x}\end{resourceindex}]],
+        "No resource type 'lesson' is declared;"),
       -- A taken block name raises an error that names the renaming key, and
       -- the key block name gives a free name.
       resources_error("exercises-block-taken.tex", resources_load .. "\\newenvironment{exercisebox}{}{}\n", nil,

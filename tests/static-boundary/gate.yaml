@@ -31,6 +31,12 @@ name-builders:
   - target: paideia-grading
     interface: '\__paideia_rubric_define_name:'
     reason: checks, at the end of the preamble, that the name that the component rubric holds is free, before defining the environment of the rubric
+  - target: paideia-competencies
+    interface: '\__paideia_competencies_define_name:'
+    reason: checks, at the end of the preamble, that the name that the component competencies holds is free, before defining the environment of the competency grid
+  - target: paideia-resources
+    interface: '\__paideia_resource_index_define_name:'
+    reason: checks, at the end of the preamble, that the name that the component resource index holds is free, before defining the environment of the resource index
   - target: paideia-numbering
     interface: \__paideia_item_define_name:n
     reason: checks, at the end of the preamble, that the name that the component of each item holds is free, before defining the environment of the item

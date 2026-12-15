@@ -29,11 +29,13 @@
 % paragraph. The form points prints the points in brackets at the right
 % margin of the line. The form disclosure placeholder underlines a line over
 % its width, and prints dots as count ellipses. The form table sets every
-% table in one layout: the header, the labels and a total in bold,
+% table in one layout, under a row of its title when the record holds one: the
+% title, the header, the labels and a total in bold,
 % a rule under the header and above a total, a group row across the columns,
 % and a blank before the points of a score. The columns label and text share
-% the line, and each other column takes 4em. A table of one row is a tabular,
-% and a longer one a longtable, which breaks across pages.
+% the line, a check column takes 1em, and each other column takes 4em. A
+% table of one row without a title is a tabular, and any other table a
+% longtable, which breaks across pages.
 \ProvidesExplFile{paideia-plain.tex}{2026-12-11}{0.1.0}{Plain skins of paideia}
 \RequirePackage{amssymb}
 \RequirePackage{multicol}
@@ -127,13 +129,16 @@
   { \hfill \hbox:n { [ \scholiaField { points } ] } }
 
 % A table: the columns label and text share the line, a label taking a
-% quarter of the shared width when a text column exists, and each other column
-% takes 4em, aligned right. A table of one row is a tabular, and a longer one
-% a longtable.
+% quarter of the shared width when a text column exists; a check column takes
+% 1em, centred, and each other column takes 4em, aligned right. A title that
+% the record holds opens the table, in bold, in a row across the columns. A
+% table of one row without a title, such as a line of a grading scale, is a
+% tabular; any other table is a longtable.
 \clist_new:N \l__paideia_plain_columns_clist
 \int_new:N \l__paideia_plain_label_int
 \int_new:N \l__paideia_plain_text_int
 \int_new:N \l__paideia_plain_narrow_int
+\int_new:N \l__paideia_plain_check_int
 \int_new:N \l__paideia_plain_rows_int
 \dim_new:N \l__paideia_plain_free_dim
 \dim_new:N \l__paideia_plain_label_dim
@@ -141,18 +146,21 @@
 \tl_new:N \l__paideia_plain_spec_tl
 \tl_new:N \l__paideia_plain_body_tl
 \tl_const:Nn \c__paideia_plain_narrow_tl { 4em }
+\tl_const:Nn \c__paideia_plain_check_tl { 1em }
 
 \cs_new_protected:Npn \__paideia_plain_table_spec:
   {
     \int_zero:N \l__paideia_plain_label_int
     \int_zero:N \l__paideia_plain_text_int
     \int_zero:N \l__paideia_plain_narrow_int
+    \int_zero:N \l__paideia_plain_check_int
     \clist_map_inline:Nn \l__paideia_plain_columns_clist
       {
         \str_case:nnF {##1}
           {
             { label } { \int_incr:N \l__paideia_plain_label_int }
             { text } { \int_incr:N \l__paideia_plain_text_int }
+            { check } { \int_incr:N \l__paideia_plain_check_int }
           }
           { \int_incr:N \l__paideia_plain_narrow_int }
       }
@@ -161,6 +169,7 @@
         \linewidth
         - 2 \tabcolsep * \clist_count:N \l__paideia_plain_columns_clist
         - \c__paideia_plain_narrow_tl * \l__paideia_plain_narrow_int
+        - \c__paideia_plain_check_tl * \l__paideia_plain_check_int
       }
     \int_compare:nNnTF { \l__paideia_plain_text_int } = { 0 }
       {
@@ -189,6 +198,11 @@
               {
                 { label } { p { \dim_use:N \l__paideia_plain_label_dim } }
                 { text } { p { \dim_use:N \l__paideia_plain_text_dim } }
+                { check }
+                  {
+                    > { \exp_not:N \centering \exp_not:N \arraybackslash }
+                    p { \c__paideia_plain_check_tl }
+                  }
               }
               {
                 > { \exp_not:N \raggedleft \exp_not:N \arraybackslash }
@@ -205,7 +219,7 @@
 
 % One cell: #1 the kind of its row, #2 the kind of its column, #3 its content.
 % A header, a total and a label are bold; a score leaves a blank before the
-% points.
+% points; a check draws an empty box below an empty header.
 \cs_new_protected:Npn \__paideia_plain_cell:nnn #1#2#3
   {
     \bool_lazy_any:nTF
@@ -218,7 +232,11 @@
       {
         \bool_lazy_and:nnTF { \str_if_eq_p:nn {#2} { score } } { ! \str_if_eq_p:nn {#1} { header } }
           { \textunderscore \textunderscore / #3 }
-          {#3}
+          {
+            \str_if_eq:nnTF {#2} { check }
+              { \str_if_eq:nnF {#1} { header } { \( \square \) } }
+              {#3}
+          }
       }
   }
 
@@ -270,13 +288,25 @@
     \__paideia_plain_table_spec:
     \tl_clear:N \l__paideia_plain_body_tl
     \int_zero:N \l__paideia_plain_rows_int
+    \tl_if_blank:eF { \scholiaField { title } }
+      {
+        \tl_put_right:Ne \l__paideia_plain_body_tl
+          {
+            \exp_not:N \multicolumn
+              { \clist_count:N \l__paideia_plain_columns_clist } { l }
+              { \exp_not:N \textbf { \scholiaField { title } } }
+            \exp_not:N \\
+          }
+      }
     \tl_if_blank:eF { \scholiaField { header } }
       {
         \__paideia_plain_cells:ne { header } { \scholiaField { header } }
         \tl_put_right:Nn \l__paideia_plain_body_tl { \hline }
       }
     \paideia_table_map_rows:n { \__paideia_plain_row:nn {##1} {##2} }
-    \int_compare:nNnTF { \l__paideia_plain_rows_int } > { 1 }
+    \bool_lazy_or:nnTF
+      { \int_compare_p:nNn { \l__paideia_plain_rows_int } > { 1 } }
+      { ! \tl_if_blank_p:e { \scholiaField { title } } }
       { \__paideia_plain_table:nVV { longtable } \l__paideia_plain_spec_tl \l__paideia_plain_body_tl }
       {
         \noindent

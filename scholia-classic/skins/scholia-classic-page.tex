@@ -101,22 +101,13 @@
 % sets \nullfont, whose em is zero, so the banner measures it before the picture.
 \dim_new:N \l__scholia_classic_page_em_dim
 
-% The colour of the icon #1: its colour in the look, else the colour in force.
-% xcolor stores the colour <name> in the control sequence whose name is a
-% backslash followed by color@<name>.
-\cs_new:Npn \__scholia_classic_page_icon_color:n #1
-  {
-    \cs_if_exist:cTF { \c_backslash_str color@ scholia-classic-icon- #1 }
-      { scholia-classic-icon- #1 } { . }
-  }
-
 % #1 the colour, #2 the icon name, #3 the colour of the icon.
 \cs_new_protected:Npn \__scholia_classic_page_badge:nn #1#2
   {
     \use:e
       {
         \exp_not:N \__scholia_classic_page_badge:nnn
-          {#1} {#2} { \__scholia_classic_page_icon_color:n {#2} }
+          {#1} {#2} { \__scholia_classic_icon_color:n {#2} }
       }
   }
 \cs_new_protected:Npn \__scholia_classic_page_badge:nnn #1#2#3

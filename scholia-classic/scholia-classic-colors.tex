@@ -69,6 +69,16 @@
 \definecolor { scholia-classic-statement } { RGB } { 240 , 240 , 240 }
 
 % The colour of an icon that a skin draws in its own colour rather than in the
-% colour in force, named scholia-classic-icon-<icon>: the banner of a typed
-% page draws the star in gold.
+% colour in force, named scholia-classic-icon-<icon>: the banners of a typed
+% page and of a resource index draw the star in gold.
 \definecolor { scholia-classic-icon-star } { RGB } { 250 , 190 , 25 }
+
+% The colour of the icon #1: its colour in the look, else the colour in force.
+% The banners of the typed pages and of the resource index read it. xcolor
+% stores the colour <name> in the control sequence whose name is a backslash
+% followed by color@<name>.
+\cs_new:Npn \__scholia_classic_icon_color:n #1
+  {
+    \cs_if_exist:cTF { \c_backslash_str color@ scholia-classic-icon- #1 }
+      { scholia-classic-icon- #1 } { . }
+  }

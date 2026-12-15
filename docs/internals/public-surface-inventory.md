@@ -101,8 +101,8 @@ The base names `squareditem`, `circleditem` and their marks have no known use. O
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `summaryTable`, `\summarySection`, `\summaryCompetenceStar` | `summary/scholia-summary.sty:71-123` | `paideia-defaults`: the environment of the competency grid on the table form; `\summarySection` becomes its group row, and `\summaryCompetenceStar` its competency row, whose star becomes a key for the empty checkbox | `rewrite` (20, 56, 237) |
-| `indexTypeTable`, `\indexEntry` | `summary/scholia-summary.sty:166-224` | `paideia`: the environment of the resource index, with the key `type` and a key for the header row in place of the star; `\indexEntry` becomes its entry row | `rewrite` (63, 184) |
+| `summaryTable`, `\summarySection`, `\summaryCompetenceStar` | `summary/scholia-summary.sty:71-123` | `paideia-competencies`: the environment `competencies` on the table form; `\summarySection` becomes the group row `\competencygroup{<title>}`, and `\summaryCompetenceStar*` the row `\competency{<statement>}{<resources>}`, and every row draws the empty square; the unstarred form is dropped, since no document calls it | `rewrite` (20, 56, 237) |
+| `indexTypeTable`, `\indexEntry` | `summary/scholia-summary.sty:166-224` | `paideia-resources`: the environment `resourceindex{<type>}` on the table form; `\indexEntry` becomes the row `\resource{<number>}{<title>}`; the header row of the starred form is dropped, since no document draws it | `rewrite` (63, 184) |
 
 ## Sequences of `scholia`
 

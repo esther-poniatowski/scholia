@@ -1,0 +1,23 @@
+---
+schema: 1
+fixture: tests/test-competencies-classic.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: 8c9fca0c4ec83b1c31ea92da82ff801551b16fdde127a8a5d312cd1f4068a23f
+images:
+- page: 1
+  path: page-001.png
+  sha256: a987e7c469e7bce10d49b9ca90d5709441b2a2645b3aa9dfaeef0130e2b2fdd3
+  target-units:
+  - skin-tables
+  - skin-tag
+  - classic-palette
+  - classic-entry

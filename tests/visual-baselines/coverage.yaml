@@ -94,8 +94,8 @@ targets:
     reason: The entry point loads packages without defining a rendered form.
   - id: paideia-resources
     gate: behavior
-    evidence: the resource cases of build.lua, which cover the keys of a reference and their setup defaults, a label string by setup and in French, a redeclared type with its place in the order, a type of the document, and the errors of both commands, and the classic resource cases, which cover the theme in either load order
-    reason: The resource-type registry holds data; the skins own the rendered form.
+    evidence: the resource cases of build.lua, which cover the keys of a reference and their setup defaults, a label string by setup and in French, a redeclared type with its place in the order, a type of the document, and the errors of both commands, and the classic resource cases, which cover the theme in either load order; the resource-index cases of build.lua, which cover the label of the type as the title of an index, a title by key, the renaming of the environment and the errors of a taken name and of an undeclared type; the second pages of tests/test-resources-plain.tex and tests/test-resources-classic.tex, whose indexes take the plain skin and the skin classic-tables
+    reason: The resource-type registry holds data, and the index collects the rows of its table; the skins own the rendered forms.
   - id: paideia-defaults
     gate: visual
   - id: paideia-strings
@@ -118,6 +118,10 @@ targets:
     gate: behavior
     evidence: the grading cases of build.lua, which cover the lines of a scale with their total, the points of a question, the rubric with its header strings in English and in French, the renaming of the rubric and the error of a taken name, and the classic exercise cases, whose grade box, points and rubric take the classic skins
     reason: The grading feature collects the rows of its tables and places the points; the skins classic-grading and classic-tables own the rendered forms.
+  - id: paideia-competencies
+    gate: behavior
+    evidence: the competency cases of build.lua, which cover the header, the group rows and the competency rows, the renaming of the environment, the header strings in French and the error of a taken name; tests/test-competencies-plain.tex and tests/test-competencies-classic.tex, whose grids take the plain skin and the skin classic-tables
+    reason: The competency grid collects the rows of its table; the skins own the rendered form.
   - id: paideia-disclosure
     gate: behavior
     evidence: the disclosure cases of build.lua, which cover the placeholder under the default policy blank, the answer under the policy shown of the setup and under \ForceSolutions, the key policy of an instance over \ForceSolutions, the renaming of the command, the default width of the line in both skins, and the errors of a taken name, of a policy and of a placeholder; tests/test-disclosure-plain.tex and tests/test-disclosure-classic.tex, whose placeholders take the plain skin and the skin classic-disclosure

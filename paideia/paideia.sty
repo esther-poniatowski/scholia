@@ -30,15 +30,18 @@
 %   \paideiasetup{resource/arrow=true, strings/resource knowledge=Theory}
 %
 % TABLES
-% The display form table draws every table of paideia, such as the grading
-% scale and the rubric of paideia-grading. A feature collects the rows of a
+% The display form table draws every table of paideia: the grading scale and
+% the rubric of paideia-grading, the competency grid of paideia-competencies
+% and the resource index of paideia-resources. A feature collects the rows of a
 % table, then hands the whole table to the skin, which builds it at once. The
 % record holds four fields:
 %   table    the name of the table, such as scale or rubric, which a skin may
 %            read to draw that table in a layout of its own
 %   columns  the kind of each column, in order: label, a short bold heading of
 %            the row; text, a cell that wraps; points, a value in points;
-%            score, the points out of which the reader writes a score
+%            score, the points out of which the reader writes a score;
+%            check, an empty box that the reader checks, whose cells hold
+%            nothing
 %   header   the cells of the header row, each in braces, or nothing
 %   rows     the rows, each written \paideia_table_row:nn {<kind>} {<cells>},
 %            whose kind is entry, a cell per column; group, one cell across
@@ -99,6 +102,7 @@
 \RequirePackage{paideia-exercises}
 \RequirePackage{paideia-numbering}
 \RequirePackage{paideia-grading}
+\RequirePackage{paideia-competencies}
 \RequirePackage{paideia-disclosure}
 \bool_if:NT \l__paideia_defaults_bool { \RequirePackage{paideia-defaults} }
 \file_input:n { paideia-plain.tex }

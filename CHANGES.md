@@ -162,8 +162,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `classic-grading` draws the grade box of `paideia` as the former grade
     box. It also draws the points of a question in brackets at the right
     margin, in the colour of the role `grade`. `classic-tables` draws the tables of
-    `paideia`: a grading scale as lines, and the rubric as a bordered table
-    with a tinted header
+    `paideia`: a grading scale as lines, the rubric as a bordered table
+    with a tinted header, and the competency grid and the resource index as
+    the former `summaryTable` and `indexTypeTable`
   - `classic-disclosure` draws the placeholders of the answers of `paideia`
     as the former blanks: a dotted underline, drawn by `ulem`, and ellipses
   - `classic-sequence-list` draws a sequence as the current session list,
@@ -249,6 +250,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     answers over the key `disclosure/policy` of `\paideiasetup`, and the key
     `policy` of an answer overrides both. The key `disclosure/name` renames
     the command
+  - the environment `competencies` of the module `paideia-competencies`
+    replaces `summaryTable`. `\competencygroup{<title>}` replaces
+    `\summarySection`, and `\competency{<statement>}{<resources>}` replaces
+    `\summaryCompetenceStar*` and always draws the empty square. The key
+    `competencies/name` of `\paideiasetup` renames the environment
+  - the environment `resourceindex{<type>}` replaces `indexTypeTable`, and
+    `\resource{<number>}{<title>}` replaces `\indexEntry`. The index takes the
+    label, the colour and the icon of its type, and the keys `title`, `color`
+    and `icon` replace them. The key `resource index/name` renames the
+    environment. The header row of the starred `indexTypeTable`
+    is dropped
   - the article adapter `paideia-article` sets the page style of each typed
     page. The header holds the reference and the chapter, and the footer the
     metadata and the number of the page within the typed page. The core loads
