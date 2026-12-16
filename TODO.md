@@ -45,7 +45,7 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
 - [x] **naming:** Before `slice-paideia`, apply the [rule of one name per concept](docs/internals/source-boundary.md#^one-name). ✅ 2026-12-11
   - [x] Rename the resource type `notion` to `knowledge`. ✅ 2026-12-11
   - [x] Settle the names of the resource type `autocheck`, of the label of the resource type `diagnostic`, of the role `correction` against the resource type `solution`, and of the procedure item against the sequence step. ✅ 2026-12-11
-- [ ] **slice-paideia:** Build the `paideia` features on the grammar, with their plain skins and the skins of `scholia-classic` for their forms.
+- [x] **slice-paideia:** Build the `paideia` features on the grammar, with their plain skins and the skins of `scholia-classic` for their forms. ✅ 2026-12-16
   - [x] Declare the resource-type registry in `paideia`, and the eleven resource types in `paideia-defaults`, which `\usepackage{paideia}` loads unless a load key omits it. Add `\paideiaresource{<type>}`, the one tag command of every resource type, which replaces the ten label commands and `\summaryRef`. ✅ 2026-12-11
   - [x] Move typed pages and their page style with their current rendering. Replace `\newTypedPage`, `summarypage` and `keypointpage` with one typed-page environment that takes a `type` key. ✅ 2026-12-11
   - [x] Add the `exercise` block with the keys `kind` and `level`, `autonomous` as the default kind, and the `solution` block. The role `exercise` names its counter. Test the clash error with `xsim` loaded before and after `paideia`. Replace `extwocol` with the column layout `incolumns`, which sets any content in columns. ✅ 2026-12-11
