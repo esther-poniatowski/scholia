@@ -17,9 +17,10 @@
 %   competencies the former competency grid: a longtable with light grey
 %                rules, whose header row stands in white bold on black, or
 %                on the colour of the table when it has one; a check cell
-%                holds an empty square, which overflows its narrow column as
-%                the former grid did, and a group row spans the columns on a
-%                grey tint.
+%                holds an empty square and takes its width, the statement
+%                and the resources share the rest of the line as 5 to 4, the
+%                resources set ragged right, and a group row spans the
+%                columns on a grey tint.
 %   index        the former resource index: a banner with the icon of the
 %                type in a badge and the title in its colour, then a tabular
 %                with light grey rules, whose label cells hold the number in
@@ -46,6 +47,8 @@
 \tl_new:N \l__scholia_classic_tables_header_tl
 \tl_new:N \l__scholia_classic_tables_body_tl
 \tl_new:N \l__scholia_classic_tables_text_tl
+\box_new:N \l__scholia_classic_tables_check_box
+\dim_new:N \l__scholia_classic_tables_free_dim
 
 % ---------------------------------------------------------------------------
 % Scale
@@ -266,12 +269,20 @@
         \exp_not:N \hline
       }
     \paideia_table_map_rows:n { \__scholia_classic_tables_grid_row:nn {##1} {##2} }
+    \hbox_set:Nn \l__scholia_classic_tables_check_box { \( \square \) }
+    \dim_set:Nn \l__scholia_classic_tables_free_dim
+      { \linewidth - \box_wd:N \l__scholia_classic_tables_check_box - 6 \tabcolsep }
+    \tl_set:Ne \l__scholia_classic_tables_spec_tl
+      {
+        l
+        p { \dim_eval:n { \l__scholia_classic_tables_free_dim * 5 / 9 } }
+        > { \exp_not:N \raggedright \exp_not:N \arraybackslash }
+        p { \dim_eval:n { \l__scholia_classic_tables_free_dim * 4 / 9 } }
+      }
     \arrayrulecolor { black!20 }
-    \__scholia_classic_tables_longtable:nV
-      { p { 0.01 \linewidth } p { 0.50 \linewidth } p { 0.4 \linewidth } }
-      \l__scholia_classic_tables_body_tl
+    \__scholia_classic_tables_longtable:VV
+      \l__scholia_classic_tables_spec_tl \l__scholia_classic_tables_body_tl
   }
-\cs_generate_variant:Nn \__scholia_classic_tables_longtable:nn { nV }
 \cs_generate_variant:Nn \tl_item:nn { en }
 
 % ---------------------------------------------------------------------------

@@ -323,6 +323,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The competency grid fits its line: the check column takes the width of the
+  square, wider than the former column, and the statement and the
+  resources share the rest of the line. The resources column is ragged right,
+  so several references break between lines instead of stretching or
+  overflowing it
+- When a resource reference is wider than its line, its title breaks between
+  words; a reference that fits stays in one piece
+- The label and text cells of a plain table are ragged right, so narrow
+  columns no longer report underfull lines
 - The criteria of a rubric row start on the line of their label, also when
   they form a list. The last line of the criteria keeps the padding of the
   other cells. The former `graderubric` set the criteria one line below the

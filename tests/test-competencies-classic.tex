@@ -2,12 +2,12 @@
 % ==================================================================================================
 % Visual fixture of the competency grid of paideia in the skin classic-tables of scholia-classic.
 % The first grid holds two group rows and three competencies: one that wraps, one that holds one
-% reference, and one that holds two. The second grid takes its header colour by key. The
-% preamble sets the page geometry, the font family and the spacing that the former scholia set, so
-% that the grid reproduces the former summaryTable. The empty square of each row overflows its
-% column by 2.9pt, as it did in the former grid; the task repair-competency-grid of TODO.md repairs
-% it. The baseline record tests/visual-baselines/competencies-classic/article/baseline.yaml lists
-% the target units of the page.
+% reference, and one whose three references break onto three lines. The second grid takes its
+% header colour by key. The preamble sets the page geometry, the font family and the spacing that
+% the former scholia set. The second page narrows the line below 400pt, where the columns of the
+% former grid overflowed, and holds a reference wider than its column, whose title breaks. The
+% baseline record tests/visual-baselines/competencies-classic/article/baseline.yaml lists the target
+% units of each page.
 
 \documentclass[10pt,a4paper]{article}
 \usepackage[T1]{fontenc}
@@ -29,11 +29,22 @@
   \competency{Name the image of a value}{\paideiaresource[number=N1]{knowledge}}
   \competencygroup{2. Representations}
   \competency{Determine images and antecedents in each representation}{%
-    \paideiaresource[number=N2]{knowledge} \paideiaresource[number=M1]{method}}
+    \paideiaresource[number=N2]{knowledge} \quad
+    \paideiaresource[number=M1, title=Algebraic expression]{method} \quad
+    \paideiaresource[number=M2, title=Table of values]{method}}
 \end{competencies}
 
 \begin{competencies}[color=paideia-resource-method]
   \competency{Draw the graph of a function}{\paideiaresource[number=M3]{method}}
+\end{competencies}
+
+\clearpage
+\newgeometry{margin=4cm}
+\begin{competencies}
+  \competencygroup{A narrow line}
+  \competency{Name the image of a value}{\paideiaresource[number=N1]{knowledge}}
+  \competency{Compute an image}{%
+    \paideiaresource[number=M1, title=Compute images and antecedents from an algebraic expression]{method}}
 \end{competencies}
 
 \end{document}

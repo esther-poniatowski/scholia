@@ -21,7 +21,7 @@ images:
   - paideia-defaults
 - page: 2
   path: page-002.png
-  sha256: c628456912e2dc23b6c01be48baf368236bac2cca8375c8a6db199a50e56e6bb
+  sha256: 195fbf20f6971a4fd5396d4acceb6987bb4f55fa2b0687ed9950ab41710c8245
   target-units:
   - paideia-plain
   - paideia-defaults

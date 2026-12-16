@@ -33,7 +33,8 @@
 % title, the header, the labels and a total in bold,
 % a rule under the header and above a total, a group row across the columns,
 % and a blank before the points of a score. The columns label and text share
-% the line, a check column takes 1em, and each other column takes 4em. A
+% the line, ragged right, a check column takes 1em, and each other column
+% takes 4em. A
 % table of one row without a title is a tabular, and any other table a
 % longtable, which breaks across pages.
 \ProvidesExplFile{paideia-plain.tex}{2026-12-11}{0.1.0}{Plain skins of paideia}
@@ -42,17 +43,35 @@
 \RequirePackage{array}
 \RequirePackage{longtable}
 
+% The form resource tag is unboxed: a tag that fits the line stays in one box,
+% and a longer one breaks between the words of its title, whose first word
+% stays with the label.
+\box_new:N \l__paideia_plain_tag_box
+
+% The arrow, the bracket, the label and the number in one box, then the title
+% after the space #1.
+\cs_new_protected:Npn \__paideia_plain_resource_tag_parts:n #1
+  {
+    \hbox:n
+      {
+        \str_if_eq:eeT { \scholiaField { arrow } } { true } { \ensuremath { \rightarrow } ~ }
+        [
+        \textbf
+          {
+            \scholiaField { label }
+            \tl_if_blank:eF { \scholiaField { number } } { ~ \scholiaField { number } }
+          }
+      }
+    \tl_if_blank:eF { \scholiaField { title } } { #1 ( \scholiaField { title } ) }
+    ]
+  }
+
 \cs_new_protected:Npn \__paideia_plain_resource_tag:
   {
-    \str_if_eq:eeT { \scholiaField { arrow } } { true } { \ensuremath { \rightarrow } ~ }
-    [
-      \textbf
-        {
-          \scholiaField { label }
-          \tl_if_blank:eF { \scholiaField { number } } { ~ \scholiaField { number } }
-        }
-      \tl_if_blank:eF { \scholiaField { title } } { ~ ( \scholiaField { title } ) }
-    ]
+    \hbox_set:Nn \l__paideia_plain_tag_box { \__paideia_plain_resource_tag_parts:n { ~ } }
+    \dim_compare:nNnTF { \box_wd:N \l__paideia_plain_tag_box } > { \linewidth }
+      { \__paideia_plain_resource_tag_parts:n { \nobreakspace } }
+      { \box_use_drop:N \l__paideia_plain_tag_box }
   }
 
 \cs_new_protected:Npn \__paideia_plain_banner:
@@ -129,8 +148,9 @@
   { \hfill \hbox:n { [ \scholiaField { points } ] } }
 
 % A table: the columns label and text share the line, a label taking a
-% quarter of the shared width when a text column exists; a check column takes
-% 1em, centred, and each other column takes 4em, aligned right. A title that
+% quarter of the shared width when a text column exists, both set ragged
+% right; a check column takes 1em, centred, and each other column takes 4em,
+% aligned right. A title that
 % the record holds opens the table, in bold, in a row across the columns. A
 % table of one row without a title, such as a line of a grading scale, is a
 % tabular; any other table is a longtable.
@@ -196,8 +216,16 @@
             > { \exp_not:N \__paideia_plain_cell_top: }
             \str_case:nnF {##1}
               {
-                { label } { p { \dim_use:N \l__paideia_plain_label_dim } }
-                { text } { p { \dim_use:N \l__paideia_plain_text_dim } }
+                { label }
+                  {
+                    > { \exp_not:N \raggedright \exp_not:N \arraybackslash }
+                    p { \dim_use:N \l__paideia_plain_label_dim }
+                  }
+                { text }
+                  {
+                    > { \exp_not:N \raggedright \exp_not:N \arraybackslash }
+                    p { \dim_use:N \l__paideia_plain_text_dim }
+                  }
                 { check }
                   {
                     > { \exp_not:N \centering \exp_not:N \arraybackslash }

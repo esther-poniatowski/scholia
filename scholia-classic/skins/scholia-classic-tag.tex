@@ -14,7 +14,9 @@
 % number; the title follows the frame after an en dash, then the mark of
 % provisional content in italics and the extras. The skin also draws the form
 % resource tag of paideia, with the same frame and title, after an arrow when
-% the field arrow is true.
+% the field arrow is true. That form is unboxed: a resource tag that fits the
+% line stays in one box, and a longer one breaks between the words of its
+% title, whose first word stays with the frame.
 \ProvidesExplFile{scholia-classic-tag.tex}{2026-12-10}{0.1.0}{Tag skin of the classic look}
 
 \ExplSyntaxOff
@@ -46,13 +48,19 @@
 % fields.
 \cs_new_protected:Npn \__scholia_classic_tag_frame:
   {
+    \__scholia_classic_tag_box:
+    \tl_if_blank:eF { \scholiaField { title } } { ~ -- ~ \scholiaField { title } }
+  }
+
+% The frame alone: the label and the number.
+\cs_new_protected:Npn \__scholia_classic_tag_box:
+  {
     \__scholia_classic_tcbox:ee
       { scholia-classic~tag = \scholiaField { color } , \scholiaField { engine } }
       {
         \scholiaField { label }
         \tl_if_blank:eF { \scholiaField { number } } { ~ \scholiaField { number } }
       }
-    \tl_if_blank:eF { \scholiaField { title } } { ~ -- ~ \scholiaField { title } }
   }
 
 \cs_new_protected:Npn \__scholia_classic_tag:
@@ -66,14 +74,29 @@
 % The tag of a resource type of paideia: the frame, after an arrow in a darker
 % tint of the colour when the field arrow is true. scholia-classic.sty
 % registers it for the form resource tag once paideia has loaded.
+\box_new:N \l__scholia_classic_tag_box
+
+% The arrow and the frame in one box, then the title after the space #1.
+\cs_new_protected:Npn \__scholia_classic_resource_tag_parts:n #1
+  {
+    \hbox:n
+      {
+        \str_if_eq:eeT { \scholiaField { arrow } } { true }
+          {
+            \__scholia_classic_arrow:e { \scholiaField { color } ! 60 ! black }
+            \;
+          }
+        \__scholia_classic_tag_box:
+      }
+    \tl_if_blank:eF { \scholiaField { title } } { #1 -- ~ \scholiaField { title } }
+  }
+
 \cs_new_protected:Npn \__scholia_classic_resource_tag:
   {
-    \str_if_eq:eeT { \scholiaField { arrow } } { true }
-      {
-        \__scholia_classic_arrow:e { \scholiaField { color } ! 60 ! black }
-        \;
-      }
-    \__scholia_classic_tag_frame:
+    \hbox_set:Nn \l__scholia_classic_tag_box { \__scholia_classic_resource_tag_parts:n { ~ } }
+    \dim_compare:nNnTF { \box_wd:N \l__scholia_classic_tag_box } > { \linewidth }
+      { \__scholia_classic_resource_tag_parts:n { \nobreakspace } }
+      { \box_use_drop:N \l__scholia_classic_tag_box }
   }
 \cs_new_protected:Npn \__scholia_classic_arrow:n #1
   { \textcolor {#1} { \ensuremath { \rightarrow } } }
