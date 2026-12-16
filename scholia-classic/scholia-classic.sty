@@ -74,7 +74,8 @@
 % A skin draws the heading of a block or a mark from the fields of its record:
 % the icon of the role, then the text. The text holds the label of the role
 % and the number when the instance has a number, then the title after an en
-% dash, the mark of provisional content in italics, and the extras. A block of
+% dash, the mark of provisional content in italics, and the extras. A mark and
+% an exercise set the extras at the right end of the first line instead. A block of
 % a role without a counter thus shows its icon and its title, as before the
 % grammar. The skin classic-caption draws no icon, so its text always leads
 % with the label, and its block shows the label without a title.
@@ -128,6 +129,40 @@
 % shape; outside bold text, the medium series changes nothing.
 \cs_new_protected:Npn \__scholia_classic_italic:n #1 { \textmd { \textit {#1} } }
 
+% Whether the text of a heading holds the extras, as it does unless a skin sets
+% them at the end of the first line with \__scholia_classic_extras_line:nn.
+\bool_new:N \l__scholia_classic_extras_inline_bool
+\bool_set_true:N \l__scholia_classic_extras_inline_bool
+
+% Sets in \l__scholia_classic_line_tl the text #2 under the alignment #1, with
+% the extras of the instance, such as the stars of a level, at the right end of
+% its first line, whatever the length of the text: the text leaves them their
+% width and a space of 1em. Without extras, the line is #1 then #2.
+\box_new:N \l__scholia_classic_extras_box
+\tl_new:N \l__scholia_classic_line_tl
+\cs_new_protected:Npn \__scholia_classic_extras_line:nn #1#2
+  {
+    \tl_if_blank:eTF { \scholiaField { extras } }
+      { \tl_set:Nn \l__scholia_classic_line_tl { #1 #2 } }
+      {
+        \hbox_set:Nn \l__scholia_classic_extras_box { \scholiaField { extras } }
+        \tl_set:Ne \l__scholia_classic_line_tl
+          {
+            \exp_not:N \begin { minipage } [ t ]
+              {
+                \exp_not:N \dimexpr \exp_not:N \linewidth
+                - \dim_eval:n { \box_wd:N \l__scholia_classic_extras_box + 1em }
+                \exp_not:N \relax
+              }
+              \exp_not:n { #1 #2 }
+            \exp_not:N \end { minipage }
+            \exp_not:N \hfill
+            \scholiaField { extras }
+          }
+      }
+  }
+\cs_generate_variant:Nn \__scholia_classic_extras_line:nn { nV , VV }
+
 % Appends #1 to the text, after a space when the text is not empty.
 \cs_new_protected:Npn \__scholia_classic_text_add:n #1
   {
@@ -150,8 +185,11 @@
       }
     \str_if_eq:eeT { \scholiaField { provisional } } { true }
       { \__scholia_classic_text_add:n { \__scholia_classic_italic:n { \scholiaString { scholia } { provisional } } } }
-    \tl_if_blank:eF { \scholiaField { extras } }
-      { \__scholia_classic_text_add:e { \scholiaField { extras } } }
+    \bool_if:NT \l__scholia_classic_extras_inline_bool
+      {
+        \tl_if_blank:eF { \scholiaField { extras } }
+          { \__scholia_classic_text_add:e { \scholiaField { extras } } }
+      }
   }
 \cs_generate_variant:Nn \__scholia_classic_text:n { e }
 

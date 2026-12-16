@@ -20,8 +20,7 @@
 % number, the title after an en dash and the mark of provisional content in
 % medium italics, all in bold and in scholia-classic-exercise-title, ragged
 % right. The extras, such as the stars of the level, stand at the right end of
-% the first line of the heading, whatever the length of the title: the text
-% leaves them their width and a space of 1em.
+% the first line of the heading, as \__scholia_classic_extras_line:nn sets them.
 %
 % The form exercise level draws one star per level.
 \ProvidesExplFile{scholia-classic-exercises.tex}{2026-12-11}{0.1.0}{Exercise skin of the classic look}
@@ -68,7 +67,6 @@
 \tl_new:N \l__scholia_classic_exercise_text_tl
 \tl_new:N \l__scholia_classic_exercise_room_tl
 \tl_new:N \l__scholia_classic_exercise_back_tl
-\box_new:N \l__scholia_classic_exercise_extras_box
 
 % Sets the heading in \l__scholia_classic_heading_tl: the icon, then the text
 % in a top-aligned minipage, ragged right.
@@ -106,28 +104,8 @@
         \exp_not:N \begin { minipage } [ t ]
           { \exp_not:N \dimexpr \exp_not:N \linewidth - \l__scholia_classic_exercise_room_tl \exp_not:N \relax }
       }
-    \tl_if_blank:eTF { \scholiaField { extras } }
-      {
-        \tl_put_right:Ne \l__scholia_classic_heading_tl
-          { \exp_not:N \raggedright \exp_not:V \l__scholia_classic_exercise_text_tl }
-      }
-      {
-        \hbox_set:Nn \l__scholia_classic_exercise_extras_box { \scholiaField { extras } }
-        \tl_put_right:Ne \l__scholia_classic_heading_tl
-          {
-            \exp_not:N \begin { minipage } [ t ]
-              {
-                \exp_not:N \dimexpr \exp_not:N \linewidth
-                - \dim_eval:n { \box_wd:N \l__scholia_classic_exercise_extras_box + 1em }
-                \exp_not:N \relax
-              }
-              \exp_not:N \raggedright
-              \exp_not:V \l__scholia_classic_exercise_text_tl
-            \exp_not:N \end { minipage }
-            \exp_not:N \hfill
-            \scholiaField { extras }
-          }
-      }
+    \__scholia_classic_extras_line:nV { \raggedright } \l__scholia_classic_exercise_text_tl
+    \tl_put_right:NV \l__scholia_classic_heading_tl \l__scholia_classic_line_tl
     \tl_put_right:Nn \l__scholia_classic_heading_tl { \end { minipage } }
   }
 
