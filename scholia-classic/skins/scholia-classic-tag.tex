@@ -67,7 +67,7 @@
   {
     \__scholia_classic_tag_frame:
     \str_if_eq:eeT { \scholiaField { provisional } } { true }
-      { ~ \textit { \scholiaString { scholia } { provisional } } }
+      { ~ \__scholia_classic_italic:n { \scholiaString { scholia } { provisional } } }
     \tl_if_blank:eF { \scholiaField { extras } } { ~ \scholiaField { extras } }
   }
 

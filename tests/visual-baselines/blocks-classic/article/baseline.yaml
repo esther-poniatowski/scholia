@@ -11,11 +11,11 @@ toolchain:
   page-inspector: pdfinfo 26.09.0
   rasterizer: pdftoppm 26.09.0
   comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
-  external-tex-inputs-sha256: 18ce8266d64ae8ec8375c5d86446f0fcf563122a4e60217b1de28090f4aa61f0
+  external-tex-inputs-sha256: d36a6bc679d874474e13897a28776ba7ea0b17d9a8b4eac06ee8a03ab25ad3a9
 images:
 - page: 1
   path: page-001.png
-  sha256: 98beedea78285ae8aef9e1090539f7d527deb24d43aea485d683906b3afc8c3e
+  sha256: 10099553842e84dacd633681799821797126120403690092c624d3860e988dc2
   target-units:
   - blocks-roles
   - classic-entry

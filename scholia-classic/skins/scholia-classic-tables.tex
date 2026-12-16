@@ -24,16 +24,22 @@
 %   index        the former resource index: a banner with the icon of the
 %                type in a badge and the title in its colour, then a tabular
 %                with light grey rules, whose label cells hold the number in
-%                the frame of a tag of the colour of the table.
+%                the frame of a tag of the colour of the table; the label and
+%                the title share the line as 18 to 75.
 %   other names  the former rubric: a longtable with light grey rules, whose
 %                header row, in a tint of the colour of the table, repeats on
-%                each page. A label column takes 0.22 of the text width, the
-%                text columns share the rest of 0.85, and each other column
-%                takes its natural width, aligned right. A text cell starts as
+%                each page. Each column other than a label or a text column
+%                takes the natural width of its widest cell, aligned right.
+%                The label and text columns share the rest of the line: a
+%                label column weighs 0.22, and the text columns share a weight
+%                of 0.85 less the weight of the labels. A text cell starts as
 %                a minipage starts, so that a list in it adds no space above
 %                its first line, which stands on the line of the label; a
-%                score cell writes a
-%                blank before the points; a group row spans the columns.
+%                score cell writes a blank before the points; a group row
+%                spans the columns.
+% Every table that sets columns spans the line, \linewidth, in any class and
+% inside a box: the widths of its columns follow from the line, less the
+% padding of each column and the vertical rules.
 \ProvidesExplFile{scholia-classic-tables.tex}{2026-12-15}{0.1.0}{Table skin of the classic look}
 \RequirePackage{array}
 \RequirePackage{longtable}
@@ -47,8 +53,12 @@
 \tl_new:N \l__scholia_classic_tables_header_tl
 \tl_new:N \l__scholia_classic_tables_body_tl
 \tl_new:N \l__scholia_classic_tables_text_tl
+\tl_new:N \l__scholia_classic_tables_label_tl
 \box_new:N \l__scholia_classic_tables_check_box
+\box_new:N \l__scholia_classic_tables_cell_box
 \dim_new:N \l__scholia_classic_tables_free_dim
+\dim_new:N \l__scholia_classic_tables_cell_dim
+\fp_new:N \l__scholia_classic_tables_weight_fp
 
 % ---------------------------------------------------------------------------
 % Scale
@@ -83,14 +93,32 @@
             { text } { \int_incr:N \l__scholia_classic_tables_text_int }
           }
       }
-    \tl_set:Ne \l__scholia_classic_tables_text_tl
+    \__scholia_classic_tables_free:
+    \int_compare:nNnT
+      { \l__scholia_classic_tables_label_int + \l__scholia_classic_tables_text_int } > { 0 }
       {
+        \fp_set:Nn \l__scholia_classic_tables_weight_fp
+          {
+            0.22 * \int_use:N \l__scholia_classic_tables_label_int
+            + ( \int_use:N \l__scholia_classic_tables_text_int > 0
+              ? 0.85 - 0.22 * \int_use:N \l__scholia_classic_tables_label_int : 0 )
+          }
+        \tl_set:Ne \l__scholia_classic_tables_label_tl
+          {
+            \fp_to_dim:n
+              { \l__scholia_classic_tables_free_dim * 0.22 / \l__scholia_classic_tables_weight_fp }
+          }
         \int_compare:nNnF { \l__scholia_classic_tables_text_int } = { 0 }
           {
-            \fp_eval:n
+            \tl_set:Ne \l__scholia_classic_tables_text_tl
               {
-                ( 0.85 - 0.22 * \l__scholia_classic_tables_label_int )
-                / \l__scholia_classic_tables_text_int
+                \fp_to_dim:n
+                  {
+                    \l__scholia_classic_tables_free_dim
+                    * ( 0.85 - 0.22 * \int_use:N \l__scholia_classic_tables_label_int )
+                    / \int_use:N \l__scholia_classic_tables_text_int
+                    / \l__scholia_classic_tables_weight_fp
+                  }
               }
           }
       }
@@ -101,11 +129,11 @@
           {
             \str_case:nnF {##1}
               {
-                { label } { p { 0.22 \exp_not:N \textwidth } }
+                { label } { p { \l__scholia_classic_tables_label_tl } }
                 { text }
                   {
                     > { \exp_not:N \__scholia_classic_tables_cell_top: }
-                    p { \l__scholia_classic_tables_text_tl \exp_not:N \textwidth }
+                    p { \l__scholia_classic_tables_text_tl }
                   }
               }
               { r }
@@ -113,6 +141,59 @@
           }
       }
   }
+
+% Sets \l__scholia_classic_tables_free_dim to the width that the label and
+% text columns share: the line, less the padding of every column, its
+% vertical rules and the natural width of each other column.
+\cs_new_protected:Npn \__scholia_classic_tables_free:
+  {
+    \dim_set:Nn \l__scholia_classic_tables_free_dim
+      {
+        \linewidth
+        - \tabcolsep * \int_eval:n { 2 * \clist_count:N \l__scholia_classic_tables_columns_clist }
+        - \arrayrulewidth * \int_eval:n { \clist_count:N \l__scholia_classic_tables_columns_clist + 1 }
+      }
+    \int_step_inline:nn { \clist_count:N \l__scholia_classic_tables_columns_clist }
+      {
+        \exp_args:Ne \str_case:nnF
+          { \clist_item:Nn \l__scholia_classic_tables_columns_clist {##1} }
+          { { label } { } { text } { } }
+          { \__scholia_classic_tables_measure:n {##1} }
+      }
+  }
+
+% Subtracts from the free width the widest cell of the column #1, over the
+% header and every row but a group row, each set as its row sets it.
+\cs_new_protected:Npn \__scholia_classic_tables_measure:n #1
+  {
+    \dim_zero:N \l__scholia_classic_tables_cell_dim
+    \tl_if_blank:eF { \scholiaField { header } }
+      { \__scholia_classic_tables_measure:nne { header } {#1} { \scholiaField { header } } }
+    \paideia_table_map_rows:n
+      {
+        \str_if_eq:nnF {##1} { group }
+          { \__scholia_classic_tables_measure:nnn {##1} {#1} {##2} }
+      }
+    \dim_sub:Nn \l__scholia_classic_tables_free_dim { \l__scholia_classic_tables_cell_dim }
+  }
+
+% Widens \l__scholia_classic_tables_cell_dim to the cell #2 of the row of the
+% kind #1 with the cells #3.
+\cs_new_protected:Npn \__scholia_classic_tables_measure:nnn #1#2#3
+  {
+    \hbox_set:Nn \l__scholia_classic_tables_cell_box
+      {
+        \__scholia_classic_tables_cell:nnn {#1}
+          { \clist_item:Nn \l__scholia_classic_tables_columns_clist {#2} }
+          { \tl_item:nn {#3} {#2} }
+      }
+    \dim_set:Nn \l__scholia_classic_tables_cell_dim
+      {
+        \dim_max:nn { \l__scholia_classic_tables_cell_dim }
+          { \box_wd:N \l__scholia_classic_tables_cell_box }
+      }
+  }
+\cs_generate_variant:Nn \__scholia_classic_tables_measure:nnn { nne }
 
 % Starts a text cell as a minipage starts, so that a list opening the cell adds
 % no space above its first line.
@@ -329,19 +410,24 @@
       { \scholiaField { color } } { \scholiaField { icon } } { \scholiaField { title } }
     \tl_set:Nn \l__scholia_classic_tables_body_tl { \hline }
     \paideia_table_map_rows:n { \__scholia_classic_tables_index_row:nn {##1} {##2} }
+    \dim_set:Nn \l__scholia_classic_tables_free_dim { \linewidth - 4 \tabcolsep }
+    \tl_set:Ne \l__scholia_classic_tables_spec_tl
+      {
+        p { \dim_eval:n { \l__scholia_classic_tables_free_dim * 18 / 93 } }
+        p { \dim_eval:n { \l__scholia_classic_tables_free_dim * 75 / 93 } }
+      }
     \group_begin:
       \cs_set:Npn \arraystretch { 1.3 }
       \arrayrulecolor { black!20 }
       \noindent
-      \__scholia_classic_tables_tabular:nV
-        { p { 0.18 \linewidth } p { 0.75 \linewidth } }
-        \l__scholia_classic_tables_body_tl
+      \__scholia_classic_tables_tabular:VV
+        \l__scholia_classic_tables_spec_tl \l__scholia_classic_tables_body_tl
     \group_end:
     \vspace { 1em }
   }
 \cs_new_protected:Npn \__scholia_classic_tables_tabular:nn #1#2
   { \begin { tabular } {#1} #2 \end { tabular } }
-\cs_generate_variant:Nn \__scholia_classic_tables_tabular:nn { nV }
+\cs_generate_variant:Nn \__scholia_classic_tables_tabular:nn { VV }
 
 % ---------------------------------------------------------------------------
 % Skin

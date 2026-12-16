@@ -11,11 +11,11 @@ toolchain:
   page-inspector: pdfinfo 26.09.0
   rasterizer: pdftoppm 26.09.0
   comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
-  external-tex-inputs-sha256: c5e42cdf8b33d571e207682cedbe28f38164e0313821a6073145eac8e3fc5937
+  external-tex-inputs-sha256: 2007cac6a87d61f361c746cd2c1e1c30886104e3d1bbb00931502ccd065a0c72
 images:
 - page: 1
   path: page-001.png
-  sha256: 2fa56486e8451c8e3f0ec6d8e45782539605c97a92bffb2736b5d7b2d7e4478d
+  sha256: 62fbeba81fe10915780314a7bf44beccc8414a7c7ae23940a39997a9aa4cdfd6
   target-units:
   - skin-exercises
   - skin-columns
@@ -23,7 +23,7 @@ images:
   - classic-entry
 - page: 2
   path: page-002.png
-  sha256: 706825d3e40a3d6a52c30760b5ac82ffd4c42883092b700f877a5d8ddefdc4fc
+  sha256: fe1fbcf48915e2c2eb82d79e1b6bde000322f69f47aa6fdedcc1b81577e17c1e
   target-units:
   - skin-exercises
   - skin-columns
@@ -32,7 +32,7 @@ images:
   - classic-entry
 - page: 3
   path: page-003.png
-  sha256: ed390fa7d1cd4677477a11144ebc7775f94519f848a197965178ee5541b49355
+  sha256: ff6a9705a578d290337c835636aab3695221e89bdf5bd5d9c74a8a1da818a9fa
   target-units:
   - skin-run-in
   - skin-exercises
@@ -40,7 +40,7 @@ images:
   - classic-entry
 - page: 4
   path: page-004.png
-  sha256: 8175e20fea281c7357cbbef229e91dd670f8e6479742407eda8b27368fcf9c33
+  sha256: e1fb16508761c6dd9f7d3a7b3981bd7279dd2ca527d8c0d8dc25fbd12ae63059
   target-units:
   - skin-numbering
   - classic-palette

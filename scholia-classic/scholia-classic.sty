@@ -123,6 +123,11 @@
 \tl_const:Nn \c__scholia_classic_icon_raise_tl { -0.15em }
 \tl_const:Nn \c__scholia_classic_icon_space_tl { 0.4em }
 
+% Sets #1 in italics of the medium series. A title or a provisional mark sets
+% no bold italic in a bold heading, since many sans-serif fonts lack that
+% shape; outside bold text, the medium series changes nothing.
+\cs_new_protected:Npn \__scholia_classic_italic:n #1 { \textmd { \textit {#1} } }
+
 % Appends #1 to the text, after a space when the text is not empty.
 \cs_new_protected:Npn \__scholia_classic_text_add:n #1
   {
@@ -144,7 +149,7 @@
         \__scholia_classic_text_add:e { \scholiaField { title } }
       }
     \str_if_eq:eeT { \scholiaField { provisional } } { true }
-      { \__scholia_classic_text_add:n { \textit { \scholiaString { scholia } { provisional } } } }
+      { \__scholia_classic_text_add:n { \__scholia_classic_italic:n { \scholiaString { scholia } { provisional } } } }
     \tl_if_blank:eF { \scholiaField { extras } }
       { \__scholia_classic_text_add:e { \scholiaField { extras } } }
   }
@@ -279,7 +284,7 @@
           { \scholiaField { icon } }
       }
     \str_if_eq:eeT { \scholiaField { provisional } } { true }
-      { ~ \textit { \scholiaString { scholia } { provisional } } }
+      { ~ \__scholia_classic_italic:n { \scholiaString { scholia } { provisional } } }
   }
 \scholiaDeclareSkin { classic-badge } { semeia }
 \scholiaDeclareSkinForm { classic-badge } { badge } { code = { \__scholia_classic_badge: } }

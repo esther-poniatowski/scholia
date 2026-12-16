@@ -2369,6 +2369,75 @@ local function classic_exercises_cases()
   }
 end
 
+-- Every feature of paideia in a presentation, with the plain skins alone and
+-- with scholia-classic: a frame holds a typed page, a resource tag and an
+-- index, an exercise with an item and a hint, a solution with an approach,
+-- columns, the grading scale, points and a rubric, a competency grid and the
+-- placeholders of answers. The default sans-serif font of beamer has no bold
+-- italic, so a heading that set one would print a font warning, and a frame
+-- is narrower than an article, so a table of fixed widths would overflow it.
+-- Beamer rewrites its outline file, hence the second pass.
+local paideia_beamer_body = [[\begin{frame}
+\begin{typedpage}[type=knowledge, reference=ch1-n1, chapter=Functions, title=Limits]
+Body.
+\end{typedpage}
+\end{frame}
+\begin{frame}
+See \paideiaresource[number=M3, title=Draw a graph]{method}.
+\begin{resourceindex}{method}\resource{M1}{Compute an image}\end{resourceindex}
+\end{frame}
+\begin{frame}
+\begin{exercisebox}[title=Limits, kind=guided, level=2]
+\question[statement=The statement.]Text.
+\end{exercisebox}
+\begin{hintbox}A hint.\end{hintbox}
+\end{frame}
+\begin{frame}
+\begin{solutionbox}[number=1]\approachmark[title=Ratio] The answer.\end{solutionbox}
+\begin{incolumns}[rule]a\par b\end{incolumns}
+\end{frame}
+\begin{frame}
+\begin{gradebox}\gradeitem{Method}{2}\end{gradebox}
+Solve. \gradepoints{1 pt}
+\begin{rubric}\criterion{1.a}{c}{1}\end{rubric}
+\end{frame}
+\begin{frame}
+\begin{competencies}\competencygroup{Functions}\competency{Define a function.}{\paideiaresource[number=N1]{knowledge}}\end{competencies}
+\end{frame}
+\begin{frame}
+a \answer[width=2cm]{Paris} b \answer[placeholder=dots, count=2]{42} c
+\end{frame}]]
+
+local function paideia_beamer_cases()
+  return {
+    name = "paideia-beamer",
+    head = "\\documentclass{beamer}\n",
+    -- The headings draw icons, whose files semeia registers under the path
+    -- semeia/icons/, so the search path holds the root without its subfolders.
+    texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/scholia-classic//:"
+      .. abspath(".") .. "/semeia//:" .. abspath(".") .. "/paideia//:" .. abspath(".") .. ":",
+    cases = {
+      -- The plain skins print brackets and parentheses, and no dash.
+      {file = "paideia-beamer-plain.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n", body = paideia_beamer_body, passes = 2,
+        text = {"Limits", "[Method M3 (Draw a graph)]", "Exercise 1 (Limits)",
+          "Approach 1 (Ratio)", "[Notions N1]", "Define a function."},
+        absent_text = "–", absent = {"Warning:", "Overfull"}},
+      -- The theme classic draws every form; its tables fit the frame.
+      {file = "paideia-beamer-classic.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n",
+        body = paideia_beamer_body, passes = 2,
+        text = {"Limits", "Method M3 – Draw a graph", "Exercise 1 – Limits",
+          "Approach 1 Ratio", "Grading Scale Method 2", "Notions N1", "Define a function."},
+        expected = {"scholia-classic-page.tex", "scholia-classic-exercises.tex",
+          "scholia-classic-columns.tex", "scholia-classic-run-in.tex",
+          "scholia-classic-numbering.tex", "scholia-classic-grading.tex",
+          "scholia-classic-tables.tex", "scholia-classic-disclosure.tex"},
+        absent_text = "[Method", absent = {"Warning:", "Overfull"}},
+    },
+  }
+end
+
 -- The aliases of the string lookup must map every name that the installed
 -- babel and polyglossia set for English and French, and name only installed
 -- languages. A name with a region, such as french-ca, maps by the part before
@@ -2497,7 +2566,8 @@ local function run_package_checks()
   end
   for _, group in ipairs({semeia_cases(), core_cases(), string_cases(), skin_cases(), blocks_cases(),
       sequence_cases(), classic_sequence_cases(), resources_cases(), classic_resources_cases(),
-      pages_cases(), classic_pages_cases(), exercises_cases(), classic_exercises_cases()}) do
+      pages_cases(), classic_pages_cases(), exercises_cases(), classic_exercises_cases(),
+      paideia_beamer_cases()}) do
     errorlevel = run_document_cases(group)
     if errorlevel ~= 0 then
       return errorlevel

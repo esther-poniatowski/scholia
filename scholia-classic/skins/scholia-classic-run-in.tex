@@ -39,7 +39,7 @@
           { \scholiaField { title } }
       }
     \str_if_eq:eeT { \scholiaField { provisional } } { true }
-      { ~ \textit { \scholiaString { scholia } { provisional } } }
+      { ~ \__scholia_classic_italic:n { \scholiaString { scholia } { provisional } } }
     \tl_if_blank:eF { \scholiaField { extras } } { ~ \scholiaField { extras } }
     \par
     \smallskip
@@ -57,7 +57,7 @@
         \scholiaField { label }
         \tl_if_blank:eF { \scholiaField { number } } { ~ \scholiaField { number } }
         \str_if_eq:eeT { \scholiaField { provisional } } { true }
-          { ~ \textit { \scholiaString { scholia } { provisional } } }
+          { ~ \__scholia_classic_italic:n { \scholiaString { scholia } { provisional } } }
         \tl_if_blank:eF { \scholiaField { title } } { ~ ( \scholiaField { title } ) }
         \tl_if_blank:eF { \scholiaField { extras } } { ~ \scholiaField { extras } }
         . \ }

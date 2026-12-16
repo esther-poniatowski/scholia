@@ -17,9 +17,11 @@
 % heading sits on a white ground attached to the top left of the frame, and
 % spans the width of the box, less the room of the icon, so that it hides the
 % top edge of the frame. The heading holds the icon, then the label and the
-% number, the title in italics after an en dash, the mark of provisional
-% content, and the extras after a quad, all in bold and in
-% scholia-classic-exercise-title.
+% number, the title after an en dash and the mark of provisional content in
+% medium italics, all in bold and in scholia-classic-exercise-title, ragged
+% right. The extras, such as the stars of the level, stand at the right end of
+% the first line of the heading, whatever the length of the title: the text
+% leaves them their width and a space of 1em.
 %
 % The form exercise level draws one star per level.
 \ProvidesExplFile{scholia-classic-exercises.tex}{2026-12-11}{0.1.0}{Exercise skin of the classic look}
@@ -66,6 +68,7 @@
 \tl_new:N \l__scholia_classic_exercise_text_tl
 \tl_new:N \l__scholia_classic_exercise_room_tl
 \tl_new:N \l__scholia_classic_exercise_back_tl
+\box_new:N \l__scholia_classic_exercise_extras_box
 
 % Sets the heading in \l__scholia_classic_heading_tl: the icon, then the text
 % in a top-aligned minipage, ragged right.
@@ -76,17 +79,12 @@
     \tl_if_blank:eF { \scholiaField { title } }
       {
         \tl_put_right:Ne \l__scholia_classic_exercise_text_tl
-          { ~ -- ~ \exp_not:N \textit { \scholiaField { title } } }
+          { ~ -- ~ \scholiaField { title } }
       }
     \str_if_eq:eeT { \scholiaField { provisional } } { true }
       {
         \tl_put_right:Nn \l__scholia_classic_exercise_text_tl
-          { ~ \textit { \scholiaString { scholia } { provisional } } }
-      }
-    \tl_if_blank:eF { \scholiaField { extras } }
-      {
-        \tl_put_right:Ne \l__scholia_classic_exercise_text_tl
-          { \exp_not:N \quad \scholiaField { extras } }
+          { ~ \__scholia_classic_italic:n { \scholiaString { scholia } { provisional } } }
       }
     \tl_clear:N \l__scholia_classic_heading_tl
     \tl_set:Nn \l__scholia_classic_exercise_room_tl { 0pt }
@@ -107,10 +105,30 @@
       {
         \exp_not:N \begin { minipage } [ t ]
           { \exp_not:N \dimexpr \exp_not:N \linewidth - \l__scholia_classic_exercise_room_tl \exp_not:N \relax }
-          \exp_not:N \raggedright
-          \exp_not:V \l__scholia_classic_exercise_text_tl
-        \exp_not:N \end { minipage }
       }
+    \tl_if_blank:eTF { \scholiaField { extras } }
+      {
+        \tl_put_right:Ne \l__scholia_classic_heading_tl
+          { \exp_not:N \raggedright \exp_not:V \l__scholia_classic_exercise_text_tl }
+      }
+      {
+        \hbox_set:Nn \l__scholia_classic_exercise_extras_box { \scholiaField { extras } }
+        \tl_put_right:Ne \l__scholia_classic_heading_tl
+          {
+            \exp_not:N \begin { minipage } [ t ]
+              {
+                \exp_not:N \dimexpr \exp_not:N \linewidth
+                - \dim_eval:n { \box_wd:N \l__scholia_classic_exercise_extras_box + 1em }
+                \exp_not:N \relax
+              }
+              \exp_not:N \raggedright
+              \exp_not:V \l__scholia_classic_exercise_text_tl
+            \exp_not:N \end { minipage }
+            \exp_not:N \hfill
+            \scholiaField { extras }
+          }
+      }
+    \tl_put_right:Nn \l__scholia_classic_heading_tl { \end { minipage } }
   }
 
 \cs_new_protected:Npn \__scholia_classic_exercise_begin:

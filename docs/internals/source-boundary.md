@@ -215,13 +215,15 @@ A feature writes each row as `\paideia_table_row:nn {<kind>}{<cells>}`, with the
 
 The grade box is `gradebox`, the block of the role `grade`. Inside it, `\gradeitem{<label>}{<points>}` draws one line of a grading scale, and `\gradetotal{<points>}` its total. Each line is a table `scale` of one row, so the lines of a scale need no environment of their own. The environment `rubric` replaces `graderubric`, and `\criterion{<label>}{<criteria>}{<points>}` adds one of its rows. The rubric is a table `rubric` with the columns `label`, `text` and `score`, under a header of three strings. The key `rubric/name` of `\paideiasetup` renames the environment. The skin sets the widths of the columns, so the rubric drops the positional widths of `graderubric`.
 
-The plain skin draws every table in one layout. The classic look draws the grade box and the points with the skin `classic-grading`, and the tables with the skin `classic-tables`. That skin draws a scale as lines, and every other table as a bordered table with a tinted header. The section [Competency grid and resource index](#competency-grid-and-resource-index) describes the layouts of those two tables.
+The plain skin draws every table in one layout. The classic look draws the grade box and the points with the skin `classic-grading`, and the tables with the skin `classic-tables`. That skin draws a scale as lines, and every other table as a bordered table with a tinted header. When a table sets columns, it spans the line, in any class and inside a box. The skin computes the widths of the columns from `\linewidth`. The skin first subtracts the padding of each column and the vertical rules. Then the skin gives each right-aligned column the width of its widest cell, as for the points of a rubric. The label column and the text columns share the remaining width in the former ratio of 0.22 to 0.85. The former rubric took fixed fractions of `\textwidth`, so it overflowed a default article, a frame of `beamer` and any box. The section [Competency grid and resource index](#competency-grid-and-resource-index) describes the layouts of those two tables.
 
 In the bordered layout, a text cell starts as a minipage starts, so that a list opening the cell adds no space above its first line. Therefore, the criteria of each row start on the line of its label. The strut of the table pads their last line as it pads the other cells.
 
 Amended on 2026-12-15: the forms `points` and `table`, the grade box, the scale and the rubric.
 
 Amended on 2026-12-15: the first line of a text cell. The former rubric set that line one line below the label.
+
+Amended on 2026-12-16: the widths of the columns of the classic tables.
 
 ### Competency grid and resource index
 
@@ -242,7 +244,7 @@ Each row command exists inside its environment only, as `\criterion` exists insi
 
 The skin `classic-tables` draws the grid and the index in the layouts of `summaryTable` and `indexTypeTable`. The header row of the grid takes the colour of the table, or black when the table has none. The index opens on a banner. The banner holds the icon of the type in the icon badge of `semeia`, then the title in the colour of the type. Each number of the index stands in the frame of a tag. In a cell of the grid, `\paideiaresource` frames the label of the type with the number, whereas the former `\summaryRef` framed the number alone.
 
-The skin `classic-tables` sizes the columns of the grid to the line. The check column takes the width of the square, and the statement and the resources share the rest of the line as 5 to 4. The resources column is ragged right, so the tags of one cell break between tags rather than stretch the line. In the former grid, the square overflowed its column of `0.01\linewidth`, and the columns exceeded any line narrower than 400pt.
+The skin `classic-tables` sizes the columns of the grid to the line. The check column takes the width of the square, and the statement and the resources share the rest of the line as 5 to 4. The resources column is ragged right, so the tags of one cell break between tags rather than stretch the line. In the former grid, the square overflowed its column of `0.01\linewidth`, and the columns exceeded any line narrower than 400pt. The number and the title of the index share the line as 18 to 75. The former index took `0.18\linewidth` and `0.75\linewidth`, so it overflowed any line narrower than 343pt, such as a frame of `beamer`.
 
 The plain skin sets the title of a table in a row across the columns. A table with a title is a `longtable`, so the plain skin separates each index from the next by the space of a display.
 

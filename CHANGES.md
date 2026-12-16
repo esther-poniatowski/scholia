@@ -332,6 +332,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   words; a reference that fits stays in one piece
 - The label and text cells of a plain table are ragged right, so narrow
   columns no longer report underfull lines
+- The classic rubric and resource index span their line in any class and
+  inside a box. The former rubric overflowed a default article, a frame of
+  `beamer` and any box, and the former index overflowed any line narrower
+  than 343pt
+- The classic look sets its italics in the medium series. Thus, in a bold
+  heading, the mark of provisional content no longer asks for bold italic.
+  The default sans-serif font of `beamer` lacks that shape
+- The title of a classic exercise is bold, like its label, and the stars of
+  its level stand at the right end of the first line of its heading. The
+  former stars followed the title, so their place varied with its length
 - The criteria of a rubric row start on the line of their label, also when
   they form a list. The last line of the criteria keeps the padding of the
   other cells. The former `graderubric` set the criteria one line below the
