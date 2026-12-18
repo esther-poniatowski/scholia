@@ -74,6 +74,8 @@
 % \g__scholia_engine_used_prop and \g__scholia_engine_active_prop hold one key
 % per engine that received a group, and per engine with a registered skin.
 % No key is named engine or unknown, so the paths never coincide.
+% \l__scholia_skin_given_bool tells whether the instance itself gives the key
+% skin, or whether the value is the default of the setup.
 \prop_new:N \g__scholia_setup_prop
 \prop_new:N \g__scholia_component_prop
 % \g__scholia_boolean_prop holds <package>/<component>/<key> for each declared
@@ -92,6 +94,7 @@
 \clist_new:N \l__scholia_inactive_clist
 \seq_new:N \l__scholia_path_seq
 \bool_new:N \l__scholia_setup_bool
+\bool_new:N \l__scholia_skin_given_bool
 
 \cs_generate_variant:Nn \clist_if_in:NnTF { NV }
 \cs_generate_variant:Nn \str_if_eq:nnTF { Vn }
@@ -378,7 +381,10 @@
   {
     \bool_if:NTF \l__scholia_setup_bool
       { \prop_gput:Nnn \g__scholia_component_prop { #1 / #2 / #3 } {#4} }
-      { \prop_put:Nnn \l__scholia_instance_prop {#3} {#4} }
+      {
+        \prop_put:Nnn \l__scholia_instance_prop {#3} {#4}
+        \str_if_eq:nnT {#3} { skin } { \bool_set_true:N \l__scholia_skin_given_bool }
+      }
   }
 
 % \__scholia_route:Nn <has value> {<value>} reads the path that remains in
@@ -492,6 +498,7 @@
               { \prop_item:Ne \g__scholia_component_prop { \l__scholia_group_tl / engine / ##1 } }
           }
         \bool_set_false:N \l__scholia_setup_bool
+        \bool_set_false:N \l__scholia_skin_given_bool
         \keyval_parse:nnn \__scholia_instance_bare:n
           { \__scholia_instance_key:nnn { \c_true_bool } } {#3}
       }

@@ -8,7 +8,7 @@ The package \pkg{scholia-classic} is a look: it draws every form of \pkg{scholia
 \usepackage{scholia-classic}
 \end{source}
 
-The package adds no environment. This chapter shows the drawing of each role, then the skins that another role can take, the colours, and the sizes of a sequence. Chapter~\ref{ch:paideia} shows the drawings of the teaching constructs.
+The package loads the blocks of \pkg{scholia}, and adds no environment of its own. This chapter shows the drawing of each role, then the skins that another role can take, the colours, and the sizes of a sequence. Chapter~\ref{ch:paideia} shows the drawings of the teaching constructs.
 
 \section{Drawing of each role}
 \label{sec:classic-roles}
@@ -51,7 +51,7 @@ The key \key{skin} gives a role the drawing of another one. Each skin draws the 
   \val{classic-badge} & badge & the icon in a tinted circle \\
 \end{reftable}
 
-The key applies to one instance, or to a role through the setup. A default of the setup holds for the four forms of the role, and a form that the skin does not draw raises an error. Therefore, a role whose tags or badges also appear takes the key on each block instead:
+The key applies to one instance, or to a role through the setup. A default of the setup holds for each form that the skin draws. The other forms of the role keep the drawing of the look. On one instance, a skin that does not draw the form raises an error. The lines below set the skin of one block, then the default of a role:
 
 \begin{example}
 \begin{methodbox}[skin=classic-run-in, title=Isolate the unknown]
@@ -67,7 +67,7 @@ The key applies to one instance, or to a role through the setup. A default of th
 
 The last line of the example restores the drawing of the look: an empty value cancels the choice.
 
-The skins of the block, the mark and the tag read the engine group \key{engine/tcolorbox}. The block of \val{classic-run-in} draws no box, so it ignores this group and the keys \key{width}, \key{title align} and \key{title row}. The badge reads \key{engine/semeia}, with the keys of \cmd{semeiabadge} (section~\ref{sec:badges}). Both drawings of a sequence read \key{engine/tikz}.
+The skins of the block, the mark and the tag read the engine group \key{engine/tcolorbox}. The block of \val{classic-run-in} draws no box, so it ignores this group and the keys \key{width} and \key{title align}. The badge reads \key{engine/semeia}, with the keys of \cmd{semeiabadge} (section~\ref{sec:badges}). Both drawings of a sequence read \key{engine/tikz}.
 
 \section{Colours}
 \label{sec:colours}

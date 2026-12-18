@@ -85,15 +85,21 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   Add a fixture that loads only Scholia and uses these three interfaces. Then remove these package loads from the visual fixtures, and check that every baseline stays equal. `\typedPageRef` still requires `cleveref` in the document, as its guide states: that package must load after the others, and the task `deletions` removes the command. ✅ 2026-12-18
 - [x] **repair-rule-colour:** In a separate reviewed change, restore the colour of the table rules after the competency grid and after the resource index of `scholia-classic`. Both drawings set the colour with `\arrayrulecolor`, whose effect is global, so every later table of the document draws grey rules. The rubric already restores black. The tables of the last chapter of the [manual](doc/scholia-manual.tex) show the defect. ✅ 2026-12-18
 - [x] **repair-card-skip:** In a separate reviewed change, enlarge the space above a card, and update the affected baselines. The badge of the skin `classic-card` rises 18.4 pt above the frame, whereas the skip before the card is 14 pt, so the badge touches the preceding line or box. ✅ 2026-12-18
-- [ ] **interface-gaps:** Decide whether each behaviour below changes, then correct the code or keep the statement of the [manual](doc/scholia-manual.tex). The review of the manual found them.
-  - [ ] `scholia-math` or `scholia-classic` without `scholia` or `paideia` stops with an error, because neither loads the plain skins.
-  - [ ] The key `skin` of a role in the setup raises an error at each form that the skin does not draw, whereas the assignment of a theme falls back to the skin of the form.
-  - [ ] The block of `classic-run-in` ignores `title row=false`, which `scholia-plain` honours, and `classic-exercise` ignores `title align`.
-  - [ ] A taken name of `typedpage`, `\gradepoints`, `\gradeitem`, `\gradetotal` or `\paideiaresource` raises the error of the kernel, without a key that renames the construct.
-  - [ ] A declared role without its English label string raises a low-level error at its first block.
-  - [ ] `strings/language` in the body of a document has no effect and raises no message.
-  - [ ] `paideia-numbering` adds code to the hook `label`, which the kernel runs since June 2023, whereas each module declares June 2022 as its minimum.
-  - [ ] The comment of the key `bend` in `semeia/semeia-shapes.sty` describes the offset of the midpoint, whereas the key places the control point.
+- [x] **interface-gaps:** Decide whether each behaviour below changes, then correct the code or keep the statement of the [manual](doc/scholia-manual.tex). The review of the manual found them. ✅ 2026-12-18
+  - [x] `scholia-math` or `scholia-classic` without `scholia` or `paideia` stops with an error, because neither loads the plain skins. ✅ 2026-12-18
+  - [x] The key `skin` of a role in the setup raises an error at each form that the skin does not draw, whereas the assignment of a theme falls back to the skin of the form. ✅ 2026-12-18
+  - [x] The block of `classic-run-in` ignores `title row=false`, which `scholia-plain` honours, and `classic-exercise` ignores `title align`. ✅ 2026-12-18
+  - [x] A taken name of `typedpage`, `\gradepoints`, `\gradeitem`, `\gradetotal` or `\paideiaresource` raises the error of the kernel, without a key that renames the construct. ✅ 2026-12-18
+  - [x] A declared role without its English label string raises a low-level error at its first block. ✅ 2026-12-18
+  - [x] `strings/language` in the body of a document has no effect and raises no message. ✅ 2026-12-18
+  - [x] `paideia-numbering` adds code to the hook `label`, which the kernel runs since June 2023, whereas each module declares June 2022 as its minimum. ✅ 2026-12-18
+  - [x] The comment of the key `bend` in `semeia/semeia-shapes.sty` describes the offset of the midpoint, whereas the key places the control point. ✅ 2026-12-18
+- [ ] **late-keys:** Decide the five behaviours that the review of `interface-gaps` found, then correct the code or state each one in the [manual](doc/scholia-manual.tex).
+  - [ ] The key `skins/theme` and the keys that name a construct, such as `tip/block name` and `rubric/name`, have no effect in the body of a document and raise no message.
+  - [ ] A resource type without a label raises a low-level error, as a role did before `interface-gaps`.
+  - [ ] An exercise with `skin=classic-outlined` and a level raises an error, because the skin of the instance also applies to the form that draws the stars.
+  - [ ] The mark of `classic-run-in` ignores `title align` without a message.
+  - [ ] At least six functions of `paideia` define a name at the end of the preamble with nearly the same code. One function of `scholia-core` can replace them.
 - [ ] **deletions:** Delete every interface without a reason to persist, as the public-surface inventory assigns. No new module and no fixture of a new module reads a file of the former source tree, so that tree leaves as a whole, not one interface at a time. Each step ends with a full check and a commit of its own.
   - [x] **Prepare:** Compare each state of the former fixtures with the fixtures of the new modules, and give a baseline to each kept drawing that only a former fixture records. One drawing lacked such a baseline, the inline arrow of `semeia`, which the baseline `semeia` now records. Name the commit that the guides call the last release. ✅ 2026-12-18
   - [x] **Document:** Write one [manual](doc/scholia-manual.tex) for the new packages, with one chapter per package in [`doc/manual/`](doc/manual/). The manual replaces the former guides on usage and configuration, so that each interface is documented once. ✅ 2026-12-18

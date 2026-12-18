@@ -28,6 +28,8 @@
 % strings/language of \scholiasetup, or else \languagename, and maps the name
 % to a code through the aliases:
 %   \scholiaDeclareLanguage{de}{german, ngerman}
+% The key belongs to the preamble, and raises an error in the body, whose
+% language is already selected.
 % A name without an alias that holds a region, such as fr-CA, maps by the part
 % before the hyphen. A name without a code selects English, with one
 % information message; so does each string missing from the selected table.
@@ -36,6 +38,9 @@
 %   \scholiaString{<package>}{<string>}  expandable; an override given with
 %     <setup command>{strings/<string>=...}, else the string of the selected
 %     language, else the English string
+%   \scholiaIfStringTF{<package>}{<string>}{<true>}{<false>}  expandable; whether
+%     \scholiaString finds a text, so that a package can check its strings from
+%     \begin{document}, once the core has selected the language
 \ProvidesExplFile{scholia-core-strings.tex}{2026-12-10}{0.2.0}{String lookup of scholia-core}
 
 % ---------------------------------------------------------------------------
@@ -86,6 +91,11 @@
   { The~package~'#2'~declares~no~string~'#1'. }
 \msg_new:nnn { scholia-core } { language-key }
   { The~key~strings/language~belongs~to~\token_to_str:N \scholiasetup. }
+\msg_new:nnn { scholia-core } { language-late }
+  {
+    The~key~strings/language~belongs~to~the~preamble:~the~language~is~selected~at~
+    \token_to_str:N \begin{document}.
+  }
 \msg_new:nnn { scholia-core } { unknown-language }
   { No~strings~for~the~language~'#1',~so~the~strings~are~English. }
 \msg_new:nnn { scholia-core } { missing-strings }
@@ -214,7 +224,11 @@
             \str_if_eq:VnTF \l__scholia_key_tl { language }
               {
                 \str_if_eq:VnTF \l__scholia_package_tl { scholia }
-                  { \tl_gset:Nn \g__scholia_language_tl {#2} }
+                  {
+                    \tl_if_empty:NTF \g__scholia_string_code_tl
+                      { \tl_gset:Nn \g__scholia_language_tl {#2} }
+                      { \msg_error:nn { scholia-core } { language-late } }
+                  }
                   { \msg_error:nn { scholia-core } { language-key } }
               }
               {
@@ -312,6 +326,17 @@
       }
   }
 
+\prg_new_conditional:Npnn \__scholia_if_string:nn #1#2 { TF }
+  {
+    \bool_lazy_any:nTF
+      {
+        { \prop_if_in_p:Ne \g__scholia_string_override_prop { #1 / #2 } }
+        { \prop_if_in_p:Ne \g__scholia_string_prop { #1 / \g__scholia_string_code_tl / #2 } }
+        { \prop_if_in_p:Ne \g__scholia_string_prop { #1 / en / #2 } }
+      }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+
 % ---------------------------------------------------------------------------
 % Public commands
 % ---------------------------------------------------------------------------
@@ -325,6 +350,8 @@
 \@onlypreamble \scholiaDeclareStringFiles
 \NewExpandableDocumentCommand \scholiaString { m m }
   { \__scholia_string:nn {#1} {#2} }
+\NewExpandableDocumentCommand \scholiaIfStringTF { m m +m +m }
+  { \__scholia_if_string:nnTF {#1} {#2} {#3} {#4} }
 
 % The language names that babel and polyglossia set for the languages of the
 % shipped tables, except the names with a region, such as english-gb or

@@ -10,14 +10,19 @@
 %
 % Block grammar of scholia. A block combines a role, which states what the
 % content means, with a skin, which draws it. It holds no look of its own: the
-% skins draw the forms, and the plain skins of scholia-plain draw them without
-% a look.
+% skins draw the forms, and the plain skins of scholia-plain, which this module
+% loads, draw them without a look.
 %
 % ROLES
 % A package declares each of its roles with the icon name and, optionally, the
 % label string, the counter and explicit names of its forms:
 %   \scholiaDeclareRole{scholia}{tip}{icon=lightbulb}
 %   \scholiaDeclareRole{paideia}{exercise}{icon=pencil, block name=exercise}
+% The label string is the name of the role, unless the key label names another;
+% the package declares it in English:
+%   \scholiaDeclareStrings{scholia}{en}{tip=Tip}
+% At \begin{document}, a role without that string raises an error that names the
+% declaration to write.
 % The role enters the registry role, with the colour name <package>-<role>,
 % and becomes the component <role> of the setup command of its package. That
 % component holds the defaults of the portable keys color and icon, and the
@@ -60,7 +65,7 @@
 % instance, which then leaves the counter unchanged. Either way, the instance
 % opens a new unit, so it resets the counters that \counterwithin* places
 % within the counter of the role.
-\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\NeedsTeXFormat{LaTeX2e}[2023-11-01]
 \ProvidesExplPackage{scholia-blocks}{2026-12-10}{0.2.0}{Block grammar of scholia}
 \RequirePackage{scholia-core}
 
@@ -100,6 +105,11 @@
   }
 \msg_new:nnn { scholia-blocks } { role-icon } { The~role~'#1'~needs~an~icon:~write~icon=<name>. }
 \msg_new:nnn { scholia-blocks } { role-exists } { The~role~'#1'~is~already~declared. }
+\msg_new:nnn { scholia-blocks } { role-label }
+  {
+    The~role~'#1'~has~no~English~label.~Declare~it~with~
+    \token_to_str:N \scholiaDeclareStrings {#2}{en}{#3=<label>}.
+  }
 \msg_new:nnn { scholia-blocks } { name-taken }
   {
     The~name~'#1'~of~the~#2~form~of~the~role~'#3'~is~already~taken.~Rename~it~
@@ -119,6 +129,9 @@
   { kind = command , fields = { label , number , extras , provisional } , plain = scholia-plain }
 \scholiaDeclareForm { badge }
   { kind = command , fields = { label , number , extras , provisional } , plain = scholia-plain }
+
+% Each form above names scholia-plain as its plain skin.
+\RequirePackage{scholia-plain}
 
 \scholiaDeclareStringFiles { scholia } { scholia-strings }
 
@@ -264,6 +277,30 @@
       { \scholiaSkinEnd { block } }
   }
 \cs_generate_variant:Nn \__scholia_blocks_define_block:nnn { Vnn }
+
+% ---------------------------------------------------------------------------
+% Checking the labels at \begin{document}
+% ---------------------------------------------------------------------------
+% The check follows the selection of the language by the core. A role without a
+% label then takes its string name as the label, so that each instance prints
+% and raises no further error.
+\hook_gput_code:nnn { begindocument } { scholia-blocks }
+  { \seq_map_inline:Nn \g__scholia_blocks_role_seq { \__scholia_blocks_check_label:nn #1 } }
+\hook_gset_rule:nnnn { begindocument } { scholia-blocks } { after } { scholia-core }
+\cs_new_protected:Npn \__scholia_blocks_check_label:nn #1#2
+  {
+    \__scholia_blocks_check_label:nne {#1} {#2}
+      { \scholiaEntryProperty { role } {#2} { label } }
+  }
+\cs_new_protected:Npn \__scholia_blocks_check_label:nnn #1#2#3
+  {
+    \scholiaIfStringTF {#1} {#3} { }
+      {
+        \msg_error:nnnnn { scholia-blocks } { role-label } {#2} {#1} {#3}
+        \scholiaDeclareStrings {#1} { en } { #3 = #3 }
+      }
+  }
+\cs_generate_variant:Nn \__scholia_blocks_check_label:nnn { nne }
 
 % ---------------------------------------------------------------------------
 % Instances

@@ -1287,6 +1287,13 @@ local function string_cases()
         "The key 'strings' of \\stringprobesetup names a"),
       string_error("string-early.tex", [[\edef\x{\scholiaString{stringprobe}{hello}}]], nil,
         "String 'hello' before document."),
+      string_error("string-language-late.tex", "", [[\scholiasetup{strings/language=french}]],
+        "The key strings/language belongs to the"),
+      -- The test of a string finds the English text of the fallback, and no
+      -- text for an undeclared string.
+      {file = "string-test.tex", outcome = "success", preamble = "\\usepackage{stringprobe}\n",
+        body = [[\typeout{IF=\scholiaIfStringTF{stringprobe}{hello}{y}{n}\scholiaIfStringTF{stringprobe}{ghost}{y}{n}}]],
+        expected = "IF=yn"},
       string_error("string-reader.tex", "", [[\edef\x{\scholiaString{stringprobe}{ghost}}]],
         "No string 'ghost' in"),
       string_error("string-reserved-component.tex",
@@ -1351,6 +1358,14 @@ local function skin_cases()
       skin_case("skin-theme-form.tex", skin_alpha, "RECORD=[probe-frame|probebox|tip|"),
       skin_case("skin-theme-role.tex", skin_alpha, "RECORD=[probe-card|probebox|idea|"),
       skin_case("skin-role-without-form.tex", skin_alpha, "RECORD=[probe-plain|probetag|idea|"),
+      -- A default skin of the setup that does not draw a form leaves that form
+      -- to the theme, and the log names the pair; an unknown default skin
+      -- still raises an error.
+      skin_case("skin-default-without-form.tex", skin_beta .. [[\skinprobesetup{box/skin=probe-frame}]],
+        {"RECORD=[probe-frame|probebox|tip|", "RECORD=[probe-chip|probetag|idea|",
+          "The default skin 'probe-frame' does not"}),
+      skin_error("skin-default-unknown.tex", [[\skinprobesetup{box/skin=ghost}]], [[\probetag{tip}]],
+        "No skin 'ghost' is declared."),
       skin_case("skin-next-theme.tex",
         skin_alpha .. skin_beta .. [[\scholiasetup{skins/theme={alpha, beta}}]],
         "RECORD=[probe-chip|probetag|idea|"),
@@ -1565,6 +1580,8 @@ x_{1} % y
         nil, "The role 'claim' takes the keys icon,"),
       blocks_error("blocks-role-icon.tex", blocks_load .. [[\scholiaDeclareRole{scholia}{claim}{label=claim}]],
         nil, "The role 'claim' needs an icon"),
+      blocks_error("blocks-role-label.tex", blocks_load .. [[\scholiaDeclareRole{scholia}{claim}{icon=pin}]],
+        nil, "The role 'claim' has no English label."),
       blocks_error("blocks-role-exists.tex", blocks_load .. [[\scholiaDeclareRole{scholia}{tip}{icon=pin}]],
         nil, "The role 'tip' is already declared."),
       blocks_error("blocks-call-key.tex", blocks_load, [[\begin{tipbox}[colour=red]x\end{tipbox}]],
@@ -1894,6 +1911,12 @@ Corps.
         preamble = resources_load .. "\\setlength{\\headheight}{5pt}\n",
         body = [[\begin{typedpage}[type=knowledge, reference=ch1-n1]a\end{typedpage}]],
         expected = "The header of the typed page is", absent = "fancyhdr.sty"},
+      -- A taken name raises an error that names the renaming key, and the key
+      -- gives a free name.
+      resources_error("pages-taken.tex", resources_load .. [[\newenvironment{typedpage}{}{}]], nil,
+        "The name 'typedpage' of the typed page is already"),
+      pages_case("pages-renamed.tex", [[\paideiasetup{typedpage/name=sheet}]],
+        [[\begin{sheet}[type=summary, title=T]x\end{sheet}]], "Summary"),
       resources_error("pages-no-type.tex", nil,
         [[\begin{typedpage}[reference=ch1-n1] Body. \end{typedpage}]],
         "A typed page needs a resource type:"),
@@ -1943,18 +1966,26 @@ local function classic_pages_cases()
 end
 
 -- The entry point scholia draws a block without a look, and rejects an option,
--- because the packages read the language and the class from the document.
+-- because the packages read the language and the class from the document. The
+-- packages scholia-math and scholia-classic each work alone.
 local function entry_cases()
   return {
     name = "entry",
     head = "\\documentclass{article}\n",
-    texinputs = abspath(".") .. "/scholia//:",
+    texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/scholia-classic//:"
+      .. abspath(".") .. "/semeia//:" .. abspath(".") .. ":",
     cases = {
       {file = "entry-plain.tex", outcome = "success", preamble = "\\usepackage{scholia}\n",
         body = "\\begin{tipbox}[title=Units]Body.\\end{tipbox}", text = "Tip (Units). Body.",
         absent = {"Warning:", "tcolorbox.sty", "tikz.sty", "graphicx.sty"}},
       {file = "entry-option.tex", outcome = "error", preamble = "\\usepackage[french]{scholia}\n",
         expected = "Unknown option"},
+      {file = "entry-math.tex", outcome = "success", preamble = "\\usepackage{scholia-math}\n",
+        body = "\\begin{theorembox}[title=Units]Body.\\end{theorembox}", text = "Theorem (Units). Body.",
+        absent = {"Warning:", "tcolorbox.sty", "tikz.sty", "graphicx.sty"}},
+      {file = "entry-classic.tex", outcome = "success", preamble = "\\usepackage{scholia-classic}\n",
+        body = "\\begin{tipbox}[title=Units]Body.\\end{tipbox}\\tipmark\\tiptag\\tipbadge", text = {"Units", "Body."},
+        absent = "Warning:"},
     },
   }
 end
@@ -2240,6 +2271,16 @@ e \answer[width=2cm]{Paris} f \answer[placeholder=dots, count=2]{42} g
       resources_error("grading-rubric-taken.tex",
         resources_load .. [[\newenvironment{rubric}{}{}]], nil,
         {"The name 'rubric' of the rubric is already taken.", "Rename it with the key rubric/name of the setup of"}),
+      resources_error("grading-points-taken.tex", resources_load .. "\\newcommand{\\gradepoints}{}\n", nil,
+        "The name 'gradepoints' of the points command is"),
+      resources_error("grading-item-taken.tex", resources_load .. "\\newcommand{\\gradeitem}{}\n", nil,
+        "The name 'gradeitem' of the line of the scale is"),
+      resources_error("grading-total-taken.tex", resources_load .. "\\newcommand{\\gradetotal}{}\n", nil,
+        "The name 'gradetotal' of the total of the scale is"),
+      exercises_case("grading-renamed.tex",
+        "\\paideiasetup{points/name=worth, scale/item name=scaleline, scale/total name=scaletotal}\n",
+        [[\begin{gradebox}\scaleline{Method}{2}\scaletotal{7}\end{gradebox}Solve. \worth{1 pt}]],
+        {"Method", "7", "[1 pt]"}),
       resources_error("competencies-taken.tex",
         resources_load .. [[\newenvironment{competencies}{}{}]], nil,
         {"The name 'competencies' of the competency grid is", "already taken. Rename it with the key", "competencies/name of the setup of 'paideia'."}),
@@ -2336,6 +2377,11 @@ local function classic_exercises_cases()
         expected = {"body-cmr", "titlebar-cmss", "attached-cmss", "card-cmss", "mark-cmss", "grade-cmss",
           "index-cmss", "stage-cmss", "page-cmss"},
         absent = "Warning:"},
+      -- The run-in block omits its heading under the key title row=false.
+      {file = "classic-run-in-title-row.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n",
+        body = [[\begin{hintbox}[title=Subject, title row=false]Factor.\end{hintbox}]],
+        text = "Factor.", absent_text = {"Hint", "Subject"}, absent = "Warning:"},
       -- The skin of the items draws three markers, and names them for any other.
       {file = "classic-item-marker.tex", outcome = "error",
         preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n"

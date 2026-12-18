@@ -64,7 +64,7 @@ A primitive belongs to `semeia` when it carries no meaning and no house value, w
 | `semeia` | `semeia-icons` | the icon set, the icon-name registry, `\semeiaDeclareIcon` and `\semeiaicon` | `graphicx`, `xcolor` and `pgfkeys`; neither Scholia nor Diakosmos |
 | `semeia` | `semeia-shapes` | the inline arrow `\semeiaarrow`, the halo, the icon badge, the circled number, and the tapered arrow as a TikZ `pic` | TikZ; `semeia-icons` for the badge; neither Scholia nor Diakosmos |
 | `scholia` | `scholia-core` | the registry mechanism, the adapter registry, `\scholiasetup`, string lookup, the skin interface | no box engine and no drawing package |
-| `scholia` | `scholia-blocks` | the block grammar, the neutral roles, the declared keys `provisional` and `number`, the declaration command | `scholia-core` |
+| `scholia` | `scholia-blocks` | the block grammar, the neutral roles, the declared keys `provisional` and `number`, the declaration command | `scholia-core`, `scholia-plain` |
 | `scholia` | `scholia-plain` | the plain skins of the block, mark, tag and badge forms | `scholia-core` |
 | `scholia` | `scholia-math` | the roles of mathematical exposition | `scholia-blocks` |
 | `scholia` | `scholia-sequence` | named sequences of declared stages and links, the current stage and stage states, with a list as the plain skin of both sequence forms | `scholia-core` |
@@ -74,7 +74,7 @@ A primitive belongs to `semeia` when it carries no meaning and no house value, w
 
 A base file of `semeia` defines `\semeiasetup`, and both modules load it and take their defaults from it. Both modules belong to the skins layer, because `semeia` holds no semantic state.
 
-`\usepackage{scholia}` loads `scholia-core`, `scholia-blocks` and `scholia-plain`, so a document renders every block without a theme. A document loads `scholia-math` and `scholia-sequence` separately when it uses them. `\usepackage{paideia}` loads `scholia`, the teaching features and `paideia-defaults`. A load key of `paideia` omits `paideia-defaults`, and a document redeclares any entry of that module with the declaration command.
+`\usepackage{scholia}` loads `scholia-core`, `scholia-blocks` and `scholia-plain`, so a document renders every block without a theme. The module `scholia-blocks` loads `scholia-plain`, the plain skin of its four forms, so `scholia-math` and `scholia-classic` also work alone. A document loads `scholia-math` and `scholia-sequence` separately when it uses them. `\usepackage{paideia}` loads `scholia`, the teaching features and `paideia-defaults`. A load key of `paideia` omits `paideia-defaults`, and a document redeclares any entry of that module with the declaration command.
 
 `\usepackage{scholia-classic}` loads the current look. The package declares the theme `classic`, and that theme assigns a skin to each form of a role. The package requires `scholia-blocks`, because at `\begin{document}` the core rejects any skin of an undeclared form. The package registers the skins of the forms of `scholia-sequence` and `paideia` through the hooks `package/scholia-sequence/after` and `package/paideia/after`. In each hook, it adds these skins to the theme `classic` with `\scholiaExtendTheme`. Thus the load order does not matter, and neither package depends on the look.
 
@@ -329,9 +329,10 @@ A document that loads one theme uses it. A document that loads several themes li
 
 The core resolves the skin of each instance in this order:
 
-1. the key `skin` of the instance, whose default a document may set for a role with `\scholiasetup`;
-2. the first theme, in the order of the key `skins/theme`, that assigns a skin to the instance's role or to its form; within that theme, the skin assigned to the role precedes the skin assigned to the form, and serves only when it implements the form;
-3. the plain skin of the form.
+1. the key `skin` of the instance; a skin that does not implement the form raises an error;
+2. the default of the key `skin` that a document sets for a role with `\scholiasetup`, when that skin implements the form; otherwise the form takes the next step, and the log names the skin and the form once;
+3. the first theme, in the order of the key `skins/theme`, that assigns a skin to the instance's role or to its form; within that theme, the skin assigned to the role precedes the skin assigned to the form, and serves only when it implements the form;
+4. the plain skin of the form.
 
 The core resolves each instance before it calls the skin. The skin reads the resolved record through an accessor. The record of every form holds three kinds of fields:
 
@@ -374,6 +375,8 @@ At `\begin{document}`, the core checks four facts and raises an error for each o
 Amended on 2026-12-10: the commands of the skin interface, the fields of the record, the key `skins/theme` and the role skin that does not implement the form.
 
 Amended on 2026-12-10: the kind `display` of the mark form, the four fields of the forms of a role, the heading of the plain skins, and the badge form.
+
+Amended on 2026-12-18: the default skin of a role that does not implement the form.
 
 Amended on 2026-12-10: the requirement of `scholia-classic`, the skins that implement several forms, and the variant looks of a drawing.
 
@@ -451,7 +454,7 @@ The task `naming` applied this rule to five names:
 
 Amended on 2026-12-11: the names settled by the task `naming`.
 
-A package defines the body names of its declarations at the end of the preamble, after checking each name. A taken name raises an error, which names the form and its renaming key, such as `exercise/block name`, `columns/name` or `disclosure/name`. The check runs after every package has loaded, so it detects a clash in either load order. Two clashes occur with current packages:
+A package defines the body names of its declarations at the end of the preamble, after checking each name. A taken name raises an error, which names the form and its renaming key, such as `exercise/block name`, `columns/name`, `typedpage/name` or `points/name`. The name `\paideiaresource` has no key, because it carries the prefix of the package. The check runs after every package has loaded, so it detects a clash in either load order. Two clashes occur with current packages:
 
 - the environment `solutionbox` of the class `exam`, under which the adapter `paideia-exam` sets the key `solution/block name` to `paideiasolutionbox`;
 - the command `\answer` of several exam-sheet packages, with which a document sets the key `disclosure/name`.
@@ -460,14 +463,15 @@ The block grammar defines the names of its forms in the hook `begindocument/befo
 
 ### Strings and language
 
-Each package owns its string tables, and the core owns the lookup. A table holds the strings of one package in one language. A code, such as `en` or `fr`, names the language. Four commands of the core serve the tables:
+Each package owns its string tables, and the core owns the lookup. A table holds the strings of one package in one language. A code, such as `en` or `fr`, names the language. Five commands of the core serve the tables:
 
 - `\scholiaDeclareStrings{<package>}{<code>}{<string>=<text>, …}` declares strings of a table, and a later declaration of a string replaces it;
 - `\scholiaDeclareStringFiles{<package>}{<prefix>}` gives the core the prefix of the table files of a package, so the core knows no file name of a package;
 - `\scholiaDeclareLanguage{<code>}{<names>}` maps language names to a code;
-- `\scholiaString{<package>}{<string>}` reads a string, and raises an error before `\begin{document}`.
+- `\scholiaString{<package>}{<string>}` reads a string, and raises an error before `\begin{document}`;
+- `\scholiaIfStringTF{<package>}{<string>}` tests whether `\scholiaString` finds a text.
 
-Two keys under the reserved component `strings` complete the commands. The key `strings/<string>` of a setup command overrides that string of its package in every language. The key `strings/language` of `\scholiasetup` sets the language explicitly. The portable keys do not apply to this component.
+Two keys under the reserved component `strings` complete the commands. The key `strings/<string>` of a setup command overrides that string of its package in every language. The key `strings/language` of `\scholiasetup` sets the language explicitly, and raises an error after `\begin{document}`. The portable keys do not apply to this component.
 
 The core selects the strings in four steps:
 
@@ -476,9 +480,13 @@ The core selects the strings in four steps:
 3. The alias list maps the language name to a code. A name with a region, such as `french-ca`, maps by the part before its hyphen. A name without a code selects English, with one information message.
 4. For each package, the core inputs the file of the selected code, unless that table is already declared. The core reads the file with the standard catcodes of a document, so a character made active by babel, such as `?` in French, stays a character. A string missing from the table falls back to English, and one information message lists the missing strings.
 
+At `\begin{document}`, `scholia-blocks` raises an error for each role without an English label, and the message gives the declaration to write.
+
 A document adds a language with `\scholiaDeclareLanguage` and a table, in a file or in its preamble.
 
 Amended on 2026-12-10: the tables and their files, the aliases, and the keys under `strings`.
+
+Amended on 2026-12-18: the test of a string, the check of the role labels and the language key in the body.
 
 ### Icons
 

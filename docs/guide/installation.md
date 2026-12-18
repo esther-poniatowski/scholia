@@ -6,7 +6,7 @@ A source checkout installs the packages `semeia`, `scholia`, `scholia-classic` a
 
 An installation from a source checkout requires the following software:
 
-- a LaTeX release of June 2022 or later. The regression suite runs under TeX Live 2026
+- a LaTeX release of November 2023 or later. The regression suite runs under TeX Live 2026
   with pdfLaTeX;
 - the packages that each package of Scholia loads, all part of TeX Live. The section
   *Requirements* of the [manual](../../doc/scholia-manual.pdf) lists them;

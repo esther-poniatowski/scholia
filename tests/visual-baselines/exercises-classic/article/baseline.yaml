@@ -23,7 +23,7 @@ images:
   - classic-entry
 - page: 2
   path: page-002.png
-  sha256: 96864463d0da17f9a0ae32b3b45a86e2b35a3942c1df99d7629dc37e54eca2f2
+  sha256: e173680c23e02be36b1b00107cd96b0d746867e7679a7187a990d87f88b42251
   target-units:
   - skin-exercises
   - skin-columns

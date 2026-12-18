@@ -28,7 +28,7 @@ A document loads one line for each kind of content that it uses:
   an arrow, a halo, a badge or a circled number & \verb|\usepackage{semeia-shapes}| \\
 \end{pairtable}
 
-The packages \pkg{scholia-math} and \pkg{scholia-classic} also require the line of \pkg{scholia} or of \pkg{paideia}, and raise an error without it. The order of the lines does not matter. Without \pkg{scholia-classic}, each block prints the name of its meaning in bold, without colour, frame or icon. Each line must give the bare name of the package, without a path, because the packages find each other by that name.
+Each line loads the modules that it needs, so \pkg{scholia-math} or \pkg{scholia-classic} also works alone. The order of the lines does not matter. Without \pkg{scholia-classic}, each block prints the name of its meaning in bold, without colour, frame or icon. Each line must give the bare name of the package, without a path, because the packages find each other by that name.
 
 \section{First documents}
 \label{sec:first-documents}
@@ -62,7 +62,7 @@ The chapters on \pkg{scholia}, \pkg{scholia-classic} and \pkg{paideia} use six t
 \section{Requirements}
 \label{sec:requirements}
 
-The packages declare the \LaTeX{} release of June 2022 as their minimum. The regression suite runs pdf\LaTeX{} under TeX Live~2026 only, with the classes \pkg{article}, \pkg{beamer} and \pkg{exam}. Short documents also compile with Xe\LaTeX{} and Lua\LaTeX{}, which the suite does not cover. Each package loads the packages that it needs:
+The packages declare the \LaTeX{} release of November 2023 as their minimum. The regression suite runs pdf\LaTeX{} under TeX Live~2026 only, with the classes \pkg{article}, \pkg{beamer} and \pkg{exam}. Short documents also compile with Xe\LaTeX{} and Lua\LaTeX{}, which the suite does not cover. Each package loads the packages that it needs:
 
 \begin{pairtable}{Package}{Packages loaded}
   \pkg{scholia}, \pkg{scholia-math}, \pkg{scholia-sequence} & none besides modules of \pkg{scholia} \\

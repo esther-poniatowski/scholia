@@ -40,3 +40,9 @@ name-builders:
   - target: paideia-numbering
     interface: \__paideia_item_define_name:n
     reason: checks, at the end of the preamble, that the name that the component of each item holds is free, before defining the environment of the item
+  - target: paideia-grading
+    interface: \__paideia_grade_define_name:nnnnn
+    reason: defines the commands of the points and of the scale at the end of the preamble, from the names that their components hold, and checks that each name is free
+  - target: paideia-pages
+    interface: '\__paideia_page_define_name:'
+    reason: checks, at the end of the preamble, that the name that the component typedpage holds is free, before defining the environment of the typed page

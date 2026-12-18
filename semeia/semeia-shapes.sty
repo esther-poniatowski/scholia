@@ -114,14 +114,16 @@
 % ============================================================================
 % TAPERED ARROW
 %   \pic {semeia taper arrow={<keys>}};
-% A filled arrow whose body tapers along a quadratic Bezier spine from its
-% tail to the neck of its head. Each width is measured from the spine.
+% A filled arrow whose body tapers along a cubic Bezier spine from its tail to
+% the neck of its head; both control points of the spine coincide. Each width
+% is measured from the spine.
 %
 % KEYS of taper/
 %   from          tail coordinate                          (default: (0,0))
 %   to            tip coordinate                           (default: (1,0))
-%   bend          offset of the spine midpoint, normal to the chord
-%                                                          (default: 0pt)
+%   bend          offset of the control point from the midpoint between tail and
+%                 neck, normal to the chord; the middle of the spine reaches
+%                 three quarters of it                     (default: 0pt)
 %   tail width    half-width at the tail                   (default: 0.5pt)
 %   neck width    half-width at the neck                   (default: 3.5pt)
 %   head          length of the head                       (default: 7pt)

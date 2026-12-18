@@ -88,7 +88,7 @@
 % breakable onto breakable, title align onto the place of the title, and
 % title row=false onto a box without a title. The group engine/tcolorbox
 % follows these keys, so the keys of the document come last.
-\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\NeedsTeXFormat{LaTeX2e}[2023-11-01]
 \ProvidesExplPackage{scholia-classic}{2026-12-10}{0.1.0}{The classic look of scholia}
 % The skins draw the forms that scholia-blocks declares; the core rejects a
 % skin of a form that no package declares.
@@ -162,6 +162,19 @@
       }
   }
 \cs_generate_variant:Nn \__scholia_classic_extras_line:nn { nV , VV }
+
+% Sets in \l__scholia_classic_align_tl the command that aligns the lines of a
+% heading by the key title align, ragged right by default.
+\tl_new:N \l__scholia_classic_align_tl
+\cs_new_protected:Npn \__scholia_classic_align:
+  {
+    \exp_args:Ne \str_case:nnF { \scholiaField { title~align } }
+      {
+        { center } { \tl_set:Nn \l__scholia_classic_align_tl { \centering } }
+        { right } { \tl_set:Nn \l__scholia_classic_align_tl { \raggedleft } }
+      }
+      { \tl_set:Nn \l__scholia_classic_align_tl { \raggedright } }
+  }
 
 % Appends #1 to the text, after a space when the text is not empty.
 \cs_new_protected:Npn \__scholia_classic_text_add:n #1

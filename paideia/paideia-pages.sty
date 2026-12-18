@@ -37,12 +37,17 @@
 % inside a frame. The form typed-page frame, of kind environment, holds no
 % field of its own and reads the portable key color.
 %
+% NAMES
+% The environment is defined at the end of the preamble, after every package has
+% loaded. A taken name raises an error that names the key typedpage/name of
+% \paideiasetup, which renames the environment.
+%
 % PAGE STYLE
 % The hook paideia/typedpage runs at the start of each typed page, once its
 % state is set. An adapter of paideia sets the page style there, and reads the
 % state of the page through the variables below, which hold until the page
 % ends.
-\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\NeedsTeXFormat{LaTeX2e}[2023-11-01]
 \ProvidesExplPackage{paideia-pages}{2026-12-11}{0.1.0}{Typed pages of paideia}
 \RequirePackage{scholia-core}
 \RequirePackage{paideia-resources}
@@ -60,6 +65,7 @@
 \bool_new:N \l__paideia_page_rules_bool
 \bool_new:N \l__paideia_page_headings_bool
 \bool_new:N \l__paideia_page_frame_bool
+\tl_new:N \g__paideia_page_name_tl
 
 % The number of the current page within the typed page, from 1.
 \cs_new:Npn \__paideia_page_number:
@@ -68,6 +74,11 @@
 % ---------------------------------------------------------------------------
 % Messages
 % ---------------------------------------------------------------------------
+\msg_new:nnn { paideia } { typedpage-name-taken }
+  {
+    The~name~'#1'~of~the~typed~page~is~already~taken.~Rename~it~with~the~
+    key~typedpage/name~of~the~setup~of~'paideia'.
+  }
 \msg_new:nnn { paideia } { typedpage-type }
   { A~typed~page~needs~a~resource~type:~write~type=<type>. }
 
@@ -80,7 +91,7 @@
 \scholiaDeclareComponent { paideia } { typedpage }
   {
     type = , reference = , chapter = , frame = false , rules = true , headings = true ,
-    author = , year =
+    author = , year = , name = typedpage
   }
 \hook_new:n { paideia/typedpage }
 
@@ -158,6 +169,28 @@
 % ---------------------------------------------------------------------------
 % Public environment
 % ---------------------------------------------------------------------------
-\NewDocumentEnvironment { typedpage } { O { } }
-  { \__paideia_page_begin:n {#1} }
-  { \__paideia_page_end: }
+% Defines the environment under the name that the component typedpage holds, at
+% the end of the preamble, unless the name is taken.
+\hook_gput_code:nnn { begindocument / before } { paideia-pages }
+  { \__paideia_page_define_name: }
+\cs_new_protected:Npn \__paideia_page_define_name:
+  {
+    \group_begin:
+      \scholiaSetKeys { paideia } { typedpage } { }
+      \tl_gset:Ne \g__paideia_page_name_tl { \scholiaKeyValue { name } }
+    \group_end:
+    \bool_lazy_or:nnTF
+      { \cs_if_exist_p:c { \g__paideia_page_name_tl } }
+      { \cs_if_exist_p:c { end \g__paideia_page_name_tl } }
+      { \msg_error:nnV { paideia } { typedpage-name-taken } \g__paideia_page_name_tl }
+      { \__paideia_page_define:V \g__paideia_page_name_tl }
+  }
+
+% The kernel defines the environment globally.
+\cs_new_protected:Npn \__paideia_page_define:n #1
+  {
+    \NewDocumentEnvironment {#1} { O { } }
+      { \__paideia_page_begin:n {##1} }
+      { \__paideia_page_end: }
+  }
+\cs_generate_variant:Nn \__paideia_page_define:n { V }

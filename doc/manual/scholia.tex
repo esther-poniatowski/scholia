@@ -140,7 +140,7 @@ The names exist only from \verb|\begin{document}|, once every package has loaded
 The labels exist in English and in French. The packages follow the main language of \pkg{babel} or \pkg{polyglossia}, and use English without either. Two keys change the labels:
 
 \begin{pairtable}{Key}{Effect}
-  \key{strings/language} of \cmd{scholiasetup} & sets the language of every package, such as \val{french}; only the preamble can set it \\
+  \key{strings/language} of \cmd{scholiasetup} & sets the language of every package, such as \val{french}; it belongs to the preamble, and raises an error in the body \\
   \key{strings/}\meta{string} & replaces one label, in every language \\
 \end{pairtable}
 
@@ -163,7 +163,7 @@ The labels of \pkg{paideia} form a second table, with \val{paideia} as the first
 \section{Roles of a document}
 \label{sec:declare-role}
 
-The preamble declares a further role with \cmd{scholiaDeclareRole}\marg{package}\marg{role}\marg{keys}. A document gives \val{scholia} as the package. The role then has the four forms, its defaults in \cmd{scholiasetup} and the colour name \val{scholia-}\meta{role}. The document also declares its English label, which is required. The lines below declare a numbered role \val{claim}:
+The preamble declares a further role with \cmd{scholiaDeclareRole}\marg{package}\marg{role}\marg{keys}. A document gives \val{scholia} as the package. The role then has the four forms, its defaults in \cmd{scholiasetup} and the colour name \val{scholia-}\meta{role}. The document also declares its English label. Without it, an error at \verb|\begin{document}| states the declaration to write. The lines below declare a numbered role \val{claim}:
 
 \ExampleFile{role.tex}
 
@@ -265,13 +265,14 @@ A package that draws several forms assigns its skins in a theme, as in these lin
 The skin of an instance is the first one found in this order:
 
 \begin{enumerate}
-  \item the key \key{skin} of the instance, or its default in the setup; an error reports a skin that does not draw the form;
+  \item the key \key{skin} of the instance; an error reports a skin that does not draw the form;
+  \item the default of the key \key{skin} in the setup, if that skin draws the form;
   \item the skin that the theme assigns to the role, if it draws the form;
   \item the skin that the theme assigns to the form;
   \item the skin without a look, \val{scholia-plain} for the four forms of a role.
 \end{enumerate}
 
-A document that loads one theme uses it. With several themes, the preamble lists them by preference in the key \key{skins/theme}, as in \verb|\scholiasetup{skins/theme={bars, classic}}|. Steps 2 and 3 then apply to the first theme, next to the second one. Without that key, an error at \verb|\begin{document}| asks for it.
+A document that loads one theme uses it. With several themes, the preamble lists them by preference in the key \key{skins/theme}, as in \verb|\scholiasetup{skins/theme={bars, classic}}|. Steps 3 and 4 then apply to the first theme, next to the second one. Without that key, an error at \verb|\begin{document}| asks for it.
 
 \section{Packages built on scholia}
 \label{sec:package-authors}
@@ -285,7 +286,7 @@ A package of another domain can declare roles and constructs on the same mechani
   \cmd{scholiaDeclareForm} & a form that skins draw \\
   \cmd{scholiaSkinBegin}, \cmd{scholiaSkinEnd}, \cmd{scholiaSkinOpen}, \cmd{scholiaSkinUse} & the drawing of one instance \\
   \cmd{scholiaExtendTheme} & further assignments in a declared theme \\
-  \cmd{scholiaDeclareStringFiles}, \cmd{scholiaString} & the labels of the package \\
+  \cmd{scholiaDeclareStringFiles}, \cmd{scholiaString}, \cmd{scholiaIfStringTF} & the labels of the package \\
   \cmd{scholiaDeclareRegistry}, \cmd{scholiaDeclareEntry}, \cmd{scholiaEntryProperty}, \cmd{scholiaIfEntryTF}, \cmd{scholiaMapEntries} & named entries with properties \\
   \cmd{scholiaDeclareAdapter} & a module for one document class \\
 \end{pairtable}

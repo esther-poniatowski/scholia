@@ -64,8 +64,6 @@
 }
 \ExplSyntaxOn
 
-\tl_new:N \l__scholia_classic_mark_align_tl
-
 % #1: the style of the mark. The extras, such as the stars of a level, stand
 % at the right end of the first line of the mark.
 \cs_new_protected:Npn \__scholia_classic_mark:n #1
@@ -78,14 +76,9 @@
     \bool_set_true:N \l__scholia_classic_extras_inline_bool
     \tl_if_blank:eF { \scholiaField { extras } }
       {
-        \exp_args:Ne \str_case:nnF { \scholiaField { title~align } }
-          {
-            { center } { \tl_set:Nn \l__scholia_classic_mark_align_tl { \centering } }
-            { right } { \tl_set:Nn \l__scholia_classic_mark_align_tl { \raggedleft } }
-          }
-          { \tl_set:Nn \l__scholia_classic_mark_align_tl { \raggedright } }
+        \__scholia_classic_align:
         \__scholia_classic_extras_line:VV
-          \l__scholia_classic_mark_align_tl \l__scholia_classic_heading_tl
+          \l__scholia_classic_align_tl \l__scholia_classic_heading_tl
         \tl_set_eq:NN \l__scholia_classic_heading_tl \l__scholia_classic_line_tl
       }
     \tl_if_empty:NF \l__scholia_classic_heading_tl

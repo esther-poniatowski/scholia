@@ -269,6 +269,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     metadata and the number of the page within the typed page. The core loads
     the adapter for the class `article` and for any class without an adapter
     of its own
+- The keys `typedpage/name`, `points/name`, `scale/item name` and
+  `scale/total name` of `\paideiasetup`, which rename `typedpage`,
+  `\gradepoints`, `\gradeitem` and `\gradetotal`. A taken name raises an error
+  that names the key
+- The command `\scholiaIfStringTF{<package>}{<string>}{<true>}{<false>}`, which
+  tests whether a string has a text
 
 ### Removed
 
@@ -310,6 +316,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   other features: `scholia-classic` draws the blocks with colours and icons,
   `scholia-math` declares the mathematical roles, `scholia-sequence` draws
   sessions and outlines, and `paideia` adds the teaching material
+- `scholia-math` and `scholia-classic` work without `scholia` or `paideia`,
+  because the block grammar loads the plain skins
+- A default `skin` of the setup that does not draw a form leaves that form to
+  the look, and the log holds one message. The key `skin` of one instance still
+  raises an error
+- A declared role without an English label raises an error at
+  `\begin{document}`, which gives the declaration to write
+- The key `strings/language` raises an error in the body of a document, where it
+  had no effect
+- The packages `scholia`, `scholia-classic` and `paideia` require the LaTeX
+  release of November 2023
 - The registered icons moved to `semeia/icons/`. `\scholiaicon` accepts the file
   name or the icon name and draws the icon through `\semeiaicon`.
   `\scholiaArrow` draws `\semeiaarrow`, `\fadedoval` draws `\semeiahalo`, and the
@@ -342,6 +359,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The badge of a card no longer touches the line or the box above it. The card
   reserves the height of its badge and of its label, also at the top of a page
 - A counter in the title of a breakable card steps once, instead of twice
+- The run-in block of `scholia-classic` honours `title row=false`, and the
+  heading of an exercise honours `title align`
 - The competency grid fits its line: the check column takes the width of the
   square, wider than the former column, and the statement and the
   resources share the rest of the line. The resources column is ragged right,

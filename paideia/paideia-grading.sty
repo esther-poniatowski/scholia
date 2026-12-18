@@ -49,9 +49,11 @@
 % color gives another.
 %
 % NAMES
-% The name rubric is checked at the end of the preamble; a taken name raises
-% an error that names the key rubric/name.
-\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+% The names are defined at the end of the preamble, after every package has
+% loaded. A taken name raises an error that names the key of \paideiasetup that
+% renames it: points/name for \gradepoints, scale/item name for \gradeitem,
+% scale/total name for \gradetotal, and rubric/name for the environment.
+\NeedsTeXFormat{LaTeX2e}[2023-11-01]
 \ProvidesExplPackage{paideia-grading}{2026-12-15}{0.1.0}{Grading of paideia}
 \RequirePackage{scholia-blocks}
 
@@ -60,10 +62,16 @@
 % ---------------------------------------------------------------------------
 \tl_new:N \l__paideia_grade_rows_tl
 \tl_new:N \g__paideia_rubric_name_tl
+\tl_new:N \g__paideia_grade_name_tl
 
 % ---------------------------------------------------------------------------
 % Messages
 % ---------------------------------------------------------------------------
+\msg_new:nnn { paideia } { grade-name-taken }
+  {
+    The~name~'#1'~of~the~#2~is~already~taken.~Rename~it~with~the~key~#3~of~
+    the~setup~of~'paideia'.
+  }
 \msg_new:nnn { paideia } { rubric-name-taken }
   {
     The~name~'#1'~of~the~rubric~is~already~taken.~Rename~it~with~the~
@@ -76,8 +84,9 @@
 \scholiaDeclareRole { paideia } { grade } { icon = clipboard-check , label = grade }
 \scholiaDeclareForm { points }
   { kind = command , box = false , fields = { points } , plain = paideia-plain }
-\scholiaDeclareComponent { paideia } { points } { }
-\scholiaDeclareComponent { paideia } { scale } { }
+\scholiaDeclareComponent { paideia } { points } { name = gradepoints }
+\scholiaDeclareComponent { paideia } { scale }
+  { item~name = gradeitem , total~name = gradetotal }
 \scholiaDeclareComponent { paideia } { rubric } { name = rubric }
 
 % The value of the key color, or the colour of the role grade when the key is
@@ -184,16 +193,38 @@
 % ---------------------------------------------------------------------------
 % Public commands
 % ---------------------------------------------------------------------------
-\NewDocumentCommand \gradepoints { O { } m }
+% Each command takes the name that its component holds, at the end of the
+% preamble, unless the name is taken.
+\hook_gput_code:nnn { begindocument / before } { paideia-grading }
+  {
+    \__paideia_grade_define_name:nnnnn { points } { name } { points~command } { O { } m }
+      {
+        \group_begin:
+          \__paideia_grade_points:nn {#1} {#2}
+        \group_end:
+      }
+    \__paideia_grade_define_name:nnnnn { scale } { item~name } { line~of~the~scale } { m m }
+      { \__paideia_grade_scale:nn { entry } { {#1} {#2} } }
+    \__paideia_grade_define_name:nnnnn { scale } { total~name } { total~of~the~scale } { m }
+      {
+        \__paideia_grade_scale:nn { total }
+          { { \scholiaString { paideia } { grade~total } } {#1} }
+      }
+  }
+
+% #1 component, #2 the key that holds the name, #3 the command as the message
+% names it, #4 the arguments of the command, #5 its code.
+\cs_new_protected:Npn \__paideia_grade_define_name:nnnnn #1#2#3#4#5
   {
     \group_begin:
-      \__paideia_grade_points:nn {#1} {#2}
+      \scholiaSetKeys { paideia } {#1} { }
+      \tl_gset:Ne \g__paideia_grade_name_tl { \scholiaKeyValue {#2} }
     \group_end:
+    \cs_if_exist:cTF { \g__paideia_grade_name_tl }
+      {
+        \msg_error:nnVnn { paideia } { grade-name-taken }
+          \g__paideia_grade_name_tl {#3} { #1/#2 }
+      }
+      { \exp_args:Nc \NewDocumentCommand { \g__paideia_grade_name_tl } {#4} {#5} }
   }
-\NewDocumentCommand \gradeitem { m m }
-  { \__paideia_grade_scale:nn { entry } { {#1} {#2} } }
-\NewDocumentCommand \gradetotal { m }
-  {
-    \__paideia_grade_scale:nn { total }
-      { { \scholiaString { paideia } { grade~total } } {#1} }
-  }
+\cs_generate_variant:Nn \msg_error:nnnnn { nnVnn }

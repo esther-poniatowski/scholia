@@ -16,7 +16,8 @@
 %     the mark of provisional content in italics and the extras;
 %   - the block sets in bold the label, the number, the mark of provisional
 %     content in italics, the title in parentheses and the extras, then a
-%     period, and sets the body in italics after them.
+%     period, and sets the body in italics after them; the key title row=false
+%     omits this heading.
 % The theme classic assigns the skin to the roles approach and hint of
 % paideia; another role takes it through the key skin, as in
 %   \methodmark[skin=classic-run-in, title={Isolate the unknown.}]
@@ -52,6 +53,13 @@
     \par
     \smallskip
     \noindent
+    \str_if_eq:eeF { \scholiaField { title~row } } { false }
+      { \__scholia_classic_run_in_heading: }
+    \itshape
+    \ignorespaces
+  }
+\cs_new_protected:Npn \__scholia_classic_run_in_heading:
+  {
     \textbf
       {
         \scholiaField { label }
@@ -61,8 +69,6 @@
         \tl_if_blank:eF { \scholiaField { title } } { ~ ( \scholiaField { title } ) }
         \tl_if_blank:eF { \scholiaField { extras } } { ~ \scholiaField { extras } }
         . \ }
-    \itshape
-    \ignorespaces
   }
 \cs_new_protected:Npn \__scholia_classic_run_in_end:
   {
