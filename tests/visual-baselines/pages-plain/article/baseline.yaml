@@ -32,7 +32,7 @@ images:
   - paideia-article
 - page: 4
   path: page-004.png
-  sha256: c8003b601f39599678fc9717264bd0dcf74e2fd82178d3e557a10d2ea651c5b5
+  sha256: 2c6f280def76f6a6d94cf13af69acde8f819159a594df0dbfeef65f3d827f2ee
   target-units:
   - paideia-plain
   - paideia-defaults

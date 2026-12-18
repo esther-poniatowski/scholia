@@ -25,7 +25,7 @@ images:
   - classic-palette
 - page: 2
   path: page-002.png
-  sha256: 2b79d0da8269eab2c5a94f3bbcf8b323b6ef2bdcfbcf4ffcf090f451bdbbd3cc
+  sha256: eb9637d47cb8218c0de14a930d78598f183a51223782e54e87e7afe3b4bfbcd1
   target-units:
   - skin-pages
   - semeia-shapes

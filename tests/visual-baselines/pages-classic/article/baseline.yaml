@@ -35,7 +35,7 @@ images:
   - paideia-article
 - page: 4
   path: page-004.png
-  sha256: c087d7152b47ee20fa16cd3e83564323132637939b3317c804f1e39fc06c7054
+  sha256: 64dc55156ae953550b8d13f40694f32c4de89f6780565e29e7a54072109dd665
   target-units:
   - skin-pages
   - semeia-shapes

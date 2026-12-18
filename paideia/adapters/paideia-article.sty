@@ -13,8 +13,7 @@
 % adapter sets the page style of each typed page in the hook paideia/typedpage
 % of paideia-pages: the header holds the reference and the chapter, and the
 % footer the author and the year, then the number of the page within the
-% typed page, all in small grey type above and below grey rules; the header
-% of a framed page omits the chapter. The key
+% typed page, all in small grey type above and below grey rules. The key
 % rules=false omits the rules, and headings=false sets the page style empty.
 % The page style holds until the typed page ends; the pages outside typed
 % pages keep the page style of the document.
@@ -37,12 +36,6 @@
     \tl_use:N \l__paideia_page_year_tl
   }
 
-% The chapter. A framed page prints none, as the former environment
-% typedpagefull, which set the chapter inside its frame group; the task
-% repair-typedpage-chapter of TODO.md prints it in a separate reviewed change.
-\cs_new:Npn \__paideia_article_chapter:
-  { \bool_if:NF \l__paideia_page_frame_bool { \tl_use:N \l__paideia_page_chapter_tl } }
-
 \cs_new_protected:Npn \__paideia_article_rule:
   { { \color { gray!50 } \hrule width \headwidth height \headrulewidth \vskip - \headrulewidth } }
 \cs_new_protected:Npn \__paideia_article_footrule:
@@ -61,7 +54,7 @@
         \scholiaString { paideia } { typedpage~reference } \;
         \tl_use:N \l__paideia_page_reference_tl
       }
-    \fancyhead [ R ] { \small \color { gray!80 } \__paideia_article_chapter: }
+    \fancyhead [ R ] { \small \color { gray!80 } \tl_use:N \l__paideia_page_chapter_tl }
     \fancyfoot [ L ] { \small \color { gray!80 } \__paideia_article_metadata: }
     \fancyfoot [ R ]
       {
