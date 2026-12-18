@@ -51,7 +51,7 @@ The key \key{skin} gives a role the drawing of another one. Each skin draws the 
   \val{classic-badge} & badge & the icon in a tinted circle \\
 \end{reftable}
 
-The key applies to one instance, or to a role through the setup. A default of the setup holds for each form that the skin draws. The other forms of the role keep the drawing of the look. On one instance, a skin that does not draw the form raises an error. The lines below set the skin of one block, then the default of a role:
+The key applies to one instance, or to a role through the setup. A default of the setup holds for each form that the skin draws. The other forms of the role keep the drawing of the look. On one instance, a skin that does not draw the form raises an error. The stars of an exercise keep the drawing of the look when the skin does not draw them. The lines below set the skin of one block, then the default of a role:
 
 \begin{example}
 \begin{methodbox}[skin=classic-run-in, title=Isolate the unknown]
@@ -67,7 +67,28 @@ The key applies to one instance, or to a role through the setup. A default of th
 
 The last line of the example restores the drawing of the look: an empty value cancels the choice.
 
-The skins of the block, the mark and the tag read the engine group \key{engine/tcolorbox}. The block of \val{classic-run-in} draws no box, so it ignores this group and the keys \key{width} and \key{title align}. The badge reads \key{engine/semeia}, with the keys of \cmd{semeiabadge} (section~\ref{sec:badges}). Both drawings of a sequence read \key{engine/tikz}.
+The skins of the block, the mark and the tag read the engine group \key{engine/tcolorbox}. The block of \val{classic-run-in} draws no box, so it ignores this group. The badge reads \key{engine/semeia}, with the keys of \cmd{semeiabadge} (section~\ref{sec:badges}). Both drawings of a sequence read \key{engine/tikz}.
+
+\subsection{Keys read by each drawing}
+\label{sec:classic-keys}
+
+Every construct accepts the keys \key{color}, \key{icon}, \key{title}, \key{title align}, \key{title row}, \key{width} and \key{breakable}. Each drawing reads the keys listed below, and ignores the other keys of this list without a message:
+
+\begin{pairtable}{Drawing}{Keys that it reads}
+  blocks, except the next two rows & the seven keys \\
+  block of \val{classic-caption} & the seven keys except \key{icon} \\
+  block of \val{classic-run-in} & \key{title}, \key{title row} \\
+  marks of \val{classic-titlebar}, \val{classic-outlined} and \val{classic-attached} & \key{color}, \key{icon}, \key{title}, \key{title align}, \key{width} \\
+  mark of \val{classic-run-in} & \key{color}, \key{title}, \key{title align} \\
+  \val{classic-tag}, \cmd{paideiaresource} & \key{color}, \key{title} \\
+  \val{classic-badge} & \key{color}, \key{icon} \\
+  diagram of a sequence & \key{color} \\
+  \env{typedpage}, \env{resourceindex} & \key{color}, \key{icon}, \key{title} \\
+  \env{rubric}, \env{competencies}, \cmd{gradepoints} & \key{color} \\
+  \cmd{answer} & \key{width}, for the placeholder \val{line} only \\
+  item without a statement & \key{title} \\
+  list of a sequence, item with a statement, \env{incolumns}, lines of a grading scale & none \\
+\end{pairtable}
 
 \section{Colours}
 \label{sec:colours}

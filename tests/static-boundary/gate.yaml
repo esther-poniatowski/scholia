@@ -16,33 +16,9 @@ adapter-registries:
 # Each entry admits the runtime names built inside the body of one interface of a core or
 # feature target: {target: <identifier>, interface: <command or environment>, reason: <text>}.
 name-builders:
-  - target: blocks-grammar
-    interface: \__scholia_blocks_define_names:nn
-    reason: defines the names of the forms of each role at the end of the preamble, from the names that the component of the role holds, and checks that each name is free
-  - target: paideia-exercises
-    interface: '\__paideia_columns_define_name:'
-    reason: defines the name of the column layout at the end of the preamble, from the name that its component holds, and checks that the name is free
+  - target: core-keys
+    interface: \__scholia_name_define:nnnnn
+    reason: checks, at the end of the preamble, that each name declared with \scholiaDeclareName is free, as an environment or as a command, then hands the control sequence of a command to the code that defines it
   - target: paideia-numbering
     interface: '\__paideia_item_store:'
     reason: sets the representation of the counter of a declared item, the command \the<counter> that its key numbering names
-  - target: paideia-disclosure
-    interface: '\__paideia_disclosure_define_name:'
-    reason: defines the command of the answers at the end of the preamble, from the name that the component disclosure holds, and checks that the name is free
-  - target: paideia-grading
-    interface: '\__paideia_rubric_define_name:'
-    reason: checks, at the end of the preamble, that the name that the component rubric holds is free, before defining the environment of the rubric
-  - target: paideia-competencies
-    interface: '\__paideia_competencies_define_name:'
-    reason: checks, at the end of the preamble, that the name that the component competencies holds is free, before defining the environment of the competency grid
-  - target: paideia-resources
-    interface: '\__paideia_resource_index_define_name:'
-    reason: checks, at the end of the preamble, that the name that the component resource index holds is free, before defining the environment of the resource index
-  - target: paideia-numbering
-    interface: \__paideia_item_define_name:n
-    reason: checks, at the end of the preamble, that the name that the component of each item holds is free, before defining the environment of the item
-  - target: paideia-grading
-    interface: \__paideia_grade_define_name:nnnnn
-    reason: defines the commands of the points and of the scale at the end of the preamble, from the names that their components hold, and checks that each name is free
-  - target: paideia-pages
-    interface: '\__paideia_page_define_name:'
-    reason: checks, at the end of the preamble, that the name that the component typedpage holds is free, before defining the environment of the typed page

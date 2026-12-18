@@ -325,14 +325,16 @@ A skin may implement several forms. A theme assigns one skin to a role. Therefor
 
 When a look varies one of its drawings for some roles, it declares each variant as a skin of its own, named after its drawing, and its theme assigns that skin to the roles. Thus the theme `classic` assigns `classic-outlined` to the role `summary` and `classic-caption` to the role `example`. The code of a skin never names a role, so a role that a document declares can take any of these looks, through a theme or through the key `skin`. When the skin of a role does not implement a form, that form takes the skin of the form: the mark of the role `example` stays a title-bar mark.
 
-A document that loads one theme uses it. A document that loads several themes lists them in the key `skins/theme` of `\scholiasetup`, in order of preference. Like `strings`, the component `skins` is reserved: no package declares it, and the portable keys do not apply to it. Without that key, the core raises an error at `\begin{document}`, which names the key. The load order never decides between two themes.
+A document that loads one theme uses it. A document that loads several themes lists them in the key `skins/theme` of `\scholiasetup`, in order of preference. Like `strings`, the component `skins` is reserved: no package declares it, and the portable keys do not apply to it. Without that key, the core raises an error at `\begin{document}`, which names the key. The core reads the order once, at `\begin{document}`, so a setup of the key in the body raises an error. The load order never decides between two themes.
 
 The core resolves the skin of each instance in this order:
 
-1. the key `skin` of the instance; a skin that does not implement the form raises an error;
+1. the key `skin` of the instance; a skin that does not implement the main form of the instance raises an error;
 2. the default of the key `skin` that a document sets for a role with `\scholiasetup`, when that skin implements the form; otherwise the form takes the next step, and the log names the skin and the form once;
 3. the first theme, in the order of the key `skins/theme`, that assigns a skin to the instance's role or to its form; within that theme, the skin assigned to the role precedes the skin assigned to the form, and serves only when it implements the form;
 4. the plain skin of the form.
+
+An instance draws its *main form* first. A feature may then draw an *inner form* with the keys of the same instance, such as the form `exercise level` in the heading of an exercise, or the form `typed-page banner` inside the form `typed-page frame`. The key `skin` of the instance chooses the drawing of the main form. An inner form takes that skin only when the skin implements it. Otherwise, the form passes to step 3, and the log names the skin and the form once. A feature that gives the field `skin` in its call names a skin of that form, so any other skin raises an error.
 
 The core resolves each instance before it calls the skin. The skin reads the resolved record through an accessor. The record of every form holds three kinds of fields:
 
@@ -376,7 +378,7 @@ Amended on 2026-12-10: the commands of the skin interface, the fields of the rec
 
 Amended on 2026-12-10: the kind `display` of the mark form, the four fields of the forms of a role, the heading of the plain skins, and the badge form.
 
-Amended on 2026-12-18: the default skin of a role that does not implement the form.
+Amended on 2026-12-18: the default skin of a role that does not implement the form, the key `skins/theme` in the body, and the inner forms of an instance.
 
 Amended on 2026-12-10: the requirement of `scholia-classic`, the skins that implement several forms, and the variant looks of a drawing.
 
@@ -402,10 +404,11 @@ The core fixes the portable keys. Every component accepts them, and every skin m
 
 A package declares each further key of a component together with its default. A declared key may serve the skins as well: every block skin reads the declared keys `provisional` and `number` of the block. A declared key whose default is `true` or `false` is boolean: it takes the value `true` or `false`, and `true` when the key has no value.
 
-The packages call six commands of the core:
+The packages call seven commands of the core:
 
 - `\scholiaDeclareSetup{<command>}{<package>}` declares the setup command of a package, and the core declares `\scholiasetup` with it;
 - `\scholiaDeclareComponent{<package>}{<component>}{<key>=<default>, …}` declares a component and its keys;
+- `\scholiaDeclareName{<package>}{<component>/<key>}{<kind>}{<construct>}{<code>}` declares that a key holds the name of an environment or of a command, and gives the code that defines the name;
 - `\scholiaSetKeys{<package>}{<component>}{<keys>}` applies the keys of one instance;
 - `\scholiaKeyValue{<key>}` and `\scholiaEngineGroup{<engine>}` read the keys of the current instance;
 - `\scholiaNoteEngineGroup{<engine>}` notes the engine of a group that a package stores outside a component, such as the group of a stage.
@@ -454,12 +457,12 @@ The task `naming` applied this rule to five names:
 
 Amended on 2026-12-11: the names settled by the task `naming`.
 
-A package defines the body names of its declarations at the end of the preamble, after checking each name. A taken name raises an error, which names the form and its renaming key, such as `exercise/block name`, `columns/name`, `typedpage/name` or `points/name`. The name `\paideiaresource` has no key, because it carries the prefix of the package. The check runs after every package has loaded, so it detects a clash in either load order. Two clashes occur with current packages:
+The core defines the body names of the declarations of each package at the end of the preamble, after checking each name. A package declares such a name with `\scholiaDeclareName`, with the key that holds the name and the construct that takes it. A taken name raises an error, which names the construct and its renaming key, such as `exercise/block name`, `columns/name`, `typedpage/name` or `points/name`. A renaming key belongs to the preamble, so a setup of that key in the body raises an error. The key of one instance raises an error too, because a name holds for the whole document. The name `\paideiaresource` has no key, because it carries the prefix of the package. The check runs after every package has loaded, so it detects a clash in either load order. Two clashes occur with current packages:
 
 - the environment `solutionbox` of the class `exam`, under which the adapter `paideia-exam` sets the key `solution/block name` to `paideiasolutionbox`;
 - the command `\answer` of several exam-sheet packages, with which a document sets the key `disclosure/name`.
 
-The block grammar defines the names of its forms in the hook `begindocument/before`, under the label `scholia-blocks`. A consumer changes a body through the hooks `env/<name>/begin` and `env/<name>/end` of the kernel, or redefines the body in `\AtBeginDocument`. A `\renewenvironment` of a body name in the preamble fails with an error, because the name does not exist yet. Amended on 2026-12-10: the ways in which a consumer changes a body.
+The core defines the names in the hook `begindocument/before`, under the label `scholia-core`, in the order of their declarations. A consumer changes a body through the hooks `env/<name>/begin` and `env/<name>/end` of the kernel, or redefines the body in `\AtBeginDocument`. A `\renewenvironment` of a body name in the preamble fails with an error, because the name does not exist yet. Amended on 2026-12-10: the ways in which a consumer changes a body. Amended on 2026-12-18: the command that declares a name, and the errors of a renaming key in the body and on one instance.
 
 ### Strings and language
 
@@ -480,13 +483,13 @@ The core selects the strings in four steps:
 3. The alias list maps the language name to a code. A name with a region, such as `french-ca`, maps by the part before its hyphen. A name without a code selects English, with one information message.
 4. For each package, the core inputs the file of the selected code, unless that table is already declared. The core reads the file with the standard catcodes of a document, so a character made active by babel, such as `?` in French, stays a character. A string missing from the table falls back to English, and one information message lists the missing strings.
 
-At `\begin{document}`, `scholia-blocks` raises an error for each role without an English label, and the message gives the declaration to write.
+At `\begin{document}`, `scholia-blocks` raises an error for each role without an English label, and `paideia-resources` raises an error for each resource type without one. Each message gives the declaration to write.
 
 A document adds a language with `\scholiaDeclareLanguage` and a table, in a file or in its preamble.
 
 Amended on 2026-12-10: the tables and their files, the aliases, and the keys under `strings`.
 
-Amended on 2026-12-18: the test of a string, the check of the role labels and the language key in the body.
+Amended on 2026-12-18: the test of a string, the checks of the role labels and of the type labels, and the language key in the body.
 
 ### Icons
 

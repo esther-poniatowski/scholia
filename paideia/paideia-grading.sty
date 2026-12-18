@@ -61,22 +61,6 @@
 % Storage
 % ---------------------------------------------------------------------------
 \tl_new:N \l__paideia_grade_rows_tl
-\tl_new:N \g__paideia_rubric_name_tl
-\tl_new:N \g__paideia_grade_name_tl
-
-% ---------------------------------------------------------------------------
-% Messages
-% ---------------------------------------------------------------------------
-\msg_new:nnn { paideia } { grade-name-taken }
-  {
-    The~name~'#1'~of~the~#2~is~already~taken.~Rename~it~with~the~key~#3~of~
-    the~setup~of~'paideia'.
-  }
-\msg_new:nnn { paideia } { rubric-name-taken }
-  {
-    The~name~'#1'~of~the~rubric~is~already~taken.~Rename~it~with~the~
-    key~rubric/name~of~the~setup~of~'paideia'.
-  }
 
 % ---------------------------------------------------------------------------
 % Role, form and components
@@ -163,23 +147,10 @@
       \l__paideia_grade_rows_tl
   }
 
-% Defines the rubric under the name that the component rubric holds, at the
-% end of the preamble, once every package has loaded, unless the name is
-% taken.
-\hook_gput_code:nnn { begindocument / before } { paideia-grading }
-  { \__paideia_rubric_define_name: }
-\cs_new_protected:Npn \__paideia_rubric_define_name:
-  {
-    \group_begin:
-      \scholiaSetKeys { paideia } { rubric } { }
-      \tl_gset:Ne \g__paideia_rubric_name_tl { \scholiaKeyValue { name } }
-    \group_end:
-    \bool_lazy_or:nnTF
-      { \cs_if_exist_p:c { \g__paideia_rubric_name_tl } }
-      { \cs_if_exist_p:c { end \g__paideia_rubric_name_tl } }
-      { \msg_error:nnV { paideia } { rubric-name-taken } \g__paideia_rubric_name_tl }
-      { \__paideia_rubric_define:V \g__paideia_rubric_name_tl }
-  }
+% The core defines the rubric at the end of the preamble, under the name that
+% the component rubric holds.
+\scholiaDeclareName { paideia } { rubric / name } { environment } { rubric }
+  { \__paideia_rubric_define:n }
 
 % The kernel defines the environment globally.
 \cs_new_protected:Npn \__paideia_rubric_define:n #1
@@ -188,43 +159,39 @@
       { \__paideia_rubric_begin:n {##1} }
       { \__paideia_rubric_end: }
   }
-\cs_generate_variant:Nn \__paideia_rubric_define:n { V }
 
 % ---------------------------------------------------------------------------
 % Public commands
 % ---------------------------------------------------------------------------
-% Each command takes the name that its component holds, at the end of the
-% preamble, unless the name is taken.
-\hook_gput_code:nnn { begindocument / before } { paideia-grading }
+% The core defines each command at the end of the preamble, under the name that
+% its component holds.
+\scholiaDeclareName { paideia } { points / name } { command } { points~command }
+  { \__paideia_points_define:N }
+\cs_new_protected:Npn \__paideia_points_define:N #1
   {
-    \__paideia_grade_define_name:nnnnn { points } { name } { points~command } { O { } m }
+    \NewDocumentCommand #1 { O { } m }
       {
         \group_begin:
-          \__paideia_grade_points:nn {#1} {#2}
+          \__paideia_grade_points:nn {##1} {##2}
         \group_end:
-      }
-    \__paideia_grade_define_name:nnnnn { scale } { item~name } { line~of~the~scale } { m m }
-      { \__paideia_grade_scale:nn { entry } { {#1} {#2} } }
-    \__paideia_grade_define_name:nnnnn { scale } { total~name } { total~of~the~scale } { m }
-      {
-        \__paideia_grade_scale:nn { total }
-          { { \scholiaString { paideia } { grade~total } } {#1} }
       }
   }
 
-% #1 component, #2 the key that holds the name, #3 the command as the message
-% names it, #4 the arguments of the command, #5 its code.
-\cs_new_protected:Npn \__paideia_grade_define_name:nnnnn #1#2#3#4#5
+\scholiaDeclareName { paideia } { scale / item~name } { command } { line~of~the~scale }
+  { \__paideia_scale_define_item:N }
+\cs_new_protected:Npn \__paideia_scale_define_item:N #1
   {
-    \group_begin:
-      \scholiaSetKeys { paideia } {#1} { }
-      \tl_gset:Ne \g__paideia_grade_name_tl { \scholiaKeyValue {#2} }
-    \group_end:
-    \cs_if_exist:cTF { \g__paideia_grade_name_tl }
-      {
-        \msg_error:nnVnn { paideia } { grade-name-taken }
-          \g__paideia_grade_name_tl {#3} { #1/#2 }
-      }
-      { \exp_args:Nc \NewDocumentCommand { \g__paideia_grade_name_tl } {#4} {#5} }
+    \NewDocumentCommand #1 { m m }
+      { \__paideia_grade_scale:nn { entry } { {##1} {##2} } }
   }
-\cs_generate_variant:Nn \msg_error:nnnnn { nnVnn }
+
+\scholiaDeclareName { paideia } { scale / total~name } { command } { total~of~the~scale }
+  { \__paideia_scale_define_total:N }
+\cs_new_protected:Npn \__paideia_scale_define_total:N #1
+  {
+    \NewDocumentCommand #1 { m }
+      {
+        \__paideia_grade_scale:nn { total }
+          { { \scholiaString { paideia } { grade~total } } {##1} }
+      }
+  }

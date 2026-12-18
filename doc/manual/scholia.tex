@@ -128,7 +128,7 @@ A document may already use a name such as \env{tipbox}. Four keys of each role, 
 \scholiasetup{tip/block name=advice}
 \end{source}
 
-The names exist only from \verb|\begin{document}|, once every package has loaded. If another package has defined a name, an error states the key that renames the form. For the same reason, the preamble cannot apply \cmd{renewenvironment} to the block. Instead, a hook of the \LaTeX{} kernel adds code to the block:
+The names exist only from \verb|\begin{document}|, once every package has loaded. If another package has defined a name, an error states the key that renames the form. A setup in the body can no longer rename a form, and raises an error. For the same reason, the preamble cannot apply \cmd{renewenvironment} to the block. Instead, a hook of the \LaTeX{} kernel adds code to the block:
 
 \begin{source}
 \AddToHook{env/tipbox/begin}{\small}
@@ -272,7 +272,9 @@ The skin of an instance is the first one found in this order:
   \item the skin without a look, \val{scholia-plain} for the four forms of a role.
 \end{enumerate}
 
-A document that loads one theme uses it. With several themes, the preamble lists them by preference in the key \key{skins/theme}, as in \verb|\scholiasetup{skins/theme={bars, classic}}|. Steps 3 and 4 then apply to the first theme, next to the second one. Without that key, an error at \verb|\begin{document}| asks for it.
+An instance may draw a further form inside its own, such as the stars in the heading of an exercise. If the skin of step 1 does not draw this inner form, steps 3 to 5 choose the skin of the inner form.
+
+A document that loads one theme uses it. With several themes, the preamble lists them by preference in the key \key{skins/theme}, as in \verb|\scholiasetup{skins/theme={bars, classic}}|. Steps 3 and 4 then apply to the first theme, next to the second one. Without that key, an error at \verb|\begin{document}| asks for it. In the body, the key raises an error, because the order holds for the whole document.
 
 \section{Packages built on scholia}
 \label{sec:package-authors}
@@ -282,6 +284,7 @@ A package of another domain can declare roles and constructs on the same mechani
 \begin{pairtable}{Command}{Purpose}
   \cmd{scholiaDeclareSetup} & a setup command for the package \\
   \cmd{scholiaDeclareComponent} & a construct with its keys and their defaults \\
+  \cmd{scholiaDeclareName} & a key that holds the name of an environment or of a command \\
   \cmd{scholiaSetKeys}, \cmd{scholiaKeyValue}, \cmd{scholiaEngineGroup} & the keys of one instance \\
   \cmd{scholiaDeclareForm} & a form that skins draw \\
   \cmd{scholiaSkinBegin}, \cmd{scholiaSkinEnd}, \cmd{scholiaSkinOpen}, \cmd{scholiaSkinUse} & the drawing of one instance \\

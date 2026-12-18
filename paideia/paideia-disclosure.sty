@@ -47,16 +47,10 @@
 % ---------------------------------------------------------------------------
 \tl_new:N \l__paideia_disclosure_policy_tl
 \tl_new:N \l__paideia_disclosure_placeholder_tl
-\tl_new:N \g__paideia_disclosure_name_tl
 
 % ---------------------------------------------------------------------------
 % Messages
 % ---------------------------------------------------------------------------
-\msg_new:nnn { paideia } { disclosure-name-taken }
-  {
-    The~name~'#1'~of~the~disclosure~command~is~already~taken.~Rename~it~
-    with~the~key~disclosure/name~of~the~setup~of~'paideia'.
-  }
 \msg_new:nnn { paideia } { disclosure-policy }
   { The~key~policy~of~the~disclosure~takes~blank~or~shown,~not~'#1'. }
 \msg_new:nnn { paideia } { disclosure-placeholder }
@@ -102,27 +96,20 @@
   }
 
 % At the end of the preamble, a build that defines \ForceSolutions sets the
-% default policy to shown, over the default of the document; then the command
-% takes the name that the component holds, unless the name is taken.
+% default policy to shown, over the default of the document.
 \hook_gput_code:nnn { begindocument / before } { paideia-disclosure }
+  { \cs_if_exist:NT \ForceSolutions { \paideiasetup { disclosure / policy = shown } } }
+
+% The core defines the command at the end of the preamble, under the name that
+% the component disclosure holds.
+\scholiaDeclareName { paideia } { disclosure / name } { command } { disclosure~command }
+  { \__paideia_disclosure_define:N }
+\cs_new_protected:Npn \__paideia_disclosure_define:N #1
   {
-    \cs_if_exist:NT \ForceSolutions { \paideiasetup { disclosure / policy = shown } }
-    \__paideia_disclosure_define_name:
-  }
-\cs_new_protected:Npn \__paideia_disclosure_define_name:
-  {
-    \group_begin:
-      \scholiaSetKeys { paideia } { disclosure } { }
-      \tl_gset:Ne \g__paideia_disclosure_name_tl { \scholiaKeyValue { name } }
-    \group_end:
-    \cs_if_exist:cTF { \g__paideia_disclosure_name_tl }
-      { \msg_error:nnV { paideia } { disclosure-name-taken } \g__paideia_disclosure_name_tl }
+    \NewDocumentCommand #1 { O { } m }
       {
-        \exp_args:Nc \NewDocumentCommand { \g__paideia_disclosure_name_tl } { O { } m }
-          {
-            \group_begin:
-              \__paideia_disclosure_answer:nn {##1} {##2}
-            \group_end:
-          }
+        \group_begin:
+          \__paideia_disclosure_answer:nn {##1} {##2}
+        \group_end:
       }
   }

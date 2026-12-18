@@ -34,16 +34,6 @@
 % Storage
 % ---------------------------------------------------------------------------
 \tl_new:N \l__paideia_competencies_rows_tl
-\tl_new:N \g__paideia_competencies_name_tl
-
-% ---------------------------------------------------------------------------
-% Messages
-% ---------------------------------------------------------------------------
-\msg_new:nnn { paideia } { competencies-name-taken }
-  {
-    The~name~'#1'~of~the~competency~grid~is~already~taken.~Rename~it~
-    with~the~key~competencies/name~of~the~setup~of~'paideia'.
-  }
 
 % ---------------------------------------------------------------------------
 % Component
@@ -89,26 +79,10 @@
       }
   }
 
-% Defines the grid under the name that the component competencies holds, at
-% the end of the preamble, once every package has loaded, unless the name is
-% taken.
-\hook_gput_code:nnn { begindocument / before } { paideia-competencies }
-  { \__paideia_competencies_define_name: }
-\cs_new_protected:Npn \__paideia_competencies_define_name:
-  {
-    \group_begin:
-      \scholiaSetKeys { paideia } { competencies } { }
-      \tl_gset:Ne \g__paideia_competencies_name_tl { \scholiaKeyValue { name } }
-    \group_end:
-    \bool_lazy_or:nnTF
-      { \cs_if_exist_p:c { \g__paideia_competencies_name_tl } }
-      { \cs_if_exist_p:c { end \g__paideia_competencies_name_tl } }
-      {
-        \msg_error:nnV { paideia } { competencies-name-taken }
-          \g__paideia_competencies_name_tl
-      }
-      { \__paideia_competencies_define:V \g__paideia_competencies_name_tl }
-  }
+% The core defines the grid at the end of the preamble, under the name that the
+% component competencies holds.
+\scholiaDeclareName { paideia } { competencies / name } { environment } { competency~grid }
+  { \__paideia_competencies_define:n }
 
 % The kernel defines the environment globally.
 \cs_new_protected:Npn \__paideia_competencies_define:n #1
@@ -117,4 +91,3 @@
       { \__paideia_competencies_begin:n {##1} }
       { \__paideia_competencies_end: }
   }
-\cs_generate_variant:Nn \__paideia_competencies_define:n { V }

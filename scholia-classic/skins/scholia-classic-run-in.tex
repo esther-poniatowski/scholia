@@ -13,7 +13,8 @@
 % text runs on after the heading, between small skips:
 %   - the mark sets the frame of classic-tag, which holds the label and the
 %     number, then the title in a darker tint of the colour of the role, then
-%     the mark of provisional content in italics and the extras;
+%     the mark of provisional content in italics and the extras; the key title
+%     align places this line;
 %   - the block sets in bold the label, the number, the mark of provisional
 %     content in italics, the title in parentheses and the extras, then a
 %     period, and sets the body in italics after them; the key title row=false
@@ -26,6 +27,11 @@
 \cs_new_protected:Npn \__scholia_classic_run_in_mark:
   {
     \smallskip
+    \tl_if_blank:eF { \scholiaField { title~align } }
+      {
+        \__scholia_classic_align:
+        \l__scholia_classic_align_tl
+      }
     \noindent
     \__scholia_classic_tcbox:ee
       { scholia-classic~tag = \scholiaField { color } , \scholiaField { engine } }

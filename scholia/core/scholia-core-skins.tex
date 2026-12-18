@@ -63,6 +63,13 @@
 % The default of the setup holds for every form of a component, so a form that
 % its skin does not implement passes to the theme, as under a role of a theme,
 % and one message in the log names the skin and the form.
+% An instance draws its main form first: the first form that the feature calls
+% after \scholiaSetKeys. A form that the feature calls later without new keys,
+% such as the stars in the heading of an exercise, is an inner form. The key
+% skin of the instance chooses the drawing of the main form, so only that form
+% must be implemented by the skin. An inner form takes that skin if the skin
+% implements it, and otherwise passes to the theme, with one message in the log.
+% A call that gives the field skin itself must name a skin of its form.
 % A skin reads each field with \scholiaField{<field>}, which is expandable.
 \ProvidesExplFile{scholia-core-skins.tex}{2026-12-10}{0.2.0}{Skin interface of scholia-core}
 
@@ -88,8 +95,12 @@
 % the begin code of an instance opened by \scholiaSkinOpen runs.
 % \g__scholia_skin_noted_prop holds <skin>/<form> for each default skin that the
 % log already names, so that each pair gives one message.
+% \l__scholia_skin_required_bool tells whether the skin of the record must
+% implement the form: the skin that the instance gives to its main form, or that
+% the call gives.
 % The sequences keep the declaration order of the forms, the implementations
-% as {<skin>}{<form>}, the themes, and the theme order of the document.
+% as {<skin>}{<form>}, the themes, and the theme order of the document, which
+% the core reads once: \g__scholia_theme_read_bool is true from then on.
 \prop_new:N \g__scholia_form_prop
 \prop_new:N \g__scholia_skin_prop
 \prop_new:N \g__scholia_theme_prop
@@ -101,6 +112,8 @@
 \seq_new:N \g__scholia_theme_seq
 \seq_new:N \g__scholia_theme_order_seq
 \clist_new:N \g__scholia_theme_key_clist
+\bool_new:N \g__scholia_theme_read_bool
+\bool_new:N \l__scholia_skin_required_bool
 
 \tl_new:N \l__scholia_form_tl
 \tl_new:N \l__scholia_skin_tl
@@ -141,6 +154,11 @@
   {
     The~default~skin~'#1'~does~not~implement~the~form~'#2',~so~this~form~takes~the~
     skin~of~the~theme.
+  }
+\msg_new:nnn { scholia-core } { skin-inner }
+  {
+    The~skin~'#1'~of~the~instance~does~not~implement~the~inner~form~'#2',~so~this~
+    form~takes~the~skin~of~the~theme.
   }
 \msg_new:nnn { scholia-core } { skin-parts }
   { The~skin~'#1'~draws~the~#3~form~'#2'~with~#4. }
@@ -375,9 +393,16 @@
       {
         \str_if_eq:VnTF \l__scholia_package_tl { scholia }
           {
-            \bool_if:NTF #1
-              { \clist_gset:Nn \g__scholia_theme_key_clist {#2} }
-              { \msg_error:nnn { scholia-core } { field-without-value } { skins/theme } }
+            \bool_if:NTF \g__scholia_theme_read_bool
+              {
+                \msg_error:nnnn { scholia-core } { key-late } { skins/theme }
+                  { the~order~of~the~themes~is~read }
+              }
+              {
+                \bool_if:NTF #1
+                  { \clist_gset:Nn \g__scholia_theme_key_clist {#2} }
+                  { \msg_error:nnn { scholia-core } { field-without-value } { skins/theme } }
+              }
           }
           { \msg_error:nn { scholia-core } { theme-key-owner } }
       }
@@ -462,6 +487,7 @@
 
 \cs_new_protected:Npn \__scholia_theme_order:
   {
+    \bool_gset_true:N \g__scholia_theme_read_bool
     \clist_if_empty:NTF \g__scholia_theme_key_clist
       {
         \int_compare:nNnTF { \seq_count:N \g__scholia_theme_seq } > { 1 }
@@ -489,9 +515,12 @@
 % ---------------------------------------------------------------------------
 % Builds the record of an instance of the form #1: the portable keys that
 % \scholiaSetKeys applied, then the fields #2, which may also give a portable
-% key, such as a title taken from an argument. Then resolves the skin.
+% key, such as a title taken from an argument. Then resolves the skin. Every
+% record built after the first one of the instance belongs to an inner form.
 \cs_new_protected:Npn \__scholia_record_build:nn #1#2
   {
+    \bool_set:Nn \l__scholia_skin_required_bool
+      { \l__scholia_skin_given_bool && ! \l__scholia_inner_bool }
     \prop_clear:N \l__scholia_record_prop
     \clist_map_inline:Nn \c__scholia_portable_clist
       {
@@ -509,6 +538,7 @@
         \prop_item:Ne \l__scholia_instance_prop
           { engine / \prop_item:NV \g__scholia_skin_prop \l__scholia_skin_tl }
       }
+    \bool_set_true:N \l__scholia_inner_bool
   }
 \cs_generate_variant:Nn \prop_put:Nnn { NnV }
 
@@ -524,7 +554,7 @@
         \clist_if_in:NnTF \c__scholia_portable_clist {#1}
           {
             \prop_put:Nnn \l__scholia_record_prop {#1} {#2}
-            \str_if_eq:nnT {#1} { skin } { \bool_set_true:N \l__scholia_skin_given_bool }
+            \str_if_eq:nnT {#1} { skin } { \bool_set_true:N \l__scholia_skin_required_bool }
           }
           { \msg_error:nnnV { scholia-core } { unknown-field } {#1} \l__scholia_form_tl }
       }
@@ -538,7 +568,7 @@
       { \tl_trim_spaces:e { \prop_item:Nn \l__scholia_record_prop { skin } } }
     \tl_if_empty:NF \l__scholia_skin_tl
       {
-        \bool_if:NF \l__scholia_skin_given_bool
+        \bool_if:NF \l__scholia_skin_required_bool
           { \__scholia_skin_default:Vn \l__scholia_skin_tl {#1} }
       }
     \tl_if_empty:NTF \l__scholia_skin_tl
@@ -557,8 +587,9 @@
       { \__scholia_skin_check:Vn \l__scholia_skin_tl {#1} }
   }
 
-% Empties \l__scholia_skin_tl when the default skin #1 is declared and does not
-% implement the form #2, so that the resolution passes to the themes.
+% Empties \l__scholia_skin_tl when the skin #1, a default or the skin given to
+% an instance whose inner form is #2, is declared and does not implement the form
+% #2, so that the resolution passes to the themes.
 \cs_new_protected:Npn \__scholia_skin_default:nn #1#2
   {
     \bool_lazy_and:nnT
@@ -569,7 +600,9 @@
         \prop_if_in:NnF \g__scholia_skin_noted_prop { #1 / #2 }
           {
             \prop_gput:Nnn \g__scholia_skin_noted_prop { #1 / #2 } { }
-            \msg_info:nnnn { scholia-core } { skin-default } {#1} {#2}
+            \bool_if:NTF \l__scholia_skin_given_bool
+              { \msg_info:nnnn { scholia-core } { skin-inner } {#1} {#2} }
+              { \msg_info:nnnn { scholia-core } { skin-default } {#1} {#2} }
           }
       }
   }

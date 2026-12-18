@@ -212,7 +212,7 @@ A \emph{resource type} names a kind of document given to learners, such as a met
 \subsection{References and index}
 \label{sec:references}
 
-The command \cmd{paideiaresource}\oarg{keys}\marg{type} refers to a resource. The keys \key{number} and \key{title} identify it, and the key \key{arrow} adds an arrow that points to it. The keys \key{color} and \key{icon} replace those of the type:
+The command \cmd{paideiaresource}\oarg{keys}\marg{type} refers to a resource. The keys \key{number} and \key{title} identify it, and the key \key{arrow} adds an arrow that points to it. The key \key{color} replaces the colour of the type:
 
 \begin{comparison}
 See \paideiaresource[number=M1]{method}, then
@@ -247,7 +247,7 @@ The environment \env{competencies} lists what learners must be able to do, with 
 \subsection{Types of a document}
 \label{sec:declare-type}
 
-The preamble declares a type with its icon, then gives its label and its colour. The name of the label string is \val{resource} followed by the type:
+The preamble declares a type with its icon, then gives its label and its colour. The name of the label string is \val{resource} followed by the type. Without the English label, an error at \verb|\begin{document}| states the declaration to write:
 
 \ExampleFile{resource-type.tex}
 

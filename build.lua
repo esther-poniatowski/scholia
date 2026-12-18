@@ -1077,6 +1077,16 @@ local core_keys = [[
 \scholiaDeclareComponent{coretest}{box}{kind=plain}
 ]]
 
+-- The names of constructs: a component note holds the name of an environment
+-- and of a command. Each code reports the name that the core appends.
+local core_names = [[
+\scholiaDeclareComponent{coretest}{note}{name=memo, mark name=memomark}
+\newcommand\memodefine[2]{\newenvironment{#2}{\typeout{BEGIN=#1}}{}}
+\newcommand\memomarkdefine[1]{\newcommand#1{\typeout{MARK=\string#1}}}
+\scholiaDeclareName{coretest}{note/name}{environment}{memo environment}{\memodefine{memo}}
+\scholiaDeclareName{coretest}{note/mark name}{command}{memo mark}{\memomarkdefine}
+]]
+
 local function core_key_error(file, preamble, body, expected)
   return {
     file = file,
@@ -1199,6 +1209,41 @@ local function core_cases()
         "No key 'ghost' here."),
       core_key_error("core-component-outside.tex", "", [[\scholiaDeclareComponent{coretest}{late}{}]],
         "Can be used only in preamble."),
+      -- The core defines a declared name at the end of the preamble, after a
+      -- setup may have renamed it. A taken name, an undeclared key, a wrong kind,
+      -- a setup in the body and the key of one instance raise errors.
+      {
+        file = "core-name.tex",
+        outcome = "success",
+        preamble = core_registry .. core_keys .. core_names .. [[\coresetup{note/mark name=sketchmark}]],
+        body = [[\begin{memo}\end{memo}\sketchmark\typeout{FREE=\ifdefined\memomark n\else y\fi}]],
+        expected = {"BEGIN=memo", "MARK=\\sketchmark", "FREE=y"},
+      },
+      core_key_error("core-name-taken.tex", core_names .. [[\newenvironment{memo}{}{}]], nil,
+        {"The name 'memo' of the memo environment is", "already taken. Rename it with the key",
+          "note/name of the setup of 'coretest'."}),
+      -- The end of an environment takes a name too, though not the name of a command.
+      core_key_error("core-name-taken-end.tex", core_names .. [[\def\endmemo{}]], nil,
+        "The name 'memo' of the memo environment is"),
+      {
+        file = "core-name-free-end.tex",
+        outcome = "success",
+        preamble = core_registry .. core_keys .. core_names .. [[\def\endmemomark{}]],
+        body = [[\memomark]],
+        expected = "MARK=\\memomark",
+      },
+      core_key_error("core-name-key.tex",
+        [[\scholiaDeclareName{coretest}{box/name}{environment}{box}{\relax}]], nil,
+        "takes no key 'name'."),
+      core_key_error("core-name-kind.tex",
+        [[\scholiaDeclareName{coretest}{box/kind}{macro}{box}{\relax}]], nil,
+        {"The name of the key box/kind is of kind", "environment or command, not 'macro'."}),
+      core_key_error("core-name-late.tex", core_names, [[\coresetup{note/name=other}]],
+        {"The key note/name belongs to the preamble: the", "name is defined at \\begin{document}."}),
+      core_key_error("core-name-instance.tex", core_names,
+        [[\scholiaSetKeys{coretest}{note}{name=other}]],
+        {"The key 'name' does not apply to one instance.", "Set the key note/name of the setup of",
+          "'coretest' in the preamble."}),
       core_engine_warning("core-engine-inactive.tex", "",
         [[\scholiaSetKeys{coretest}{box}{engine/ghost={x=1}}x]],
         "No skin is registered for the engines ghost,", nil),
@@ -1324,6 +1369,11 @@ local skin_body = [[
 local skin_alpha = [[\scholiaDeclareTheme{alpha}{form/probebox=probe-frame, role/idea=probe-card}]]
 local skin_beta = [[\scholiaDeclareTheme{beta}{form/probebox=probe-card, form/probetag=probe-chip}]]
 
+-- An instance whose feature draws a second form inside the first one.
+local skin_inner = [[
+\NewDocumentCommand{\outerprobe}{O{}}{{\scholiaSetKeys{skinprobe}{box}{#1}%
+\scholiaSkinBegin{probebox}{}\scholiaSkinUse{probetag}{label=inner}\scholiaSkinEnd{probebox}}}]]
+
 local function skin_case(file, preamble, expected, absent)
   return {
     file = file,
@@ -1366,6 +1416,29 @@ local function skin_cases()
           "The default skin 'probe-frame' does not"}),
       skin_error("skin-default-unknown.tex", [[\skinprobesetup{box/skin=ghost}]], [[\probetag{tip}]],
         "No skin 'ghost' is declared."),
+      -- The instance draws the main form probebox, then the inner form probetag
+      -- with the same keys. The skin of the instance does not implement the
+      -- inner form, which takes the skin of the theme. The inner form takes the
+      -- skin that implements it, and a skin that its own call gives must
+      -- implement it. New keys open another instance, whose skin must
+      -- implement its main form.
+      {
+        file = "skin-inner.tex",
+        outcome = "success",
+        preamble = "\\usepackage{skinprobe}\n" .. skin_beta .. skin_inner,
+        body = [=[\outerprobe[skin=probe-frame]\outerprobe[skin=probe-plain]]=],
+        expected = {"RECORD=[probe-frame|probebox|", "RECORD=[probe-chip|probetag|",
+          "RECORD=[probe-plain|probetag|", "The skin 'probe-frame' of the instance"},
+        absent = "Error",
+      },
+      skin_error("skin-inner-main.tex", skin_inner, [=[\outerprobe[skin=probe-chip]]=],
+        "The skin 'probe-chip' does not implement the"),
+      skin_error("skin-inner-call.tex", "",
+        [[{\scholiaSetKeys{skinprobe}{box}{}\scholiaSkinUse{probetag}{}\scholiaSkinUse{probetag}{skin=probe-frame}}]],
+        "The skin 'probe-frame' does not implement the"),
+      skin_error("skin-inner-next.tex", "",
+        [[\begin{probeblock}[skin=probe-frame]{tip}\probetag[skin=probe-frame]{tip}\end{probeblock}]],
+        "The skin 'probe-frame' does not implement the"),
       skin_case("skin-next-theme.tex",
         skin_alpha .. skin_beta .. [[\scholiasetup{skins/theme={alpha, beta}}]],
         "RECORD=[probe-chip|probetag|idea|"),
@@ -1408,6 +1481,9 @@ local function skin_cases()
         nil, "No theme 'ghost' is declared."),
       skin_error("skin-order-owner.tex", [[\skinprobesetup{skins/theme=alpha}]], nil,
         "The key skins/theme belongs to \\scholiasetup."),
+      -- The core reads the order once, so a later setup of the key raises an error.
+      skin_error("skin-order-late.tex", skin_alpha, [[\scholiasetup{skins/theme=alpha}]],
+        {"The key skins/theme belongs to the preamble: the", "order of the themes is read at"}),
       skin_error("skin-skins-key.tex", [[\scholiasetup{skins/order=alpha}]], nil,
         "The key 'skins/order' is unknown;"),
       skin_error("skin-reserved-component.tex", [[\scholiaDeclareComponent{skinprobe}{skins}{}]], nil,
@@ -1576,6 +1652,12 @@ x_{1} % y
         "The name 'tipbadge' of the badge form of"),
       blocks_error("blocks-name-renamed.tex", blocks_load .. [[\scholiasetup{tip/tag name=center}]], nil,
         "The name 'center' of the tag form of"),
+      -- A name belongs to the preamble and to the document: a setup in the body
+      -- and the key of one instance raise errors.
+      blocks_error("blocks-name-late.tex", blocks_load, [[\scholiasetup{tip/block name=astuce}]],
+        {"The key tip/block name belongs to the preamble:", "the name is defined at \\begin{document}."}),
+      blocks_error("blocks-name-instance.tex", blocks_load, [[\begin{tipbox}[block name=astuce]x\end{tipbox}]],
+        {"The key 'block name' does not apply to one", "instance. Set the key tip/block name of the"}),
       blocks_error("blocks-role-key.tex", blocks_load .. [[\scholiaDeclareRole{scholia}{claim}{icon=pin, colour=red}]],
         nil, "The role 'claim' takes the keys icon,"),
       blocks_error("blocks-role-icon.tex", blocks_load .. [[\scholiaDeclareRole{scholia}{claim}{label=claim}]],
@@ -1822,6 +1904,12 @@ local function resources_cases()
       resources_error("resources-type-icon.tex",
         resources_load .. [[\paideiaDeclareResourceType{lab}{label=resource lab}]], nil,
         "The resource type 'lab' needs an icon:"),
+      -- A type without an English label raises one error at \begin{document},
+      -- also when the document never draws the type.
+      resources_error("resources-type-label.tex",
+        resources_load .. [[\paideiaDeclareResourceType{lab}{icon=cog}]], "Text.",
+        {"The resource type 'lab' has no English label. Declare", "\\scholiaDeclareStrings{paideia}{en}{resource",
+          "lab=<label>}."}),
     },
   }
 end
@@ -1914,7 +2002,8 @@ Corps.
       -- A taken name raises an error that names the renaming key, and the key
       -- gives a free name.
       resources_error("pages-taken.tex", resources_load .. [[\newenvironment{typedpage}{}{}]], nil,
-        "The name 'typedpage' of the typed page is already"),
+        {"The name 'typedpage' of the typed page is", "already taken. Rename it with the key",
+          "typedpage/name of the setup of 'paideia'."}),
       pages_case("pages-renamed.tex", [[\paideiasetup{typedpage/name=sheet}]],
         [[\begin{sheet}[type=summary, title=T]x\end{sheet}]], "Summary"),
       resources_error("pages-no-type.tex", nil,
@@ -2239,8 +2328,8 @@ e \answer[width=2cm]{Paris} f \answer[placeholder=dots, count=2]{42} g
         {"The key level of an exercise takes a whole number,", "not 'two'."}),
       -- The name check of the items, and the checks of an item declaration.
       resources_error("exercises-item-taken.tex", resources_load .. "\\newcommand{\\question}{}\n", nil,
-        {"The name 'question' of the item 'question' is already",
-          "taken. Rename it with the key question/name of the"}),
+        {"The name 'question' of the item 'question' is", "already taken. Rename it with the key",
+          "question/name of the setup of 'paideia'."}),
       resources_error("exercises-item-exists.tex",
         resources_load .. "\\paideiaDeclareItem{question}{counter=paideia-question, marker=circled}\n",
         nil, "The item 'question' is already declared."),
@@ -2261,7 +2350,8 @@ e \answer[width=2cm]{Paris} f \answer[placeholder=dots, count=2]{42} g
         nil, {"The key numbering of the item 'x' takes arabic, alph,", "Alph, roman or Roman, not 'greek'."}),
       resources_error("exercises-columns-taken.tex",
         resources_load .. [[\newenvironment{incolumns}{}{}]], nil,
-        {"The name 'incolumns' of the column layout is already", "taken. Rename it with the key columns/name of the"}),
+        {"The name 'incolumns' of the column layout is", "already taken. Rename it with the key",
+          "columns/name of the setup of 'paideia'."}),
       resources_error("disclosure-name-taken.tex", resources_load .. "\\newcommand{\\answer}{}\n", nil,
         {"The name 'answer' of the disclosure command is", "already taken. Rename it with the key", "disclosure/name of the setup of 'paideia'."}),
       resources_error("disclosure-policy.tex", nil, [[\answer[policy=hidden]{x}]],
@@ -2270,31 +2360,36 @@ e \answer[width=2cm]{Paris} f \answer[placeholder=dots, count=2]{42} g
         {"The key placeholder of the disclosure takes line or", "dots, not 'box'."}),
       resources_error("grading-rubric-taken.tex",
         resources_load .. [[\newenvironment{rubric}{}{}]], nil,
-        {"The name 'rubric' of the rubric is already taken.", "Rename it with the key rubric/name of the setup of"}),
+        {"The name 'rubric' of the rubric is already", "taken. Rename it with the key rubric/name of",
+          "the setup of 'paideia'."}),
       resources_error("grading-points-taken.tex", resources_load .. "\\newcommand{\\gradepoints}{}\n", nil,
-        "The name 'gradepoints' of the points command is"),
+        {"The name 'gradepoints' of the points command is", "points/name of the setup of 'paideia'."}),
       resources_error("grading-item-taken.tex", resources_load .. "\\newcommand{\\gradeitem}{}\n", nil,
-        "The name 'gradeitem' of the line of the scale is"),
+        {"The name 'gradeitem' of the line of the scale is", "scale/item name of the setup of 'paideia'."}),
       resources_error("grading-total-taken.tex", resources_load .. "\\newcommand{\\gradetotal}{}\n", nil,
-        "The name 'gradetotal' of the total of the scale is"),
+        {"The name 'gradetotal' of the total of the scale", "scale/total name of the setup of 'paideia'."}),
+      resources_error("grading-rubric-late.tex", nil, [[\paideiasetup{rubric/name=grille}]],
+        {"The key rubric/name belongs to the preamble: the", "name is defined at \\begin{document}."}),
+      resources_error("exercises-item-late.tex", nil, [[\paideiasetup{question/name=exquestion}]],
+        "The key question/name belongs to the preamble:"),
       exercises_case("grading-renamed.tex",
         "\\paideiasetup{points/name=worth, scale/item name=scaleline, scale/total name=scaletotal}\n",
         [[\begin{gradebox}\scaleline{Method}{2}\scaletotal{7}\end{gradebox}Solve. \worth{1 pt}]],
         {"Method", "7", "[1 pt]"}),
       resources_error("competencies-taken.tex",
         resources_load .. [[\newenvironment{competencies}{}{}]], nil,
-        {"The name 'competencies' of the competency grid is", "already taken. Rename it with the key", "competencies/name of the setup of 'paideia'."}),
+        {"The name 'competencies' of the competency grid", "is already taken. Rename it with the key", "competencies/name of the setup of 'paideia'."}),
       resources_error("resource-index-taken.tex",
         resources_load .. [[\newenvironment{resourceindex}{}{}]], nil,
-        {"The name 'resourceindex' of the resource index is", "already taken. Rename it with the key resource", "index/name of the setup of 'paideia'."}),
+        {"The name 'resourceindex' of the resource index", "is already taken. Rename it with the key", "resource index/name of the setup of 'paideia'."}),
       resources_error("resource-index-unknown.tex", nil,
         [[\begin{resourceindex}{lesson}\resource{L1}{x}\end{resourceindex}]],
         "No resource type 'lesson' is declared;"),
       -- A taken block name raises an error that names the renaming key, and
       -- the key block name gives a free name.
       resources_error("exercises-block-taken.tex", resources_load .. "\\newenvironment{exercisebox}{}{}\n", nil,
-        {"The name 'exercisebox' of the block form of", "the role 'exercise' is already taken. Rename",
-          "it with the key exercise/block name of the"}),
+        {"The name 'exercisebox' of the block form of the", "role 'exercise' is already taken. Rename it",
+          "with the key exercise/block name of the setup"}),
       exercises_case("exercises-renamed.tex",
         "\\paideiasetup{exercise/block name=task, solution/block name=answers}\n",
         [[\begin{task}a\end{task}\begin{answers}b\end{answers}]], {"Exercise 1. a", "Exercise 2. b"}),
@@ -2376,6 +2471,27 @@ local function classic_exercises_cases()
 \begin{typedpage}[type=knowledge, title=\family{page}]a\end{typedpage}]],
         expected = {"body-cmr", "titlebar-cmss", "attached-cmss", "card-cmss", "mark-cmss", "grade-cmss",
           "index-cmss", "stage-cmss", "page-cmss"},
+        absent = "Warning:"},
+      -- The stars of the level form an inner form of the exercise: under a skin
+      -- that does not draw them, each form of the role takes the stars of the theme.
+      {file = "classic-inner-level.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n",
+        body = [=[\begin{exercisebox}[skin=classic-outlined, level=2]Body.\end{exercisebox}
+\exercisemark[skin=classic-run-in, level=3]
+\exercisetag[skin=classic-tag, level=1]]=],
+        text = {"⋆⋆", "⋆⋆⋆"}, expected = "inner form 'exercise level'", absent = "Warning:"},
+      -- The key title align places the line of the run-in mark, which the skin
+      -- leaves justified without the key. The title writes the skips in force.
+      {file = "classic-run-in-align.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n"
+          .. "\\newcommand\\skips[1]{\\typeout{#1=\\the\\leftskip/\\the\\rightskip}Title}\n",
+        body = [[\methodmark[skin=classic-run-in, title=\skips{none}]
+\methodmark[skin=classic-run-in, title align=left, title=\skips{left}]
+\methodmark[skin=classic-run-in, title align=center, title=\skips{center}]
+\approachmark[title align=right, title=\skips{right}]
+\methodmark[skin=classic-run-in, title=\skips{after}] ]],
+        expected = {"none=0.0pt/0.0pt", "left=0.0pt/0.0pt plus 1.0fil",
+          "center=0.0pt plus 1.0fil/0.0pt plus 1.0fil", "right=0.0pt plus 1.0fil/0.0pt", "after=0.0pt/0.0pt"},
         absent = "Warning:"},
       -- The run-in block omits its heading under the key title row=false.
       {file = "classic-run-in-title-row.tex", outcome = "success",

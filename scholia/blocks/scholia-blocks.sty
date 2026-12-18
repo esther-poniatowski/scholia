@@ -52,7 +52,7 @@
 % number, extras and provisional.
 %
 % NAMES
-% The grammar defines the names of the forms at the end of the preamble, after
+% The core defines the names of the forms at the end of the preamble, after
 % every package has loaded. A name that is already taken raises an error that
 % names its renaming key, such as tip/block name, in either load order. A
 % document changes a body through the hooks env/<name>/... of the kernel, or
@@ -78,8 +78,6 @@
 \prop_new:N \l__scholia_blocks_keys_prop
 \tl_new:N \l__scholia_blocks_package_tl
 \tl_new:N \l__scholia_blocks_role_tl
-\tl_new:N \l__scholia_blocks_name_tl
-\prop_new:N \g__scholia_blocks_names_prop
 \tl_new:N \l__scholia_blocks_number_tl
 \tl_new:N \l__scholia_blocks_counter_tl
 % \g__scholia_blocks_prepare_prop holds, for each role with a key prepare, the
@@ -109,11 +107,6 @@
   {
     The~role~'#1'~has~no~English~label.~Declare~it~with~
     \token_to_str:N \scholiaDeclareStrings {#2}{en}{#3=<label>}.
-  }
-\msg_new:nnn { scholia-blocks } { name-taken }
-  {
-    The~name~'#1'~of~the~#2~form~of~the~role~'#3'~is~already~taken.~Rename~it~
-    with~the~key~#3/#2~name~of~the~setup~of~'#4'.
   }
 
 % ---------------------------------------------------------------------------
@@ -173,8 +166,8 @@
   }
 \cs_generate_variant:Nn \msg_error:nnnn { nnVn }
 
-% Enters the role in the registry and declares its component; the names of
-% its forms wait for the end of the preamble.
+% Enters the role in the registry, and declares its component and the names of
+% its forms, which the core defines at the end of the preamble.
 \cs_new_protected:Npn \__scholia_blocks_role_store:nn #1#2
   {
     \__scholia_blocks_entry:eeeeee {#1} {#2} { #1 - #2 }
@@ -190,6 +183,7 @@
       { \prop_item:Nn \l__scholia_blocks_keys_prop { keys } }
     \prop_get:NnNT \l__scholia_blocks_keys_prop { prepare } \l__scholia_blocks_prepare_tl
       { \prop_gput:NnV \g__scholia_blocks_prepare_prop {#2} \l__scholia_blocks_prepare_tl }
+    \__scholia_blocks_names:nn {#1} {#2}
     \seq_gput_right:Nn \g__scholia_blocks_role_seq { {#1} {#2} }
   }
 
@@ -227,56 +221,33 @@
 \cs_generate_variant:Nn \__scholia_blocks_component:nnnnnnnnn { eeeeeeeee }
 
 % ---------------------------------------------------------------------------
-% Defining the names at the end of the preamble
+% Names
 % ---------------------------------------------------------------------------
-\hook_gput_code:nnn { begindocument / before } { scholia-blocks }
-  { \seq_map_inline:Nn \g__scholia_blocks_role_seq { \__scholia_blocks_define_names:nn #1 } }
-
-% Reads the names of the four forms from the defaults of the component of the
-% role, which a setup may have renamed, then defines each free name. This is
-% the one place of the grammar that builds control-sequence names at runtime.
-\cs_new_protected:Npn \__scholia_blocks_define_names:nn #1#2
+% Declares the names of the four forms of the role #2 of the package #1.
+\cs_new_protected:Npn \__scholia_blocks_names:nn #1#2
   {
-    \group_begin:
-      \scholiaSetKeys {#1} {#2} { }
-      \prop_gclear:N \g__scholia_blocks_names_prop
-      \clist_map_inline:nn { block , mark , tag , badge }
-        {
-          \prop_gput:Nne \g__scholia_blocks_names_prop {##1}
-            { \scholiaKeyValue { ##1 ~ name } }
-        }
-    \group_end:
-    \tl_set:Ne \l__scholia_blocks_name_tl { \prop_item:Nn \g__scholia_blocks_names_prop { block } }
-    \bool_lazy_or:nnTF
-      { \cs_if_exist_p:c { \l__scholia_blocks_name_tl } }
-      { \cs_if_exist_p:c { end \l__scholia_blocks_name_tl } }
-      { \__scholia_blocks_taken:nnn { block } {#2} {#1} }
-      { \__scholia_blocks_define_block:Vnn \l__scholia_blocks_name_tl {#1} {#2} }
+    \scholiaDeclareName {#1} { #2 / block~name } { environment }
+      { block~form~of~the~role~'#2' }
+      { \__scholia_blocks_define_block:nnn {#1} {#2} }
     \clist_map_inline:nn { mark , tag , badge }
       {
-        \tl_set:Ne \l__scholia_blocks_name_tl { \prop_item:Nn \g__scholia_blocks_names_prop {##1} }
-        \cs_if_exist:cTF { \l__scholia_blocks_name_tl }
-          { \__scholia_blocks_taken:nnn {##1} {#2} {#1} }
-          {
-            \cs_gset_protected:cpe { \l__scholia_blocks_name_tl }
-              { \exp_not:N \__scholia_blocks_command:nnnw {#1} {#2} {##1} }
-          }
+        \scholiaDeclareName {#1} { #2 / ##1~name } { command }
+          { ##1~form~of~the~role~'#2' }
+          { \__scholia_blocks_define_command:nnnN {#1} {#2} {##1} }
       }
   }
-\cs_generate_variant:Nn \prop_gput:Nnn { Nne }
 
-\cs_new_protected:Npn \__scholia_blocks_taken:nnn #1#2#3
-  { \msg_error:nnVnnn { scholia-blocks } { name-taken } \l__scholia_blocks_name_tl {#1} {#2} {#3} }
-\cs_generate_variant:Nn \msg_error:nnnnnn { nnVnnn }
-
-% The environment of the form block; the kernel defines it globally.
+% #1 package, #2 role, #3 name. The kernel defines the environment globally.
 \cs_new_protected:Npn \__scholia_blocks_define_block:nnn #1#2#3
   {
-    \NewDocumentEnvironment {#1} { O { } }
-      { \__scholia_blocks_begin:nnn {#2} {#3} {##1} }
+    \NewDocumentEnvironment {#3} { O { } }
+      { \__scholia_blocks_begin:nnn {#1} {#2} {##1} }
       { \scholiaSkinEnd { block } }
   }
-\cs_generate_variant:Nn \__scholia_blocks_define_block:nnn { Vnn }
+
+% #1 package, #2 role, #3 form, #4 command.
+\cs_new_protected:Npn \__scholia_blocks_define_command:nnnN #1#2#3#4
+  { \cs_gset_protected:Npn #4 { \__scholia_blocks_command:nnnw {#1} {#2} {#3} } }
 
 % ---------------------------------------------------------------------------
 % Checking the labels at \begin{document}

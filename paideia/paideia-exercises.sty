@@ -73,7 +73,6 @@
 % ---------------------------------------------------------------------------
 \tl_new:N \l__paideia_exercise_kind_tl
 \tl_new:N \l__paideia_exercise_level_tl
-\tl_new:N \g__paideia_columns_name_tl
 
 % ---------------------------------------------------------------------------
 % Messages
@@ -85,11 +84,6 @@
   }
 \msg_new:nnn { paideia } { exercise-level }
   { The~key~level~of~an~exercise~takes~a~whole~number,~not~'#1'. }
-\msg_new:nnn { paideia } { columns-name-taken }
-  {
-    The~name~'#1'~of~the~column~layout~is~already~taken.~Rename~it~with~the~
-    key~columns/name~of~the~setup~of~'paideia'.
-  }
 
 % ---------------------------------------------------------------------------
 % Kinds and forms
@@ -190,23 +184,10 @@
       }
   }
 
-% Defines the column layout under the name that the component columns holds,
-% at the end of the preamble, once every package has loaded, unless the name
-% is taken.
-\hook_gput_code:nnn { begindocument / before } { paideia-exercises }
-  { \__paideia_columns_define_name: }
-\cs_new_protected:Npn \__paideia_columns_define_name:
-  {
-    \group_begin:
-      \scholiaSetKeys { paideia } { columns } { }
-      \tl_gset:Ne \g__paideia_columns_name_tl { \scholiaKeyValue { name } }
-    \group_end:
-    \bool_lazy_or:nnTF
-      { \cs_if_exist_p:c { \g__paideia_columns_name_tl } }
-      { \cs_if_exist_p:c { end \g__paideia_columns_name_tl } }
-      { \msg_error:nnV { paideia } { columns-name-taken } \g__paideia_columns_name_tl }
-      { \__paideia_columns_define:V \g__paideia_columns_name_tl }
-  }
+% The core defines the column layout at the end of the preamble, under the name
+% that the component columns holds.
+\scholiaDeclareName { paideia } { columns / name } { environment } { column~layout }
+  { \__paideia_columns_define:n }
 
 % The kernel defines the environment globally.
 \cs_new_protected:Npn \__paideia_columns_define:n #1
@@ -215,4 +196,3 @@
       { \__paideia_columns_begin:n {##1} }
       { \scholiaSkinEnd { columns } }
   }
-\cs_generate_variant:Nn \__paideia_columns_define:n { V }

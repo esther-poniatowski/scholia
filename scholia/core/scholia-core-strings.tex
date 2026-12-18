@@ -91,11 +91,6 @@
   { The~package~'#2'~declares~no~string~'#1'. }
 \msg_new:nnn { scholia-core } { language-key }
   { The~key~strings/language~belongs~to~\token_to_str:N \scholiasetup. }
-\msg_new:nnn { scholia-core } { language-late }
-  {
-    The~key~strings/language~belongs~to~the~preamble:~the~language~is~selected~at~
-    \token_to_str:N \begin{document}.
-  }
 \msg_new:nnn { scholia-core } { unknown-language }
   { No~strings~for~the~language~'#1',~so~the~strings~are~English. }
 \msg_new:nnn { scholia-core } { missing-strings }
@@ -227,7 +222,10 @@
                   {
                     \tl_if_empty:NTF \g__scholia_string_code_tl
                       { \tl_gset:Nn \g__scholia_language_tl {#2} }
-                      { \msg_error:nn { scholia-core } { language-late } }
+                      {
+                        \msg_error:nnnn { scholia-core } { key-late } { strings/language }
+                          { the~language~is~selected }
+                      }
                   }
                   { \msg_error:nn { scholia-core } { language-key } }
               }

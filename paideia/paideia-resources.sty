@@ -22,6 +22,8 @@
 % paideia-resource-<type>, which a look defines, and the label string
 % resource <type> of paideia, unless the key label names another string. A
 % declaration of a declared type replaces its entry and keeps its place.
+% At \begin{document}, a type without its English label raises an error that names
+% the declaration to write.
 %
 % REFERENCES
 % \paideiaresource[<keys>]{<type>} draws a reference to a resource of the
@@ -32,7 +34,8 @@
 %   \paideiaresource[arrow]{exercise}
 % number gives the number of the resource, title its title, and arrow=true
 % points to the resource. The portable keys color and icon replace the
-% colour and the icon of the type for one reference.
+% colour and the icon of the type for one reference. The shipped skins draw no
+% icon in a reference.
 % The record of the form holds the fields label, number and arrow; the label
 % is the label string of the type.
 %
@@ -61,7 +64,6 @@
 \tl_new:N \l__paideia_resource_type_tl
 \bool_new:N \l__paideia_resource_valid_bool
 \tl_new:N \l__paideia_resource_rows_tl
-\tl_new:N \g__paideia_resource_index_name_tl
 
 % ---------------------------------------------------------------------------
 % Messages
@@ -70,15 +72,15 @@
   { The~resource~type~'#1'~takes~the~keys~icon~and~label,~not~'#2'. }
 \msg_new:nnn { paideia } { resource-type-icon }
   { The~resource~type~'#1'~needs~an~icon:~write~icon=<name>. }
+\msg_new:nnn { paideia } { resource-type-label }
+  {
+    The~resource~type~'#1'~has~no~English~label.~Declare~it~with~
+    \token_to_str:N \scholiaDeclareStrings {paideia}{en}{#2=<label>}.
+  }
 \msg_new:nnn { paideia } { unknown-resource-type }
   {
     No~resource~type~'#1'~is~declared;~declare~it~with~
     \token_to_str:N \paideiaDeclareResourceType.
-  }
-\msg_new:nnn { paideia } { resource-index-name-taken }
-  {
-    The~name~'#1'~of~the~resource~index~is~already~taken.~Rename~it~
-    with~the~key~resource~index/name~of~the~setup~of~'paideia'.
   }
 
 % ---------------------------------------------------------------------------
@@ -138,6 +140,30 @@
       { color = #1 , icon = #2 , label = #3 }
   }
 \cs_generate_variant:Nn \__paideia_resource_entry:nnn { eee }
+
+% ---------------------------------------------------------------------------
+% Checking the labels at \begin{document}
+% ---------------------------------------------------------------------------
+% The check follows the selection of the language by the core. A type without a
+% label then takes its string name as the label, so that each use of the type
+% prints and raises no further error.
+\hook_gput_code:nnn { begindocument } { paideia-resources }
+  { \scholiaMapEntries { resource~type } { \__paideia_resource_check_label:n } }
+\hook_gset_rule:nnnn { begindocument } { paideia-resources } { after } { scholia-core }
+\cs_new_protected:Npn \__paideia_resource_check_label:n #1
+  {
+    \__paideia_resource_check_label:ne {#1}
+      { \scholiaEntryProperty { resource~type } {#1} { label } }
+  }
+\cs_new_protected:Npn \__paideia_resource_check_label:nn #1#2
+  {
+    \scholiaIfStringTF { paideia } {#2} { }
+      {
+        \msg_error:nnnn { paideia } { resource-type-label } {#1} {#2}
+        \scholiaDeclareStrings { paideia } { en } { #2 = #2 }
+      }
+  }
+\cs_generate_variant:Nn \__paideia_resource_check_label:nn { ne }
 
 % ---------------------------------------------------------------------------
 % References
@@ -235,26 +261,10 @@
       }
   }
 
-% Defines the index under the name that the component resource index holds,
-% at the end of the preamble, once every package has loaded, unless the name
-% is taken.
-\hook_gput_code:nnn { begindocument / before } { paideia-resources }
-  { \__paideia_resource_index_define_name: }
-\cs_new_protected:Npn \__paideia_resource_index_define_name:
-  {
-    \group_begin:
-      \scholiaSetKeys { paideia } { resource~index } { }
-      \tl_gset:Ne \g__paideia_resource_index_name_tl { \scholiaKeyValue { name } }
-    \group_end:
-    \bool_lazy_or:nnTF
-      { \cs_if_exist_p:c { \g__paideia_resource_index_name_tl } }
-      { \cs_if_exist_p:c { end \g__paideia_resource_index_name_tl } }
-      {
-        \msg_error:nnV { paideia } { resource-index-name-taken }
-          \g__paideia_resource_index_name_tl
-      }
-      { \__paideia_resource_index_define:V \g__paideia_resource_index_name_tl }
-  }
+% The core defines the index at the end of the preamble, under the name that
+% the component resource index holds.
+\scholiaDeclareName { paideia } { resource~index / name } { environment } { resource~index }
+  { \__paideia_resource_index_define:n }
 
 % The kernel defines the environment globally.
 \cs_new_protected:Npn \__paideia_resource_index_define:n #1
@@ -263,7 +273,6 @@
       { \__paideia_resource_index_begin:nn {##2} {##1} }
       { \__paideia_resource_index_end: }
   }
-\cs_generate_variant:Nn \__paideia_resource_index_define:n { V }
 
 % ---------------------------------------------------------------------------
 % Public commands

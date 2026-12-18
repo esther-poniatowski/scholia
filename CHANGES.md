@@ -275,6 +275,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that names the key
 - The command `\scholiaIfStringTF{<package>}{<string>}{<true>}{<false>}`, which
   tests whether a string has a text
+- The command
+  `\scholiaDeclareName{<package>}{<component>/<key>}{<kind>}{<construct>}{<code>}`,
+  which declares a key that holds the name of an environment or of a command.
+  The core defines the name at the end of the preamble, and raises an error for
+  a taken name
 
 ### Removed
 
@@ -325,6 +330,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `\begin{document}`, which gives the declaration to write
 - The key `strings/language` raises an error in the body of a document, where it
   had no effect
+- The key `skins/theme` and each key that holds a name, such as
+  `tip/block name` or `rubric/name`, raise an error in the body of a document.
+  The key of a name also raises an error on one instance. Formerly, these
+  settings had no effect and raised no message
+- The core defines the names of the blocks under the hook label `scholia-core`,
+  formerly `scholia-blocks`
 - The packages `scholia`, `scholia-classic` and `paideia` require the LaTeX
   release of November 2023
 - The registered icons moved to `semeia/icons/`. `\scholiaicon` accepts the file
@@ -361,6 +372,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A counter in the title of a breakable card steps once, instead of twice
 - The run-in block of `scholia-classic` honours `title row=false`, and the
   heading of an exercise honours `title align`
+- A resource type without an English label raises one error at
+  `\begin{document}`, which gives the declaration to write
+- The stars of an exercise, and each other form drawn inside a form, take the
+  skin of the theme when the skin of the instance does not draw them. Formerly,
+  the document stopped with an error
+- The mark of the skin `classic-run-in` honours `title align`
 - The competency grid fits its line: the check column takes the width of the
   square, wider than the former column, and the statement and the
   resources share the rest of the line. The resources column is ragged right,

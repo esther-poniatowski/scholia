@@ -94,12 +94,16 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   - [x] `strings/language` in the body of a document has no effect and raises no message. ✅ 2026-12-18
   - [x] `paideia-numbering` adds code to the hook `label`, which the kernel runs since June 2023, whereas each module declares June 2022 as its minimum. ✅ 2026-12-18
   - [x] The comment of the key `bend` in `semeia/semeia-shapes.sty` describes the offset of the midpoint, whereas the key places the control point. ✅ 2026-12-18
-- [ ] **late-keys:** Decide the five behaviours that the review of `interface-gaps` found, then correct the code or state each one in the [manual](doc/scholia-manual.tex).
-  - [ ] The key `skins/theme` and the keys that name a construct, such as `tip/block name` and `rubric/name`, have no effect in the body of a document and raise no message.
-  - [ ] A resource type without a label raises a low-level error, as a role did before `interface-gaps`.
-  - [ ] An exercise with `skin=classic-outlined` and a level raises an error, because the skin of the instance also applies to the form that draws the stars.
-  - [ ] The mark of `classic-run-in` ignores `title align` without a message.
-  - [ ] At least six functions of `paideia` define a name at the end of the preamble with nearly the same code. One function of `scholia-core` can replace them.
+- [x] **late-keys:** Decide the five behaviours that the review of `interface-gaps` found, then correct the code or state each one in the [manual](doc/scholia-manual.tex). ✅ 2026-12-18
+  - [x] The key `skins/theme` and the keys that name a construct, such as `tip/block name` and `rubric/name`, have no effect in the body of a document and raise no message. ✅ 2026-12-18
+  - [x] A resource type without a label raises a low-level error, as a role did before `interface-gaps`. ✅ 2026-12-18
+  - [x] An exercise with `skin=classic-outlined` and a level raises an error, because the skin of the instance also applies to the form that draws the stars. ✅ 2026-12-18
+  - [x] The mark of `classic-run-in` ignores `title align` without a message. ✅ 2026-12-18
+  - [x] At least six functions of `paideia` define a name at the end of the preamble with nearly the same code. One function of `scholia-core` can replace them. ✅ 2026-12-18
+- [ ] **classic-table-titles:** Decide whether the drawings of `rubric` and `competencies` in `scholia-classic` print the key `title`, as the plain skins do. Both drawings ignore the key, so the title disappears when a document loads the look. The [manual](doc/manual/scholia-classic.tex) states the current behaviour. The repair adds a visible element, so it needs a separate reviewed change.
+- [ ] **setup-checks:** Decide the two behaviours of the setups that the review of `late-keys` found.
+  - [ ] `\scholiaclassicsetup` accepts portable keys of its component `sequence`, such as `sequence/color`, that no code reads.
+  - [ ] An empty name, such as `rubric/name=`, raises no error of its own.
 - [ ] **deletions:** Delete every interface without a reason to persist, as the public-surface inventory assigns. No new module and no fixture of a new module reads a file of the former source tree, so that tree leaves as a whole, not one interface at a time. Each step ends with a full check and a commit of its own.
   - [x] **Prepare:** Compare each state of the former fixtures with the fixtures of the new modules, and give a baseline to each kept drawing that only a former fixture records. One drawing lacked such a baseline, the inline arrow of `semeia`, which the baseline `semeia` now records. Name the commit that the guides call the last release. ✅ 2026-12-18
   - [x] **Document:** Write one [manual](doc/scholia-manual.tex) for the new packages, with one chapter per package in [`doc/manual/`](doc/manual/). The manual replaces the former guides on usage and configuration, so that each interface is documented once. ✅ 2026-12-18
