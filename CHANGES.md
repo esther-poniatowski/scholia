@@ -335,6 +335,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The rubric, the competency grid and the resource index of `scholia-classic`
+  restore the colour of the table rules that was in force before them.
+  Formerly, each later table of the document drew grey rules, or black rules
+  after a rubric
 - The competency grid fits its line: the check column takes the width of the
   square, wider than the former column, and the statement and the
   resources share the rest of the line. The resources column is ragged right,

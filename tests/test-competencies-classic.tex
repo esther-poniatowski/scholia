@@ -3,7 +3,7 @@
 % Visual fixture of the competency grid of paideia in the skin classic-tables of scholia-classic.
 % The first grid holds two group rows and three competencies: one that wraps, one that holds one
 % reference, and one whose three references break onto three lines. The second grid takes its
-% header colour by key. The preamble sets the page geometry, the font family and the spacing that
+% header colour by key. A table of the document follows, whose rules keep their own colour. The preamble sets the page geometry, the font family and the spacing that
 % the former scholia set. The second page narrows the line below 400pt, where the columns of the
 % former grid overflowed, and holds a reference wider than its column, whose title breaks. The
 % baseline record tests/visual-baselines/competencies-classic/article/baseline.yaml lists the target
@@ -37,6 +37,12 @@
 \begin{competencies}[color=paideia-resource-method]
   \competency{Draw the graph of a function}{\paideiaresource[number=M3]{method}}
 \end{competencies}
+
+\begin{tabular}{|l|l|}
+  \hline
+  A table of the document & keeps its black rules. \\
+  \hline
+\end{tabular}
 
 \clearpage
 \newgeometry{margin=4cm}
