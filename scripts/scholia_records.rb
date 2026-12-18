@@ -82,19 +82,12 @@ module ScholiaRecords
     end
   end
 
-  # The two tables of the source inventory: the current files, which wait for their
-  # move, and the target units, each with one layer and its target paths.
+  # The target units of the source inventory, each with one layer and its target paths.
   class SourceInventory
     Target = Struct.new(:id, :layer, :paths)
 
     def self.load(path = INVENTORY_PATH)
       lines = path.each_line(encoding: TEXT_ENCODING).to_a
-      current = MarkdownTable.rows(lines, "Current file").map do |row|
-        spans = MarkdownTable.code_spans(row.fetch("Current file"))
-        raise Error, "current-file row names #{spans.length} paths: #{row.fetch('Current file')}" unless spans.length == 1
-
-        spans.first
-      end
       targets = MarkdownTable.rows(lines, "Target identifier").map do |row|
         id = MarkdownTable.code_spans(row.fetch("Target identifier")).first.to_s
         raise Error, "unstable target identifier: #{row.fetch('Target identifier')}" unless TARGET_ID.match?(id)
@@ -104,18 +97,16 @@ module ScholiaRecords
 
         Target.new(id, layer, MarkdownTable.code_spans(row.fetch("Target path")))
       end
-      new(current_files: current, targets: targets)
+      new(targets: targets)
     end
 
-    attr_reader :current_files, :targets
+    attr_reader :targets
 
-    def initialize(current_files:, targets:)
-      @current_files = current_files.freeze
+    def initialize(targets:)
       @targets = targets.freeze
       ids = targets.map(&:id)
       raise Error, "source inventory holds no target unit" if ids.empty?
       raise Error, "source inventory repeats a target identifier" unless ids.uniq.length == ids.length
-      raise Error, "source inventory repeats a current file" unless current_files.uniq.length == current_files.length
     end
 
     def target(id)
@@ -130,10 +121,6 @@ module ScholiaRecords
       raise Error, "#{path} matches several targets: #{matches.map(&:id).join(', ')}" if matches.length > 1
 
       matches.first
-    end
-
-    def current_file?(path)
-      @current_files.include?(path)
     end
   end
 end

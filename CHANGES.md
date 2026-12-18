@@ -272,6 +272,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- The interfaces of the single package `scholia` that the four packages do not
+  define, with its load-time options, its page layout, its listing styles and
+  the icons without a registered name. The migration guide gives the
+  replacement of each interface. The release `0.2.0` keeps its former behaviour
 - The guides on usage and configuration, which the manual replaces
 - Legacy minimalist-theme compatibility APIs introduced in `0.2.0`:
   - package option `minimalistcompat`
@@ -300,14 +304,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Summary helpers now expect the canonical typed-page keys directly
-- Documentation now describes `\CommonPath` only as a user-defined macro that
-  can be used in a local `\usepackage` path
-- Code listings are now explicit:
-  - `base/scholia-code.sty` no longer sets a global `\lstset{style=python}`
-  - use `\begin{pythonlisting}...\end{pythonlisting}` or
-    `\begin{scholialisting}[language=bash]...\end{scholialisting}` when you want
-    Scholia's listing styles
+- `\usepackage{scholia}` loads the block grammar, the neutral roles and the plain
+  skins, and takes no option. It sets neither the fonts, the margins, the
+  section titles nor the links of the document. Four further lines provide the
+  other features: `scholia-classic` draws the blocks with colours and icons,
+  `scholia-math` declares the mathematical roles, `scholia-sequence` draws
+  sessions and outlines, and `paideia` adds the teaching material
 - The registered icons moved to `semeia/icons/`. `\scholiaicon` accepts the file
   name or the icon name and draws the icon through `\semeiaicon`.
   `\scholiaArrow` draws `\semeiaarrow`, `\fadedoval` draws `\semeiahalo`, and the
@@ -357,14 +359,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   they form a list. The last line of the criteria keeps the padding of the
   other cells. The former `graderubric` set the criteria one line below the
   label
-- Beamer’s `enumerate` is preserved when Scholia loads `enumitem`. The
-  regression test `test-beamer-lists.tex` covers that load order. Preloading
-  `enumitem` before Scholia can still break numbered lists.
-- The regression suite no longer lists `test-minimalist-compat.tex`, removed
-  with the compatibility layer, so `l3build check` runs to completion
-- `scholia.sty` loads the string file of the document language once.
-  Previously, `\InputIfFileExists` read the file, and its first branch read it
-  a second time. The defined strings and the rendered output are unchanged
 - The PDF icons no longer declare a page transparency group, except
   `minimalist-light-bulb.pdf`, whose drawing uses transparency. A page holds one
   such group, so pdfTeX warned when a page included more than one icon. The
@@ -433,10 +427,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   overfull box. LaTeX also held that label back until the first paragraph of
   the body, so a mark that opened the block ran into the heading. The
   heading now forms the first words of the first paragraph
-- `scholia` loads the packages that three of its interfaces need: `ulem` for
-  `\fillBlank`, `multicol` and `multicolrule` for `extwocol`, and the TikZ
-  library `arrows.meta` for `\outlineRender`. Formerly, a document that used
-  one of them without loading its package stopped with an error
 
 ---
 

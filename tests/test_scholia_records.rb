@@ -9,13 +9,13 @@ require_relative "../scripts/scholia_records"
 class ScholiaRecordsTest < Minitest::Test
   include ScholiaRecords
 
-  CURRENT_TABLE = "| Current file | Targets |\n| --- | --- |\n| `scholia.sty` | `scholia-entry` |\n\n"
+  FORMER_TABLE = "| Former file | Targets |\n| --- | --- |\n| `scholia.sty` | `scholia-entry` |\n\n"
   TARGET_HEADER = "| Target identifier | Layer | Target path |\n| --- | --- | --- |\n"
 
   def inventory_from(target_rows)
     Dir.mktmpdir do |directory|
       path = Pathname.new(directory).join("inventory.md")
-      path.write("#{CURRENT_TABLE}#{TARGET_HEADER}#{target_rows}\n", encoding: "UTF-8")
+      path.write("#{FORMER_TABLE}#{TARGET_HEADER}#{target_rows}\n", encoding: "UTF-8")
       return SourceInventory.load(path)
     end
   end
@@ -54,12 +54,10 @@ class ScholiaRecordsTest < Minitest::Test
     inventory = inventory_from("| `scholia-strings` | features | `scholia/i18n/strings-*.tex` |")
     assert_equal "scholia-strings", inventory.target_for("scholia/i18n/strings-fr.tex").id
     assert_nil inventory.target_for("scholia/i18n/extra/strings-fr.tex")
-    assert inventory.current_file?("scholia.sty")
   end
 
   def test_repository_inventory_loads
     inventory = SourceInventory.load
     assert_equal "core", inventory.target("core-keys").layer
-    assert inventory.current_file?("scholia.sty")
   end
 end

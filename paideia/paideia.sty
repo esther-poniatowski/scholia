@@ -57,7 +57,7 @@
 % The adapter paideia-exam adds the names for the class exam, which loads the
 % class article and therefore also receives the article adapter.
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesExplPackage{paideia}{2026-12-11}{0.1.0}{Teaching concepts and mechanisms on scholia}
+\ProvidesExplPackage{paideia}{2026-12-18}{0.1.0}{Teaching concepts and mechanisms on scholia}
 
 % ---------------------------------------------------------------------------
 % Load key
@@ -74,10 +74,7 @@
 % ---------------------------------------------------------------------------
 % Grammar, setup and strings
 % ---------------------------------------------------------------------------
-% The entry point scholia of the boundary loads these two modules; until that
-% entry point replaces the current one, paideia loads them by name.
-\RequirePackage{scholia-blocks}
-\RequirePackage{scholia-plain}
+\RequirePackage{scholia}
 \scholiaDeclareSetup { \paideiasetup } { paideia }
 \scholiaDeclareStringFiles { paideia } { paideia-strings }
 

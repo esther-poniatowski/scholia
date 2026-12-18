@@ -12,7 +12,7 @@ targets:
     gate: visual
   - id: scholia-entry
     gate: delivery
-    evidence: all regression fixtures and the installed-use smoke test
+    evidence: the fixtures that load scholia or paideia, the entry cases of build.lua, and the installed-use smoke test, which compiles the example documents of the manual
     reason: The entry point loads modules without defining a rendered form.
   - id: core-registry
     gate: behavior

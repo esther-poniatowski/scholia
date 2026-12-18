@@ -1,25 +1,26 @@
 # Installation
 
-A source checkout installs Scholia into a texmf tree through `l3build`.
+A source checkout installs the packages `semeia`, `scholia`, `scholia-classic` and `paideia` into a texmf tree through `l3build`.
 
 ## Requirements
 
-A source checkout requires the following software and LaTeX packages:
+An installation from a source checkout requires the following software:
 
-- LaTeX2e (2020/10/01 or later)
-- `tcolorbox` with `skins`, `breakable`, `xparse` libraries
-- `tikz`, `xparse`, `etoolbox`, `enumitem`, `xcolor`
-- `l3build` to install Scholia from a source checkout
+- a LaTeX release of June 2022 or later. The regression suite runs under TeX Live 2026
+  with pdfLaTeX;
+- the packages that each package of Scholia loads, all part of TeX Live. The section
+  *Requirements* of the [manual](../../doc/scholia-manual.pdf) lists them;
+- `l3build`, which copies the files into the texmf tree.
 
-Maintainers need three additional tools for visual baselines:
+The command `l3build check` needs three additional tools:
 
 - Ruby version 2.6 or newer, with the standard Psych parser;
-- Poppler, including the `pdfinfo` and `pdftoppm` commands;
+- Poppler, including the `pdfinfo`, `pdftoppm` and `pdftotext` commands;
 - ImageMagick 7, including the `magick` command.
 
 ## Runtime Installation
 
-The standard target installs Scholia into the specified texmf root, rather than
+The standard target installs the four packages into the specified texmf root, rather than
 into the final package directory:
 
 ```sh
@@ -34,10 +35,11 @@ The command installs only the complete runtime tree under
 - vector icon sources;
 - release metadata.
 
-Afterward, LaTeX can load the package normally:
+Afterward, a document loads each package by its bare name, without a path. The following lines load the blocks of `scholia` and the look that draws them:
 
 ```latex
 \usepackage{scholia}
+\usepackage{scholia-classic}
 ```
 
 The TeX variable `TEXMFHOME` selects this texmf root when a build must use the

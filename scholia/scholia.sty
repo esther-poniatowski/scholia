@@ -1,0 +1,29 @@
+%% scholia/scholia.sty
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Entry point of scholia: blocks of content that state their meaning, such as
+% a warning, a tip or a method. The package loads three modules:
+%   scholia-core    the registries, the setup command \scholiasetup, the
+%                   strings and the skin interface
+%   scholia-blocks  the block grammar and the neutral roles
+%   scholia-plain   the plain skins, which draw each form without a look
+% A look draws the same blocks with colours, frames and icons:
+%   \usepackage{scholia}
+%   \usepackage{scholia-classic}
+% A document loads the modules scholia-math, for the roles of mathematical
+% exposition, and scholia-sequence, for the sequences of stages, by name.
+%
+% The package takes no option. The core reads the language of the document at
+% \begin{document} and detects the class by itself.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesExplPackage{scholia}{2026-12-18}{0.2.0}{Semantic blocks for LaTeX documents}
+\RequirePackage{scholia-core}
+\RequirePackage{scholia-blocks}
+\RequirePackage{scholia-plain}

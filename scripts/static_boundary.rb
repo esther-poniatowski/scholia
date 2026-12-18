@@ -728,7 +728,7 @@ module ScholiaStaticBoundary
     end
   end
 
-  Result = Struct.new(:scanned, :pending, :findings)
+  Result = Struct.new(:scanned, :findings)
 
   class Checker
     def initialize(inventory:, gate:, root: ROOT, files: nil)
@@ -741,7 +741,6 @@ module ScholiaStaticBoundary
 
     def check
       scanned = []
-      pending = []
       unassigned = []
       findings = []
       defined = Hash.new { |hash, key| hash[key] = [] }
@@ -754,8 +753,6 @@ module ScholiaStaticBoundary
           findings.concat(result.findings)
           defined[target.id].concat(result.definitions)
           used.concat(result.used_allowances)
-        elsif @inventory.current_file?(path)
-          pending << path
         else
           unassigned << path
         end
@@ -763,7 +760,7 @@ module ScholiaStaticBoundary
       raise Error, "production file(s) that the source inventory does not assign: #{unassigned.join(', ')}" unless unassigned.empty?
 
       verify_allowances!(defined, used)
-      Result.new(scanned, pending, findings)
+      Result.new(scanned, findings)
     end
 
     private
@@ -793,8 +790,7 @@ module ScholiaStaticBoundary
 
       result = checker.check
       result.findings.each { |finding| @out.puts finding }
-      @out.puts "static boundary: #{result.scanned.length} production file(s) scanned, " \
-                "#{result.pending.length} pending their move, #{result.findings.length} finding(s)"
+      @out.puts "static boundary: #{result.scanned.length} production file(s) scanned, #{result.findings.length} finding(s)"
       result.findings.empty? ? 0 : 1
     rescue Error => e
       @err.puts "static-boundary: #{e.message}"

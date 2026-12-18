@@ -3,8 +3,8 @@
 [![Maintenance](https://img.shields.io/maintenance/yes/2026)]()
 [![License: LPPL](https://img.shields.io/badge/License-LPPL--1.3c-blue.svg)](https://www.latex-project.org/lppl/)
 
-Structures mathematics course documents and Beamer presentations through modular LaTeX
-macros.
+Typesets blocks that state their meaning, such as warnings, theorems and exercises, in
+LaTeX documents and Beamer presentations.
 
 ---
 
@@ -22,67 +22,81 @@ macros.
 
 ### Motivation
 
-Mathematics courses and presentations require a consistent set of environments
-(definitions, theorems, exercises, grading rubrics) with uniform styling, numbering,
-and pedagogical conventions. Without a shared package, each document re-implements
-these environments with inconsistent interfaces and styling.
+Reports, articles and course documents repeat the same kinds of content, such as
+definitions, warnings, exercises and grading scales. When each document defines its own
+blocks, their interfaces and their drawings diverge. Moreover, a change of look
+requires an edit of every document.
 
 ### Advantages
 
-- **Unified environment library** — a single `\usepackage{scholia}` loads 13 callout
-  types, exercise environments, grading tools, and numbering systems.
-- **Beamer integration** — callouts, exercises, numbering, and slide composition helpers
-  work in presentations, under the Beamer theme that the presentation loads.
-- **Interactive features** — clickable hide/reveal toggles content visibility through
-  OCG layers for progressive disclosure in PDFs.
-- **i18n support** — localizations cover French and English.
+- **Meaning apart from drawing** — the source of a document names the meaning of each
+  block, and a separate package draws the block. A change of look leaves the text
+  unchanged.
+- **One interface for every block** — the same keys set the title, the colour, the icon
+  and the number of any block, for one block or for the whole document.
+- **Output without a look** — without the look, each block prints its label in bold,
+  without colour, frame or icon.
+- **Separate packages** — a report loads the blocks without the teaching features, and a
+  document that draws only icons loads neither.
+- **Support for Beamer** — the same commands work in an article and in a presentation,
+  under the Beamer theme that the presentation loads.
+- **Support for English and French** — the labels follow the language that `babel` or
+  `polyglossia` sets.
 
 ---
 
 ## Features
 
-- [x] **Callouts**: Render 13 styled callout types (definition, theorem, proof,
-  warning, error, tip, method, notation, objective, summary, remark, question,
-  instruction) plus concise and title-only variants.
-- [x] **Cards**: Display floating-label card callouts with badge icons and custom
-  presets.
-- [x] **Typed Pages**: Insert standalone page banners, full-page wrappers, and
-  summary/keypoint helpers.
-- [x] **Numbering Systems**: Track structured steps, substeps, questions, and
-  subquestions.
-- [x] **Exercises and Grading**: Compose guided, semi-guided, autonomous, and modeling
-  exercises with rubrics, grading tables, and point tracking.
-- [x] **Beamer Tools**: Place source lines and faded ovals on slides.
-- [x] **Interactive Hide/Reveal**: Toggle content visibility through clickable OCG
-  layers.
-- [x] **Code Listings**: Typeset code with `pythonlisting` and `scholialisting`
-  environments without global `listings` side effects.
+- [x] **Blocks** (`scholia`): Set warnings, tips, methods, summaries and seven other kinds
+  of blocks, each also as a one-line mark, an inline tag or a badge. A document declares
+  further kinds of its own.
+- [x] **Mathematical exposition** (`scholia-math`): Set definitions, theorems, proofs and
+  notations.
+- [x] **Sequences** (`scholia-sequence`): Draw the sessions of a course or the parts of a
+  talk as a list or as a diagram, and mark the current stage.
+- [x] **Classic look** (`scholia-classic`): Draw every block with colours, frames and
+  icons.
+- [x] **Teaching material** (`paideia`): Compose exercises, solutions, numbered questions,
+  grading scales, rubrics, competency grids and typed pages.
+- [x] **Answers to fill in** (`paideia`): Print each answer, or a line or dots in its
+  place, from the same source.
+- [x] **Graphic marks** (`semeia`): Draw icons, arrows, halos, badges and circled numbers,
+  without the other packages.
 
 ---
 
 ## Quick Start
 
-Loading Scholia also applies document-wide formatting. In an article, the defaults include A4 paper, 2 cm margins and Scholia’s page style. In Beamer, Scholia sets the line and paragraph spacing, the labels of `itemize` and the link colours, and leaves the theme to the presentation.
+The [installation guide](docs/guide/installation.md) installs the packages. After the
+installation, the following document prints a definition and an exercise with two
+questions. Its line for `paideia` also loads `scholia`:
 
 ```latex
 \documentclass{article}
-\usepackage{scholia}
+\usepackage[T1]{fontenc}
+\usepackage{paideia}
+\usepackage{scholia-math}
+\usepackage{scholia-classic}
 
 \begin{document}
 
-\begin{definitionbox}[Function]
+\begin{definitionbox}[title=Function]
 A \textbf{function} $f: A \to B$ assigns exactly one element of $B$
 to each element of $A$.
 \end{definitionbox}
 
-\begin{exguided}[Linear Equations]
+\begin{exercisebox}[title=Linear equations, kind=guided]
 Solve $2x + 5 = 11$.
-\exstep{Subtract 5 from both sides} $2x = 6$
-\exstep{Divide by 2} $x = 3$
-\end{exguided}
+\question Subtract 5 from both sides.
+\question Divide both sides by 2.
+\end{exercisebox}
 
 \end{document}
 ```
+
+No package changes the fonts, the margins or the section titles of the document. Without
+the line `\usepackage{scholia-classic}`, the same document prints each label in bold,
+without colour, frame or icon.
 
 ---
 
@@ -114,7 +128,6 @@ Contribution guidelines are described in [CONTRIBUTING.md](CONTRIBUTING.md).
 ### Credits
 
 - Icons: [Lucide](https://lucide.dev/) (ISC License).
-- Interactive hide/reveal: Réginald Bayle (original concept).
 
 ---
 

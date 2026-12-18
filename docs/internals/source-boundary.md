@@ -613,7 +613,7 @@ Code that builds a control-sequence name at runtime requires an explicit allowli
 
 Outside an allowlisted interface, each of these commands fails the check in core and feature files. For each table row and bypass case, a test must plant matching source and confirm the expected result.
 
-The command `scripts/static-boundary check` runs this gate. It reads the layers from the target units of the [source inventory](source-inventory.md), and it reports each current file of that inventory as pending its move. The record `tests/static-boundary/gate.yaml` holds the folders outside the production files, the core targets that may declare key names or call class tests, and the allowlist of interfaces that build control-sequence names.
+The command `scripts/static-boundary check` runs this gate. It reads the layers from the target units of the [source inventory](source-inventory.md), and it rejects each production file that this table does not assign. The record `tests/static-boundary/gate.yaml` holds the folders outside the production files, the core targets that may declare key names or call class tests, and the allowlist of interfaces that build control-sequence names.
 
 Amended on 2026-12-10: the table of adapter files, and the commands that build a name from text.
 

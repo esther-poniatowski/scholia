@@ -1,16 +1,16 @@
 # Source inventory
 
-This inventory assigns each production file of the repository to its target units, or to deletion. The repository holds 27 TeX files of the former source tree, 76 icons in PDF format and 66 icon sources in SVG format. The [source boundary](source-boundary.md) fixes the owners, the packages, the modules and the layers. The [public-surface inventory](public-surface-inventory.md) assigns each exported name.
+This inventory assigns each production file of the repository to one target unit, and each file of the former source tree to its replacement, or to deletion. The former source tree left the repository in the task `deletions`. Commit `3d2eaf9` is the last one that holds this tree. Each former file and each line range without a commit refers to that commit. The [source boundary](source-boundary.md) fixes the owners, the packages, the modules and the layers. The [public-surface inventory](public-surface-inventory.md) assigns each exported name.
 
 The manual, the regression fixtures, the scripts and `build.lua` are not production files. Task `package-split` replaces `build.lua` with one build file per package.
 
-## TeX source
+## Former TeX source
 
-Each row names the current file, its current contents and the destination of each part. A target in code font is a target unit of the next section. Three other destinations occur: an owner outside the repository, an owner in another package, and deletion.
+Each row names the former file, its contents and the destination of each part. A target in code font is a target unit of the next section. Three other destinations occur: an owner outside the repository, an owner in another package, and deletion.
 
 In the coverage column, a fixture *exercises* a file when it calls an interface of the file. A fixture only *loads* a file when the file is compiled without any call.
 
-| Current file | Current content | Targets | Task | Current coverage | Action |
+| Former file | Content | Targets | Task | Coverage | Action |
 | --- | --- | --- | --- | --- | --- |
 | `scholia.sty` | entry point; load-time options (`:45-68`); base-path probe and `\input@path` edit (`:94-117`); class detection (`:125`); package imports (`:138-210`); saved Beamer `enumerate` (`:192-200`); string-file choice (`:217-223`); module loading by path (`:226-277`) | `scholia-entry`; `core-registry` (adapter registry); `core-strings`; `paideia-entry` (loading of teaching modules); deleted: options, path probe, `enumitem` and saved `enumerate` | `core`; `slice-blocks`; `slice-paideia`; `deletions` | exercised by every fixture except `test-semeia.tex`, and by the installed-use smoke test | reduce to an entry that loads `scholia-core`, `scholia-blocks` and `scholia-plain` by module name; move each import to the unit that uses it; delete the options as the [flag map](source-boundary.md#^flag-map) states |
 | `base/scholia-article.sty` | page geometry (`:14-17`); section formats and numbering (`:24-53`) | section formats, page geometry and section numbering: consumer preamble | `deletions` | loaded by the four article fixtures | delete from `scholia` |
@@ -44,14 +44,14 @@ In the coverage column, a fixture *exercises* a file when it calls an interface 
 
 Each row describes one unit with one package, module and layer. A target path is relative to the repository root, whose first folder names the package. A target path also supplies the `sourcefiles` and `tdsdirs` entries of the delivery gate. The [visual-baseline protocol](visual-baselines.md) reads the identifiers of this table, and its coverage registry assigns one gate to each identifier.
 
-Every module file is loaded by its bare name, such as `scholia-core`, as the [delivery gate](source-boundary.md#^delivery-gate) requires. The current loading by path, such as `\RequirePackage{base/scholia-colors}` (`scholia.sty:226`), would register the name `base/scholia-colors` instead.
+Every module file is loaded by its bare name, such as `scholia-core`, as the [delivery gate](source-boundary.md#^delivery-gate) requires. The former loading by path, such as `\RequirePackage{base/scholia-colors}` (`scholia.sty:226`), registered the name `base/scholia-colors` instead.
 
-| Target identifier | Package and module | Layer | Owns | Current source | Target path | Fixture | Task |
+| Target identifier | Package and module | Layer | Owns | Former source | Target path | Fixture | Task |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `semeia-base` | `semeia`, shared by its modules | skins | `\semeiasetup` and the defaults of both modules | `semeia/semeia-base.tex` | `semeia/semeia-base.tex` | the assertions of `test-semeia.tex`; the error check of an unknown key | `slice-semeia` |
 | `semeia-icons` | `semeia`, `semeia-icons` | skins | the icon set; the icon-name registry; `\semeiaDeclareIcon`; `\semeiaicon` and its key `height`; the error for file names | `semeia/semeia-icons.sty`; `semeia/icons/`; `semeia/svg/` | `semeia/semeia-icons.sty`; `semeia/icons/*.pdf` | `test-semeia.tex`; the icon audit of `build.lua`; the installed-use smoke test; the error check of a file name | `slice-semeia` |
 | `semeia-shapes` | `semeia`, `semeia-shapes` | skins | the inline arrow `\semeiaarrow`; the halo `\semeiahalo`; the icon badge; the circled number; the tapered arrow as a TikZ `pic` | `semeia/semeia-shapes.sty`, with which every former copy in Scholia now draws; `\diakosmosTaperArrow` of `diakosmos-tikz`, outside this repository, until Diakosmos draws the `pic` | `semeia/semeia-shapes.sty` | `test-semeia.tex` and its visual baseline; sequence and typed-page baselines | `slice-semeia` |
-| `scholia-entry` | `scholia` | core | loading of `scholia-core`, `scholia-blocks` and `scholia-plain` | `scholia.sty` | `scholia/scholia.sty` | all fixtures; installed-use smoke test | `deletions` |
+| `scholia-entry` | `scholia` | core | loading of `scholia-core`, `scholia-blocks` and `scholia-plain` | `scholia.sty` | `scholia/scholia.sty` | the fixtures that load `scholia` or `paideia`; the entry cases of `build.lua`; the example documents of the manual, compiled by the installed-use smoke test | `deletions` |
 | `core-registry` | `scholia`, `scholia-core` | core | registry mechanism, with the optional counter name of a role entry; adapter registry and `\scholiaDeclareAdapter`, with the fallback class `*` | `scholia.sty:125` | `scholia/core/scholia-core.sty` | `test-core.tex`; the core checks of `build.lua`, for each error and for the adapters of `beamer` and of the fallback classes; the installed-use smoke test | `core` |
 | `core-keys` | `scholia`, `scholia-core` | core | `\scholiasetup`; portable keys; `engine/<engine>` groups; unknown-key error | key families of six files; `base/scholia-factories.sty:95-109`; `callouts/scholia-callouts-framework.sty:204-206` | `scholia/core/scholia-core-keys.tex` | `tests/test-core.tex` and the core checks of `build.lua` | `core` |
 | `core-strings` | `scholia`, `scholia-core` | core | string lookup at `\begin{document}`; language detection from `\languagename`; alias list; per-string override keys | `scholia.sty:75-79`, `:217-223` | `scholia/core/scholia-core-strings.tex` | the string cases and the alias check of `build.lua` | `core` |
@@ -98,9 +98,9 @@ Every module file is loaded by its bare name, such as `scholia-core`, as the [de
 
 ## Owners outside the repository
 
-These functionalities leave the repository. The [source boundary](source-boundary.md#^owners) names each owner.
+These functionalities left the repository. The [source boundary](source-boundary.md#^owners) names each owner.
 
-| Functionality | Current source | Owner |
+| Functionality | Former source | Owner |
 | --- | --- | --- |
 | sans family, line stretch, paragraph spacing, itemize labels, link colours | `base/scholia-style.sty:14-57` | consumer preamble |
 | look of section titles: fonts, sizes and spacing | `base/scholia-article.sty:24-40`, `:51-53` | consumer preamble |
@@ -119,7 +119,7 @@ The card style of SlateFlow never enters this repository: the repository of Slat
 
 ## Icon assets
 
-A registered icon name is the interface. `semeia-icons` ships every file that has a registered name, and an entry of `scholia` or `paideia` names its icon. The default name of an icon is its file stem, so `\scholiaicon{triangle-alert.pdf}` migrates to `\semeiaicon{triangle-alert}`. A file without a registered name is deleted.
+A registered icon name is the interface. `semeia-icons` ships every file that has a registered name, and an entry of `scholia` or `paideia` names its icon. The default name of an icon is its file stem, so `\scholiaicon{triangle-alert.pdf}` migrates to `\semeiaicon{triangle-alert}`. The task `deletions` deleted each file without a registered name.
 
 | File stem | Reader |
 | --- | --- |
@@ -160,7 +160,7 @@ A registered icon name is the interface. `semeia-icons` ships every file that ha
 
 ^icon-assets
 
-The remaining 42 PDF files have no reader and are deleted:
+The 42 other PDF files had no reader and are deleted:
 
 ```text
 activity award axis-3d binoculars blocks book-open-text boxes bring-to-front
@@ -172,13 +172,13 @@ scale-3d scan-eye settings shapes sparkle spotlight square-mouse-pointer
 trending-up trophy zap
 ```
 
-The SVG files are drawing sources, and `build.lua` excludes them from distribution. Each SVG file follows its PDF file. The 28 sources of retained icons sit in `semeia/svg/`, outside the folder of the PDF files, because `tdsdirs` installs a folder with all its subfolders. The 39 sources in `icons/svg/` are deleted. Seven retained PDF files, all named `minimalist-*`, have no SVG source.
+The SVG files are drawing sources, and `build.lua` excludes them from distribution. Each SVG file follows its PDF file. The 28 sources of retained icons sit in `semeia/svg/`, outside the folder of the PDF files, because `tdsdirs` installs a folder with all its subfolders. The 39 sources of `icons/svg/` left with the former source tree. Seven retained PDF files, all named `minimalist-*`, have no SVG source.
 
 ## Strings
 
-Each package owns its string table. The following table assigns each group of strings in `i18n/strings-en.tex` to its target, and `i18n/strings-fr.tex` holds the same keys. A string that no code reads today persists only where a target unit reads it.
+Each package owns its string table. The following table assigns each group of strings in `i18n/strings-en.tex` to its target, and `i18n/strings-fr.tex` holds the same keys. A string that no former code read persists only where a target unit reads it.
 
-| Group and keys | Reader today | Target |
+| Group and keys | Former reader | Target |
 | --- | --- | --- |
 | `callout`: `attention`, `definition`, `notations`, `proposition`, `proof`, `remark`, `question`, `summary`, `objective`, `fail`, `instructions` | none; the plain skins of the target print them | label strings of the roles of `scholia` and `scholia-math` in `scholia-strings`; the role entry reads them |
 | `callout`: `method`, `example` | `\methodHint`; `exampleillustration` | label strings of the roles `method` and `example` in `scholia-strings`; `paideia` reads `method` from there |
@@ -198,7 +198,7 @@ Each package owns its string table. The following table assigns each group of st
 
 ^strings
 
-The role `idea` has no string today, and task `slice-blocks` adds it to `scholia-strings`. The sequence frame title, the literal `Outline` (`progression/scholia-outline.sty:90`), leaves with `\outlineFrame`, whose rewrite writes the title into each frame.
+The role `idea` had no string, and the task `slice-blocks` added it to `scholia-strings`. The sequence frame title, the literal `Outline` (`progression/scholia-outline.sty:90`), leaves with `\outlineFrame`, whose rewrite writes the title into each frame.
 
 ## Load-time options
 

@@ -28,14 +28,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ### Icons Used
 
-Each icon with a drawing source in `semeia/svg/` or `icons/svg/` is a Lucide icon. The shipped PDF files set no color, so each icon takes the color that the document gives it.
+Each icon with a drawing source in `semeia/svg/` is a Lucide icon. The shipped PDF files set no color, so each icon takes the color that the document gives it.
 
 ### Distribution Format
 
 Icons are organized by format:
 - **`semeia/icons/`**: the PDF files of the icon set of `semeia`, which `\semeiaicon` draws by name
 - **`semeia/svg/`**: the SVG drawing sources of these icons, for regenerating them in other formats or colors
-- **`icons/pdf/`** and **`icons/svg/`**: the files without a registered name, which no module reads and a later release removes
 
 The package uses PDF icons by default for crisp vector rendering at any size.
 
@@ -58,8 +57,8 @@ The following individuals have contributed code or ideas to this package:
 
 | Contributor        | Contribution                                                                                                                        |
 |--------------------|-------------------------------------------------------------------------------------------------------------------------------------|
-| **Réginald Bayle** | Interactive hide/reveal feature (`interactive` module) - OCG-based toggle functionality for progressive content disclosure in PDFs |
+| **Réginald Bayle** | Interactive hide/reveal feature (`interactive` module, until release 0.2.0) - OCG-based toggle functionality for progressive content disclosure in PDFs |
 
 ## Fonts
 
-This package does not bundle or load any font. Scholia selects the sans-serif family of the fonts loaded by the document.
+The packages bundle no font. Their blocks use the font families that the document loads.

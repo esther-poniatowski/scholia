@@ -15,7 +15,6 @@ class StaticBoundaryTest < Minitest::Test
   SOURCE_BOUNDARY = ScholiaRecords::ROOT.join("docs/internals/source-boundary.md")
 
   INVENTORY = ScholiaRecords::SourceInventory.new(
-    current_files: ["legacy.sty"],
     targets: [
       Target.new("core-registry", "core", ["scholia/core/scholia-core.sty"]),
       Target.new("core-keys", "core", ["scholia/core/scholia-core-keys.tex"]),
@@ -275,7 +274,6 @@ class StaticBoundaryTest < Minitest::Test
       {
         "tests/test-callouts.tex" => "\\color{red}",
         "examples/demo.tex" => "\\color{red}",
-        "legacy.sty" => "\\color{red}",
         "scholia/core/scholia-core.sty" => "\\color{red}"
       }.each do |path, text|
         root.join(path).dirname.mkpath
@@ -284,7 +282,6 @@ class StaticBoundaryTest < Minitest::Test
       checker = Checker.new(inventory: INVENTORY, gate: gate, root: root)
       result = checker.check
       assert_equal ["scholia/core/scholia-core.sty"], result.scanned
-      assert_equal ["legacy.sty"], result.pending
       assert_equal ["scholia/core/scholia-core.sty"], result.findings.map(&:path)
 
       root.join("stray.sty").write("")
@@ -307,11 +304,11 @@ class StaticBoundaryTest < Minitest::Test
   def test_cli_reports_findings_and_fails
     finding = Finding.new("a.sty", 3, "#{CORE_AND_FEATURES}: Color use", "\\color")
     out = StringIO.new
-    status = CLI.new(out: out, err: StringIO.new, checker: FakeChecker.new(Result.new(["a.sty"], [], [finding]))).run(["check"])
+    status = CLI.new(out: out, err: StringIO.new, checker: FakeChecker.new(Result.new(["a.sty"], [finding]))).run(["check"])
     assert_equal 1, status
     assert_equal "a.sty:3: core and features: Color use: \\color\n" \
-                 "static boundary: 1 production file(s) scanned, 0 pending their move, 1 finding(s)\n", out.string
-    clean = CLI.new(out: StringIO.new, err: StringIO.new, checker: FakeChecker.new(Result.new([], ["b.sty"], [])))
+                 "static boundary: 1 production file(s) scanned, 1 finding(s)\n", out.string
+    clean = CLI.new(out: StringIO.new, err: StringIO.new, checker: FakeChecker.new(Result.new(["b.sty"], [])))
     assert_equal 0, clean.run(["check"])
     assert_equal 2, CLI.new(out: StringIO.new, err: StringIO.new).run([])
   end

@@ -161,8 +161,8 @@ class VisualBaselineTest < Minitest::Test
       external.write("external dependency")
       first = root.join("first.fls")
       second = root.join("second.fls")
-      first.write("INPUT #{ROOT.join('scholia.sty')}\nINPUT #{external}\n")
-      second.write("INPUT #{ROOT.join('base/scholia-style.sty')}\nINPUT #{external}\n")
+      first.write("INPUT #{ROOT.join('scholia/scholia.sty')}\nINPUT #{external}\n")
+      second.write("INPUT #{ROOT.join('paideia/paideia.sty')}\nINPUT #{external}\n")
       runner = Object.new
       runner.define_singleton_method(:run!) { |*_args| ["#{root}\n", ""] }
       builder = Builder.new(runner)

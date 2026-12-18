@@ -12,7 +12,6 @@
 module = "scholia"
 
 local regression_test_files = {
-  "test-beamer-lists.tex",
   "test-blocks-classic.tex",
   "test-blocks-plain.tex",
   "test-callouts.tex",
@@ -20,18 +19,12 @@ local regression_test_files = {
   "test-competencies-classic.tex",
   "test-competencies-plain.tex",
   "test-core.tex",
-  "test-disclosure.tex",
   "test-disclosure-classic.tex",
   "test-disclosure-plain.tex",
-  "test-exercises.tex",
   "test-exercises-classic.tex",
   "test-exercises-plain.tex",
-  "test-grading.tex",
   "test-grading-classic.tex",
   "test-grading-plain.tex",
-  "test-labels.tex",
-  "test-noicons.tex",
-  "test-noicons-beamer.tex",
   "test-pages-classic.tex",
   "test-pages-plain.tex",
   "test-resources-classic.tex",
@@ -41,7 +34,6 @@ local regression_test_files = {
   "test-sequence-classic.tex",
   "test-sequence-plain.tex",
   "test-typedpagefull.tex",
-  "test-typedpages.tex",
 }
 
 -- Package metadata
@@ -50,24 +42,10 @@ packagedate    = "2026-03-20"
 
 -- Source files - include all subdirectories
 sourcefiles    = {
-  "scholia.sty",
-  "base/*.sty",
-  "beamer/*.sty",
-  "callouts/*.sty",
-  "cards/*.sty",
-  "typedpages/*.sty",
-  "labels/*.sty",
-  "exercises/*.sty",
-  "grading/*.sty",
-  "numbering/*.sty",
-  "summary/*.sty",
-  "progression/*.sty",
-  "interactive/*.sty",
-  "i18n/*.tex",
-  "icons/pdf/*.pdf",
   "semeia/*.sty",
   "semeia/*.tex",
   "semeia/icons/*.pdf",
+  "scholia/*.sty",
   "scholia/core/*.sty",
   "scholia/core/*.tex",
   "scholia/blocks/*.sty",
@@ -91,9 +69,9 @@ testfiledir    = "tests"
 
 -- Installation files
 -- l3build unpacks installfiles into a flat temporary directory. Keep only the
--- root entry point and the modules of semeia there, which load by bare name,
--- then install the nested module tree and the icons with tdsdirs.
-installfiles   = {"scholia.sty", "semeia-*.sty", "semeia-base.tex"}
+-- modules of semeia there, apart from its folder svg/, then install the icons
+-- and the folders of the three other packages with tdsdirs.
+installfiles   = {"semeia-*.sty", "semeia-base.tex"}
 
 -- Documentation
 -- A documentation hook below stages the manual and the nested runtime tree.
@@ -115,7 +93,6 @@ textfiles      = {"LICENSE"}
 
 -- Exclude from distribution
 excludefiles   = {
-  "icons/svg/*",    -- SVG sources not distributed
   "semeia/svg/*",   -- SVG sources not distributed
   "build.lua",      -- Build script not distributed
 }
@@ -125,29 +102,10 @@ flatten        = false
 flattentds     = false
 
 tdsdirs = {
-  ["base"] = "tex/latex/scholia/base",
-  ["beamer"] = "tex/latex/scholia/beamer",
-  ["callouts"] = "tex/latex/scholia/callouts",
-  ["cards"] = "tex/latex/scholia/cards",
-  ["typedpages"] = "tex/latex/scholia/typedpages",
-  ["labels"] = "tex/latex/scholia/labels",
-  ["exercises"] = "tex/latex/scholia/exercises",
-  ["grading"] = "tex/latex/scholia/grading",
-  ["numbering"] = "tex/latex/scholia/numbering",
-  ["summary"] = "tex/latex/scholia/summary",
-  ["progression"] = "tex/latex/scholia/progression",
-  ["interactive"] = "tex/latex/scholia/interactive",
-  ["i18n"] = "tex/latex/scholia/i18n",
-  ["icons/pdf"] = "tex/latex/scholia/icons/pdf",
   -- tdsdirs copies a folder with its subfolders, so the SVG sources of semeia
   -- sit in semeia/svg/, outside the folder of the icons.
   ["semeia/icons"] = "tex/latex/scholia/semeia/icons",
-  ["scholia/core"] = "tex/latex/scholia/scholia/core",
-  ["scholia/blocks"] = "tex/latex/scholia/scholia/blocks",
-  ["scholia/math"] = "tex/latex/scholia/scholia/math",
-  ["scholia/sequence"] = "tex/latex/scholia/scholia/sequence",
-  ["scholia/skins"] = "tex/latex/scholia/scholia/skins",
-  ["scholia/i18n"] = "tex/latex/scholia/scholia/i18n",
+  ["scholia"] = "tex/latex/scholia/scholia",
   ["scholia-classic"] = "tex/latex/scholia/scholia-classic",
   ["paideia"] = "tex/latex/scholia/paideia",
 }
@@ -170,12 +128,13 @@ uploadconfig = {
   uploader     = "Esther Poniatowski",
   email        = "esther.poniatowski@ens.psl.eu",
   license      = "lppl1.3c",
-  summary      = "Educational document formatting for mathematics pedagogy",
+  summary      = "Semantic blocks for documents and teaching material",
   description  = [[
-    Scholia provides structured environments for creating educational
-    mathematics documents: callout boxes (definitions, theorems, warnings),
-    exercise environments, grading tools, and worksheet layouts.
-    Supports French and English localization.
+    Scholia provides blocks that state their meaning, such as warnings,
+    definitions and exercises, and a separate package that draws them.
+    The package paideia adds teaching features: exercises, solutions,
+    grading scales, answers to fill in and typed pages. The labels follow
+    the language of the document, English or French.
   ]],
   topic        = {"class", "education"},
   ctanPath     = "/macros/latex/contrib/scholia",
@@ -185,83 +144,8 @@ uploadconfig = {
 
 -- Manifest generation for the nested source tree. The stock l3build manifest
 -- walker only lists files in a single directory, so subdirectories such as
--- base/, beamer/, cards/, and icons/ must be grouped explicitly.
+-- scholia/core/ and semeia/icons/ must be grouped explicitly.
 local manifest_code_layout = {
-  {
-    name = "Package entry point",
-    dir = ".",
-    files = {"scholia.sty"},
-  },
-  {
-    name = "Base modules (`base/`)",
-    dir = "base",
-    files = {"*.sty"},
-  },
-  {
-    name = "Beamer modules (`beamer/`)",
-    dir = "beamer",
-    files = {"*.sty"},
-  },
-  {
-    name = "Callout modules (`callouts/`)",
-    dir = "callouts",
-    files = {"*.sty"},
-  },
-  {
-    name = "Card modules (`cards/`)",
-    dir = "cards",
-    files = {"*.sty"},
-  },
-  {
-    name = "Typed-page modules (`typedpages/`)",
-    dir = "typedpages",
-    files = {"*.sty"},
-  },
-  {
-    name = "Label modules (`labels/`)",
-    dir = "labels",
-    files = {"*.sty"},
-  },
-  {
-    name = "Exercise modules (`exercises/`)",
-    dir = "exercises",
-    files = {"*.sty"},
-  },
-  {
-    name = "Grading modules (`grading/`)",
-    dir = "grading",
-    files = {"*.sty"},
-  },
-  {
-    name = "Numbering modules (`numbering/`)",
-    dir = "numbering",
-    files = {"*.sty"},
-  },
-  {
-    name = "Summary modules (`summary/`)",
-    dir = "summary",
-    files = {"*.sty"},
-  },
-  {
-    name = "Progression modules (`progression/`)",
-    dir = "progression",
-    files = {"*.sty"},
-  },
-  {
-    name = "Interactive modules (`interactive/`)",
-    dir = "interactive",
-    files = {"*.sty"},
-  },
-  {
-    name = "Localization files (`i18n/`)",
-    dir = "i18n",
-    files = {"*.tex"},
-  },
-  {
-    name = "PDF icon assets (`icons/pdf/`)",
-    dir = "icons/pdf",
-    files = {"*.pdf"},
-  },
   {
     name = "Semeia modules (`semeia/`)",
     dir = "semeia",
@@ -271,6 +155,11 @@ local manifest_code_layout = {
     name = "Semeia icon set (`semeia/icons/`)",
     dir = "semeia/icons",
     files = {"*.pdf"},
+  },
+  {
+    name = "Scholia entry point (`scholia/`)",
+    dir = "scholia",
+    files = {"*.sty"},
   },
   {
     name = "Scholia core modules (`scholia/core/`)",
@@ -377,12 +266,6 @@ local manifest_repo_only_layout = {
     name = "Build support",
     dir = ".",
     files = {"build.lua"},
-    exclude = {},
-  },
-  {
-    name = "SVG icon sources (`icons/svg/`)",
-    dir = "icons/svg",
-    files = {"*.svg"},
     exclude = {},
   },
   {
@@ -688,50 +571,29 @@ local function audit_runtime_icons()
   return 0
 end
 
-local function audit_noicons_recorders()
-  for _, path in ipairs({
-    "tests/test-noicons.fls",
-    "tests/test-noicons-beamer.fls",
-  }) do
-    local file = io.open(path, "r")
-    if not file then
-      print("Missing recorder file: " .. path)
-      return 1
-    end
-    for line in file:lines() do
-      if string.find(line, "semeia/icons/", 1, true) or string.find(line, "icons/pdf/", 1, true)
-          or string.find(line, "icons/png/", 1, true) then
-        file:close()
-        print("Icon asset load leaked into noicons recorder: " .. path)
-        print("  " .. line)
+-- A document without a look reads no icon. The recorder files of the plain
+-- fixtures list every file that their compilation read.
+local function audit_plain_recorders()
+  local audited = 0
+  for _, filename in ipairs(regression_test_files) do
+    if string.find(filename, "-plain.tex", 1, true) then
+      local path = "tests/" .. string.gsub(filename, "%.tex$", ".fls")
+      if not fileexists(path) then
+        print("Missing recorder file: " .. path)
         return 1
       end
+      if file_contains(path, "semeia/icons/") then
+        print("A plain fixture reads an icon: " .. path)
+        return 1
+      end
+      audited = audited + 1
     end
-    file:close()
+  end
+  if audited == 0 then
+    print("The icon audit found no plain fixture.")
+    return 1
   end
   return 0
-end
-
-local function write_installed_smoke_doc(dir, filename)
-  local file = assert(io.open(dir .. "/" .. filename, "w"))
-  file:write([[\documentclass[11pt,a4paper]{article}
-\usepackage[english]{scholia}
-
-\renewcommand{\Author}{Installed Smoke Test}
-\renewcommand{\Year}{2025--2026}
-
-\begin{document}
-
-\begin{definitionbox}{Installed callout}
-  The generated TDS tree should load icons and nested modules without \texttt{\string\CommonPath}.
-\end{definitionbox}
-
-\newTypedPage{installed-diagnostic-1}{diagnostic}{Functions}{Installed-path diagnostic}
-This page confirms that installed-use loading resolves package modules and icons from the generated TDS tree.
-
-\end{document}
-]])
-  file:close()
 end
 
 local function write_semeia_smoke_doc(dir, filename)
@@ -876,11 +738,13 @@ local function compile_smoke_doc(root, tds, filename, passes)
   return warnings == 0 and 0 or 1
 end
 
+-- The documents of doc/manual/examples/ that compile alone; the other files of
+-- that folder hold one declaration each.
+local manual_example_documents = {"report", "worksheet", "slides"}
+
 local function run_installed_smoke_check()
   local smoke_root = testdir .. "/installed-use"
   local smoke_tds = smoke_root .. "/tds"
-  local smoke_file = "scholia-installed-smoke.tex"
-  local smoke_fls = smoke_root .. "/scholia-installed-smoke.fls"
   local errorlevel = cleandir(smoke_root)
   if errorlevel ~= 0 then
     return errorlevel
@@ -892,19 +756,26 @@ local function run_installed_smoke_check()
     return errorlevel
   end
 
-  write_installed_smoke_doc(smoke_root, smoke_file)
-  errorlevel = compile_smoke_doc(smoke_root, smoke_tds, smoke_file, 2)
-  if errorlevel ~= 0 then
-    return errorlevel
-  end
-
-  if not file_contains(smoke_fls, "tds/tex/latex/scholia/scholia.sty") then
-    print("Installed smoke did not load scholia.sty from the generated TDS tree.")
-    return 1
-  end
-  if not file_contains(smoke_fls, "tds/tex/latex/scholia/semeia/icons/book-marked.pdf") then
-    print("Installed smoke did not load packaged icon assets from the generated TDS tree.")
-    return 1
+  -- The complete example documents of the manual load the packages by the
+  -- lines that the manual prints, through the entry points scholia and paideia.
+  for _, example in ipairs(manual_example_documents) do
+    cp(example .. ".tex", "doc/manual/examples", smoke_root)
+    errorlevel = compile_smoke_doc(smoke_root, smoke_tds, example .. ".tex", 2)
+    if errorlevel ~= 0 then
+      return errorlevel
+    end
+    local example_fls = smoke_root .. "/" .. example .. ".fls"
+    for _, path in ipairs({
+      "tds/tex/latex/scholia/scholia/scholia.sty",
+      "tds/tex/latex/scholia/scholia/core/scholia-core.sty",
+      "tds/tex/latex/scholia/scholia/blocks/scholia-blocks.sty",
+      "tds/tex/latex/scholia/scholia/skins/scholia-plain.sty",
+    }) do
+      if not file_contains(example_fls, path) then
+        print("The example " .. example .. " did not load " .. path .. " from the generated TDS tree.")
+        return 1
+      end
+    end
   end
 
   -- semeia loads without Scholia, and finds its icons in its own folder.
@@ -1031,9 +902,9 @@ local function run_installed_smoke_check()
     return 1
   end
 
-  -- paideia loads by its bare name, with its defaults, its string tables, its
-  -- plain skins and its article adapter from their nested folders, without the
-  -- entry point of Scholia.
+  -- paideia loads by its bare name, with the entry point of scholia, its
+  -- defaults, its string tables, its plain skins and its article adapter from
+  -- their nested folders.
   local paideia_file = "paideia-installed-smoke.tex"
   local paideia_fls = smoke_root .. "/paideia-installed-smoke.fls"
   write_paideia_smoke_doc(smoke_root, paideia_file)
@@ -1042,6 +913,7 @@ local function run_installed_smoke_check()
     return errorlevel
   end
   for _, path in ipairs({
+    "tds/tex/latex/scholia/scholia/scholia.sty",
     "tds/tex/latex/scholia/paideia/paideia.sty",
     "tds/tex/latex/scholia/paideia/paideia-resources.sty",
     "tds/tex/latex/scholia/paideia/paideia-pages.sty",
@@ -1059,10 +931,6 @@ local function run_installed_smoke_check()
       print("Installed smoke of paideia did not load " .. path .. " from the generated TDS tree.")
       return 1
     end
-  end
-  if file_contains(paideia_fls, "scholia.sty") then
-    print("Installed smoke of paideia loaded the entry point of Scholia.")
-    return 1
   end
   return 0
 end
@@ -2074,39 +1942,19 @@ local function classic_pages_cases()
   }
 end
 
--- The interfaces of the entry point scholia that draw with a further package:
--- the dotted line with ulem, the two columns with multicol and multicolrule,
--- and the arrows of the outline with the TikZ library arrows.meta. Each
--- document loads only scholia, which must therefore load these packages. The
--- option normalem of ulem keeps \emph in italics, whose font has a slant.
-local function scholia_alone_cases()
+-- The entry point scholia draws a block without a look, and rejects an option,
+-- because the packages read the language and the class from the document.
+local function entry_cases()
   return {
-    name = "scholia-alone",
+    name = "entry",
     head = "\\documentclass{article}\n",
-    texinputs = abspath(".") .. ":" .. abspath(".") .. "/semeia//:",
+    texinputs = abspath(".") .. "/scholia//:",
     cases = {
-      {
-        file = "scholia-alone-article.tex",
-        outcome = "success",
-        preamble = "\\usepackage[english]{scholia}\n",
-        body = [[\emph{\ifdim\fontdimen1\font>0pt Slanted\fi}
-Name: \fillBlank{4cm} end.
-\begin{extwocol}First column.\par Second column.\end{extwocol}
-\begin{extwocol}[separator]Third column.\par Fourth column.\end{extwocol}]],
-        text = {"Slanted", "Name:", "end.", "First column.", "Fourth column."},
-      },
-      {
-        file = "scholia-alone-beamer.tex",
-        outcome = "success",
-        class = "beamer",
-        preamble = "\\usepackage[english]{scholia}\n",
-        body = [[\outlineStep{1}{0}{0}{blue}{First}{One}
-\outlineStep{2}{5}{0}{red}{Second}{Two}
-\outlineArrow{s1}{s2}{}
-\begin{frame}{Arrows}\outlineRender{1}\end{frame}
-\begin{frame}{Line}Name: \fillBlank{4cm} end.\end{frame}]],
-        text = {"First", "Second", "Name:", "end."},
-      },
+      {file = "entry-plain.tex", outcome = "success", preamble = "\\usepackage{scholia}\n",
+        body = "\\begin{tipbox}[title=Units]Body.\\end{tipbox}", text = "Tip (Units). Body.",
+        absent = {"Warning:", "tcolorbox.sty", "tikz.sty", "graphicx.sty"}},
+      {file = "entry-option.tex", outcome = "error", preamble = "\\usepackage[french]{scholia}\n",
+        expected = "Unknown option"},
     },
   }
 end
@@ -2569,6 +2417,24 @@ local function paideia_beamer_cases()
           "scholia-classic-numbering.tex", "scholia-classic-grading.tex",
           "scholia-classic-tables.tex", "scholia-classic-disclosure.tex"},
         absent_text = "[Method", absent = {"Warning:", "Overfull"}},
+      -- The packages leave the lists of Beamer as they are: a nested enumerate
+      -- with an overlay typesets its numbers, over two slides.
+      {file = "paideia-beamer-lists.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n",
+        body = [[\begin{frame}{Numbered List}
+  \begin{enumerate}
+    \item First item.
+    \item<2-> Second item.
+    \item Third item, with a nested list:
+      \begin{enumerate}
+        \item nested first;
+        \item nested second.
+      \end{enumerate}
+  \end{enumerate}
+\end{frame}
+\begin{frame}{Bulleted List}\begin{itemize}\item First bullet.\end{itemize}\end{frame}]],
+        text = {"First item.", "Second item.", "nested second.", "First bullet."},
+        expected = "3 pages,", absent = {"Warning:", "Overfull"}, passes = 2},
     },
   }
 end
@@ -2702,7 +2568,7 @@ local function run_package_checks()
   for _, group in ipairs({semeia_cases(), core_cases(), string_cases(), skin_cases(), blocks_cases(),
       sequence_cases(), classic_sequence_cases(), resources_cases(), classic_resources_cases(),
       pages_cases(), classic_pages_cases(), exam_cases(), exercises_cases(), classic_exercises_cases(),
-      paideia_beamer_cases(), scholia_alone_cases()}) do
+      paideia_beamer_cases(), entry_cases()}) do
     errorlevel = run_document_cases(group)
     if errorlevel ~= 0 then
       return errorlevel
@@ -2739,7 +2605,7 @@ function checkinit_hook()
     return errorlevel
   end
 
-  errorlevel = audit_noicons_recorders()
+  errorlevel = audit_plain_recorders()
   if errorlevel ~= 0 then
     return errorlevel
   end
