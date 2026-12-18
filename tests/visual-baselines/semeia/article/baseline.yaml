@@ -1,0 +1,20 @@
+---
+schema: 1
+fixture: tests/test-semeia.tex
+dpi: 144
+toolchain:
+  ruby: ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]
+  psych: psych 3.1.0
+  latexmk: Latexmk, John Collins, 9 March 2026. Version 4.88
+  engine: pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+  texlive: tlmgr revision 78301 (2026-03-07 18:41:28 +0100)
+  page-inspector: pdfinfo 26.09.0
+  rasterizer: pdftoppm 26.09.0
+  comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
+  external-tex-inputs-sha256: 75f7c466043ff10ec21cc4a8719810197d45a0c3d81f9fe74c282ce72e7754c8
+images:
+- page: 1
+  path: page-001.png
+  sha256: c482acdf6fad15bc72fdaff4a3e7044220fe5f45fc46af2e4ff084eeed11c278
+  target-units:
+  - semeia-shapes

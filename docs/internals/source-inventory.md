@@ -50,7 +50,7 @@ Every module file is loaded by its bare name, such as `scholia-core`, as the [de
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `semeia-base` | `semeia`, shared by its modules | skins | `\semeiasetup` and the defaults of both modules | `semeia/semeia-base.tex` | `semeia/semeia-base.tex` | the assertions of `test-semeia.tex`; the error check of an unknown key | `slice-semeia` |
 | `semeia-icons` | `semeia`, `semeia-icons` | skins | the icon set; the icon-name registry; `\semeiaDeclareIcon`; `\semeiaicon` and its key `height`; the error for file names | `semeia/semeia-icons.sty`; `semeia/icons/`; `semeia/svg/` | `semeia/semeia-icons.sty`; `semeia/icons/*.pdf` | `test-semeia.tex`; the icon audit of `build.lua`; the installed-use smoke test; the error check of a file name | `slice-semeia` |
-| `semeia-shapes` | `semeia`, `semeia-shapes` | skins | the inline arrow `\semeiaarrow`; the halo `\semeiahalo`; the icon badge; the circled number; the tapered arrow as a TikZ `pic` | `semeia/semeia-shapes.sty`, with which every former copy in Scholia now draws; `\diakosmosTaperArrow` of `diakosmos-tikz`, outside this repository, until Diakosmos draws the `pic` | `semeia/semeia-shapes.sty` | `test-semeia.tex`; labels, sequence and typed-page baselines | `slice-semeia` |
+| `semeia-shapes` | `semeia`, `semeia-shapes` | skins | the inline arrow `\semeiaarrow`; the halo `\semeiahalo`; the icon badge; the circled number; the tapered arrow as a TikZ `pic` | `semeia/semeia-shapes.sty`, with which every former copy in Scholia now draws; `\diakosmosTaperArrow` of `diakosmos-tikz`, outside this repository, until Diakosmos draws the `pic` | `semeia/semeia-shapes.sty` | `test-semeia.tex` and its visual baseline; sequence and typed-page baselines | `slice-semeia` |
 | `scholia-entry` | `scholia` | core | loading of `scholia-core`, `scholia-blocks` and `scholia-plain` | `scholia.sty` | `scholia/scholia.sty` | all fixtures; installed-use smoke test | `deletions` |
 | `core-registry` | `scholia`, `scholia-core` | core | registry mechanism, with the optional counter name of a role entry; adapter registry and `\scholiaDeclareAdapter`, with the fallback class `*` | `scholia.sty:125` | `scholia/core/scholia-core.sty` | `test-core.tex`; the core checks of `build.lua`, for each error and for the adapters of `beamer` and of the fallback classes; the installed-use smoke test | `core` |
 | `core-keys` | `scholia`, `scholia-core` | core | `\scholiasetup`; portable keys; `engine/<engine>` groups; unknown-key error | key families of six files; `base/scholia-factories.sty:95-109`; `callouts/scholia-callouts-framework.sty:204-206` | `scholia/core/scholia-core-keys.tex` | `tests/test-core.tex` and the core checks of `build.lua` | `core` |
@@ -106,14 +106,14 @@ These functionalities leave the repository. The [source boundary](source-boundar
 | look of section titles: fonts, sizes and spacing | `base/scholia-article.sty:24-40`, `:51-53` | consumer preamble |
 | page geometry; section numbering and its label format | `base/scholia-article.sty:14-17`, `:43-48` | consumer preamble |
 | `\code`, listing styles and code colours | `base/scholia-code.sty` | consumer preamble |
-| `\StackRel` | `math/scholia-math.sty:14-28` of the last release | consumer preamble |
+| `\StackRel` | `math/scholia-math.sty:14-28` at commit `8128c09` | consumer preamble |
 | item names `step`, `\q`, `\subq`, `\s`, `\exstep` and the counter `stepnum` | `numbering/scholia-numbering.sty:258-268`, `:279-280`; `exercises/scholia-exercises.sty:247-252` | consumer preamble, declared on the item mechanism of `paideia` |
 | `\bottomtext` | `beamer/scholia-utilities.sty:22` | consumer preamble |
 | text highlighting | `base/scholia-text.sty:28-32` | `soul`, through `\hl` |
-| `\tikzmarknode` | `math/scholia-math.sty:36-39` of the last release | the TikZ library `tikzmark` |
+| `\tikzmarknode` | `math/scholia-math.sty:36-39` at commit `8128c09` | the TikZ library `tikzmark` |
 | headline modes: banner, progress bar, underlined frame title, their keys and the mode applied at load | `beamer/scholia-headline.sty:39-241` at commit `321166c`, except the two primitives of `semeia` | the outer theme of SlateFlow, as frame layouts |
-| deck look: Beamer theme, fonts, colours and templates | `base/scholia-beamer.sty:19-40` of the last release | the theme `SlateFlowPlain` of SlateFlow |
-| title background | `beamer/scholia-utilities.sty:25-31` of the last release | the Beamer template `background canvas` |
+| deck look: Beamer theme, fonts, colours and templates | `base/scholia-beamer.sty:19-40` at commit `8128c09` | the theme `SlateFlowPlain` of SlateFlow |
+| title background | `beamer/scholia-utilities.sty:25-31` at commit `8128c09` | the Beamer template `background canvas` |
 
 The card style of SlateFlow never enters this repository: the repository of SlateFlow holds it, without a bridge to `scholia`. The bridge that registers the card as a skin belongs to the consumer, as the [dependency criterion](source-boundary.md#^dependency-direction) states.
 

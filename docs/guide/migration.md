@@ -9,7 +9,7 @@ This guide migrates a maintained document from `\usepackage{scholia}` to the pac
 
 The migration starts from three states:
 
-- the document compiles with the last release of the single package `scholia`;
+- the document compiles with the last release of the single package `scholia`, the commit `8128c09` of its repository;
 - a PDF of the document, built with that release, is kept for the comparison of step 5;
 - the four packages are installed, and for a presentation the package SlateFlow as well, whose README describes its installation.
 

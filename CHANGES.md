@@ -281,8 +281,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `\semeiaicon{lightbulb}`
 - The TikZ style `icon`, which no module used
 - The mathematical helpers of `math/scholia-math.sty`, whose name the module
-  `scholia-math` now takes. A document copies `\StackRel` from the last release
-  into its preamble, and loads the TikZ library `tikzmark` for
+  `scholia-math` now takes. A document copies `\StackRel` from commit
+  `8128c09` into its preamble, and loads the TikZ library `tikzmark` for
   `\tikzmarknode`. Nothing replaces the experimental `\ReplacementArrow`
   and `ReplacementPicture`
 - The icon `message-circle-question-mark-black`. A document draws

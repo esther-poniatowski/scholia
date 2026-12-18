@@ -138,7 +138,7 @@ These names move to `semeia`, which a document loads without Scholia. The [sourc
 | --- | --- | --- | --- |
 | `\setobjective` | `beamer/scholia-headline.sty:40` at commit `321166c` | `\SlateFlowBannerStatement` of SlateFlow. The rewrite skips a document that loads a package or a preamble file listed in an option of the script. The migration of the first consumer lists its preamble file, which defines `\setobjective` on that command. | `rewrite` (59) |
 | `\scholiaBeamerSetup` | `beamer/scholia-headline.sty:81` at commit `321166c` | `\SetKeys[slateflow]{layout=<layout>}`, which selects a layout of the outer theme of SlateFlow, and `\setbeamercolor` | `rewrite` (9) |
-| `\titlebackground` | `beamer/scholia-utilities.sty:25-31` of the last release | the Beamer template `background canvas` | `moved` (4) |
+| `\titlebackground` | `beamer/scholia-utilities.sty:25-31` at commit `8128c09` | the Beamer template `background canvas` | `moved` (4) |
 | `\bottomtext` | `beamer/scholia-utilities.sty:22` | the consumer preamble | `moved` (1) |
 | `\code`; listing styles `scholiaCode`, `python`, `inlinecode` | `base/scholia-code.sty:29-113` | the consumer preamble | `moved` (550) |
 | `\StackRel` | `math/scholia-math.sty:14-28` | the consumer preamble | `moved` (8) |
