@@ -429,6 +429,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   overfull box. LaTeX also held that label back until the first paragraph of
   the body, so a mark that opened the block ran into the heading. The
   heading now forms the first words of the first paragraph
+- `scholia` loads the packages that three of its interfaces need: `ulem` for
+  `\fillBlank`, `multicol` and `multicolrule` for `extwocol`, and the TikZ
+  library `arrows.meta` for `\outlineRender`. Formerly, a document that used
+  one of them without loading its package stopped with an error
 
 ---
 

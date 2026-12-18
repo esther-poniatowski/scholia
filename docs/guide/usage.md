@@ -226,8 +226,6 @@ Solve $2x + 1 = 7$, so $x = 3$.
 
 ## Fill-in and Blank Commands
 
-Load `ulem` with `\usepackage[normalem]{ulem}` before using `\fillBlank` or the student version of `\solutionBlank`.
-
 | Command | Description |
 |---|---|
 | `\dotsBlank{n}` | Insert `n` sets of dots |
@@ -557,12 +555,9 @@ for beamer presentations.
 ### Progressive Outline
 
 The outline system renders a TikZ diagram with steps, arrows, and
-highlighting. Load the `arrows.meta` TikZ library in the preamble for the
-default arrow tips. Number the steps consecutively from 1.
+highlighting. Number the steps consecutively from 1.
 
 ```latex
-\usetikzlibrary{arrows.meta}
-
 % 1. Configure (optional)
 \outlineSet{box width=3.2cm, box height=1.6cm, scale=0.82}
 

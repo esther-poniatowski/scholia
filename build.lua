@@ -2061,6 +2061,43 @@ local function classic_pages_cases()
   }
 end
 
+-- The interfaces of the entry point scholia that draw with a further package:
+-- the dotted line with ulem, the two columns with multicol and multicolrule,
+-- and the arrows of the outline with the TikZ library arrows.meta. Each
+-- document loads only scholia, which must therefore load these packages. The
+-- option normalem of ulem keeps \emph in italics, whose font has a slant.
+local function scholia_alone_cases()
+  return {
+    name = "scholia-alone",
+    head = "\\documentclass{article}\n",
+    texinputs = abspath(".") .. ":" .. abspath(".") .. "/semeia//:",
+    cases = {
+      {
+        file = "scholia-alone-article.tex",
+        outcome = "success",
+        preamble = "\\usepackage[english]{scholia}\n",
+        body = [[\emph{\ifdim\fontdimen1\font>0pt Slanted\fi}
+Name: \fillBlank{4cm} end.
+\begin{extwocol}First column.\par Second column.\end{extwocol}
+\begin{extwocol}[separator]Third column.\par Fourth column.\end{extwocol}]],
+        text = {"Slanted", "Name:", "end.", "First column.", "Fourth column."},
+      },
+      {
+        file = "scholia-alone-beamer.tex",
+        outcome = "success",
+        class = "beamer",
+        preamble = "\\usepackage[english]{scholia}\n",
+        body = [[\outlineStep{1}{0}{0}{blue}{First}{One}
+\outlineStep{2}{5}{0}{red}{Second}{Two}
+\outlineArrow{s1}{s2}{}
+\begin{frame}{Arrows}\outlineRender{1}\end{frame}
+\begin{frame}{Line}Name: \fillBlank{4cm} end.\end{frame}]],
+        text = {"First", "Second", "Name:", "end."},
+      },
+    },
+  }
+end
+
 -- The class exam defines \lhead, the environment solutionbox and, within its
 -- own questions, \question. paideia loads, names its block of solutions with a
 -- free name, and sets a typed page, its questions and its solutions beside
@@ -2652,7 +2689,7 @@ local function run_package_checks()
   for _, group in ipairs({semeia_cases(), core_cases(), string_cases(), skin_cases(), blocks_cases(),
       sequence_cases(), classic_sequence_cases(), resources_cases(), classic_resources_cases(),
       pages_cases(), classic_pages_cases(), exam_cases(), exercises_cases(), classic_exercises_cases(),
-      paideia_beamer_cases()}) do
+      paideia_beamer_cases(), scholia_alone_cases()}) do
     errorlevel = run_document_cases(group)
     if errorlevel ~= 0 then
       return errorlevel

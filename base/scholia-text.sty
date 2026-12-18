@@ -10,7 +10,7 @@
 %
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
 \ProvidesPackage{\@currpath\@currname}[2026/03/20 v0.2.0 Text-level utilities]
-
+\@ifpackageloaded{ulem}{}{\RequirePackage[normalem]{ulem}}  % \dotuline; normalem keeps \emph in italics
 % ============================================================================
 % TEXT-LEVEL UTILITIES
 % PURPOSE: Inline text formatting - highlighting, blanks, emphasis
