@@ -1,0 +1,133 @@
+%% doc/manual/preamble.tex
+%% Copyright 2025-2026 Esther Poniatowski
+%% LPPL 1.3c
+%
+% Preamble of the manual: the documented packages, the document setup and the
+% environments that typeset an example as its source, then its rendering.
+
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+
+% --- Documented packages ---
+% The entry point scholia replaces the first two lines once it loads these modules.
+\usepackage{scholia-blocks}
+\usepackage{scholia-plain}
+\usepackage{scholia-math}
+\usepackage{scholia-sequence}
+\usepackage{paideia}
+\usepackage{scholia-classic}
+
+% --- Document setup ---
+\usepackage{booktabs}
+\usepackage{fancyvrb}
+\usepackage{hyperref}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+% A paragraph that holds long typewriter names, which do not hyphenate, may stretch its spaces.
+\setlength{\emergencystretch}{3em}
+% No line of a paragraph stands alone at the top or at the bottom of a page.
+\widowpenalty=10000
+\clubpenalty=10000
+% No page break falls between a lead-in sentence and its list or its source.
+\makeatletter
+\@beginparpenalty=10000
+\newcommand{\KeepNext}{\@endparpenalty=10000\relax}
+\makeatother
+% Each example restarts the counters, so the names of their anchors would repeat.
+\hypersetup{
+  hypertexnames=false,
+  colorlinks=true,
+  linkcolor=scholia-method,
+  urlcolor=scholia-method,
+  pdftitle={Scholia: user manual},
+  pdfauthor={Esther Poniatowski},
+}
+
+% --- Names ---
+\newcommand{\pkg}[1]{\texttt{#1}}
+\newcommand{\cmd}[1]{\texttt{\textbackslash#1}}
+\newcommand{\env}[1]{\texttt{#1}}
+\newcommand{\key}[1]{\texttt{#1}}
+\newcommand{\val}[1]{\texttt{#1}}
+\newcommand{\marg}[1]{\allowbreak\texttt{\{}$\langle$\textit{#1}$\rangle$\texttt{\}}}
+\newcommand{\oarg}[1]{\allowbreak\texttt{[}$\langle$\textit{#1}$\rangle$\texttt{]}}
+\newcommand{\meta}[1]{$\langle$\textit{#1}$\rangle$}
+
+% --- Tables ---
+% A table stays on one page.
+% \begin{reftable}{<header>}{<header>}{<header>} sets three columns: a name, a value and a text.
+\newenvironment{reftable}[3]
+  {\par\nobreak\medskip\noindent\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}
+      >{\raggedright\arraybackslash}p{0.25\linewidth}
+      >{\raggedright\arraybackslash}p{0.44\linewidth}@{}}
+    \toprule \textbf{#1} & \textbf{#2} & \textbf{#3} \\ \midrule}
+  {\bottomrule\end{tabular}\par\medskip}
+% \begin{pairtable}{<header>}{<header>} sets two columns: a name and a text.
+\newenvironment{pairtable}[2]
+  {\par\nobreak\medskip\noindent\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\linewidth}
+      >{\raggedright\arraybackslash}p{0.56\linewidth}@{}}
+    \toprule \textbf{#1} & \textbf{#2} \\ \midrule}
+  {\bottomrule\end{tabular}\par\medskip}
+
+% --- Sources ---
+% A source stays on one page, and its lines hold at most 82 characters.
+\fvset{fontsize=\small, samepage=true, frame=leftline, framerule=2pt, rulecolor=\color{gray!40}, framesep=8pt}
+% \begin{source} prints its body. \ExampleFile prints a file of manual/examples/, which the
+% preamble also reads or which compiles as a document of its own.
+\DefineVerbatimEnvironment{source}{Verbatim}{}
+\newcommand{\ExampleFile}[1]{\VerbatimInput{manual/examples/#1}}
+
+% --- Examples ---
+% The body of an example goes to the file \jobname.vrb, which is printed, then read. Three
+% environments set the rendering:
+%   example         with scholia-classic
+%   comparison      without a look at the left, with scholia-classic at the right
+%   widecomparison  without a look above, with scholia-classic below
+\newcommand{\ExampleCounters}{%
+  \setcounter{paideia-exercise}{0}\setcounter{paideia-question}{0}%
+  \setcounter{paideia-subquestion}{0}\setcounter{paideia-approach}{0}%
+  \setcounter{claim}{0}\setcounter{step}{0}\setcounter{substep}{0}}
+% The source stays on the page of its rendering.
+\newcommand{\ExampleSource}{{\KeepNext\VerbatimInput{\jobname.vrb}}}
+\newcommand{\ExampleRendering}{\ExampleCounters\input{\jobname.vrb}}
+% Without a loaded theme, the order of the themes is empty. This internal assignment holds until
+% the end of the group, so it reproduces that state for one rendering, nested forms included.
+\ExplSyntaxOn
+\cs_new_protected:Npn \ExampleWithoutLook { \seq_clear:N \g__scholia_theme_order_seq }
+\ExplSyntaxOff
+\newcommand{\ExamplePlain}{\begingroup\ExampleWithoutLook\ExampleRendering\par\endgroup}
+% A caption starts a new page when less than 4 cm remain for its rendering.
+\newcommand{\ExampleRoom}{\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<4cm \newpage\fi}
+\newcommand{\ExampleCaption}[1]{{\footnotesize\color{gray}#1\par}\vspace{0.4em}}
+
+\newenvironment{example}
+  {\VerbatimEnvironment\begin{VerbatimOut}{\jobname.vrb}}
+  {\end{VerbatimOut}%
+    \ExampleSource\ExampleRendering\par\medskip}
+\newenvironment{comparison}
+  {\VerbatimEnvironment\begin{VerbatimOut}{\jobname.vrb}}
+  {\end{VerbatimOut}%
+    \ExampleSource
+    \begin{minipage}[t]{0.47\linewidth}\raggedright
+      \ExampleCaption{Without a look}\ExamplePlain
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.47\linewidth}\raggedright
+      \ExampleCaption{With \texttt{scholia-classic}}\ExampleRendering
+    \end{minipage}\par\bigskip}
+\newenvironment{widecomparison}
+  {\VerbatimEnvironment\begin{VerbatimOut}{\jobname.vrb}}
+  {\end{VerbatimOut}%
+    \ExampleSource
+    \ExampleCaption{Without a look}\ExamplePlain\par\medskip
+    \ExampleRoom\ExampleCaption{With \texttt{scholia-classic}}\ExampleRendering\par\medskip}
+
+% --- Declarations of the examples ---
+% Each file holds one declaration that a chapter prints.
+\input{manual/examples/role.tex}
+\input{manual/examples/item.tex}
+\input{manual/examples/resource-type.tex}
+\input{manual/examples/exercise-kind.tex}
+\input{manual/examples/sequence.tex}
+\input{manual/examples/skin.tex}

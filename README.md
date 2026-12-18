@@ -88,13 +88,13 @@ Solve $2x + 5 = 11$.
 
 ## Documentation
 
-The source checkout provides these guides for users and maintainers. The release archive includes the [PDF manual](doc/scholia-manual.pdf).
+The source checkout provides these documents for users and maintainers. The release archive includes the manual.
 
 | Guide | Content |
 | ----- | ------- |
+| [Manual](doc/scholia-manual.pdf) | Interfaces, defaults, drawings and requirements of the packages `scholia`, `scholia-classic`, `paideia` and `semeia` |
 | [Installation](docs/guide/installation.md) | Runtime installation and maintainer targets |
-| [Usage](docs/guide/usage.md) | Callouts, exercises, grading, cards, numbering, Beamer, hide/reveal |
-| [Configuration](docs/guide/configuration.md) | Package options, compatibility, requirements |
+| [Migration](docs/guide/migration.md) | Replacement of each former interface by the four packages |
 | [Architecture and internals](docs/internals/index.md) | Source boundaries and implementation contracts |
 
 ---

@@ -7,6 +7,7 @@
 *.out
 *.dvi
 *.xdv
+*.vrb
 
 ## Beamer auxiliary files
 *.nav

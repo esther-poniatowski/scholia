@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `semeia badge`) and the circled number
     (`\semeiacircled` and the TikZ style `semeia circled number`)
   - `\semeiasetup{<component>/<key>=<value>}` sets the defaults of both modules
+- A manual of the four packages, with one chapter per package. Each example
+  prints its source, then its drawing with `scholia-classic`, and without a look
+  where the two drawings differ
 - The module `scholia-core`, written in expl3, which loads without the other
   modules of Scholia:
   - `\scholiaDeclareRegistry{<registry>}{required={...}, optional={...}}`
@@ -269,6 +272,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- The guides on usage and configuration, which the manual replaces
 - Legacy minimalist-theme compatibility APIs introduced in `0.2.0`:
   - package option `minimalistcompat`
   - package `beamer/scholia-minimalist-compat.sty`

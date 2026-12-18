@@ -105,6 +105,8 @@ docfiles       = {
   "CREDITS.md",
   "MANIFEST.md",
   "doc/scholia-manual.tex",
+  "doc/manual/*.tex",
+  "doc/manual/examples/*.tex",
   "doc/scholia-manual.pdf",
   "tests/*.tex",
   "tests/*.pdf",
@@ -339,6 +341,16 @@ local manifest_doc_layout = {
     files = {"*.tex"},
   },
   {
+    name = "Manual preamble and chapters (`doc/manual/`)",
+    dir = "doc/manual",
+    files = {"*.tex"},
+  },
+  {
+    name = "Manual examples (`doc/manual/examples/`)",
+    dir = "doc/manual/examples",
+    files = {"*.tex"},
+  },
+  {
     name = "Documentation PDFs (`doc/`)",
     dir = "doc",
     files = {"*.pdf"},
@@ -477,6 +489,7 @@ end
 function typeset_demo_tasks()
   copyfiles_preserving_tree(sourcefiles, sourcefiledir, typesetdir)
   cp("doc/scholia-manual.tex", docfiledir, typesetdir)
+  copyfiles_preserving_tree({"manual/*.tex", "manual/examples/*.tex"}, "doc", typesetdir)
   local errorlevel = run_release_latexmk(typesetdir, "scholia-manual.tex")
   if errorlevel ~= 0 then
     return errorlevel
