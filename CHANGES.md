@@ -405,6 +405,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The body of a hint starts one space after its label. The label ended with
   a control space, and the line break after `\begin{hint}` added a second
   space. The skin `classic-run-in` now ignores the spaces that open the body
+- The continuation lines of a numbered item hang under its first word in the
+  classic look. Formerly, those of a question closed as an environment
+  returned to the margin, and those of a subquestion hung one quad too far.
+  A space after the opening of an environment no longer shifts the first
+  line
 - The heading of a plain block breaks across lines. The block set its
   heading as the label of a list item, a box that does not break, so a
   heading longer than the line or than a column ran into the margin with an

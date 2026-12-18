@@ -189,16 +189,9 @@ The form `item` is an environment form with the fields `number`, `marker`, `pare
 
 The mechanism uses neither a list environment nor `enumitem`. A list environment opens with `\begin` and closes with `\end`, so it cannot serve the bare call. A list also sets its own spacing and indentation, and the classic look reproduces the former numbering only after undoing both.
 
-The classic look reproduces four defects of the former numbering:
+The classic look measures each marker as it draws it, in the font in force. Thus the continuation lines of an item hang under its first word. The fixed widths of the former numbering missed the text of a nested item. An item closed as an environment ends its paragraph. The mechanism ignores the spaces between the opening of an item and its text.
 
-- a question closed as an environment loses its hanging indentation when its paragraph ends after the environment;
-- the space that follows the opening of an environment stays before the text;
-- the continuation lines of a nested item hang one quad further than its text;
-- the nested width of the marker `parenthesized` holds empty parentheses.
-
-The task `repair-item-layout` repairs these defects in a separate reviewed change.
-
-Amended on 2026-12-15: the item mechanism, its form and the bare call.
+Amended on 2026-12-15: the item mechanism, its form and the bare call. Amended on 2026-12-18: the layout of the classic items.
 
 ### Grading
 

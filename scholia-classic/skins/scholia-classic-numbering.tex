@@ -18,19 +18,12 @@
 % An item opens a paragraph whose continuation lines hang under its text. A
 % nested item opens in the paragraph in progress when one is open, as after
 % the marker of its parent; otherwise it starts a paragraph under the text of
-% its parent. Its continuation lines hang one quad further than its text.
-% The skin measures these widths when it loads, in the font of the preamble:
-% from the marker of 9 for an item without a parent, and from a quad and the
-% marker of a for a nested item. For the marker parenthesized, the nested
-% width holds empty parentheses, as the former numbering measured them. The
-% space that follows the opening of an environment stays, as with the former
-% numbering. A title follows the marker in bold, on a line of its own. A
-% statement sets the marker and the statement in a box shaded with the
-% colour scholia-classic-statement, between medium skips.
-% An item closed as an environment ends its paragraph when it is nested. An
-% item without a parent leaves its paragraph open, so that a paragraph that
-% ends after the environment loses its hanging indentation, as with the
-% former numbering.
+% its parent. The skin measures each marker as it draws it, in the font in
+% force, so that the text of every item aligns with its own first line. A
+% title follows the marker in bold, on a line of its own. A statement sets
+% the marker and the statement in a box shaded with the colour
+% scholia-classic-statement, between medium skips. An item closed as an
+% environment ends its paragraph.
 \ProvidesExplFile{scholia-classic-numbering.tex}{2026-12-15}{0.1.0}{Item skin of the classic look}
 
 \msg_new:nnn { scholia-classic } { item-marker }
@@ -50,81 +43,64 @@
     \fbox { \scriptsize \rule { 0pt } { 1.3ex } #1 }
   }
 
-% #1 the marker, #2 true for a nested item, #3 the number.
+% #1 the marker, #2 true for a nested item, #3 the number. An unknown marker
+% draws nothing here; the opening of the item raises its error.
 \cs_new_protected:Npn \__scholia_classic_numbering_marker:nnn #1#2#3
   {
-    \str_case:nnF {#1}
+    \str_case:nn {#1}
       {
         { circled }
           { \str_if_eq:nnTF {#2} { true } { \textcircled { \scriptsize #3 } } { \textcircled {#3} } }
         { squared } { \__scholia_classic_numbering_square:n {#3} }
         { parenthesized } { (#3) }
       }
+  }
+\cs_generate_variant:Nn \__scholia_classic_numbering_marker:nnn { eee }
+
+\cs_new_protected:Npn \__scholia_classic_numbering_check:n #1
+  {
+    \str_case:nnF {#1} { { circled } { } { squared } { } { parenthesized } { } }
       { \msg_error:nnn { scholia-classic } { item-marker } {#1} }
   }
-\cs_generate_variant:Nn \__scholia_classic_numbering_marker:nnn { ene }
+\cs_generate_variant:Nn \__scholia_classic_numbering_check:n { e }
 
 % ---------------------------------------------------------------------------
 % Widths
 % ---------------------------------------------------------------------------
-\dim_new:N \g__scholia_classic_numbering_circled_dim
-\dim_new:N \g__scholia_classic_numbering_squared_dim
-\dim_new:N \g__scholia_classic_numbering_parenthesized_dim
-\dim_new:N \g__scholia_classic_numbering_circled_nested_dim
-\dim_new:N \g__scholia_classic_numbering_squared_nested_dim
-\dim_new:N \g__scholia_classic_numbering_parenthesized_nested_dim
+% The width of the current marker with the space after it, and the same width
+% of the last item without a parent, which places the items nested in it. The
+% second is global, because an item closed as an environment ends its group
+% before a nested item called bare may follow.
+\box_new:N \l__scholia_classic_numbering_box
+\dim_new:N \l__scholia_classic_numbering_marker_dim
+\dim_new:N \g__scholia_classic_numbering_parent_dim
 
-% #1 the width, #2 the material.
-\cs_new_protected:Npn \__scholia_classic_numbering_measure:Nn #1#2
+% #1 true for a nested item.
+\cs_new_protected:Npn \__scholia_classic_numbering_draw:n #1
   {
-    \hbox_set:Nn \l_tmpa_box {#2}
-    \dim_gset:Nn #1 { \box_wd:N \l_tmpa_box }
+    \__scholia_classic_numbering_marker:eee
+      { \scholiaField { marker } } {#1} { \scholiaField { number } }
+    \;
   }
-\__scholia_classic_numbering_measure:Nn \g__scholia_classic_numbering_circled_dim
-  { \textcircled { 9 } \; }
-\__scholia_classic_numbering_measure:Nn \g__scholia_classic_numbering_squared_dim
-  { \__scholia_classic_numbering_square:n { 9 } \; }
-\__scholia_classic_numbering_measure:Nn \g__scholia_classic_numbering_parenthesized_dim
-  { (9) \; }
-\__scholia_classic_numbering_measure:Nn \g__scholia_classic_numbering_circled_nested_dim
-  { \quad \textcircled { \scriptsize a } \; }
-\__scholia_classic_numbering_measure:Nn \g__scholia_classic_numbering_squared_nested_dim
-  { \quad \__scholia_classic_numbering_square:n { a } \; }
-\__scholia_classic_numbering_measure:Nn \g__scholia_classic_numbering_parenthesized_nested_dim
-  { \quad () \; }
 
-% #1 the marker, #2 true for a nested item; zero for an unknown marker, whose
-% drawing raises the error.
-\cs_new:Npn \__scholia_classic_numbering_width:nn #1#2
+\cs_new_protected:Npn \__scholia_classic_numbering_measure:n #1
   {
-    \str_if_eq:nnTF {#2} { true }
+    \hbox_set:Nn \l__scholia_classic_numbering_box { \__scholia_classic_numbering_draw:n {#1} }
+    \dim_set:Nn \l__scholia_classic_numbering_marker_dim
+      { \box_wd:N \l__scholia_classic_numbering_box }
+    \str_if_eq:nnF {#1} { true }
       {
-        \str_case:nnF {#1}
-          {
-            { circled } { \dim_use:N \g__scholia_classic_numbering_circled_nested_dim }
-            { squared } { \dim_use:N \g__scholia_classic_numbering_squared_nested_dim }
-            { parenthesized }
-              { \dim_use:N \g__scholia_classic_numbering_parenthesized_nested_dim }
-          }
-          { 0pt }
-      }
-      {
-        \str_case:nnF {#1}
-          {
-            { circled } { \dim_use:N \g__scholia_classic_numbering_circled_dim }
-            { squared } { \dim_use:N \g__scholia_classic_numbering_squared_dim }
-            { parenthesized } { \dim_use:N \g__scholia_classic_numbering_parenthesized_dim }
-          }
-          { 0pt }
+        \dim_gset_eq:NN \g__scholia_classic_numbering_parent_dim
+          \l__scholia_classic_numbering_marker_dim
       }
   }
-\cs_generate_variant:Nn \__scholia_classic_numbering_width:nn { e }
 
 % ---------------------------------------------------------------------------
 % Items
 % ---------------------------------------------------------------------------
 \cs_new_protected:Npn \__scholia_classic_numbering_begin:
   {
+    \__scholia_classic_numbering_check:e { \scholiaField { marker } }
     \tl_if_blank:eTF { \scholiaField { statement } }
       {
         \tl_if_blank:eTF { \scholiaField { parent~marker } }
@@ -139,56 +115,43 @@
 \cs_new_protected:Npn \__scholia_classic_numbering_top:
   {
     \par \noindent
-    \dim_set:Nn \hangindent
-      { \__scholia_classic_numbering_width:en { \scholiaField { marker } } { false } }
+    \__scholia_classic_numbering_measure:n { false }
+    \dim_set_eq:NN \hangindent \l__scholia_classic_numbering_marker_dim
     \int_set:Nn \hangafter { 1 }
-    \__scholia_classic_numbering_marker:ene
-      { \scholiaField { marker } } { false } { \scholiaField { number } }
-    \;
+    \__scholia_classic_numbering_draw:n { false }
   }
 
-% The parent width places the item; the hanging width adds its own.
 \cs_new_protected:Npn \__scholia_classic_numbering_nested:
   {
+    \__scholia_classic_numbering_measure:n { true }
     \mode_if_horizontal:F
-      {
-        \par \noindent
-        \hspace
-          { \__scholia_classic_numbering_width:en { \scholiaField { parent~marker } } { false } }
-      }
+      { \par \noindent \skip_horizontal:N \g__scholia_classic_numbering_parent_dim }
     \dim_set:Nn \hangindent
-      {
-        \__scholia_classic_numbering_width:en { \scholiaField { parent~marker } } { false }
-        + \__scholia_classic_numbering_width:en { \scholiaField { marker } } { true }
-      }
+      { \g__scholia_classic_numbering_parent_dim + \l__scholia_classic_numbering_marker_dim }
     \int_set:Nn \hangafter { 1 }
-    \__scholia_classic_numbering_marker:ene
-      { \scholiaField { marker } } { true } { \scholiaField { number } }
-    \;
+    \__scholia_classic_numbering_draw:n { true }
   }
 
 \cs_new_protected:Npn \__scholia_classic_numbering_statement:
   {
     \par \medskip \noindent
+    \__scholia_classic_numbering_measure:e
+      { \tl_if_blank:eTF { \scholiaField { parent~marker } } { false } { true } }
     \colorbox { scholia-classic-statement }
       {
         \parbox { \dim_eval:n { \linewidth - 2 \fboxsep } }
           {
             \strut
-            \__scholia_classic_numbering_marker:eee
-              { \scholiaField { marker } }
+            \__scholia_classic_numbering_draw:e
               { \tl_if_blank:eTF { \scholiaField { parent~marker } } { false } { true } }
-              { \scholiaField { number } }
-            \; \scholiaField { statement } \strut
+            \scholiaField { statement } \strut
           }
       }
     \par \medskip
   }
-\cs_generate_variant:Nn \__scholia_classic_numbering_marker:nnn { eee }
-
-\cs_new_protected:Npn \__scholia_classic_numbering_end:
-  { \tl_if_blank:eF { \scholiaField { parent~marker } } { \par } }
+\cs_generate_variant:Nn \__scholia_classic_numbering_draw:n { e }
+\cs_generate_variant:Nn \__scholia_classic_numbering_measure:n { e }
 
 \scholiaDeclareSkin { classic-numbering } { }
 \scholiaDeclareSkinForm { classic-numbering } { item }
-  { begin = { \__scholia_classic_numbering_begin: } , end = { \__scholia_classic_numbering_end: } }
+  { begin = { \__scholia_classic_numbering_begin: } , end = { \par } }

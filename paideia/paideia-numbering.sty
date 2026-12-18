@@ -248,6 +248,7 @@
 % the begin code of an environment, or the begin code alone for a bare
 % command. The environment hook sets the boolean, and the first item of the
 % environment clears it, so that an item called bare within it opens alone.
+% The spaces between the opening of an item and its text are ignored.
 \cs_new_protected:Npn \__paideia_item_begin:nn #1#2
   {
     \scholiaSetKeys { paideia } {#1} {#2}
@@ -259,6 +260,7 @@
         \__paideia_item_skin:Nn \scholiaSkinBegin {#1}
       }
       { \__paideia_item_skin:Nn \scholiaSkinOpen {#1} }
+    \ignorespaces
   }
 
 % #1 the call of the core, #2 the item.

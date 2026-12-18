@@ -23,8 +23,7 @@
 % start of a paragraph whose continuation lines hang under the text; a nested
 % item adds 2em, and opens in the paragraph in progress when one is open, as
 % after the number of its parent. A title follows in bold, on a line of its
-% own. The spaces after the opening of an item opened as an environment are
-% ignored. A statement prints the number and the statement in italics,
+% own. A statement prints the number and the statement in italics,
 % between medium skips. The end of an item opened as an environment ends its
 % paragraph. The form points prints the points in brackets at the right
 % margin of the line. The form disclosure placeholder underlines a line over
@@ -116,7 +115,6 @@
         \__paideia_plain_item_number:
         \tl_if_blank:eF { \scholiaField { title } }
           { \textbf { \scholiaField { title } } \par \noindent }
-        \ignorespaces
       }
       {
         \par \medskip \noindent
