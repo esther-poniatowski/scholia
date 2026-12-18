@@ -256,6 +256,7 @@ The package `scholia-classic` reproduces the former rendering of every block, ma
 - a frame with a background image shows no frame number, and its title stands slightly higher;
 - a banner of two lines and the icon beside a frame title appear in full, whereas the former page clipped them, and the content of the frame moves down;
 - the subtitle of a frame appears in the layouts `title-banner` and `progress-bar`, which formerly omitted it;
+- a frame title longer than its line wraps in the layout `progress-bar`, whereas the former title ran off the page, and the content of the frame moves down;
 - a frame without a statement shows no empty banner, and its content moves up;
 - a defect of the former rendering that the release repairs, as its change log states.
 
