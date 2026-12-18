@@ -5,8 +5,11 @@
 % that \semeiasetup or a declaration gave it.
 
 \documentclass[10pt,a4paper]{article}
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
 \usepackage{semeia-icons}
 \usepackage{semeia-shapes}
+\renewcommand{\familydefault}{\sfdefault}
 
 % \AssertKey{<key path>}{<expected value>} stops the build when the key holds another value.
 \makeatletter

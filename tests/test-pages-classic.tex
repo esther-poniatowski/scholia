@@ -8,8 +8,11 @@
 % tests/visual-baselines/pages-classic/article/baseline.yaml lists the target units of each page.
 
 \documentclass[10pt,a4paper]{article}
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
 \usepackage{paideia}
 \usepackage{scholia-classic}
+\renewcommand{\familydefault}{\sfdefault}
 
 \paideiasetup{typedpage/author=Scholia Package Tests, typedpage/year=2025--2026}
 

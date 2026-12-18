@@ -7,8 +7,11 @@
 % hold for a whole document.
 
 \documentclass[10pt,a4paper]{article}
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
 \usepackage{scholia-core}
 \usepackage{coreprobe}
+\renewcommand{\familydefault}{\sfdefault}
 
 % \AssertEqual{<actual>}{<expected>} stops the build when the full expansions differ.
 \makeatletter

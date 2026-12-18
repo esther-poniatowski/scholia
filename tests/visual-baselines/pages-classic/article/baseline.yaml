@@ -11,16 +11,16 @@ toolchain:
   page-inspector: pdfinfo 26.09.0
   rasterizer: pdftoppm 26.09.0
   comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
-  external-tex-inputs-sha256: 318d7b770f548132e5cfd9edba38c739539dde7d4760aed45358742ea278ce45
+  external-tex-inputs-sha256: 8eb05410a746f1d961e17a0963224622a20d0aebb710cf510c534869a2aeb2e7
 images:
 - page: 1
   path: page-001.png
-  sha256: 7bbf7b5a66acc1af1f49140aea58301199809872858fda2b5911bf9147ed2af8
+  sha256: 443cd28816951fa8f0acc75ce0d8a0e976d0af873b148f402fe4df6e7b0e83f4
   target-units:
   - paideia-article
 - page: 2
   path: page-002.png
-  sha256: 8cfce0d2a88c7c2fd0f9771b237327ec694fa4e3b5415db17f52fefcd7b2ddb2
+  sha256: a658b65586fda00b3b9aaffeb4fcae020ae78df72f6cb1e2213fc180fbe11fe7
   target-units:
   - skin-pages
   - semeia-shapes
@@ -30,12 +30,12 @@ images:
   - classic-palette
 - page: 3
   path: page-003.png
-  sha256: 452e95db378eb98dd0b90bc097451c15a6eda913a9c2cb3d0adbf25b3729c9ca
+  sha256: c62e996f0d88e4a2e559809d60f4eebf2998429833e71923c4d31065dc27cedc
   target-units:
   - paideia-article
 - page: 4
   path: page-004.png
-  sha256: 64dc55156ae953550b8d13f40694f32c4de89f6780565e29e7a54072109dd665
+  sha256: 91b94a0835e2f0adb678853cde15015078eea5e26b4662ae51435897062c5a30
   target-units:
   - skin-pages
   - semeia-shapes
@@ -45,7 +45,7 @@ images:
   - classic-palette
 - page: 5
   path: page-005.png
-  sha256: db3e98af38e195034e1778c84ab0af7f933c9d30c2ba0658faeedf5884e20c30
+  sha256: eaa9f3d8b3395b46a6bdf5117a2a0a9a1e766b9d0bd510bc667f990ac79d67e3
   target-units:
   - skin-pages
   - semeia-shapes
@@ -53,6 +53,6 @@ images:
   - classic-entry
 - page: 6
   path: page-006.png
-  sha256: df81f13cafb55efe3b53371c0b69fedb880659892ac601946f6a585a6caa1c76
+  sha256: d7ca656b4828212ae7df1016d81e1f9c7cd2969a916e09182a54f691c0509439
   target-units:
   - paideia-article

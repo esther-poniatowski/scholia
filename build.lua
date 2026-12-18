@@ -2352,6 +2352,25 @@ local function classic_exercises_cases()
         classic_blocks .. "\\usepackage{scholia-classic}\n\\usepackage{paideia}\n"),
       classic_exercises_case("classic-exercises-before.tex",
         "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n"),
+      -- The fixtures set a sans-serif document font, so this document keeps the
+      -- serif default, and the log shows the family in which each heading of
+      -- the look sets its title.
+      {file = "classic-heading-family.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-sequence}\n\\usepackage{scholia-classic}\n"
+          .. "\\NewDocumentCommand\\family{m}{\\typeout{#1-\\csname f@family\\endcsname}#1}\n"
+          .. "\\scholiaDeclareSequence{deck}{form=list}\\scholiaDeclareStage{deck}{1}{title=\\family{stage}}\n",
+        body = [[\family{body}
+\begin{tipbox}[title=\family{titlebar}]a\end{tipbox}
+\begin{tipbox}[skin=classic-attached, title=\family{attached}]a\end{tipbox}
+\begin{tipbox}[skin=classic-card, title=\family{card}]a\end{tipbox}
+\tipmark[title=\family{mark}]
+\begin{gradebox}[title=\family{grade}]a\end{gradebox}
+\begin{resourceindex}[title=\family{index}]{method}\resource{M1}{a}\end{resourceindex}
+\scholiasequence{deck}
+\begin{typedpage}[type=knowledge, title=\family{page}]a\end{typedpage}]],
+        expected = {"body-cmr", "titlebar-cmss", "attached-cmss", "card-cmss", "mark-cmss", "grade-cmss",
+          "index-cmss", "stage-cmss", "page-cmss"},
+        absent = "Warning:"},
       -- The skin of the items draws three markers, and names them for any other.
       {file = "classic-item-marker.tex", outcome = "error",
         preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n"

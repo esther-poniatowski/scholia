@@ -7,8 +7,11 @@
 % paragraphs.
 
 \documentclass[10pt,a4paper]{article}
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
 \usepackage{scholia-blocks}
 \usepackage{scholia-plain}
+\renewcommand{\familydefault}{\sfdefault}
 
 \newcounter{claimctr}
 \scholiaDeclareRole{scholia}{claim}{icon=pin, counter=claimctr}

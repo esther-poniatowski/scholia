@@ -11,11 +11,11 @@ toolchain:
   page-inspector: pdfinfo 26.09.0
   rasterizer: pdftoppm 26.09.0
   comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
-  external-tex-inputs-sha256: dd2627f3313938b1f60df799e54f69a40a386e89379bf3bdd686b3a7b2b56b6b
+  external-tex-inputs-sha256: 51c715acca61cc28ce66483549f1970c98dde7e936db701313710fbf37e13c7f
 images:
 - page: 1
   path: page-001.png
-  sha256: '09b70b903dede9e00f6b25e7bec40678fbe2e5515a990e89fe87dbdcb6e34b6f'
+  sha256: 7e32c4b40f623cd236715845f7ccc75db82544be77fdd120220bef377770d99d
   target-units:
   - skin-tag
   - classic-palette
@@ -23,7 +23,7 @@ images:
   - paideia-defaults
 - page: 2
   path: page-002.png
-  sha256: 8f35ba822e5e455af25b6de5d8e2ce4c2e095663fe1423d8a955f67313db37f8
+  sha256: a8a8e46673145adc36631b8682663f3602fe53bae1f7ce6f53310cbf0ebec869
   target-units:
   - skin-tables
   - skin-tag

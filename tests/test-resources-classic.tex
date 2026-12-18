@@ -11,8 +11,11 @@
 % target units of each page.
 
 \documentclass[10pt,a4paper]{article}
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
 \usepackage{paideia}
 \usepackage{scholia-classic}
+\renewcommand{\familydefault}{\sfdefault}
 
 % A type of the document, with its label string and its colour.
 \paideiaDeclareResourceType{lab}{icon=cog}

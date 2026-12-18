@@ -11,16 +11,16 @@ toolchain:
   page-inspector: pdfinfo 26.09.0
   rasterizer: pdftoppm 26.09.0
   comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
-  external-tex-inputs-sha256: 539c14b6ddb46a327fa7ae7d5a37f3bc931cea640f8505b7d21c72518259fd0d
+  external-tex-inputs-sha256: 69e6020b633dbc6af9f056908c45b7c08faf83ca0b313c38a97a5739ba14b0ab
 images:
 - page: 1
   path: page-001.png
-  sha256: ed25de16fff52eef9d29c4597e8600c8001985a3a3a4c199483f16dfef9f934f
+  sha256: 842857284a00a30518d4c78e171160f4bb4391f308b2545b4f4544f23927e0bc
   target-units:
   - blocks-roles
   - scholia-plain
 - page: 2
   path: page-002.png
-  sha256: d5c9d6952c37686c9329023609b709438739fc321c960d817b949a03b8e5fa60
+  sha256: 196f818bd6208753faefba1cf42e5fbe8df778fe7579e5f3349a1d488e3697f3
   target-units:
   - scholia-plain
