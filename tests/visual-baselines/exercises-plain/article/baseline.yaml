@@ -32,6 +32,6 @@ images:
   - scholia-plain
 - page: 4
   path: page-004.png
-  sha256: fd225a207fc60c1602641e7ac170e980aec980b349407e17b76f8a905f4f24f2
+  sha256: af20cc8777073539e8cb89c5cac6940af94489c87586c82050c11b8b0d47226c
   target-units:
   - paideia-plain

@@ -2099,6 +2099,21 @@ local exercises_items_declared = [[\newcounter{step}
 \paideiaDeclareItem{substep}{counter=substep, marker=parenthesized, parent=step, numbering=Roman}
 ]]
 
+-- The field joined tells a skin that a nested item directly follows the opening
+-- of its parent, also after a label, whose anchor and spaces leave the line
+-- unchanged. The labels need a second pass.
+local function exercises_joined()
+  local case = exercises_case("exercises-items-joined.tex", [[\usepackage{hyperref}
+\scholiaDeclareSkin{probe}{}
+\scholiaDeclareSkinForm{probe}{item}{begin={\leavevmode(\scholiaField{joined})}, end={\par}}
+\paideiasetup{question/skin=probe, subquestion/skin=probe}
+]],
+    [[\question\label{q} \subquestion\label{p} A.\subquestion B.\question Text.\subquestion C.]],
+    "(false)(true)A.(false)B.(false)Text.(false)C.")
+  case.passes = 2
+  return case
+end
+
 local function exercises_cases()
   return {
     name = "exercises",
@@ -2152,7 +2167,8 @@ local function exercises_cases()
           "Exercise 3. 1. Approach 1 Approach 2 a. Approach 1 2. Approach 1"}),
       exercises_case("exercises-declared-items.tex", exercises_items_declared,
         [[\begin{step}[title=Title]Step text.\begin{substep}Substep text.\end{substep}\end{step}]],
-        "1. Title Step text.I. Substep text."),
+        "1. Title Step text. I. Substep text."),
+      exercises_joined(),
       -- The setup renames an item whose name is taken.
       exercises_case("exercises-items-renamed.tex",
         "\\newcommand{\\question}{}\n\\paideiasetup{question/name=exquestion}\n",

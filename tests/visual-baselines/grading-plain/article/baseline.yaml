@@ -15,7 +15,7 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: 464fe2917f8d974d4afbcaf5791a0b147b1e5ed1db54511c7a4fff9e2edc6823
+  sha256: 4a6aadc1fd2a9fd4a2f993da12f2ba7ec2e863bb91e8a6ca19e91dce19f76946
   target-units:
   - paideia-plain
   - scholia-plain

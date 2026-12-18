@@ -16,14 +16,14 @@
 %   - squared draws the number small, in a square frame;
 %   - parenthesized draws the number in parentheses.
 % An item opens a paragraph whose continuation lines hang under its text. A
-% nested item opens in the paragraph in progress when one is open, as after
-% the marker of its parent; otherwise it starts a paragraph under the text of
-% its parent. The skin measures each marker as it draws it, in the font in
-% force, so that the text of every item aligns with its own first line. A
-% title follows the marker in bold, on a line of its own. A statement sets
-% the marker and the statement in a box shaded with the colour
-% scholia-classic-statement, between medium skips. An item closed as an
-% environment ends its paragraph.
+% nested item joins the line of its parent when the field joined is true, as
+% directly after the marker of its parent; otherwise it starts a paragraph
+% under the text of its parent. The skin measures each marker as it draws it,
+% in the font in force, so that the text of every item aligns with its own
+% first line. A title follows the marker in bold, on a line of its own, and
+% the text below starts under the title. A statement sets the marker and the
+% statement in a box shaded with the colour scholia-classic-statement, between
+% medium skips. An item closed as an environment ends its paragraph.
 \ProvidesExplFile{scholia-classic-numbering.tex}{2026-12-15}{0.1.0}{Item skin of the classic look}
 
 \msg_new:nnn { scholia-classic } { item-marker }
@@ -74,6 +74,8 @@
 \box_new:N \l__scholia_classic_numbering_box
 \dim_new:N \l__scholia_classic_numbering_marker_dim
 \dim_new:N \g__scholia_classic_numbering_parent_dim
+% The distance from the margin to the text of the current item.
+\dim_new:N \l__scholia_classic_numbering_text_dim
 
 % #1 true for a nested item.
 \cs_new_protected:Npn \__scholia_classic_numbering_draw:n #1
@@ -107,28 +109,42 @@
           { \__scholia_classic_numbering_top: }
           { \__scholia_classic_numbering_nested: }
         \tl_if_blank:eF { \scholiaField { title } }
-          { \textbf { \scholiaField { title } } \par \noindent }
+          { \__scholia_classic_numbering_title: }
       }
       { \__scholia_classic_numbering_statement: }
+  }
+
+% #1 the distance from the margin to the text, which the lines after the first
+% take.
+\cs_new_protected:Npn \__scholia_classic_numbering_hang:n #1
+  {
+    \dim_set:Nn \l__scholia_classic_numbering_text_dim {#1}
+    \dim_set_eq:NN \hangindent \l__scholia_classic_numbering_text_dim
+    \int_set:Nn \hangafter { 1 }
+  }
+
+\cs_new_protected:Npn \__scholia_classic_numbering_title:
+  {
+    \textbf { \scholiaField { title } }
+    \par \noindent \skip_horizontal:N \l__scholia_classic_numbering_text_dim
+    \__scholia_classic_numbering_hang:n { \l__scholia_classic_numbering_text_dim }
   }
 
 \cs_new_protected:Npn \__scholia_classic_numbering_top:
   {
     \par \noindent
     \__scholia_classic_numbering_measure:n { false }
-    \dim_set_eq:NN \hangindent \l__scholia_classic_numbering_marker_dim
-    \int_set:Nn \hangafter { 1 }
+    \__scholia_classic_numbering_hang:n { \l__scholia_classic_numbering_marker_dim }
     \__scholia_classic_numbering_draw:n { false }
   }
 
 \cs_new_protected:Npn \__scholia_classic_numbering_nested:
   {
     \__scholia_classic_numbering_measure:n { true }
-    \mode_if_horizontal:F
+    \str_if_eq:eeF { \scholiaField { joined } } { true }
       { \par \noindent \skip_horizontal:N \g__scholia_classic_numbering_parent_dim }
-    \dim_set:Nn \hangindent
+    \__scholia_classic_numbering_hang:n
       { \g__scholia_classic_numbering_parent_dim + \l__scholia_classic_numbering_marker_dim }
-    \int_set:Nn \hangafter { 1 }
     \__scholia_classic_numbering_draw:n { true }
   }
 

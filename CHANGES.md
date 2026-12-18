@@ -410,6 +410,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   returned to the margin, and those of a subquestion hung one quad too far.
   A space after the opening of an environment no longer shifts the first
   line
+- When a nested item follows a text, it starts a line of its own, under the
+  text of its parent. Formerly, it ran into the last line of that text.
+  Directly after the number of its parent, it still joins that line. The text
+  of an item with a title starts under the title, not at the margin. A
+  `\label` after the number of an item no longer shifts the first line
 - The heading of a plain block breaks across lines. The block set its
   heading as the label of a list item, a box that does not break, so a
   heading longer than the line or than a column ran into the margin with an

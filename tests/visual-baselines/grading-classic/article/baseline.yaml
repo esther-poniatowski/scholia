@@ -15,7 +15,7 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: d38b4431167ad5b31c7aa619a8efc057076955283f8b766c31187a2cf1f270d5
+  sha256: a61b86d596efbbf3980fc677e312cb84a3724d0154b158b826fa695699715532
   target-units:
   - skin-grading
   - skin-tables

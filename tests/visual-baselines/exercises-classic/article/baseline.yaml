@@ -40,7 +40,7 @@ images:
   - classic-entry
 - page: 4
   path: page-004.png
-  sha256: 8bb6fc729b2b1dfe36668d058041c149d65cafb22055b45fd28dd68a67973d0f
+  sha256: 2646973fb48985e3d677f8238e44712f339a4c3a73e4b2b4f6a3d1c5de416878
   target-units:
   - skin-numbering
   - classic-palette

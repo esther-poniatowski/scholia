@@ -55,11 +55,14 @@
 % the subquestion resets the approach.
 %
 % FORM
-% The record of the form item holds the fields number, marker, parent marker
-% and statement; parent marker holds the marker of the parent item, and is
-% empty for an item without a parent. The skin draws the opening of the item
-% in its begin code, and the close of an item opened as an environment in its
-% end code. A bare command runs the begin code alone, through
+% The record of the form item holds the fields number, marker, parent marker,
+% joined and statement. The field parent marker holds the marker of the parent
+% item, and is empty for an item without a parent. The field joined is true
+% for a nested item that directly follows the opening of its parent, and false
+% for every other item. A skin sets a joined item on the line in progress, and
+% starts a paragraph for every other item. The skin draws the opening of the
+% item in its begin code, and the close of an item opened as an environment in
+% its end code. A bare command runs the begin code alone, through
 % \scholiaSkinOpen, so that the block around it keeps its record.
 %
 % NAMES
@@ -89,6 +92,13 @@
 \tl_new:N \g__paideia_item_name_tl
 \bool_new:N \l__paideia_item_valid_bool
 \bool_new:N \l__paideia_item_environment_bool
+\bool_new:N \l__paideia_item_joined_bool
+% The penalties that mark the opening of an item without a parent and of a
+% nested item. Any value from 10000 forbids a line break and takes no width;
+% these two are unlikely to come from another package.
+\int_const:Nn \c__paideia_item_mark_int { 10317 }
+\int_const:Nn \c__paideia_item_nested_mark_int { 10318 }
+\int_new:N \g__paideia_item_mark_int
 
 % ---------------------------------------------------------------------------
 % Messages
@@ -118,7 +128,7 @@
 \scholiaDeclareForm { item }
   {
     kind = environment ,
-    fields = { number , marker , parent~marker , statement } ,
+    fields = { number , marker , parent~marker , joined , statement } ,
     plain = paideia-plain
   }
 
@@ -248,9 +258,12 @@
 % the begin code of an environment, or the begin code alone for a bare
 % command. The environment hook sets the boolean, and the first item of the
 % environment clears it, so that an item called bare within it opens alone.
-% The spaces between the opening of an item and its text are ignored.
+% The spaces between the opening of an item and its text are ignored. The test
+% of the mark precedes the step of the counter, because hyperref places an
+% anchor there, which would hide the mark.
 \cs_new_protected:Npn \__paideia_item_begin:nn #1#2
   {
+    \__paideia_item_test_joined:n {#1}
     \scholiaSetKeys { paideia } {#1} {#2}
     \tl_set:Ne \l__paideia_item_counter_tl { \prop_item:Nn \g__paideia_item_prop { #1 / counter } }
     \exp_args:NV \refstepcounter \l__paideia_item_counter_tl
@@ -260,8 +273,54 @@
         \__paideia_item_skin:Nn \scholiaSkinBegin {#1}
       }
       { \__paideia_item_skin:Nn \scholiaSkinOpen {#1} }
+    \__paideia_item_mark:n {#1}
     \ignorespaces
   }
+
+% Both take the item as #1. A statement ends its paragraph, so that no mark
+% follows it.
+\cs_new_protected:Npn \__paideia_item_mark:n #1
+  {
+    \mode_if_horizontal:T
+      {
+        \tl_if_blank:eTF { \prop_item:Nn \g__paideia_item_prop { #1 / parent } }
+          { \penalty \c__paideia_item_mark_int }
+          { \penalty \c__paideia_item_nested_mark_int }
+      }
+  }
+\cs_new_protected:Npn \__paideia_item_test_joined:n #1
+  {
+    \bool_set_false:N \l__paideia_item_joined_bool
+    \tl_if_blank:eF { \prop_item:Nn \g__paideia_item_prop { #1 / parent } }
+      {
+        \mode_if_horizontal:T
+          {
+            \int_compare:nNnT { \lastpenalty } = { \c__paideia_item_mark_int }
+              { \bool_set_true:N \l__paideia_item_joined_bool }
+          }
+      }
+  }
+
+% A \label directly after the opening hides the mark behind its own node. The
+% hook label of the kernel runs inside the group of the command, before that
+% node. After the group, the function takes the last token of the command,
+% runs it, sets the mark again and ignores the spaces after the label.
+\hook_gput_code:nnn { label } { paideia-numbering }
+  {
+    \mode_if_horizontal:T
+      {
+        \int_set:Nn \l_tmpa_int { \lastpenalty }
+        \bool_lazy_or:nnT
+          { \int_compare_p:nNn { \l_tmpa_int } = { \c__paideia_item_mark_int } }
+          { \int_compare_p:nNn { \l_tmpa_int } = { \c__paideia_item_nested_mark_int } }
+          {
+            \int_gset_eq:NN \g__paideia_item_mark_int \l_tmpa_int
+            \group_insert_after:N \__paideia_item_mark_again:N
+          }
+      }
+  }
+\cs_new_protected:Npn \__paideia_item_mark_again:N #1
+  { #1 \penalty \g__paideia_item_mark_int \ignorespaces }
 
 % #1 the call of the core, #2 the item.
 \cs_new_protected:Npn \__paideia_item_skin:Nn #1#2
@@ -273,6 +332,7 @@
             number = { \exp_not:V \@currentlabel } ,
             marker = { \prop_item:Nn \g__paideia_item_prop { #2 / marker } } ,
             parent~marker = { \prop_item:Nn \g__paideia_item_prop { #2 / parent~marker } } ,
+            joined = { \bool_if:NTF \l__paideia_item_joined_bool { true } { false } } ,
             statement = { \scholiaKeyValue { statement } }
           }
       }

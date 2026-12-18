@@ -98,6 +98,24 @@
 \cs_new_protected:Npn \__paideia_plain_item_number:
   { \hbox_to_wd:nn { 2em } { \textbf { \scholiaField { number } . } \hfil } }
 
+% The distance from the margin to the text of an item: one level, or two for a
+% nested item. #1 that distance, which the lines after the first take.
+\dim_new:N \l__paideia_plain_item_dim
+\cs_new_protected:Npn \__paideia_plain_item_hang:n #1
+  {
+    \dim_set:Nn \l__paideia_plain_item_dim {#1}
+    \dim_set_eq:NN \hangindent \l__paideia_plain_item_dim
+    \int_set:Nn \hangafter { 1 }
+  }
+
+% The text below a title starts under the title.
+\cs_new_protected:Npn \__paideia_plain_item_title:
+  {
+    \textbf { \scholiaField { title } }
+    \par \noindent \skip_horizontal:N \l__paideia_plain_item_dim
+    \__paideia_plain_item_hang:n { \l__paideia_plain_item_dim }
+  }
+
 \cs_new_protected:Npn \__paideia_plain_item_begin:
   {
     \tl_if_blank:eTF { \scholiaField { statement } }
@@ -105,21 +123,19 @@
         \tl_if_blank:eTF { \scholiaField { parent~marker } }
           {
             \par \noindent
-            \dim_set:Nn \hangindent { 2em }
+            \__paideia_plain_item_hang:n { 2em }
           }
           {
-            \mode_if_horizontal:F { \par \noindent \skip_horizontal:n { 2em } }
-            \dim_set:Nn \hangindent { 4em }
+            \str_if_eq:eeF { \scholiaField { joined } } { true }
+              { \par \noindent \skip_horizontal:n { 2em } }
+            \__paideia_plain_item_hang:n { 4em }
           }
-        \int_set:Nn \hangafter { 1 }
         \__paideia_plain_item_number:
-        \tl_if_blank:eF { \scholiaField { title } }
-          { \textbf { \scholiaField { title } } \par \noindent }
+        \tl_if_blank:eF { \scholiaField { title } } { \__paideia_plain_item_title: }
       }
       {
         \par \medskip \noindent
-        \dim_set:Nn \hangindent { 2em }
-        \int_set:Nn \hangafter { 1 }
+        \__paideia_plain_item_hang:n { 2em }
         \__paideia_plain_item_number:
         \textit { \scholiaField { statement } }
         \par \medskip
