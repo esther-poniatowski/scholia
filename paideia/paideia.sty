@@ -54,6 +54,8 @@
 % The package declares its article adapter, paideia-article, for the class
 % article and for every class without an adapter of its own; the core loads it
 % once the package has loaded. The adapter sets the page style of typed pages.
+% The adapter paideia-exam adds the names for the class exam, which loads the
+% class article and therefore also receives the article adapter.
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
 \ProvidesExplPackage{paideia}{2026-12-11}{0.1.0}{Teaching concepts and mechanisms on scholia}
 
@@ -111,4 +113,5 @@
 % Adapters
 % ---------------------------------------------------------------------------
 \scholiaDeclareAdapter { article } { paideia-article }
+\scholiaDeclareAdapter { exam } { paideia-exam }
 \scholiaDeclareAdapter { * } { paideia-article }

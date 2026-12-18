@@ -61,8 +61,9 @@
 % layout. Each name is checked at the end of the preamble; a taken name raises
 % an error that names its renaming key, such as exercise/block name, in either
 % load order. The names exercise, solution and hint stay free for xsim, the
-% class beamer and the many packages that define them; the class exam takes
-% solutionbox.
+% class beamer and the many packages that define them. The class exam defines
+% solutionbox, so the adapter paideia-exam names the block paideiasolutionbox
+% under that class.
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
 \ProvidesExplPackage{paideia-exercises}{2026-12-11}{0.1.0}{Exercises of paideia}
 \RequirePackage{scholia-blocks}

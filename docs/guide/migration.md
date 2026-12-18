@@ -67,6 +67,8 @@ The following preamble of an exercise sheet shows the change:
 \paideiasetup{disclosure/policy=shown}
 ```
 
+The class `exam` defines an environment `solutionbox`, whose argument gives a height. Under that class, `paideia` therefore names its block `paideiasolutionbox`. When a document moves to `exam` and keeps the name `solutionbox`, the build stops with the error `Missing number`. Rename each such block, or set another name with the key `solution/block name` of `\paideiasetup`.
+
 Two cases require one more key:
 
 - If the preamble also loads a package of exam sheets that defines `\answer`, the name `\answer` is taken. The renaming key `disclosure/name` of `\paideiasetup` selects a free name.
@@ -112,7 +114,7 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | --- | --- |
 | `exauto` | `exercisebox`; the second optional argument becomes the key `level` |
 | `exguided`, `exsemiguided`, `exmodel` | `exercisebox` with `kind=guided`, `kind=semiguided` or `kind=modeling` |
-| `excorrection` | `solutionbox` |
+| `excorrection` | `solutionbox`, or `paideiasolutionbox` under the class `exam` |
 | `extwocol` | the environment that sets exercises in two columns *(name open)* |
 | `\qstatement` | key `statement` of the item `question` |
 | `\gradeq`, `\gradesubq` | `\gradepoints{<points>}` |

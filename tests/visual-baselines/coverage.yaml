@@ -130,3 +130,7 @@ targets:
     gate: visual
   - id: paideia-article
     gate: visual
+  - id: paideia-exam
+    gate: behavior
+    evidence: the exam cases of build.lua, which cover the name that the adapter gives to the block of solutions, beside the environment solutionbox of the class in both looks, the name that a document sets, and the error when a document sets the name of the class
+    reason: The adapter sets one name and draws no form.

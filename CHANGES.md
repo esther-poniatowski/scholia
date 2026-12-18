@@ -407,8 +407,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   writes the header and the footer of a typed page without that package, so
   the section marks of the document also keep their definitions. A document
   that uses commands of `fancyhdr` loads the package itself. The class `exam`
-  also defines `solutionbox`, so the key `solution/block name` of
-  `\paideiasetup` gives another name there
+  also defines `solutionbox`, so the adapter `paideia-exam` names the block of
+  `paideia` `paideiasolutionbox` under that class. The key
+  `solution/block name` of `\paideiasetup` gives another name
 - The body of a hint starts one space after its label. The label ended with
   a control space, and the line break after `\begin{hint}` added a second
   space. The skin `classic-run-in` now ignores the spaces that open the body

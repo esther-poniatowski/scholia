@@ -2062,19 +2062,22 @@ local function classic_pages_cases()
 end
 
 -- The class exam defines \lhead, the environment solutionbox and, within its
--- own questions, \question. paideia loads, names the taken block, and sets a
--- typed page and its questions beside those of the class, in both looks.
-local function exam_case(file, look)
+-- own questions, \question. paideia loads, names its block of solutions with a
+-- free name, and sets a typed page, its questions and its solutions beside
+-- those of the class, in both looks. #name is the name of the block, and the
+-- setup gives it when the document replaces the name of the adapter.
+local function exam_case(file, look, name, setup)
   return {
     file = file,
     outcome = "success",
-    preamble = "\\usepackage{paideia}\n" .. look .. "\\paideiasetup{solution/block name=answerbox}\n",
+    preamble = "\\usepackage{paideia}\n" .. look .. (setup or "") .. "\\printanswers\n",
     body = [[\begin{typedpage}[type=assessment, reference=ch1-a1, chapter=Functions, title=Limits]
 \begin{exercisebox}\question First item.\end{exercisebox}
-\begin{answerbox}The answer.\end{answerbox}
+\begin{]] .. name .. [[}The answer.\end{]] .. name .. [[}
 \end{typedpage}
-\begin{questions}\question[5] Second item.\end{questions}]],
-    text = {"Ref.: ch1-a1", "Limits", "First item.", "The answer.", "Page 1", "(5 points) Second item."},
+\begin{questions}\question[5] Second item.\begin{solutionbox}{2cm}The box of the class.\end{solutionbox}\end{questions}]],
+    text = {"Ref.: ch1-a1", "Limits", "First item.", "The answer.", "Page 1", "(5 points) Second item.",
+      "Solution: The box of the class."},
     absent = "Warning:",
     passes = 2,
   }
@@ -2087,9 +2090,12 @@ local function exam_cases()
     texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/scholia-classic//:"
       .. abspath(".") .. "/semeia//:" .. abspath(".") .. "/paideia//:" .. abspath(".") .. ":",
     cases = {
-      exam_case("exam-plain.tex", ""),
-      exam_case("exam-classic.tex", "\\usepackage{scholia-classic}\n"),
-      {file = "exam-name-taken.tex", outcome = "error", preamble = "\\usepackage{paideia}\n", body = "x",
+      exam_case("exam-plain.tex", "", "paideiasolutionbox"),
+      exam_case("exam-classic.tex", "\\usepackage{scholia-classic}\n", "paideiasolutionbox"),
+      exam_case("exam-renamed.tex", "", "answerbox", "\\paideiasetup{solution/block name=answerbox}\n"),
+      -- The name of the class stays taken when the document asks for it.
+      {file = "exam-name-taken.tex", outcome = "error", body = "x",
+        preamble = "\\usepackage{paideia}\n\\paideiasetup{solution/block name=solutionbox}\n",
         expected = "solution/block name"},
     },
   }
