@@ -12,7 +12,6 @@
 module = "scholia"
 
 local regression_test_files = {
-  "test-beamer-headline.tex",
   "test-beamer-lists.tex",
   "test-blocks-classic.tex",
   "test-blocks-plain.tex",

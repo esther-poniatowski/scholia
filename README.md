@@ -31,8 +31,8 @@ these environments with inconsistent interfaces and styling.
 
 - **Unified environment library** — a single `\usepackage{scholia}` loads 13 callout
   types, exercise environments, grading tools, and numbering systems.
-- **Beamer integration** — headline modes, objective banners, progress bars, and slide
-  composition helpers integrate directly into presentations.
+- **Beamer integration** — callouts, exercises, numbering, and slide composition helpers
+  work in presentations, under the Beamer theme that the presentation loads.
 - **Interactive features** — clickable hide/reveal toggles content visibility through
   OCG layers for progressive disclosure in PDFs.
 - **i18n support** — localizations cover French and English.
@@ -52,8 +52,7 @@ these environments with inconsistent interfaces and styling.
   subquestions.
 - [x] **Exercises and Grading**: Compose guided, semi-guided, autonomous, and modeling
   exercises with rubrics, grading tables, and point tracking.
-- [x] **Beamer Tools**: Configure headline modes, objective banners, progress bars, and
-  slide composition helpers.
+- [x] **Beamer Tools**: Place source lines and faded ovals on slides.
 - [x] **Interactive Hide/Reveal**: Toggle content visibility through clickable OCG
   layers.
 - [x] **Code Listings**: Typeset code with `pythonlisting` and `scholialisting`
@@ -63,7 +62,7 @@ these environments with inconsistent interfaces and styling.
 
 ## Quick Start
 
-Loading Scholia also applies document-wide formatting. In an article, the defaults include A4 paper, 2 cm margins and Scholia’s page style. In Beamer, Scholia applies its headline mode and other template defaults.
+Loading Scholia also applies document-wide formatting. In an article, the defaults include A4 paper, 2 cm margins and Scholia’s page style. In Beamer, Scholia sets the line and paragraph spacing, the labels of `itemize` and the link colours, and leaves the theme to the presentation.
 
 ```latex
 \documentclass{article}

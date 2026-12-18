@@ -97,7 +97,7 @@ Numbering & Steps/substeps and questions/subquestions with hanging indentation \
 Typed Pages & Standalone page layouts with banners and relative pagination \\
 Exercises & 5 environment types with difficulty indicators and solution control \\
 Grading & Rubric tables and point allocation for assessments \\
-Beamer tools & Headline modes and title-slide helpers \\
+Beamer tools & Slide-composition helpers \\
 Interactive PDF toggles & Click-to-reveal content using Optional Content Groups \\
 \bottomrule
 \end{tabular}
@@ -118,7 +118,7 @@ Two modes are supported:
   interactive toggles. \\
 \textbf{Beamer} & Presentations, oral sessions &
   Typed-page layouts disabled. Callouts, cards, labels, numbering, exercises,
-  grading, headline modes, progression helpers, and optional interactive toggles
+  grading, progression helpers, and optional interactive toggles
   remain available. \\
 \bottomrule
 \end{tabular}
@@ -274,7 +274,7 @@ files sit in \texttt{semeia/icons/}, and \cmd{semeiaicon} draws each icon by its
 name, the stem of its file. The public icon command of Scholia is
 \cmd{scholiaicon}, which accepts the file name or the icon name and draws the icon
 through \cmd{semeiaicon}; frameworks such as callouts, cards, exercises, typed
-pages, summaries, and Beamer banners reuse the same rendering path. The icon
+pages, and summaries reuse the same rendering path. The icon
 files set no colour: \cmd{scholiaicon} draws each icon in the colour in force,
 so an icon in the title of a callout takes the colour of its role. A card passes
 its own colour to the icon of its badge. The star and the outlined down arrow
@@ -1006,44 +1006,9 @@ Total: \showgradetotal
 \subsection{Beamer Tools}
 %% ---------------------------------------------------------------------------
 
-When \scholia runs in Beamer mode, it loads headline utilities and progression
-helpers in addition to the shared document features.
-
-\subsubsection{Headline Modes}
-
-The headline system exposes three mutually exclusive modes:
-
-\begin{tabular}{@{}lp{8cm}@{}}
-\toprule
-\textbf{Mode} & \textbf{Behavior} \\
-\midrule
-\texttt{objective} & Default headline banner showing the persistent objective text \\
-\texttt{frametitle} & Frametitle banner with an empty headline \\
-\texttt{progressbar} & Thin headline progress bar plus underlined frametitle \\
-\bottomrule
-\end{tabular}
-
-The objective text is set with:
-
-\begin{lstlisting}
-\setobjective{Persistent objective text}
-\end{lstlisting}
-
-Mode and headline appearance are configured with:
-
-\begin{lstlisting}
-\scholiaBeamerSetup{headline mode=frametitle}
-\scholiaBeamerSetup{headline mode=progressbar, show frame number=false}
-\end{lstlisting}
-
-Supported keys are:
-\texttt{headline mode},
-\texttt{objective icon},
-\texttt{progress color},
-\texttt{progress background color},
-\texttt{progress thickness},
-\texttt{frametitle underline color},
-and \texttt{show frame number}.
+When \scholia runs in Beamer mode, it loads slide-composition helpers and progression
+helpers in addition to the shared document features. \scholia sets no Beamer theme: the
+headline, the frame title and the footline come from the theme of the presentation.
 
 \subsubsection{Slide-Composition Helpers}
 
@@ -1051,7 +1016,6 @@ and \texttt{show frame number}.
 \toprule
 \textbf{Command} & \textbf{Purpose} \\
 \midrule
-\cmd{titlebackground\{path\}} & Overlay a full-bleed background image on the current frame \\
 \cmd{bottomtext\{text\}} & Push small source text to the bottom of the frame \\
 \cmd{fadedoval[keys]\{text\}} & Draw a shaded elliptical region with centered text \\
 \bottomrule

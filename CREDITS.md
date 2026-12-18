@@ -47,7 +47,8 @@ source in `semeia/svg/`.
 
 ## Beamer Theme
 
-The beamer headline modes and progress-bar feature are original work, incorporating
+The former beamer headline modes and progress bar, now frame layouts of the Beamer theme
+SlateFlow, are original work, incorporating
 design patterns from the standalone "minimalist" beamer theme (original work by
 Esther Poniatowski).
 

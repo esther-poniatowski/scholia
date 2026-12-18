@@ -287,6 +287,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and `ReplacementPicture`
 - The icon `message-circle-question-mark-black`. A document draws
   `message-circle-question-mark` with the key `color=black`
+- The headline modes and the deck look of Beamer presentations, with
+  `\setobjective`, `\scholiaBeamerSetup` and `\titlebackground`. The Beamer
+  theme SlateFlow draws the modes as frame layouts, and its theme
+  `SlateFlowPlain` holds the deck look. The banner of SlateFlow lies between
+  the text margins, whereas the banner of `0.2.0` started at the left edge of
+  the page. The migration guide gives the replacement of each command and key
 
 ### Changed
 
@@ -301,7 +307,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The registered icons moved to `semeia/icons/`. `\scholiaicon` accepts the file
   name or the icon name and draws the icon through `\semeiaicon`.
   `\scholiaArrow` draws `\semeiaarrow`, `\fadedoval` draws `\semeiahalo`, and the
-  banners, cards, typed pages, summaries and course lists draw their badges and
+  cards, typed pages, summaries and course lists draw their badges and
   circled numbers with `semeia-shapes`. Every page renders as before
 - The icon files set no colour. `\scholiaicon` draws each icon in the colour in
   force, and its new key `color` overrides it. An icon in the title of a callout
@@ -352,13 +358,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `enumitem` before Scholia can still break numbered lists.
 - The regression suite no longer lists `test-minimalist-compat.tex`, removed
   with the compatibility layer, so `l3build check` runs to completion
-- The Beamer banner of the `objective` and `frametitle` headline modes now
-  lies between both text margins. Its text width is derived from
-  `\paperwidth`, both margins, the measured icon node and the 6 pt gap.
-  Previously, every frame using either mode reported an overfull `\hbox`, and
-  the banner started at the left page edge instead of the left text margin.
-  The regression test `test-beamer-headline.tex` measured the excess at
-  48.24 pt in objective mode and 57.86 pt in frametitle mode
 - `scholia.sty` loads the string file of the document language once.
   Previously, `\InputIfFileExists` read the file, and its first branch read it
   a second time. The defined strings and the rendered output are unchanged

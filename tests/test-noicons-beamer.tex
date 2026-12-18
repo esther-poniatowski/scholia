@@ -1,10 +1,7 @@
 \documentclass[aspectratio=169]{beamer}
 \usepackage[english,noicons]{scholia}
 
-% Test: noicons mode suppresses beamer headline icons and inline icons
-
-\setobjective{No icon assets should load in beamer mode}
-\scholiaBeamerSetup{headline mode=frametitle}
+% Test: noicons mode suppresses inline icons in beamer mode
 
 \begin{document}
 
@@ -14,16 +11,6 @@
   \scholiaicon{minimalist-down-arrow.pdf}
   \scholiaicon{minimalist-observation.pdf}
   \scholiaicon{minimalist-right-curve-arrow.pdf}
-\end{frame}
-
-\scholiaBeamerSetup{headline mode=progressbar}
-\begin{frame}{Progress-bar Mode Without Icons}
-  Progress-bar mode should stay free of icon asset loads.
-\end{frame}
-
-\scholiaBeamerSetup{headline mode=objective}
-\begin{frame}{Objective Banner Without Icons}
-  Objective mode should use the text-only banner variant.
 \end{frame}
 
 \end{document}

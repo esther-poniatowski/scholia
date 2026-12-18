@@ -651,29 +651,11 @@ In Beamer presentations, `\Hide` combines OCG toggling with slide overlays:
 
 ## Beamer Tools
 
-In Beamer mode, Scholia sets the headline, frame title, and footer templates. Load order and subsequent template settings determine which definitions are active when the document uses another theme. Scholia’s default headline displays the objective set by this command:
+Scholia sets no Beamer theme: the headline, the frame title and the footline come from the theme of the presentation. The theme `SlateFlowPlain` of the package SlateFlow draws the former headline modes of Scholia, as the [migration guide](migration.md#step-4-replace-the-beamer-headline-and-deck-look) describes.
+
+Two commands place content inside a frame:
 
 ```latex
-\setobjective{Persistent objective text}
-```
-
-Headline behavior is reconfigured with:
-
-```latex
-\scholiaBeamerSetup{headline mode=frametitle}
-\scholiaBeamerSetup{headline mode=progressbar, show frame number=false}
-```
-
-Supported modes:
-
-- `objective` -- persistent objective banner in the headline.
-- `frametitle` -- frametitle banner, empty headline.
-- `progressbar` -- thin progress bar in the headline and underlined frametitle.
-
-Beamer utility helpers:
-
-```latex
-\titlebackground{images/title-background.jpg}
 \bottomtext{Source: Author, Year}
 \fadedoval[color=blue!50, horizontal radius=3cm]{Key idea}
 ```
@@ -731,7 +713,7 @@ A TikZ style embeds icons inside nodes:
 ```
 
 Runtime icon loading is PDF-only. The `noicons` option suppresses icon loads
-across callouts, cards, exercises, typed pages, summaries, and beamer banners.
+across callouts, cards, exercises, typed pages, and summaries.
 
 ## Next Steps
 

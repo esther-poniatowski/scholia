@@ -12,26 +12,6 @@
 \ProvidesPackage{\@currpath\@currname}[2026/03/20 v0.2.0 Beamer slide-composition helpers]
 
 % ============================================================================
-% TITLE BACKGROUND
-% PURPOSE: Overlay a full-bleed background image on the current slide
-%
-% Usage:
-%   \begin{frame}
-%     \titlebackground{images/my-background.jpg}
-%     \titlepage
-%   \end{frame}
-% ============================================================================
-
-\newcommand{\titlebackground}[1]{%
-  \begin{tikzpicture}[remember picture, overlay]
-    \node[at=(current page.center), inner sep=0pt] {%
-      \includegraphics[width=\paperwidth, height=\paperheight]{#1}%
-    };
-  \end{tikzpicture}%
-}
-
-
-% ============================================================================
 % BOTTOM TEXT
 % PURPOSE: Push text to the bottom of the current slide
 %

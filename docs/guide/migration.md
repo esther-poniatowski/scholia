@@ -11,7 +11,7 @@ The migration starts from three states:
 
 - the document compiles with the last release of the single package `scholia`;
 - a PDF of the document, built with that release, is kept for the comparison of step 5;
-- the four packages are installed, and the theme SlateFlow as well for a presentation that uses the headline modes.
+- the four packages are installed, and for a presentation the package SlateFlow as well, whose README describes its installation.
 
 A historical document does not migrate. Its build keeps the last release of the single package, for example through a Git submodule fixed at that release.
 
@@ -25,7 +25,7 @@ The new packages name five concepts that the former commands did not expose:
 - **icon name:** a name registered in `semeia`, such as the name of each icon of the former icon set, which replaces an icon file name;
 - **engine group:** the key `engine/<engine>={…}`, which passes options to one drawing engine, such as `engine/tcolorbox` or `engine/tikz`.
 
-A look of Scholia differs from a Beamer theme. The Beamer theme SlateFlow sets the frames of a presentation and assigns no skin.
+A look of Scholia differs from a Beamer theme. The package SlateFlow supplies Beamer themes, which set the frames of a presentation and assign no skin.
 
 ## Step 1: replace the loading lines
 
@@ -152,11 +152,23 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 
 ### Beamer headline
 
+The replacements below belong to SlateFlow. The theme that step 4 adds defines them, so a presentation compiles again only after step 4.
+
 | Former interface | Replacement |
 | --- | --- |
-| `\scholiaBeamerSetup{headline mode=…}` | the outer theme of SlateFlow *(name open)*, with the theme option `frametitle` or `progressbar` |
-| `\setobjective{<statement>}` | the command of SlateFlow that sets the statement of the banner *(name open)*. An option of the script *(syntax open)* lists the packages or preamble files that define `\setobjective`, such as a shared preamble of a project. The script leaves the command unchanged in a document that loads one of them. |
-| keys `frametitle underline color`, `progress color` | `\setbeamercolor` on the Beamer colours `frametitle underline` and `progress bar` |
+| `\scholiaBeamerSetup{headline mode=frametitle}` | `\SetKeys[slateflow]{layout=title-banner}` |
+| `\scholiaBeamerSetup{headline mode=progressbar}` | `\SetKeys[slateflow]{layout=progress-bar}` |
+| `\setobjective{<statement>}` | `\SlateFlowBannerStatement{<statement>}` |
+| key `frametitle underline color` | `\setbeamercolor{slateflow title rule}{fg=<color>}` |
+| key `progress color` | `\setbeamercolor{slateflow progress bar}{fg=<color>}` |
+
+A project may keep `\setobjective` in its documents. In that case, its shared preamble defines the command:
+
+```latex
+\newcommand{\setobjective}[1]{\SlateFlowBannerStatement{#1}}
+```
+
+An option of the script *(syntax open)* lists the packages or preamble files that define `\setobjective`. The script leaves the command unchanged in a document that loads one of them.
 
 ## Step 3: define what the packages no longer provide
 
@@ -164,8 +176,9 @@ Some commands served the documents of one project, so the packages no longer def
 
 | Former provision | Preamble replacement |
 | --- | --- |
-| typography, page geometry, section formats and section numbering | the packages `geometry` and `titlesec`, or the preamble of the project |
-| the load of `enumitem` | `\usepackage{enumitem}`, when the document uses its keys |
+| page geometry, section formats and section numbering | the packages `geometry` and `titlesec`, or the preamble of the project |
+| sans-serif font, line and paragraph spacing, labels of `itemize` and link colours | their definitions in `base/scholia-style.sty` of the last release, with the packages `setspace`, `enumitem` and `hyperref` that they use |
+| the load of `enumitem` | `\usepackage{enumitem}`, when the document uses its keys or the former labels of `itemize`; a presentation saves the `enumerate` of Beamer before that line and restores it after, as step 4 shows |
 | the items `step` and `substep`, and the counter `stepnum` | `\newcounter{step}` and `\paideiaDeclareItem{step}{counter=step, marker=squared}`, with `[title={<title>}]` in place of `[<title>]`; `\newcounter{substep}` and `\paideiaDeclareItem{substep}{counter=substep, marker=parenthesized, parent=step, numbering=alph}`; the counter `step` in place of `stepnum` |
 | `\step`, `\s`, `\q` and `\subq` | `\NewDocumentCommand{\s}{}{\step}`, `\NewDocumentCommand{\q}{}{\question}` and `\NewDocumentCommand{\subq}{}{\par\subquestion}`; `\step` is the bare call of the declared item `step` |
 | the item `\exstep` | a declaration with `\paideiaDeclareItem` and `numbering=alph`; the markers of `scholia-classic` draw the letter circled, squared or in parentheses, not as the former bold *a)* |
@@ -188,23 +201,59 @@ The [deletion registry](../internals/public-surface-inventory.md#^deleted-interf
 
 ## Step 4: replace the Beamer headline and deck look
 
-The Beamer theme SlateFlow provides the headline modes, the title background and the deck look. SlateFlow does not require Scholia. Step 2 already rewrote the headline setup and `\setobjective`. The presentation author performs four further actions:
+The theme `SlateFlowPlain` of the package SlateFlow draws the frames as Scholia drew them, and selects the layout `banner`, the former default mode `objective`. SlateFlow does not require Scholia. The presentation author adds these lines directly after `\documentclass`, before every line that step 2 wrote:
+
+```latex
+\usetheme{SlateFlowPlain}
+\usepackage{semeia-icons}
+\setbeamertemplate{slateflow banner icon}{\semeiaicon[height=1.2em]{loader}}
+```
+
+The template `slateflow banner icon` holds the icon of the banner, which the modes `objective` and `frametitle` drew. A presentation that loaded Scholia with the option `noicons` omits the last two lines. The key `objective icon` becomes another icon name in that template.
+
+In Beamer, `enumitem` breaks numbered lists. Therefore, the presentation keeps the `enumerate` of Beamer when step 3 adds the former labels of `itemize`:
+
+```latex
+\let\beamerenumerate\enumerate
+\let\endbeamerenumerate\endenumerate
+\usepackage{enumitem}
+\let\enumerate\beamerenumerate
+\let\endenumerate\endbeamerenumerate
+```
+
+The script leaves the interfaces below unchanged, so the author replaces each one that the presentation uses:
 
 | Former interface | Replacement |
 | --- | --- |
-| the deck look of `\usepackage[beamer]{scholia}` | the plain colour theme and the plain font theme of SlateFlow *(names open)* |
-| the default headline mode `objective` | the theme option `banner` of the outer theme of SlateFlow |
-| the icon that `\setobjective` drew in the banner | the banner icon template of SlateFlow *(name open)*, set with `\setbeamertemplate` to `\semeiaicon{<icon name>}` |
-| `\titlebackground` | `\titlebackground` of SlateFlow |
+| `headline mode=objective` | `\SetKeys[slateflow]{layout=banner}` |
+| `show frame number=false` | `\SetKeys[slateflow]{frame-numbers=false}`, which also removes the number from the footline of the other layouts |
+| `progress thickness=<length>` | `\SetKeys[slateflow]{progress-thickness=<length>}` |
+| `progress background color=<color>` | `\setbeamercolor{slateflow progress bar}{bg=<color>}` |
+| `\titlebackground{<image>}` | the Beamer template `background canvas`, as below |
+
+A group around the frame limits the image to that frame:
+
+```latex
+{
+  \setbeamertemplate{background canvas}{%
+    \includegraphics[width=\paperwidth,height=\paperheight]{<image>}}
+  \begin{frame}[plain]
+    \titlepage
+  \end{frame}
+}
+```
+
+The option `plain` removes the banner, which would otherwise cover the top of the image.
 
 The command `\Hide` and its overlay disappear. The overlay specifications of Beamer, such as `\uncover<2->`, reveal content across slides.
 
 ## Step 5: compile and compare
 
-The package `scholia-classic` reproduces the former rendering of every block, mark and sequence. Therefore, each page of the migrated document matches the same page of the kept PDF, with three expected differences:
+The package `scholia-classic` reproduces the former rendering of every block, mark and sequence, and `SlateFlowPlain` reproduces the former frames. Therefore, each page of the migrated document matches the same page of the kept PDF, except for these expected differences:
 
 - the clickable reveal of the option `interactive` is gone;
 - the definitions moved into the preamble render as the preamble defines them;
+- a frame with a background image shows no frame number, and its title stands slightly higher;
 - a defect of the former rendering that the release repairs, as its change log states.
 
-If a page differs otherwise, the difference is a defect of the release, to report to the maintainers of Scholia.
+If a page differs otherwise, the difference is a defect of the release, to report to the maintainers of Scholia, or to those of SlateFlow for a headline, a frame title or a footline.

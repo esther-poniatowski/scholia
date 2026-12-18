@@ -129,17 +129,17 @@ These names move to `semeia`, which a document loads without Scholia. The [sourc
 | `/scholia/icon`: `color` | `base/scholia-graphics.sty:58`, defaults at `:76-95` | the key `color` of `\semeiaicon`; a role icon takes the colour that the title of its role sets, and a table keeps the colours of two icons of no role, the star and the outlined down arrow | `rewrite` |
 | `\scholiaArrow` | `base/scholia-graphics.sty:176` | `\semeiaarrow`, the inline arrow; the tapered arrow is a separate TikZ `pic` | `rewrite` (4) |
 | `/scholia/arrow`: `direction`, `length`, `width`, `shaft`, `head`, `opacity`, `border`, `border width` | `semeia/semeia-shapes.sty:47-58`, the keys of `\semeiaarrow`, which `\scholiaArrow` passes on | keys of `\semeiaarrow` | `rewrite` |
-| `\fadedoval` | `beamer/scholia-utilities.sty:65` | `\semeiahalo` | `rewrite` (13) |
+| `\fadedoval` | `beamer/scholia-utilities.sty:45` | `\semeiahalo` | `rewrite` (13) |
 | `/scholia/fadedoval`: `color`, `horizontal radius`, `vertical radius`, `text width`, `inner tint`, `outer tint`, `baseline skip` | `semeia/semeia-shapes.sty:211-220`, the keys of `\semeiahalo`, which `\fadedoval` passes on | keys of `\semeiahalo` | `rewrite` |
 
 ## Interfaces that leave `scholia`
 
 | Current name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `\setobjective` | `beamer/scholia-headline.sty:40` | the banner command of SlateFlow, whose name the repository of SlateFlow fixes. The rewrite skips a document that loads a package or a preamble file listed in an option of the script. The migration of the first consumer lists its preamble file, which defines `\setobjective` on that command. | `rewrite` (59) |
-| `\scholiaBeamerSetup` | `beamer/scholia-headline.sty:81` | the outer theme of SlateFlow, whose theme option selects the mode, and `\setbeamercolor`; SlateFlow has no setup command | `rewrite` (9) |
-| `\titlebackground` | `beamer/scholia-utilities.sty:25-31` | unchanged, in the repository of SlateFlow | `moved` (4) |
-| `\bottomtext` | `beamer/scholia-utilities.sty:42` | the consumer preamble | `moved` (1) |
+| `\setobjective` | `beamer/scholia-headline.sty:40` at commit `321166c` | `\SlateFlowBannerStatement` of SlateFlow. The rewrite skips a document that loads a package or a preamble file listed in an option of the script. The migration of the first consumer lists its preamble file, which defines `\setobjective` on that command. | `rewrite` (59) |
+| `\scholiaBeamerSetup` | `beamer/scholia-headline.sty:81` at commit `321166c` | `\SetKeys[slateflow]{layout=<layout>}`, which selects a layout of the outer theme of SlateFlow, and `\setbeamercolor` | `rewrite` (9) |
+| `\titlebackground` | `beamer/scholia-utilities.sty:25-31` of the last release | the Beamer template `background canvas` | `moved` (4) |
+| `\bottomtext` | `beamer/scholia-utilities.sty:22` | the consumer preamble | `moved` (1) |
 | `\code`; listing styles `scholiaCode`, `python`, `inlinecode` | `base/scholia-code.sty:29-113` | the consumer preamble | `moved` (550) |
 | `\StackRel` | `math/scholia-math.sty:14-28` | the consumer preamble | `moved` (8) |
 | `\tikzmarknode` | `math/scholia-math.sty:36-39` | the TikZ library `tikzmark`, which defines the same command | `moved` (7) |
@@ -155,9 +155,9 @@ These names move to `semeia`, which a document loads without Scholia. The [sourc
 | `tcolorbox` style `centered` | `callouts/scholia-callouts-framework.sty:204-206` | the portable key `title align=center`, which every block skin reads | `rewrite` (53) |
 | `/scholia/outline`: `box width`, `box height`, `box font`, `scale` | `progression/scholia-outline.sty:72-93` | the keys `stage width`, `stage height`, `stage font` and `scale` of the sequence-diagram skin, in the `sequence` subtree of the setup command of `scholia-classic` | `rewrite` (3, 3, 1, 1) |
 | `/scholia/outline`: `frame title` | `progression/scholia-outline.sty:78`, `:90` | the frame title that the rewrite of `\outlineFrame` writes into the frame | `rewrite` (1) |
-| `/scholia/beamer`: `headline mode` with the values `objective`, `frametitle` and `progressbar`; `frametitle underline color`; `progress color` | `beamer/scholia-headline.sty:56-66` | the outer theme of SlateFlow: the modes `banner`, `frametitle` and `progressbar`, each of which sets the templates of the Beamer elements `headline`, `frametitle` and `footline`, selected by the theme option; the Beamer colours `frametitle underline` and `progress bar` | `rewrite` |
+| `/scholia/beamer`: `headline mode` with the values `objective`, `frametitle` and `progressbar`; `frametitle underline color`; `progress color` | `beamer/scholia-headline.sty:56-66` at commit `321166c` | the option `layout` of SlateFlow with the values `banner`, `title-banner` and `progress-bar`; the Beamer colours `slateflow title rule` and `slateflow progress bar` | `rewrite` |
 
-The value `objective` has no explicit use, because it is the default mode. The value becomes the neutral mode `banner`, whose statement the banner command of SlateFlow sets.
+The value `objective` has no explicit use, because it is the default mode. The value becomes the layout `banner`, whose statement `\SlateFlowBannerStatement` sets.
 
 ## Colour names
 
