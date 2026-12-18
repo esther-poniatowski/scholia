@@ -254,6 +254,9 @@ The package `scholia-classic` reproduces the former rendering of every block, ma
 - the clickable reveal of the option `interactive` is gone;
 - the definitions moved into the preamble render as the preamble defines them;
 - a frame with a background image shows no frame number, and its title stands slightly higher;
+- a banner of two lines and the icon beside a frame title appear in full, whereas the former page clipped them, and the content of the frame moves down;
+- the subtitle of a frame appears in the layouts `title-banner` and `progress-bar`, which formerly omitted it;
+- a frame without a statement shows no empty banner, and its content moves up;
 - a defect of the former rendering that the release repairs, as its change log states.
 
 If a page differs otherwise, the difference is a defect of the release, to report to the maintainers of Scholia, or to those of SlateFlow for a headline, a frame title or a footline.
