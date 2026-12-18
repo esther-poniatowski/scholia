@@ -339,6 +339,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   restore the colour of the table rules that was in force before them.
   Formerly, each later table of the document drew grey rules, or black rules
   after a rubric
+- The badge of a card no longer touches the line or the box above it. The card
+  reserves the height of its badge and of its label, also at the top of a page
+- A counter in the title of a breakable card steps once, instead of twice
 - The competency grid fits its line: the check column takes the width of the
   square, wider than the former column, and the statement and the
   resources share the rest of the line. The resources column is ragged right,

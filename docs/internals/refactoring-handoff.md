@@ -150,5 +150,3 @@ The name of SlateFlow, by contrast, is free. On 2026-12-16, the package page of 
 
 > [!WARNING] Preserved defects
 > The regression gate compiles every fixture without rejecting its boxes.
->
-> The badge of a card rises higher than the space before the card, so it touches a box just above the card. The cards baseline and the blocks-classic baseline show it.

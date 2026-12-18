@@ -14,6 +14,11 @@
 % left, which holds the icon of the role, and a floating label, which holds the
 % text of the heading. The key title align places the label at the left, the
 % centre or the right of the top edge, and the key title row=false omits it.
+% The marks rise above the frame. The card measures the height of that rise on
+% the marks that it draws, and adds it to its own height above the frame, so
+% that the space before the card lies above the marks, after a line, after a box
+% and at the top of a page. The group engine/tcolorbox comes last, so the key
+% enlarge top by of that group replaces the measured height.
 \ProvidesExplFile{scholia-classic-card.tex}{2026-12-10}{0.1.0}{Card skin of the classic look}
 
 \ExplSyntaxOff
@@ -52,15 +57,68 @@
       { \raisebox { 0pt } { \semeiaicon [ height = 4mm , color = #1 ] {#2} } } ;
   }
 
-% #1 the colour, #2 the alignment, #3 the text.
-\cs_new_protected:Npn \__scholia_classic_card_label:nnn #1#2#3
+% The text of the heading, typeset once: the measure of the marks and the
+% overlay reuse the box, so that a counter in a title steps once.
+\box_new:N \l__scholia_classic_card_label_box
+
+% #1 the colour, #2 the alignment.
+\cs_new_protected:Npn \__scholia_classic_card_label:nn #1#2
   {
     \node
       [
         fill = white , draw = #1 ! 40 , line~width = 0.5pt , rounded~corners ,
         scholia-classic~card~label~#2 , yshift = 2mm
       ]
-      { \bfseries \sffamily #3 } ;
+      { \box_use:N \l__scholia_classic_card_label_box } ;
+  }
+
+% Sets in \l__scholia_classic_card_rise_dim the height of the marks #1 above
+% the top edge of the frame. The marks are typeset around a node frame reduced
+% to one point of that edge, so the measure follows each dimension of the marks.
+\dim_new:N \l__scholia_classic_card_rise_dim
+\box_new:N \l__scholia_classic_card_marks_box
+\cs_new_protected:Npn \__scholia_classic_card_rise:n #1
+  {
+    \hbox_set:Nn \l__scholia_classic_card_marks_box
+      {
+        \begin { tikzpicture } [ baseline = 0pt ]
+          \node [ inner~sep = 0pt , outer~sep = 0pt , minimum~size = 0pt ] ( frame ) { } ;
+          #1
+        \end { tikzpicture }
+      }
+    \dim_set:Nn \l__scholia_classic_card_rise_dim
+      { \dim_max:nn { 0pt } { \box_ht:N \l__scholia_classic_card_marks_box } }
+  }
+\cs_generate_variant:Nn \__scholia_classic_card_rise:n { V }
+
+% Sets in \l__scholia_classic_card_marks_tl the marks of the current record:
+% the badge when the role has an icon, and the label when the heading has a text
+% and the key title row does not omit it.
+\tl_new:N \l__scholia_classic_card_marks_tl
+\cs_new_protected:Npn \__scholia_classic_card_marks:
+  {
+    \tl_clear:N \l__scholia_classic_card_marks_tl
+    \tl_if_blank:eF { \scholiaField { icon } }
+      {
+        \tl_put_right:Ne \l__scholia_classic_card_marks_tl
+          {
+            \exp_not:N \__scholia_classic_card_badge:nn
+              { \scholiaField { color } } { \scholiaField { icon } }
+          }
+      }
+    \bool_lazy_or:nnF
+      { \str_if_eq_p:ee { \scholiaField { title~row } } { false } }
+      { \tl_if_empty_p:N \l__scholia_classic_text_tl }
+      {
+        \hbox_set:Nn \l__scholia_classic_card_label_box
+          { \bfseries \sffamily \l__scholia_classic_text_tl }
+        \tl_put_right:Ne \l__scholia_classic_card_marks_tl
+          {
+            \exp_not:N \__scholia_classic_card_label:nn
+              { \scholiaField { color } }
+              { \tl_if_blank:eTF { \scholiaField { title~align } } { left } { \scholiaField { title~align } } }
+          }
+      }
   }
 
 \cs_new_protected:Npn \__scholia_classic_card_begin:
@@ -68,25 +126,12 @@
     \__scholia_classic_options:n { scholia-classic~card }
     \__scholia_classic_size_keys:n { \c_true_bool }
     \__scholia_classic_text:
+    \__scholia_classic_card_marks:
+    \__scholia_classic_card_rise:V \l__scholia_classic_card_marks_tl
     \tl_put_right:Ne \l__scholia_classic_options_tl
       {
-        , overlay =
-          {
-            \tl_if_blank:eF { \scholiaField { icon } }
-              {
-                \exp_not:N \__scholia_classic_card_badge:nn
-                  { \scholiaField { color } } { \scholiaField { icon } }
-              }
-            \bool_lazy_or:nnF
-              { \str_if_eq_p:ee { \scholiaField { title~row } } { false } }
-              { \tl_if_empty_p:N \l__scholia_classic_text_tl }
-              {
-                \exp_not:N \__scholia_classic_card_label:nnn
-                  { \scholiaField { color } }
-                  { \tl_if_blank:eTF { \scholiaField { title~align } } { left } { \scholiaField { title~align } } }
-                  { \exp_not:V \l__scholia_classic_text_tl }
-              }
-          }
+        , enlarge~top~by = \dim_use:N \l__scholia_classic_card_rise_dim
+        , overlay = { \exp_not:V \l__scholia_classic_card_marks_tl }
         , \scholiaField { engine }
       }
     \__scholia_classic_box_begin:V \l__scholia_classic_options_tl
