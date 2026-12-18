@@ -104,14 +104,14 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
 - [ ] **setup-checks:** Decide the two behaviours of the setups that the review of `late-keys` found.
   - [ ] `\scholiaclassicsetup` accepts portable keys of its component `sequence`, such as `sequence/color`, that no code reads.
   - [ ] An empty name, such as `rubric/name=`, raises no error of its own.
-- [ ] **deletions:** Delete every interface without a reason to persist, as the public-surface inventory assigns. No new module and no fixture of a new module reads a file of the former source tree, so that tree leaves as a whole, not one interface at a time. Each step ends with a full check and a commit of its own.
+- [x] **deletions:** Delete every interface without a reason to persist, as the public-surface inventory assigns. No new module and no fixture of a new module reads a file of the former source tree, so that tree leaves as a whole, not one interface at a time. Each step ends with a full check and a commit of its own. ✅ 2026-12-18
   - [x] **Prepare:** Compare each state of the former fixtures with the fixtures of the new modules, and give a baseline to each kept drawing that only a former fixture records. One drawing lacked such a baseline, the inline arrow of `semeia`, which the baseline `semeia` now records. Name the commit that the guides call the last release. ✅ 2026-12-18
   - [x] **Document:** Write one [manual](doc/scholia-manual.tex) for the new packages, with one chapter per package in [`doc/manual/`](doc/manual/). The manual replaces the former guides on usage and configuration, so that each interface is documented once. ✅ 2026-12-18
   - [x] **Switch:** In one commit, replace the root `scholia.sty` with the target `scholia-entry`, which loads only `scholia-core`, `scholia-blocks` and `scholia-plain`, and delete the former source tree, its icons in `icons/`, its eight fixtures with their five baselines, and the case group `scholia-alone`. Commit `3d2eaf9` is the last one that holds them. ✅ 2026-12-18
     - [x] Load the new entry point in `paideia`, in the manual and in each fixture that loaded `scholia-blocks` and `scholia-plain` by name. ✅ 2026-12-18
     - [x] Make the icon-free audit of `build.lua` read the recorder files of the plain fixtures, and keep the nested lists with overlays as a Beamer case of the new packages. Compile the example documents of the manual against the staged packages in the installed-use smoke test. ✅ 2026-12-18
     - [x] Update the inventories, the coverage registry, the handoff, the [repository overview](README.md), the [installation guide](docs/guide/installation.md), and the comments and links that named a deleted file. ✅ 2026-12-18
-  - [ ] **Close:** Regenerate the [package manifest](MANIFEST.md), which still lists the deleted files, and check that no open task names a deleted file.
+  - [x] **Close:** Regenerate the [package manifest](MANIFEST.md), which still listed the deleted files, and check that no open task names a deleted file. ✅ 2026-12-18
 - [ ] **user-documentation:** Update the user documentation within each slice that changes a documented interface. The user documentation consists of:
   - the [user guides](docs/guide/);
   - the [repository overview](README.md);
@@ -131,7 +131,7 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   - [ ] Give the script an option that lists the packages or preamble files that define `\setobjective`, and leave `\setobjective` unchanged in a document that loads one of them. Before the migration of the first consumer, define `\setobjective` on `\SlateFlowBannerStatement` in its shared preamble, then run the script with that preamble file in the option.
 - [ ] **first-release:** Check with CTAN that the names `semeia`, `scholia`, `scholia-classic` and `paideia` are free. Make each consumer load the packages by bare name, from an installed tree or through `TEXINPUTS`, because the package hooks match bare names only. Release the packages in the same change set in which maintained documents migrate. In the [migration guide](docs/guide/migration.md), replace each target marked *(name open)* with its name, delete the warning on the unpublished release, and link the guide from the repository overview. In the [installation guide](docs/guide/installation.md), describe how to install the four packages.
 - [x] **boundary-closure:** After the final slice, check that `scripts/static-boundary check` assigns every production file and reports no finding. ✅ 2026-12-18
-- [ ] Run `l3build manifest` after the final slice and commit the regenerated [package manifest](MANIFEST.md) with the source-boundary closure.
+- [x] Run `l3build manifest` after the final slice and commit the regenerated [package manifest](MANIFEST.md) with the source-boundary closure. ✅ 2026-12-18
 - [x] Create the contribution guide referenced by the repository overview ✅ 2026-10-29
 - [x] Fit the Beamer headline banner inside its box. ✅ 2026-10-29
   - [x] Derive the text width from `\paperwidth`, both margins, the icon and the 6 pt gap.

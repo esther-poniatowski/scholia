@@ -295,6 +295,9 @@ local function manifest_add_layout(groups, root, layout)
       files = entry.files,
       exclude = entry.exclude,
       skipfiledescription = true,
+      -- l3build would mark a file as delivered by looking for its name at the
+      -- top of the trees that the last build left, not in their subfolders.
+      flag = false,
     }
   end
 end
@@ -305,8 +308,6 @@ function manifest_setup()
       subheading = "Repository manifest",
       description = [[
 The following groups list the files included in the development repository of the package.
-Files listed with a ‘†’ marker are included in the TDS but not CTAN files, and files listed
-with ‘‡’ are included in both.
 ]],
     },
   }
