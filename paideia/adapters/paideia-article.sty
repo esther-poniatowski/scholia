@@ -17,14 +17,27 @@
 % rules=false omits the rules, and headings=false sets the page style empty.
 % The page style holds until the typed page ends; the pages outside typed
 % pages keep the page style of the document.
+%
+% The adapter writes the page style with the interface of the kernel, the
+% commands \@oddhead, \@oddfoot, \@evenhead and \@evenfoot. The package
+% fancyhdr would define \lhead and five similar commands, which the class
+% exam and other classes define for their own headers, and would replace the
+% section marks of the document.
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesExplPackage{paideia-article}{2026-12-11}{0.1.0}{Article adapter of paideia}
+\ProvidesExplPackage{paideia-article}{2026-12-18}{0.1.0}{Article adapter of paideia}
 \RequirePackage{xcolor}
-\RequirePackage{fancyhdr}
+
+\msg_new:nnn { paideia } { typedpage-height }
+  {
+    The~#1~of~the~typed~page~is~#2~high,~more~than~the~value~of~#3.~
+    Set~#3~to~at~least~#2.
+  }
 
 % ---------------------------------------------------------------------------
 % Header and footer
 % ---------------------------------------------------------------------------
+\box_new:N \l__paideia_article_box
+
 % The author and the year, with a comma only between two values.
 \cs_new:Npn \__paideia_article_metadata:
   {
@@ -36,50 +49,97 @@
     \tl_use:N \l__paideia_page_year_tl
   }
 
+% A grey rule across the text, which takes no height. The key rules of the
+% typed page, read at shipout, omits it. The skip in its place gives the box
+% of the header no depth, as the skip after the rule does, so that the text
+% stands at the same height with and without a rule.
 \cs_new_protected:Npn \__paideia_article_rule:
-  { { \color { gray!50 } \hrule width \headwidth height \headrulewidth \vskip - \headrulewidth } }
-\cs_new_protected:Npn \__paideia_article_footrule:
-  { { \color { gray!50 } \hrule width \headwidth height \footrulewidth \vskip - \footrulewidth } }
-
-\fancypagestyle { paideia-typedpage }
   {
-    \fancyhf { }
-    \cs_set_eq:NN \headrule \__paideia_article_rule:
-    \cs_set_eq:NN \footrule \__paideia_article_footrule:
-    \cs_set:Npn \headrulewidth { 0.4pt }
-    \cs_set:Npn \footrulewidth { 0.4pt }
-    \fancyhead [ L ]
+    \bool_if:NTF \l__paideia_page_rules_bool
       {
-        \small \color { gray!80 }
-        \scholiaString { paideia } { typedpage~reference } \;
-        \tl_use:N \l__paideia_page_reference_tl
+        \group_begin:
+          \color { gray!50 }
+          \hrule width \textwidth height 0.4pt \scan_stop:
+          \skip_vertical:n { -0.4pt }
+        \group_end:
       }
-    \fancyhead [ R ] { \small \color { gray!80 } \tl_use:N \l__paideia_page_chapter_tl }
-    \fancyfoot [ L ] { \small \color { gray!80 } \__paideia_article_metadata: }
-    \fancyfoot [ R ]
+      { \skip_vertical:n { 0pt } }
+  }
+
+% Two texts at the two ends of the line, in small grey type. #1 the alignment
+% of a text that wraps: b sets its last line on the line, and t its first.
+% The strut keeps the distance to the rule independent of the text.
+\cs_new_protected:Npn \__paideia_article_line:nnn #1#2#3
+  {
+    \hbox_to_wd:nn { \textwidth }
       {
-        \small \color { gray!80 }
-        \scholiaString { paideia } { typedpage~page } ~ \__paideia_page_number:
+        \hbox_overlap_right:n
+          { \parbox [#1] { \textwidth } { \raggedright \leavevmode \small \color { gray!80 } #2 \strut } }
+        \hfil
+        \hbox_overlap_left:n
+          { \parbox [#1] { \textwidth } { \raggedleft \leavevmode \small \color { gray!80 } #3 \strut } }
       }
   }
 
-% The same header and footer without rules.
-\fancypagestyle { paideia-typedpage-norules } [ paideia-typedpage ]
+% Sets a header or a footer in the normal size, without the line stretch of
+% the document. #1 its name, #2 the length that holds its height, #3 its
+% material. A higher header or footer extends upwards, out of the text, and
+% raises a warning.
+\cs_new_protected:Npn \__paideia_article_set:nNn #1#2#3
   {
-    \cs_set:Npn \headrulewidth { 0pt }
-    \cs_set:Npn \footrulewidth { 0pt }
+    \cs_set:Npn \baselinestretch { 1 }
+    \normalsize
+    \vbox_set:Nn \l__paideia_article_box {#3}
+    \dim_compare:nNnT { \box_ht:N \l__paideia_article_box } > { #2 }
+      {
+        \msg_warning:nneee { paideia } { typedpage-height } {#1}
+          { \dim_eval:n { \box_ht:N \l__paideia_article_box } } { \token_to_str:N #2 }
+        \box_set_ht:Nn \l__paideia_article_box { #2 }
+      }
+    \box_use_drop:N \l__paideia_article_box
+  }
+
+\cs_new_protected:Npn \__paideia_article_head:
+  {
+    \__paideia_article_set:nNn { header } \headheight
+      {
+        \__paideia_article_line:nnn { b }
+          {
+            \scholiaString { paideia } { typedpage~reference } \;
+            \tl_use:N \l__paideia_page_reference_tl
+          }
+          { \tl_use:N \l__paideia_page_chapter_tl }
+        \__paideia_article_rule:
+      }
+  }
+
+\cs_new_protected:Npn \__paideia_article_foot:
+  {
+    \__paideia_article_set:nNn { footer } \footskip
+      {
+        \__paideia_article_rule:
+        \skip_vertical:n { 0.3 \normalbaselineskip }
+        \__paideia_article_line:nnn { t }
+          { \__paideia_article_metadata: }
+          { \scholiaString { paideia } { typedpage~page } ~ \__paideia_page_number: }
+      }
   }
 
 % ---------------------------------------------------------------------------
 % Page style of a typed page
 % ---------------------------------------------------------------------------
+% The kernel calls the command \ps@<style> to set a page style.
+\cs_new_protected:cpn { ps@paideia-typedpage }
+  {
+    \cs_set_eq:NN \@oddhead \__paideia_article_head:
+    \cs_set_eq:NN \@evenhead \__paideia_article_head:
+    \cs_set_eq:NN \@oddfoot \__paideia_article_foot:
+    \cs_set_eq:NN \@evenfoot \__paideia_article_foot:
+  }
+
 \hook_gput_code:nnn { paideia/typedpage } { paideia-article }
   {
     \bool_if:NTF \l__paideia_page_headings_bool
-      {
-        \bool_if:NTF \l__paideia_page_rules_bool
-          { \pagestyle { paideia-typedpage } }
-          { \pagestyle { paideia-typedpage-norules } }
-      }
+      { \pagestyle { paideia-typedpage } }
       { \pagestyle { empty } }
   }

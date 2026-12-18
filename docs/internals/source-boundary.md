@@ -453,10 +453,8 @@ Amended on 2026-12-11: the names settled by the task `naming`.
 
 A package defines the body names of its declarations at the end of the preamble, after checking each name. A taken name raises an error, which names the form and its renaming key, such as `exercise/block name`, `columns/name` or `disclosure/name`. The check runs after every package has loaded, so it detects a clash in either load order. Two clashes occur with current packages:
 
-- the environment `solutionbox` of the class `exam`;
+- the environment `solutionbox` of the class `exam`, under which a document sets the key `solution/block name`;
 - the command `\answer` of several exam-sheet packages.
-
-Under the class `exam`, `paideia` fails before the check: its article adapter loads `fancyhdr`, whose `\lhead` the class already defines.
 
 The block grammar defines the names of its forms in the hook `begindocument/before`, under the label `scholia-blocks`. A consumer changes a body through the hooks `env/<name>/begin` and `env/<name>/end` of the kernel, or redefines the body in `\AtBeginDocument`. A `\renewenvironment` of a body name in the preamble fails with an error, because the name does not exist yet. Amended on 2026-12-10: the ways in which a consumer changes a body.
 
@@ -490,7 +488,11 @@ A registered icon name is the interface. `semeia-icons` declares the names of it
 
 The core holds an adapter registry. A package declares each of its adapter modules with `\scholiaDeclareAdapter{<class>}{<module>}`. At the end of the package, the core loads each module declared for the loaded class. The class value `*` declares a fallback module. The core loads the fallback modules of a package only when that package declares no module for the loaded class. Thus `paideia` declares `paideia-article` for `article` and for `*`. Therefore, other paged classes, such as `report` and `scrartcl`, receive the article behaviour. No file of `scholia` names a file of `paideia`. Amended on 2026-12-09: the class value `*`.
 
-An adapter acts through a hook that the feature runs where the behaviour of the class enters. Thus `paideia-pages` runs the hook `paideia/typedpage` at the start of each typed page, once it has set the state of the page. `paideia-article` sets the page style in that hook. The header and the footer read the state of the page at shipout. By then a block on the page may have rebound the keys of the instance, so the feature keeps the state in variables of its own until the page ends. Amended on 2026-12-11: the hook through which an adapter acts.
+An adapter acts through a hook that the feature runs where the behaviour of the class enters. Thus `paideia-pages` runs the hook `paideia/typedpage` at the start of each typed page, once it has set the state of the page. `paideia-article` sets the page style in that hook. The header and the footer read the state of the page at shipout. By then a block on the page may have rebound the keys of the instance, so the feature keeps the state in variables of its own until the page ends.
+
+The adapter writes the page style with the interface of the kernel, and does not load `fancyhdr`. That package stops under a class that defines `\lhead`, such as `exam`, and the class `elpres` forbids its command `\fancyhead`. The package also replaces the section marks of the document. As the fallback of every paged class, the adapter must not depend on commands that a class may already define.
+
+Amended on 2026-12-11: the hook through which an adapter acts. Amended on 2026-12-18: the page style without `fancyhdr`.
 
 ## Load-time options
 

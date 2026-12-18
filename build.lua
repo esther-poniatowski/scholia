@@ -2002,6 +2002,17 @@ Body.
 Corps.
 \end{typedpage}]],
         {"Réf.:", "Sommaire", "Page 1"}),
+      -- The document may set its own pages with fancyhdr, which the adapter
+      -- does not load; a typed page keeps its header, and the pages of the
+      -- document keep theirs.
+      pages_case("pages-fancyhdr.tex",
+        "\\usepackage{fancyhdr}\n\\pagestyle{fancy}\n\\fancyhead[L]{Own header}\n", nil,
+        {"Own header", "Ref.: ch1-n1", "Page 2"}, "Page 3"),
+      -- A header higher than \headheight raises a warning that names it.
+      {file = "pages-height.tex", outcome = "success",
+        preamble = resources_load .. "\\setlength{\\headheight}{5pt}\n",
+        body = [[\begin{typedpage}[type=knowledge, reference=ch1-n1]a\end{typedpage}]],
+        expected = "The header of the typed page is", absent = "fancyhdr.sty"},
       resources_error("pages-no-type.tex", nil,
         [[\begin{typedpage}[reference=ch1-n1] Body. \end{typedpage}]],
         "A typed page needs a resource type:"),
@@ -2046,6 +2057,40 @@ local function classic_pages_cases()
         classic_blocks .. "\\usepackage{scholia-classic}\n\\usepackage{paideia}\n"),
       classic_pages_case("classic-pages-before.tex",
         "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n"),
+    },
+  }
+end
+
+-- The class exam defines \lhead, the environment solutionbox and, within its
+-- own questions, \question. paideia loads, names the taken block, and sets a
+-- typed page and its questions beside those of the class, in both looks.
+local function exam_case(file, look)
+  return {
+    file = file,
+    outcome = "success",
+    preamble = "\\usepackage{paideia}\n" .. look .. "\\paideiasetup{solution/block name=answerbox}\n",
+    body = [[\begin{typedpage}[type=assessment, reference=ch1-a1, chapter=Functions, title=Limits]
+\begin{exercisebox}\question First item.\end{exercisebox}
+\begin{answerbox}The answer.\end{answerbox}
+\end{typedpage}
+\begin{questions}\question[5] Second item.\end{questions}]],
+    text = {"Ref.: ch1-a1", "Limits", "First item.", "The answer.", "Page 1", "(5 points) Second item."},
+    absent = "Warning:",
+    passes = 2,
+  }
+end
+
+local function exam_cases()
+  return {
+    name = "exam",
+    head = "\\documentclass{exam}\n",
+    texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/scholia-classic//:"
+      .. abspath(".") .. "/semeia//:" .. abspath(".") .. "/paideia//:" .. abspath(".") .. ":",
+    cases = {
+      exam_case("exam-plain.tex", ""),
+      exam_case("exam-classic.tex", "\\usepackage{scholia-classic}\n"),
+      {file = "exam-name-taken.tex", outcome = "error", preamble = "\\usepackage{paideia}\n", body = "x",
+        expected = "solution/block name"},
     },
   }
 end
@@ -2600,7 +2645,7 @@ local function run_package_checks()
   end
   for _, group in ipairs({semeia_cases(), core_cases(), string_cases(), skin_cases(), blocks_cases(),
       sequence_cases(), classic_sequence_cases(), resources_cases(), classic_resources_cases(),
-      pages_cases(), classic_pages_cases(), exercises_cases(), classic_exercises_cases(),
+      pages_cases(), classic_pages_cases(), exam_cases(), exercises_cases(), classic_exercises_cases(),
       paideia_beamer_cases()}) do
     errorlevel = run_document_cases(group)
     if errorlevel ~= 0 then

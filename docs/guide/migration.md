@@ -178,6 +178,7 @@ Some commands served the documents of one project, so the packages no longer def
 | --- | --- |
 | page geometry, section formats and section numbering | the packages `geometry` and `titlesec`, or the preamble of the project |
 | sans-serif font, line and paragraph spacing, labels of `itemize` and link colours | their definitions in `base/scholia-style.sty` of the last release, with the packages `setspace`, `enumitem` and `hyperref` that they use |
+| the load of `fancyhdr` | `\usepackage{fancyhdr}`, when the document uses its commands |
 | the load of `enumitem` | `\usepackage{enumitem}`, when the document uses its keys or the former labels of `itemize`; a presentation saves the `enumerate` of Beamer before that line and restores it after, as step 4 shows |
 | the items `step` and `substep`, and the counter `stepnum` | `\newcounter{step}` and `\paideiaDeclareItem{step}{counter=step, marker=squared}`, with `[title={<title>}]` in place of `[<title>]`; `\newcounter{substep}` and `\paideiaDeclareItem{substep}{counter=substep, marker=parenthesized, parent=step, numbering=alph}`; the counter `step` in place of `stepnum` |
 | `\step`, `\s`, `\q` and `\subq` | `\NewDocumentCommand{\s}{}{\step}`, `\NewDocumentCommand{\q}{}{\question}` and `\NewDocumentCommand{\subq}{}{\par\subquestion}`; `\step` is the bare call of the declared item `step` |
