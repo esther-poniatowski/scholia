@@ -54,28 +54,29 @@ class PaletteGateTest < Minitest::Test
     assert_includes @err.string, "stale: scholia-classic-color-scholia.tex"
   end
 
+  def test_icon_below_the_floor_fails
+    replace(MIXTURES, "#1 ! 60 ! black", "#1 ! 70 ! black")
+    assert_equal 1, gate
+    assert_match(/tipicon on tipfill +2\.58:1  << under 3:1/, @err.string)
+  end
+
   def test_paler_role_fails
-    replace("palette/hues.palette.yml", "FADC12", "FAE312")
+    replace("palette/hues.palette.yml", "FADC12", "FFFFFF")
     assert_equal 1, gate("write")
-    assert_includes @err.string, "under 1.25:1"
+    assert_match(/tipicon on tipfill .*under 3:1/, @err.string)
   end
 
-  def test_tint_of_the_skin_must_match
-    replace(CARD_SKIN, "color = #1 ! 25", "color = #1 ! 30")
-    assert_equal 1, gate
-    assert_includes @err.string, "draws 30"
+  # The role example is black at 50 %, so its tint must enter the measure.
+  def test_tinted_role_fails_when_its_tint_is_too_pale
+    replace("palette/scholia.palette.yml", "example: {of: black, tint: 50", "example: {of: black, tint: 1")
+    assert_equal 1, gate("write")
+    assert_match(/exampleicon on examplefill .*under 3:1/, @err.string)
   end
 
-  def test_role_without_a_pair_fails
-    replace(BADGE_RECORD, "    - {mark: tip, ground: tipbadge}\n", "")
-    assert_equal 1, gate
-    assert_includes @err.string, "the role tip has no pair"
-  end
-
-  def test_pair_on_the_badge_of_another_role_fails
-    replace(BADGE_RECORD, "{mark: tip, ground: tipbadge}", "{mark: tip, ground: notationbadge}")
-    assert_equal 1, gate
-    assert_includes @err.string, "the role tip has no pair"
+  def test_unreadable_mixture_stops_the_gate
+    replace(MIXTURES, "#1 ! 60 ! black", "#1 ! 60 ! blue")
+    assert_equal 2, gate
+    assert_includes @err.string, "no mixture \\__scholia_classic_badge_shade:n"
   end
 
   def test_absent_chromata_stops_the_gate

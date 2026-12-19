@@ -15,7 +15,7 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: d2d570d378aa484c3ce34de4aa30f072541adb80990118d07ed757dfe4541ea2
+  sha256: 9b4fa17f75a2ba6faf67777686e15dec9e34f56166b2197f100afa0a7622753c
   target-units:
   - blocks-roles
   - classic-entry
@@ -27,7 +27,7 @@ images:
   - skin-tag
 - page: 2
   path: page-002.png
-  sha256: 7ef48afdbb46d9e56f92f2de377c464bd34e957146600d9696731385c5d0f694
+  sha256: 4715ca99bbe2a721c229045219e2331fc6fabae0c17cd83e3a261a985a8079c3
   target-units:
   - blocks-roles
   - classic-entry

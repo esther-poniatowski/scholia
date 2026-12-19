@@ -144,7 +144,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     skin to that form. An arrow precedes the frame when the key `arrow` is
     `true`
   - `classic-badge` draws the badge as `\semeiabadge` in the colour of the
-    role, sized for a line of text
+    role, sized for a line of text. The badge and the badge of `classic-card`
+    draw the icon in a dark shade of that colour, with a contrast of at least 3
+    on its fill, where the former icon took the plain colour
   - `classic-page` draws the banner of a typed page of `paideia` and its
     full-page frame. The banner holds the icon badge and the label of the
     type, then a box for the chapter and the title. Once `paideia` has

@@ -144,7 +144,7 @@ A block combines two axes:
 
 A positive or a negative variant of content is a role of its own, such as `improvement` or `failure`. A document or a package declares such a role with the declaration command. The portable key `provisional` marks content that is not final, such as a draft, a pending task, an open question or a hypothesis. Every skin renders it, for example with a dashed border.
 
-A block appears in one of four forms: a *block* environment, a title-only *mark*, an inline *tag* and an inline *badge*. The badge draws the sign of the role: a look draws the icon of the role entry in its colour. In contrast, `\semeiabadge` takes an icon and a colour as arguments and carries no meaning. By default, the declaration command names the block form `<role>box`, the mark form `<role>mark`, the tag form `<role>tag` and the badge form `<role>badge`. A declaration may give an explicit name instead. The roles of `paideia` keep the default names, such as `exercisebox` and `solutionbox`. Bare names such as `solution` would clash with the many classes and packages that define them, `beamer` and `xsim` among them. Kind, level, skin and colour are keys with defaults, never parts of a name. For example, an exercise is `\begin{exercisebox}[kind=guided, level=2]`, and `autonomous` is the default kind. A consumer that wants a shorter name declares it in its own preamble with the same declaration command. `paideia` also declares the column layout `incolumns`. The layout sets exercises or any other content in columns, and takes the keys `columns` and `rule`. It is the form `columns` rather than a role: a role states what its content means, whereas the layout only arranges its content.
+A block appears in one of four forms: a *block* environment, a title-only *mark*, an inline *tag* and an inline *badge*. The badge draws the sign of the role: a look draws the icon of the role entry in its colour or in a shade of that colour. In contrast, `\semeiabadge` takes an icon and a colour as arguments and carries no meaning. By default, the declaration command names the block form `<role>box`, the mark form `<role>mark`, the tag form `<role>tag` and the badge form `<role>badge`. A declaration may give an explicit name instead. The roles of `paideia` keep the default names, such as `exercisebox` and `solutionbox`. Bare names such as `solution` would clash with the many classes and packages that define them, `beamer` and `xsim` among them. Kind, level, skin and colour are keys with defaults, never parts of a name. For example, an exercise is `\begin{exercisebox}[kind=guided, level=2]`, and `autonomous` is the default kind. A consumer that wants a shorter name declares it in its own preamble with the same declaration command. `paideia` also declares the column layout `incolumns`. The layout sets exercises or any other content in columns, and takes the keys `columns` and `rule`. It is the form `columns` rather than a role: a role states what its content means, whereas the layout only arranges its content.
 
 Each form takes its options as keys in one optional argument. Thus the four forms share one syntax: `\begin{tipbox}[title=…, provisional]`, `\tipmark[title=…]`, `\tiptag[title=…]` and `\tipbadge[…]`. The rewrite script turns the title argument of a current call, `[<title>]`, into `[title={<title>}]`. A mark stands in a paragraph of its own, as the [skin interface](#skin-interface) states, whereas a tag stays in the line.
 
@@ -641,18 +641,17 @@ The colours of `scholia-classic` have one source, the records of the folder `sch
 | `paideia.palette.yml` | the hue of each role of `paideia` | `paideia-<role>` |
 | `resources.palette.yml` | the hue of each resource type of `paideia-defaults` | `paideia-resource-<type>` |
 | `marks.palette.yml` | the hue of each colour that a skin reads by a name of its own | `scholia-classic-<name>` |
-| `badges.palette.yml` | the contrast of the icon of each role on the badge of its card | no layer |
 
 A record holds the names of one prefix, because Chromata writes one layer per record with one prefix. A skin mixes its tints itself. A layer that held a tint would copy it when the look loads, so the tint would ignore a colour that the document redefines.
 
-The command `scripts/palette check` runs this gate, and `scripts/palette write` refreshes the layers after an edit of a record. The gate rejects four states:
+The command `scripts/palette check` runs this gate, and `scripts/palette write` refreshes the layers after an edit of a record. The gate rejects two states:
 
 - a layer that differs from its record;
-- a contrast below the floor of `badges.palette.yml`;
-- a role of `scholia.palette.yml` or `paideia.palette.yml` whose badge is not measured;
-- a tint in `badges.palette.yml` that differs from the tint of the badge in the card skin.
+- an icon of a role whose contrast on its badge is below 3, the minimum of WCAG 2.1 for a graphic that carries information (criterion 1.4.11).
 
-The floor is frozen at 1.25, the contrast of the role `tip`. It rejects a paler role and does not establish that an icon is legible. The gate fails when Chromata is absent, as the other gates do for their tools.
+The badge of a card and the badge in a line share two mixtures of the colour of the role, which `scholia-classic-colors.tex` defines: the fill, at 25 %, and the icon, at 60 % with black. Chromata mixes a colour with white only, so no record can hold the second mixture. Therefore, the gate reads both mixtures in that file, computes their values for each role of `scholia` and `paideia`, and measures them with `chromata-check`. The measure excludes the colour that a document or a key gives.
+
+The gate fails when Chromata is absent, as the other gates do for their tools.
 
 ### Behavior and visual gate
 

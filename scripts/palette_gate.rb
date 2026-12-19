@@ -2,25 +2,27 @@
 
 require "open3"
 require "pathname"
+require "tmpdir"
 require "yaml"
 
 require_relative "scholia_records"
 
 # The palette gate of scholia-classic. Chromata compiles the palette records of the look into
-# LaTeX layers and measures the contrast of its badges. This gate runs both commands, and checks
-# the two facts that Chromata cannot read:
+# LaTeX layers, and this gate rejects a layer that differs from its record.
 #
-# - each role of the records is measured on the badge of its card;
-# - the tint of the measured badges is the tint that the card skin draws.
+# The gate also measures the icon of each role on its badge. The look mixes both colours from the
+# colour of the role, and a palette record cannot express a mixture with black. Therefore, the gate
+# reads the two mixtures in the look, computes their values for each role, and hands them to
+# chromata-check in a temporary record.
 module ScholiaPalette
   class Error < StandardError; end
 
   LOOK = ScholiaRecords::ROOT.join("scholia-classic")
+  HUE_RECORD = "palette/hues.palette.yml"
   ROLE_RECORDS = %w[palette/scholia.palette.yml palette/paideia.palette.yml].freeze
-  BADGE_RECORD = "palette/badges.palette.yml"
-  CARD_SKIN = "skins/scholia-classic-card.tex"
-  # The fill of the badge node in the card skin, such as `semeia~badge = { color = #1 ! 25`.
-  BADGE_FILL = /semeia~badge\s*=\s*\{\s*color\s*=\s*#1\s*!\s*(\d+)/.freeze
+  MIXTURES = "scholia-classic-colors.tex"
+  # The minimum of WCAG 2.1 for a graphic that carries information (criterion 1.4.11).
+  CONTRAST_FLOOR = 3.0
 
   class CommandRunner
     # Returns the output of the command and whether it succeeded.
@@ -33,49 +35,74 @@ module ScholiaPalette
     end
   end
 
-  # The badges that the contrast record measures, against the roles and the card skin.
-  class BadgeRecord
+  # The colours of the badge of each role, as a hue record and a record that measures its pairs.
+  class BadgeColours
+    BUILTINS = { "black" => [0.0, 0.0, 0.0], "white" => [1.0, 1.0, 1.0] }.freeze
+
     def initialize(look)
       @look = look
     end
 
-    def problems
-      unmeasured = roles.reject { |role| measured.key?(role) }
-      out = unmeasured.map { |role| "#{BADGE_RECORD}: the role #{role} has no pair" }
-      out + measured.reject { |_, tint| tint == drawn_tint }.map do |role, tint|
-        "#{BADGE_RECORD}: the badge of #{role} has the tint #{tint.inspect}, and #{CARD_SKIN} draws #{drawn_tint}"
-      end
+    # Writes the two records into the folder and returns the path of the one that holds the tests.
+    def write(folder)
+      folder.join("hues.palette.yml").write(YAML.dump(hue_record))
+      folder.join("badges.palette.yml").tap { |path| path.write(YAML.dump(test_record)) }
     end
 
     private
 
+    def hue_record
+      fill = mixture("fill")
+      shade = mixture("shade")
+      tokens = roles.each_with_object({}) do |(role, colour), out|
+        out["#{role}fill"] = token(mix(colour, *fill), "badge of the role #{role}")
+        out["#{role}icon"] = token(mix(colour, *shade), "icon of the role #{role}")
+      end
+      { "_schema" => "chromata:palette@1", "level" => "hues",
+        "layers" => { "badges" => { "gloss" => "badges of the roles", "tokens" => tokens } } }
+    end
+
+    def test_record
+      pairs = roles.keys.map { |role| { "mark" => "#{role}icon", "ground" => "#{role}fill" } }
+      { "_schema" => "chromata:palette@1", "level" => "style", "extends" => "hues.palette.yml",
+        "roles" => { "ground" => { "of" => "white", "use" => "page" } },
+        "tests" => { "ground" => "ground", "contrast_floor" => CONTRAST_FLOOR, "pairs" => pairs } }
+    end
+
+    def token(colour, use)
+      { "value" => colour.map { |channel| format("%02X", (channel * 255).round) }.join, "use" => use }
+    end
+
+    # role => its channels in [0, 1].
+    def roles
+      @roles ||= ROLE_RECORDS.flat_map { |path| load(path).fetch("roles").to_a }.to_h do |role, binding|
+        colour = hues.fetch(binding.fetch("of"))
+        [role, binding.key?("tint") ? mix(colour, binding["tint"], "white") : colour]
+      end
+    end
+
+    def hues
+      @hues ||= load(HUE_RECORD).fetch("layers").values.map { |layer| layer.fetch("tokens") }.reduce(:merge)
+                                .transform_values { |token| token.fetch("value").scan(/../).map { |c| c.hex / 255.0 } }
+                                .merge(BUILTINS)
+    end
+
+    # The share and the second colour of one mixture of the look, such as `#1 ! 60 ! black`.
+    def mixture(name)
+      pattern = /^\\cs_new:Npn \\__scholia_classic_badge_#{name}:n #1 \{ #1 ! (\d+)(?: ! (black|white))? \}$/
+      match = pattern.match(@look.join(MIXTURES).read)
+      raise Error, "#{MIXTURES}: no mixture \\__scholia_classic_badge_#{name}:n of the form #1 ! <percentage> ! <black or white>" unless match
+
+      [match[1].to_i, match[2] || "white"]
+    end
+
+    # The mixture that xcolor computes for <colour>!<share>!<other>.
+    def mix(colour, share, other)
+      colour.zip(BUILTINS.fetch(other)).map { |a, b| (a * share + b * (100 - share)) / 100.0 }
+    end
+
     def load(path)
       YAML.safe_load(@look.join(path).read)
-    end
-
-    def roles
-      ROLE_RECORDS.flat_map { |path| load(path).fetch("roles").keys }
-    end
-
-    # role => tint of its badge. A pair counts only when its ground is a tint of its own mark.
-    def measured
-      @measured ||= begin
-        record = load(BADGE_RECORD)
-        pairs = record.fetch("tests").fetch("pairs")
-        pairs.each_with_object({}) do |pair, out|
-          ground = record.fetch("roles").fetch(pair.fetch("ground"), {})
-          out[pair.fetch("mark")] = ground["tint"] if ground["of"] == pair.fetch("mark")
-        end
-      end
-    end
-
-    def drawn_tint
-      @drawn_tint ||= begin
-        tints = @look.join(CARD_SKIN).read.scan(BADGE_FILL).flatten.map(&:to_i)
-        raise Error, "#{CARD_SKIN}: expected one badge fill, found #{tints.length}" unless tints.length == 1
-
-        tints.first
-      end
     end
   end
 
@@ -106,18 +133,22 @@ module ScholiaPalette
     private
 
     def gate(build_options)
-      layers = step("chromata-build", "--root", ".", "--config", "chromata.yml", *build_options)
-      contrast = step("chromata-check", "--root", ".", "--spec", BADGE_RECORD)
-      problems = BadgeRecord.new(@look).problems
-      problems.each { |problem| @err.puts "palette: #{problem}" }
-      passed = layers && contrast && problems.empty?
-      @out.puts "palette: #{passed ? 'layers current, badges above the floor' : 'failed'}"
+      layers = step(@look, "chromata-build", "--root", ".", "--config", "chromata.yml", *build_options)
+      passed = badges_pass? && layers
+      @out.puts "palette: #{passed ? "layers current, badge icons at #{CONTRAST_FLOOR}:1 or more" : 'failed'}"
       passed ? 0 : 1
     end
 
+    def badges_pass?
+      Dir.mktmpdir do |folder|
+        record = BadgeColours.new(@look).write(Pathname(folder))
+        step(Pathname(folder), "chromata-check", "--root", ".", "--spec", record.basename.to_s)
+      end
+    end
+
     # Prints the output of a command only when the command fails or writes a layer.
-    def step(*command)
-      output, success = @runner.run(*command, chdir: @look)
+    def step(folder, *command)
+      output, success = @runner.run(*command, chdir: folder)
       @err.puts output unless success
       @out.puts output.lines.grep(/\Awrote /) if success
       success

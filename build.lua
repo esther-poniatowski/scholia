@@ -2906,7 +2906,7 @@ end
 
 -- The palette gate runs Chromata, which the environment of environment.yml
 -- provides. It compares the colour layers of the classic look with their records
--- and measures the contrast of the badges.
+-- and measures the contrast of the icon of each role on its badge.
 local function run_palette_check()
   return run(".", "ruby scripts/palette check")
 end

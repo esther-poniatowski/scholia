@@ -11,8 +11,8 @@
 % Card skin of the classic look, input by scholia-classic.sty. The skin
 % classic-card draws the block as a box with a tint of the colour of its role
 % and a thin frame. Two marks overlay the top edge: a circular badge at the
-% left, which holds the icon of the role, and a floating label, which holds the
-% text of the heading. The key title align places the label at the left, the
+% left, which holds the icon of the role in a dark shade of that colour, and a
+% floating label, which holds the text of the heading. The key title align places the label at the left, the
 % centre or the right of the top edge, and the key title row=false omits it.
 % The marks rise above the frame. The card measures the height of that rise on
 % the marks that it draws, and adds it to its own height above the frame, so
@@ -50,11 +50,15 @@
   {
     \node
       [
-        semeia~badge = { color = #1 ! 25 , size = 7mm , padding = .3333em } ,
+        semeia~badge =
+          { color = \__scholia_classic_badge_fill:n {#1} , size = 7mm , padding = .3333em } ,
         anchor = west , xshift = 2mm , yshift = 2mm
       ]
       ~ at ~ ( frame.north~west )
-      { \raisebox { 0pt } { \semeiaicon [ height = 4mm , color = #1 ] {#2} } } ;
+      {
+        \raisebox { 0pt }
+          { \semeiaicon [ height = 4mm , color = \__scholia_classic_badge_shade:n {#1} ] {#2} }
+      } ;
   }
 
 % The text of the heading, typeset once: the measure of the marks and the

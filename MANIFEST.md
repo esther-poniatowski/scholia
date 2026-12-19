@@ -109,7 +109,6 @@ The following groups list the files included in the development repository of th
 ### Classic palette records (`scholia-classic/palette/`)
 
 
-* badges.palette.yml 
 * hues.palette.yml 
 * marks.palette.yml 
 * paideia.palette.yml 
@@ -406,7 +405,6 @@ the package into a TeX distribution.
 ### Classic palette records (`scholia-classic/palette/`)
 
 
-* badges.palette.yml 
 * hues.palette.yml 
 * marks.palette.yml 
 * paideia.palette.yml 
@@ -665,7 +663,6 @@ The following groups list the files included in the CTAN package.
 ### Classic palette records (`scholia-classic/palette/`)
 
 
-* badges.palette.yml 
 * hues.palette.yml 
 * marks.palette.yml 
 * paideia.palette.yml 

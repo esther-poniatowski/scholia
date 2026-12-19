@@ -15,7 +15,7 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: 439612223fc68a41e623b17a6ba98dd36480b1c6d0c66559839a9775c96183b6
+  sha256: 8747eb691dea9961e59eb287159acbca536d3ad312d9c5db4d03b19f90a910b1
   target-units:
   - blocks-roles
   - classic-entry
