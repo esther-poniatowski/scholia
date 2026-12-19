@@ -84,7 +84,8 @@ Every construct accepts the keys \key{color}, \key{icon}, \key{title}, \key{titl
   \val{classic-badge} & \key{color}, \key{icon} \\
   diagram of a sequence & \key{color} \\
   \env{typedpage}, \env{resourceindex} & \key{color}, \key{icon}, \key{title} \\
-  \env{rubric}, \env{competencies}, \cmd{gradepoints} & \key{color} \\
+  \env{rubric}, \env{competencies} & \key{color}, \key{title} \\
+  \cmd{gradepoints} & \key{color} \\
   \cmd{answer} & \key{width}, for the placeholder \val{line} only \\
   item without a statement & \key{title} \\
   list of a sequence, item with a statement, \env{incolumns}, lines of a grading scale & none \\
@@ -140,6 +141,8 @@ The command \cmd{scholiaclassicsetup} sizes the drawings of the sequences of sec
   \key{sequence/scale} & \val{0.82} & factor applied to the positions of the stages; the boxes keep their size \\
   \key{sequence/stage skip} & \val{0.4em} & space between two stages of the list \\
 \end{reftable}
+
+The command accepts these five keys only. The colour of a diagram is a key of the sequence itself, as in \verb|\scholiasetup{sequence/color=teal}|.
 
 \begin{example}
 \scholiaclassicsetup{sequence/stage width=2.6cm, sequence/stage height=1cm}

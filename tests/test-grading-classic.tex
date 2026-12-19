@@ -6,7 +6,8 @@
 % draws the rubric, with a criterion in one line, a criterion that holds a list and a criterion
 % that wraps, then a table that the preamble builds on the form table, with a group row, two entry
 % rows and a total row, in the layout that the skin classic-tables gives to any table other than
-% the scale. The preamble sets the page geometry, the font family, the spacing and the lists that
+% the scale. The third page draws a rubric with a title, and one in another colour whose title wraps.
+% The preamble sets the page geometry, the font family, the spacing and the lists that
 % the former scholia set, so that the first page and the rubric reproduce the former grading box,
 % question indicators and rubric. The baseline record
 % tests/visual-baselines/grading-classic/article/baseline.yaml lists the target units of each page.
@@ -82,5 +83,18 @@ wrap onto a second line of the page, so that the points close that line. \gradep
 \end{rubric}
 
 \testtable
+
+\clearpage
+\section*{Titles of rubrics}
+
+\begin{rubric}[title=Exercise 1]
+  \criterion{Question 1}{The image is computed.}{1}
+  \criterion{Question 2}{The graph is drawn.}{2}
+\end{rubric}
+
+\begin{rubric}[color=teal, title={Success criteria of the second exercise, on the images, the
+  antecedents and the graphs of the linear functions of the chapter}]
+  \criterion{Question 1}{The equation is stated, then solved.}{2}
+\end{rubric}
 
 \end{document}

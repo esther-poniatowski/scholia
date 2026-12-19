@@ -11,7 +11,7 @@ toolchain:
   page-inspector: pdfinfo 26.09.0
   rasterizer: pdftoppm 26.09.0
   comparator: imagemagick 7.1.2-31 Q16-HDRI aarch64 8309dc92a:20260903 https://imagemagick.org
-  external-tex-inputs-sha256: 9d4b1a5423b4f758e52c654bc03afb4f3d3566c28115358772c27af0c11b30a9
+  external-tex-inputs-sha256: d9a08b41b7d2a9a51317a4f621ded64003cb9b039da87df6956923846c044136
 images:
 - page: 1
   path: page-001.png
@@ -26,6 +26,13 @@ images:
 - page: 2
   path: page-002.png
   sha256: beea49044d2e4833ea78edf9f7d4d7a006461f3d768b3b0fbede245fe0869966
+  target-units:
+  - skin-tables
+  - classic-palette
+  - classic-entry
+- page: 3
+  path: page-003.png
+  sha256: 163ba5d249e19a82cfed7a3719001ea68823334d3d0378bc556e11263d4e463b
   target-units:
   - skin-tables
   - classic-palette

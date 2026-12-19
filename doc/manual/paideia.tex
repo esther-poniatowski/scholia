@@ -181,10 +181,10 @@ The command \cmd{gradepoints}\marg{points} prints the points of a question at th
 \subsection{Rubric}
 \label{sec:rubric}
 
-The environment \env{rubric} lists the success criteria of an assessment. Each row is a \cmd{criterion}\marg{label}\marg{criteria}\marg{points}, and the last column leaves a blank for the score:
+The environment \env{rubric} lists the success criteria of an assessment. Each row is a \cmd{criterion}\marg{label}\marg{criteria}\marg{points}, and the last column leaves a blank for the score. The key \key{title} prints a title above the table:
 
 \begin{widecomparison}
-\begin{rubric}
+\begin{rubric}[title=Exercise 1]
   \criterion{Question 1}{The image is computed from the expression.}{1}
   \criterion{Question 2}{The equation is stated, then solved.}{2}
 \end{rubric}
@@ -233,7 +233,7 @@ The label, the colour and the icon of the type head the index. The keys \key{tit
 \subsection{Competency grid}
 \label{sec:competencies}
 
-The environment \env{competencies} lists what learners must be able to do, with a box to tick and the resources to consult. The command \cmd{competency}\marg{statement}\marg{resources} adds a row, and \cmd{competencygroup}\marg{title} opens a group:
+The environment \env{competencies} lists what learners must be able to do, with a box to tick and the resources to consult. The command \cmd{competency}\marg{statement}\marg{resources} adds a row, and \cmd{competencygroup}\marg{title} opens a group. The key \key{title} prints a title above the grid, as for a rubric:
 
 \begin{widecomparison}
 \begin{competencies}

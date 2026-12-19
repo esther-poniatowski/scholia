@@ -17,7 +17,7 @@ adapter-registries:
 # feature target: {target: <identifier>, interface: <command or environment>, reason: <text>}.
 name-builders:
   - target: core-keys
-    interface: \__scholia_name_define:nnnnn
+    interface: \__scholia_name_define_free:nnnnn
     reason: checks, at the end of the preamble, that each name declared with \scholiaDeclareName is free, as an environment or as a command, then hands the control sequence of a command to the code that defines it
   - target: paideia-numbering
     interface: '\__paideia_item_store:'

@@ -396,7 +396,7 @@ Each package takes its defaults from one setup command: `\semeiasetup`, `\scholi
 - `engine/<engine>={…}` groups: only a skin of that engine reads them;
 - any other key: the core raises an error.
 
-The core fixes the portable keys. Every component accepts them, and every skin maps them onto its engine:
+The core fixes the portable keys. Every component that a form draws accepts them, and every skin maps them onto its engine:
 
 - `skin`, `color`, `icon`, `title` and `width`, with any value;
 - `title align`, with the value `left`, `center` or `right`;
@@ -407,7 +407,7 @@ A package declares each further key of a component together with its default. A 
 The packages call seven commands of the core:
 
 - `\scholiaDeclareSetup{<command>}{<package>}` declares the setup command of a package, and the core declares `\scholiasetup` with it;
-- `\scholiaDeclareComponent{<package>}{<component>}{<key>=<default>, …}` declares a component and its keys;
+- `\scholiaDeclareComponent{<package>}{<component>}{<key>=<default>, …}` declares a component and its keys. The starred form declares a component of settings, which no form draws, such as the sizes of a sequence in `scholia-classic`. That component takes its declared keys only, so a portable key or an engine group raises an error;
 - `\scholiaDeclareName{<package>}{<component>/<key>}{<kind>}{<construct>}{<code>}` declares that a key holds the name of an environment or of a command, and gives the code that defines the name;
 - `\scholiaSetKeys{<package>}{<component>}{<keys>}` applies the keys of one instance;
 - `\scholiaKeyValue{<key>}` and `\scholiaEngineGroup{<engine>}` read the keys of the current instance;
@@ -421,7 +421,7 @@ The core ignores each group addressed to an engine without an active skin. At th
 
 The core is written in expl3 and defines its keys with the key interface of the LaTeX kernel, so it requires no package. Amended on 2026-12-09.
 
-Amended on 2026-12-10: the key scheme of the core, and the boolean declared keys. Amended on 2026-12-11: the name of the setup command of `scholia-classic`, and the command that notes the engine of a group stored outside a component.
+Amended on 2026-12-10: the key scheme of the core, and the boolean declared keys. Amended on 2026-12-11: the name of the setup command of `scholia-classic`, and the command that notes the engine of a group stored outside a component. Amended on 2026-12-18: the components of settings.
 
 ### Names
 
@@ -457,12 +457,12 @@ The task `naming` applied this rule to five names:
 
 Amended on 2026-12-11: the names settled by the task `naming`.
 
-The core defines the body names of the declarations of each package at the end of the preamble, after checking each name. A package declares such a name with `\scholiaDeclareName`, with the key that holds the name and the construct that takes it. A taken name raises an error, which names the construct and its renaming key, such as `exercise/block name`, `columns/name`, `typedpage/name` or `points/name`. A renaming key belongs to the preamble, so a setup of that key in the body raises an error. The key of one instance raises an error too, because a name holds for the whole document. The name `\paideiaresource` has no key, because it carries the prefix of the package. The check runs after every package has loaded, so it detects a clash in either load order. Two clashes occur with current packages:
+The core defines the body names of the declarations of each package at the end of the preamble, after checking each name. A package declares such a name with `\scholiaDeclareName`, with the key that holds the name and the construct that takes it. A taken name raises an error, which names the construct and its renaming key, such as `exercise/block name`, `columns/name`, `typedpage/name` or `points/name`. An empty name raises an error, which names the key. A renaming key belongs to the preamble, so a setup of that key in the body raises an error. The key of one instance raises an error too, because a name holds for the whole document. The name `\paideiaresource` has no key, because it carries the prefix of the package. The check runs after every package has loaded, so it detects a clash in either load order. Two clashes occur with current packages:
 
 - the environment `solutionbox` of the class `exam`, under which the adapter `paideia-exam` sets the key `solution/block name` to `paideiasolutionbox`;
 - the command `\answer` of several exam-sheet packages, with which a document sets the key `disclosure/name`.
 
-The core defines the names in the hook `begindocument/before`, under the label `scholia-core`, in the order of their declarations. A consumer changes a body through the hooks `env/<name>/begin` and `env/<name>/end` of the kernel, or redefines the body in `\AtBeginDocument`. A `\renewenvironment` of a body name in the preamble fails with an error, because the name does not exist yet. Amended on 2026-12-10: the ways in which a consumer changes a body. Amended on 2026-12-18: the command that declares a name, and the errors of a renaming key in the body and on one instance.
+The core defines the names in the hook `begindocument/before`, under the label `scholia-core`, in the order of their declarations. A consumer changes a body through the hooks `env/<name>/begin` and `env/<name>/end` of the kernel, or redefines the body in `\AtBeginDocument`. A `\renewenvironment` of a body name in the preamble fails with an error, because the name does not exist yet. Amended on 2026-12-10: the ways in which a consumer changes a body. Amended on 2026-12-18: the command that declares a name, and the errors of a renaming key in the body, on one instance and without a value.
 
 ### Strings and language
 

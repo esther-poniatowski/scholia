@@ -68,7 +68,8 @@
 %   \scholiaclassicsetup{sequence/stage width=3.2cm, sequence/stage height=1.6cm,
 %     sequence/stage font=\scriptsize, sequence/scale=0.82, sequence/stage skip=0.4em}
 % stage width, stage height and stage font size each box of a diagram, scale
-% scales the diagram, and stage skip separates the stages of a list.
+% scales the diagram, and stage skip separates the stages of a list. The component
+% holds these settings only: the colour of a sequence is a key of the sequence.
 %
 % HEADING
 % A skin draws the heading of a block or a mark from the fields of its record:
@@ -102,7 +103,7 @@
 % Setup
 % ---------------------------------------------------------------------------
 \scholiaDeclareSetup { \scholiaclassicsetup } { scholia-classic }
-\scholiaDeclareComponent { scholia-classic } { sequence }
+\scholiaDeclareComponent * { scholia-classic } { sequence }
   {
     stage~width = 3.2cm ,
     stage~height = 1.6cm ,

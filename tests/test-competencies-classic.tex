@@ -5,7 +5,8 @@
 % reference, and one whose three references break onto three lines. The second grid takes its
 % header colour by key. A table of the document follows, whose rules keep their own colour. The preamble sets the page geometry, the font family and the spacing that
 % the former scholia set. The second page narrows the line below 400pt, where the columns of the
-% former grid overflowed, and holds a reference wider than its column, whose title breaks. The
+% former grid overflowed, and holds a reference wider than its column, whose title breaks. The third
+% page draws a grid with a title, and one in another colour whose title wraps. The
 % baseline record tests/visual-baselines/competencies-classic/article/baseline.yaml lists the target
 % units of each page.
 
@@ -51,6 +52,17 @@
   \competency{Name the image of a value}{\paideiaresource[number=N1]{knowledge}}
   \competency{Compute an image}{%
     \paideiaresource[number=M1, title=Compute images and antecedents from an algebraic expression]{method}}
+\end{competencies}
+
+\clearpage
+\begin{competencies}[title=Functions]
+  \competencygroup{1. Notion of function}
+  \competency{Name the image of a value}{\paideiaresource[number=N1]{knowledge}}
+\end{competencies}
+
+\begin{competencies}[color=paideia-resource-method, title={Competencies of the chapter on the
+  functions, their images and their graphs}]
+  \competency{Draw the graph of a function}{\paideiaresource[number=M3]{method}}
 \end{competencies}
 
 \end{document}

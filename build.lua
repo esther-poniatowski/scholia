@@ -1196,6 +1196,22 @@ local function core_cases()
         [[\scholiaDeclareComponent{coretest}{flag}{draft=false}]],
         [[\scholiaSetKeys{coretest}{flag}{draft=maybe}]],
         "The key 'draft' takes one of true, false"),
+      -- A component of settings takes its declared keys, also one that bears the
+      -- name of a portable key, and neither the portable keys nor an engine group.
+      {
+        file = "core-key-settings.tex",
+        outcome = "success",
+        preamble = core_registry .. core_keys .. [[\scholiaDeclareComponent*{coretest}{sizes}{length=2, width=3}]]
+          .. [[\coresetup{sizes/width=4}]],
+        body = [[{\scholiaSetKeys{coretest}{sizes}{}\typeout{V1=\scholiaKeyValue{length}\scholiaKeyValue{width}}}]],
+        expected = "V1=24",
+      },
+      core_key_error("core-key-settings-portable.tex",
+        [[\scholiaDeclareComponent*{coretest}{sizes}{length=2}\coresetup{sizes/color=red}]], nil,
+        "takes no key 'color'."),
+      core_key_error("core-key-settings-engine.tex",
+        [[\scholiaDeclareComponent*{coretest}{sizes}{length=2}\coresetup{sizes/engine/tikz={draw}}]], nil,
+        "takes no key 'engine/tikz'."),
       core_key_error("core-key-reserved.tex",
         [[\scholiaDeclareComponent{coretest}{note}{engine=x}]], nil,
         "'engine', which the core reserves."),
@@ -1233,6 +1249,10 @@ local function core_cases()
         body = [[\memomark]],
         expected = "MARK=\\memomark",
       },
+      core_key_error("core-name-empty.tex", core_names .. [[\coresetup{note/name=}]], nil,
+        {"The key note/name of the setup of 'coretest' is", "empty, but the memo environment needs a name."}),
+      core_key_error("core-name-empty-command.tex", core_names .. [[\coresetup{note/mark name}]], nil,
+        "The key note/mark name of the setup of"),
       core_key_error("core-name-key.tex",
         [[\scholiaDeclareName{coretest}{box/name}{environment}{box}{\relax}]], nil,
         "takes no key 'name'."),
@@ -1830,6 +1850,13 @@ local function classic_sequence_cases()
         outcome = "error",
         preamble = classic_after .. [[\scholiaclassicsetup{sequence/box width=3cm}]],
         expected = "The component 'sequence' of the package",
+      },
+      -- The setup of the look holds sizes: the colour is a key of the sequence.
+      {
+        file = "classic-sequence-setup-color.tex",
+        outcome = "error",
+        preamble = classic_after .. [[\scholiaclassicsetup{sequence/color=red}]],
+        expected = "takes no key 'color'.",
       },
     },
   }
@@ -2494,6 +2521,16 @@ local function classic_exercises_cases()
         expected = {"none=0.0pt/0.0pt", "left=0.0pt/0.0pt plus 1.0fil",
           "center=0.0pt plus 1.0fil/0.0pt plus 1.0fil", "right=0.0pt plus 1.0fil/0.0pt", "after=0.0pt/0.0pt"},
         absent = "Warning:"},
+      -- The rubric and the competency grid print their title, also one that the
+      -- setup gives, and a title longer than the line wraps.
+      {file = "classic-table-titles.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n"
+          .. "\\paideiasetup{rubric/title=Marking}\n",
+        body = [[\begin{rubric}\criterion{1}{a}{1}\end{rubric}
+\begin{competencies}[title={Competencies of the chapter on functions, their images, their antecedents, their graphs and their equations}]
+\competency{b}{c}\end{competencies}]],
+        text = {"Marking", "Competencies of the chapter on functions", "their equations"},
+        absent = {"Warning:", "Overfull"}},
       -- The run-in block omits its heading under the key title row=false.
       {file = "classic-run-in-title-row.tex", outcome = "success",
         preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n",

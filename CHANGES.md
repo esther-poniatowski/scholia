@@ -279,7 +279,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `\scholiaDeclareName{<package>}{<component>/<key>}{<kind>}{<construct>}{<code>}`,
   which declares a key that holds the name of an environment or of a command.
   The core defines the name at the end of the preamble, and raises an error for
-  a taken name
+  a taken name or an empty one
+- The starred form `\scholiaDeclareComponent*`, which declares a group of
+  settings without the keys common to every construct
 
 ### Removed
 
@@ -334,6 +336,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `tip/block name` or `rubric/name`, raise an error in the body of a document.
   The key of a name also raises an error on one instance. Formerly, these
   settings had no effect and raised no message
+- `\scholiaclassicsetup` raises an error for a key that no drawing reads, such
+  as `sequence/color`. The colour of a sequence is a key of `\scholiasetup`
 - The core defines the names of the blocks under the hook label `scholia-core`,
   formerly `scholia-blocks`
 - The packages `scholia`, `scholia-classic` and `paideia` require the LaTeX
@@ -367,6 +371,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   restore the colour of the table rules that was in force before them.
   Formerly, each later table of the document drew grey rules, or black rules
   after a rubric
+- The rubric and the competency grid of `scholia-classic` print their `title`
+  above the table, in the font of the title of a resource index. Formerly, the
+  look dropped the title without a message
 - The badge of a card no longer touches the line or the box above it. The card
   reserves the height of its badge and of its label, also at the top of a page
 - A counter in the title of a breakable card steps once, instead of twice

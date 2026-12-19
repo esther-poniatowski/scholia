@@ -25,6 +25,10 @@
 %   \scholiaDeclareComponent{paideia}{exercise}{kind=autonomous, level, icon=pencil}
 % A declared portable key only sets the default of that portable key. A declared
 % key whose default is true or false is boolean, like the boolean portable keys.
+% A component that no form draws, such as the sizes of a look, holds settings
+% only. The starred command declares it: its keys are the declared keys alone,
+% without the portable keys and without engine groups.
+%   \scholiaDeclareComponent*{scholia-classic}{sequence}{scale=0.82}
 %
 % INSTANCES
 % A feature applies the defaults and the keys of one instance, in a group:
@@ -51,7 +55,7 @@
 % environment. A taken name raises an error that names the construct and the key
 % that renames it, in either load order. For a free name, the core runs the code
 % with the name appended: {<name>} for an environment, and the control sequence
-% of the name for a command.
+% of the name for a command. An empty name raises an error that names the key.
 %
 % KEYS OF THE PREAMBLE
 % The core reads three kinds of keys once, before the body: the names above,
@@ -101,6 +105,9 @@
 % {<package>}{<component>/<key>}{<kind>}{<construct>}{<code>}, and
 % \g__scholia_names_prop holds one key <package>/<component>/<key> for each.
 % \g__scholia_names_defined_bool is true once the core has defined the names.
+% \g__scholia_settings_prop holds one key <package>/<component> for each component
+% of settings, and \l__scholia_accepted_clist holds, during a declaration, the
+% portable keys that the component accepts: all of them, or none.
 \prop_new:N \g__scholia_setup_prop
 \prop_new:N \g__scholia_component_prop
 % \g__scholia_boolean_prop holds <package>/<component>/<key> for each declared
@@ -111,6 +118,7 @@
 \prop_new:N \g__scholia_engine_active_prop
 \seq_new:N \g__scholia_names_seq
 \prop_new:N \g__scholia_names_prop
+\prop_new:N \g__scholia_settings_prop
 \bool_new:N \g__scholia_names_defined_bool
 
 \tl_new:N \l__scholia_component_tl
@@ -119,6 +127,7 @@
 \tl_new:N \l__scholia_group_tl
 \tl_new:N \l__scholia_command_tl
 \clist_new:N \l__scholia_choices_clist
+\clist_new:N \l__scholia_accepted_clist
 \clist_new:N \l__scholia_inactive_clist
 \seq_new:N \l__scholia_path_seq
 \bool_new:N \l__scholia_setup_bool
@@ -164,6 +173,8 @@
     The~name~'#1'~of~the~#2~is~already~taken.~Rename~it~with~the~key~#3~of~the~
     setup~of~'#4'.
   }
+\msg_new:nnn { scholia-core } { name-empty }
+  { The~key~#1~of~the~setup~of~'#2'~is~empty,~but~the~#3~needs~a~name. }
 \msg_new:nnn { scholia-core } { name-instance }
   {
     The~key~'#1'~does~not~apply~to~one~instance.~Set~the~key~#2/#1~of~the~setup~
@@ -307,7 +318,7 @@
     \tl_clear:N \l__scholia_order_tl
     \prop_clear:N \l__scholia_values_prop
     \bool_set_true:N \l__scholia_valid_bool
-    \clist_map_inline:Nn \c__scholia_portable_clist
+    \clist_map_inline:Nn \l__scholia_accepted_clist
       {
         \tl_put_right:Nn \l__scholia_order_tl { {##1} }
         \prop_put:Nnn \l__scholia_values_prop {##1} { }
@@ -334,7 +345,7 @@
               \l__scholia_name_tl \l__scholia_component_tl
           }
           {
-            \clist_if_in:NVTF \c__scholia_portable_clist \l__scholia_name_tl
+            \clist_if_in:NVTF \l__scholia_accepted_clist \l__scholia_name_tl
               { \prop_put:NVn \l__scholia_values_prop \l__scholia_name_tl {#2} }
               {
                 \prop_if_in:NVTF \l__scholia_values_prop \l__scholia_name_tl
@@ -360,6 +371,11 @@
   {
     \prop_gput:NeV \g__scholia_component_prop
       { \l__scholia_package_tl / \l__scholia_component_tl } \l__scholia_order_tl
+    \clist_if_empty:NT \l__scholia_accepted_clist
+      {
+        \prop_gput:Nen \g__scholia_settings_prop
+          { \l__scholia_package_tl / \l__scholia_component_tl } { }
+      }
     % The order list keeps the tokens of each key; a property list would give
     % them back as strings, which \clist_if_in:NnT does not match.
     \tl_map_inline:Nn \l__scholia_order_tl
@@ -450,7 +466,8 @@
 % \__scholia_route:Nn <has value> {<value>} reads the path that remains in
 % \l__scholia_path_seq after the component. The kernel would move each segment
 % of a key path into the module, so the core sends only a one-segment key to
-% the module of the component, and keeps an engine group itself.
+% the module of the component, and keeps an engine group itself. A component of
+% settings takes no engine group.
 \cs_new_protected:Npn \__scholia_route:Nn #1#2
   {
     \tl_set:Ne \l__scholia_key_tl { \seq_use:Nn \l__scholia_path_seq { / } }
@@ -464,7 +481,12 @@
             \msg_error:nnVV { scholia-core } { engine-group }
               \l__scholia_key_tl \l__scholia_component_tl
           }
-          { \__scholia_group_store:n {#2} }
+          {
+            \prop_if_in:NeTF \g__scholia_settings_prop
+              { \l__scholia_package_tl / \l__scholia_component_tl }
+              { \__scholia_key_unknown: }
+              { \__scholia_group_store:n {#2} }
+          }
       }
       {
         \int_compare:nNnTF { \seq_count:N \l__scholia_path_seq } = { 1 }
@@ -629,6 +651,14 @@
 \cs_new_protected:Npn \__scholia_name_define:nnnnn #1#2#3#4#5
   {
     \tl_set:Ne \l__scholia_name_tl { \prop_item:Nn \g__scholia_component_prop { #1 / #2 } }
+    \tl_if_blank:VTF \l__scholia_name_tl
+      { \msg_error:nnnnn { scholia-core } { name-empty } {#2} {#1} {#4} }
+      { \__scholia_name_define_free:nnnnn {#1} {#2} {#3} {#4} {#5} }
+  }
+
+% Defines the name in \l__scholia_name_tl, unless it is taken.
+\cs_new_protected:Npn \__scholia_name_define_free:nnnnn #1#2#3#4#5
+  {
     \bool_lazy_or:nnTF
       { \cs_if_exist_p:c { \l__scholia_name_tl } }
       {
@@ -690,8 +720,13 @@
 \NewDocumentCommand \scholiaDeclareSetup { m m }
   { \__scholia_setup_declare:Nn #1 {#2} }
 \@onlypreamble \scholiaDeclareSetup
-\NewDocumentCommand \scholiaDeclareComponent { m m m }
-  { \__scholia_component_declare:nnn {#1} {#2} {#3} }
+\NewDocumentCommand \scholiaDeclareComponent { s m m m }
+  {
+    \IfBooleanTF {#1}
+      { \clist_clear:N \l__scholia_accepted_clist }
+      { \clist_set_eq:NN \l__scholia_accepted_clist \c__scholia_portable_clist }
+    \__scholia_component_declare:nnn {#2} {#3} {#4}
+  }
 \@onlypreamble \scholiaDeclareComponent
 \NewDocumentCommand \scholiaDeclareName { m m m m m }
   { \__scholia_name_declare:nnnnn {#1} {#2} {#3} {#4} {#5} }

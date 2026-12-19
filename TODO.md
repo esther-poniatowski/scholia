@@ -100,10 +100,11 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   - [x] An exercise with `skin=classic-outlined` and a level raises an error, because the skin of the instance also applies to the form that draws the stars. ✅ 2026-12-18
   - [x] The mark of `classic-run-in` ignores `title align` without a message. ✅ 2026-12-18
   - [x] At least six functions of `paideia` define a name at the end of the preamble with nearly the same code. One function of `scholia-core` can replace them. ✅ 2026-12-18
-- [ ] **classic-table-titles:** Decide whether the drawings of `rubric` and `competencies` in `scholia-classic` print the key `title`, as the plain skins do. Both drawings ignore the key, so the title disappears when a document loads the look. The [manual](doc/manual/scholia-classic.tex) states the current behaviour. The repair adds a visible element, so it needs a separate reviewed change.
-- [ ] **setup-checks:** Decide the two behaviours of the setups that the review of `late-keys` found.
-  - [ ] `\scholiaclassicsetup` accepts portable keys of its component `sequence`, such as `sequence/color`, that no code reads.
-  - [ ] An empty name, such as `rubric/name=`, raises no error of its own.
+- [x] **classic-table-titles:** Decide whether the drawings of `rubric` and `competencies` in `scholia-classic` print the key `title`, as the plain skins do. Both drawings print it above the table, in the colour of the table and the font of the banner of a resource index. ✅ 2026-12-18
+- [x] **setup-checks:** Decide the two behaviours of the setups that the review of `late-keys` found. ✅ 2026-12-18
+  - [x] `\scholiaclassicsetup` accepts portable keys of its component `sequence`, such as `sequence/color`, that no code reads. The component now takes its five declared keys only. ✅ 2026-12-18
+  - [x] An empty name, such as `rubric/name=`, raises no error of its own. The core now names the empty key. ✅ 2026-12-18
+- [ ] **table-title-wrap:** Wrap a long title in the tables that still print it on one line: every table of the skin `paideia-plain`, and the banner of a resource index in `scholia-classic`. Today, the title overflows the line. Keep the images of the short titles equal.
 - [x] **deletions:** Delete every interface without a reason to persist, as the public-surface inventory assigns. No new module and no fixture of a new module reads a file of the former source tree, so that tree leaves as a whole, not one interface at a time. Each step ends with a full check and a commit of its own. ✅ 2026-12-18
   - [x] **Prepare:** Compare each state of the former fixtures with the fixtures of the new modules, and give a baseline to each kept drawing that only a former fixture records. One drawing lacked such a baseline, the inline arrow of `semeia`, which the baseline `semeia` now records. Name the commit that the guides call the last release. ✅ 2026-12-18
   - [x] **Document:** Write one [manual](doc/scholia-manual.tex) for the new packages, with one chapter per package in [`doc/manual/`](doc/manual/). The manual replaces the former guides on usage and configuration, so that each interface is documented once. ✅ 2026-12-18
