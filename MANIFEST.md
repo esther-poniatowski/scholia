@@ -98,7 +98,23 @@ The following groups list the files included in the development repository of th
 
 
 * scholia-classic.sty 
+* scholia-classic-color-marks.tex 
+* scholia-classic-color-paideia.tex 
+* scholia-classic-color-resources.tex 
+* scholia-classic-color-scholia.tex 
+* scholia-classic-color-values.tex 
 * scholia-classic-colors.tex 
+* chromata.yml 
+
+### Classic palette records (`scholia-classic/palette/`)
+
+
+* badges.palette.yml 
+* hues.palette.yml 
+* marks.palette.yml 
+* paideia.palette.yml 
+* resources.palette.yml 
+* scholia.palette.yml 
 
 ### Classic skins (`scholia-classic/skins/`)
 
@@ -250,6 +266,7 @@ The following groups list the files included in the development repository of th
 
 
 * build.lua 
+* environment.yml 
 
 ### Semeia SVG icon sources (`semeia/svg/`)
 
@@ -378,7 +395,23 @@ the package into a TeX distribution.
 
 
 * scholia-classic.sty 
+* scholia-classic-color-marks.tex 
+* scholia-classic-color-paideia.tex 
+* scholia-classic-color-resources.tex 
+* scholia-classic-color-scholia.tex 
+* scholia-classic-color-values.tex 
 * scholia-classic-colors.tex 
+* chromata.yml 
+
+### Classic palette records (`scholia-classic/palette/`)
+
+
+* badges.palette.yml 
+* hues.palette.yml 
+* marks.palette.yml 
+* paideia.palette.yml 
+* resources.palette.yml 
+* scholia.palette.yml 
 
 ### Classic skins (`scholia-classic/skins/`)
 
@@ -621,7 +654,23 @@ The following groups list the files included in the CTAN package.
 
 
 * scholia-classic.sty 
+* scholia-classic-color-marks.tex 
+* scholia-classic-color-paideia.tex 
+* scholia-classic-color-resources.tex 
+* scholia-classic-color-scholia.tex 
+* scholia-classic-color-values.tex 
 * scholia-classic-colors.tex 
+* chromata.yml 
+
+### Classic palette records (`scholia-classic/palette/`)
+
+
+* badges.palette.yml 
+* hues.palette.yml 
+* marks.palette.yml 
+* paideia.palette.yml 
+* resources.palette.yml 
+* scholia.palette.yml 
 
 ### Classic skins (`scholia-classic/skins/`)
 

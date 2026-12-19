@@ -8,73 +8,33 @@
 % This work has the LPPL maintenance status `maintained'.
 % The Current Maintainer of this work is Esther Poniatowski.
 %
-% Colours of the classic look, input by scholia-classic.sty. Each role entry
-% holds the colour name <package>-<role>, and this file defines its value. A
-% document changes a colour by redefining its name after loading the look.
-% The values cover the neutral roles of scholia and the roles of scholia-math,
-% which a document may load or not, and the roles and the resource types of
-% paideia.
-\ProvidesExplFile{scholia-classic-colors.tex}{2026-12-10}{0.1.0}{Colours of the classic look}
+% Colours of the classic look, input by scholia-classic.sty. The palette records
+% of the folder palette/ hold the colours, and Chromata compiles each record into
+% one layer that this file loads:
+%
+%   values     the hues, under the private names scholia-classic-hue-<hue>
+%   scholia    scholia-<role>, for the roles of scholia and scholia-math
+%   paideia    paideia-<role>, for the roles of paideia
+%   resources  paideia-resource-<type>, for the resource types of paideia-defaults
+%   marks      scholia-classic-<name>, for the colours that the skins read by a
+%              name of their own
+%
+% To change a colour, edit its record, then run `scripts/palette write'. The
+% layers define every name, whether the document loads scholia-math and paideia
+% or not. A document changes a colour by redefining its public name after loading
+% the look. The layers copy each hue when they load, so a later redefinition of a
+% hue changes no public name.
+\ProvidesExplFile{scholia-classic-colors.tex}{2026-12-19}{0.1.0}{Colours of the classic look}
 
-\definecolor { scholia-definition } { RGB } { 0 , 191 , 188 }
-\definecolor { scholia-error } { RGB } { 220 , 40 , 40 }
-\colorlet { scholia-example } { gray }
-\definecolor { scholia-idea } { RGB } { 180 , 180 , 180 }
-\definecolor { scholia-instruction } { RGB } { 130 , 130 , 130 }
-\definecolor { scholia-method } { RGB } { 8 , 109 , 221 }
-\definecolor { scholia-notation } { RGB } { 90 , 90 , 70 }
-\definecolor { scholia-objective } { RGB } { 8 , 185 , 78 }
-\definecolor { scholia-proof } { RGB } { 130 , 130 , 130 }
-\definecolor { scholia-question } { RGB } { 0 , 150 , 200 }
-\definecolor { scholia-remark } { RGB } { 120 , 82 , 238 }
-\definecolor { scholia-summary } { RGB } { 200 , 200 , 200 }
-\definecolor { scholia-theorem } { RGB } { 233 , 49 , 71 }
-\definecolor { scholia-tip } { RGB } { 250 , 220 , 18 }
-\definecolor { scholia-warning } { RGB } { 255 , 170 , 40 }
-
-% The resource types of paideia-defaults, whose entries hold the colour names
-% paideia-resource-<type>.
-\definecolor { paideia-resource-knowledge } { RGB } { 0 , 191 , 188 }
-\definecolor { paideia-resource-exercise } { RGB } { 255 , 170 , 40 }
-\definecolor { paideia-resource-solution } { RGB } { 8 , 185 , 78 }
-\definecolor { paideia-resource-selfcheck } { RGB } { 120 , 82 , 238 }
-\definecolor { paideia-resource-method } { RGB } { 8 , 109 , 221 }
-\definecolor { paideia-resource-assessment } { RGB } { 233 , 49 , 71 }
-\definecolor { paideia-resource-summary } { RGB } { 90 , 90 , 70 }
-\definecolor { paideia-resource-keypoint } { RGB } { 250 , 190 , 25 }
-\definecolor { paideia-resource-research } { RGB } { 230 , 100 , 50 }
-\definecolor { paideia-resource-presentation } { RGB } { 70 , 90 , 160 }
-\definecolor { paideia-resource-diagnostic } { RGB } { 100 , 140 , 180 }
-
-% The roles exercise and solution of paideia: the skin classic-exercise draws
-% their frame in a tint of the colour of the role, and their heading in
-% scholia-classic-exercise-title.
-\colorlet { paideia-exercise } { gray }
-\colorlet { paideia-solution } { gray }
-\definecolor { scholia-classic-exercise-title } { RGB } { 30 , 30 , 30 }
-
-% The roles approach and hint of paideia: the mark of classic-run-in draws its
-% frame and its title in the colour of the role. The block of a hint uses no
-% colour, so the hint takes the grey of the exercises.
-\definecolor { paideia-approach } { RGB } { 255 , 170 , 40 }
-\colorlet { paideia-hint } { gray }
-
-% The role grade of paideia: the skin classic-grading draws its box and its
-% points in the colour of the role, and the skin classic-tables tints the
-% header of a grading table with it.
-\definecolor { paideia-grade } { RGB } { 100 , 100 , 120 }
-
-% The shade of the statement of an item, which the skin classic-numbering
-% draws behind the marker and the statement.
-\definecolor { scholia-classic-statement } { RGB } { 240 , 240 , 240 }
-
-% The colour of an icon that a skin draws in its own colour rather than in the
-% colour in force, named scholia-classic-icon-<icon>: the banners of a typed
-% page and of a resource index draw the star in gold.
-\definecolor { scholia-classic-icon-star } { RGB } { 250 , 190 , 25 }
+\file_input:n { scholia-classic-color-values.tex }
+\file_input:n { scholia-classic-color-scholia.tex }
+\file_input:n { scholia-classic-color-paideia.tex }
+\file_input:n { scholia-classic-color-resources.tex }
+\file_input:n { scholia-classic-color-marks.tex }
 
 % The colour of the icon #1: its colour in the look, else the colour in force.
-% The banners of the typed pages and of the resource index read it. xcolor
+% The banners of the typed pages and of the resource index read it, and thus draw
+% the star in gold, the colour scholia-classic-icon-star of the layer marks. xcolor
 % stores the colour <name> in the control sequence whose name is a backslash
 % followed by color@<name>.
 \cs_new:Npn \__scholia_classic_icon_color:n #1

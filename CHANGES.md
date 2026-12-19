@@ -189,6 +189,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `paideia-resource-<type>`, with the values of the former type colours,
     and the gold of the star icon of the banner, under the name
     `scholia-classic-icon-star`
+  - the palette records of `scholia-classic/palette/`, which hold every colour
+    of the look. Chromata compiles them into the committed layers
+    `scholia-classic-color-*.tex`, so a document needs no additional tool. The
+    colours and their public names are unchanged
 - The package `paideia`, the teaching concepts and mechanisms on the block
   grammar:
   - `\paideiaDeclareResourceType{<type>}{icon=<name>, label=<string>}`

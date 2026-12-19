@@ -12,11 +12,26 @@ An installation from a source checkout requires the following software:
   *Requirements* of the [manual](../../doc/scholia-manual.pdf) lists them;
 - `l3build`, which copies the files into the texmf tree.
 
-The command `l3build check` needs three additional tools:
+The command `l3build check` needs four additional tools:
 
 - Ruby version 2.6 or newer, with the standard Psych parser;
 - Poppler, including the `pdfinfo`, `pdftoppm` and `pdftotext` commands;
-- ImageMagick 7, including the `magick` command.
+- ImageMagick 7, including the `magick` command;
+- Chromata, including the `chromata-build` and `chromata-check` commands, which compare the colours of `scholia-classic` with their palette records.
+
+The file [`environment.yml`](../../environment.yml) pins Chromata in a conda environment named `scholia-tools`. Creating the environment from the root of the checkout downloads Chromata from GitHub:
+
+```sh
+conda env create -f environment.yml
+```
+
+The check then runs inside that environment:
+
+```sh
+conda run -n scholia-tools l3build check
+```
+
+A document that loads the packages needs none of these four tools.
 
 ## Runtime Installation
 

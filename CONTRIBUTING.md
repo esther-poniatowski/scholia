@@ -18,18 +18,27 @@ Update the applicable user guide when public behavior changes. Record a user-vis
 
 ## Verification
 
-The standard package gate scans the production files for the syntax that their layer rejects, compiles every regression fixture, audits runtime assets, tests an installed package tree and checks every visual baseline:
+The standard package gate scans the production files for the syntax that their layer rejects, compares the colour layers of `scholia-classic` with their palette records, compiles every regression fixture, audits runtime assets, tests an installed package tree and checks every visual baseline:
 
 ```sh
-l3build check
+conda run -n scholia-tools l3build check
 ```
 
-Changes to the implementation of the static gate, of the visual-baseline gate or of the record readers that both gates share (`scripts/scholia_records.rb`) must also pass the Ruby tests of the changed unit:
+The environment `scholia-tools` provides Chromata, which compiles the palette records. The [installation guide](docs/guide/installation.md#requirements) states how to create it.
+
+To change a colour of `scholia-classic`, edit its record in `scholia-classic/palette/`, then refresh the generated layers:
+
+```sh
+conda run -n scholia-tools scripts/palette write
+```
+
+Changes to the implementation of the static gate, of the palette gate, of the visual-baseline gate or of the record readers that they share (`scripts/scholia_records.rb`) must also pass the Ruby tests of the changed unit:
 
 ```sh
 ruby tests/test_scholia_records.rb
 ruby tests/test_static_boundary.rb
 ruby tests/test_visual_baseline.rb
+conda run -n scholia-tools ruby tests/test_palette_gate.rb
 ```
 
 When a baseline record covers changed output, capture every affected page. Inspect each page before promoting a new baseline. The [visual-baseline protocol](docs/internals/visual-baselines.md) defines the commands and the acceptance criteria. When no baseline covers the changed output, compile and inspect every affected regression fixture.

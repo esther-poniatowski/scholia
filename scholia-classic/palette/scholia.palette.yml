@@ -1,0 +1,23 @@
+# Colours of the roles of scholia and scholia-math, named scholia-<role> in LaTeX.
+# Generates scholia-classic-color-scholia.tex. A role entry of either package holds one of these
+# names; a document may load scholia-math or not.
+_schema: chromata:palette@1
+level: style
+extends: palette/hues.palette.yml
+
+roles:
+  definition: {of: teal, use: "role definition of scholia-math"}
+  error: {of: red, use: "role error"}
+  example: {of: black, tint: 50, use: "role example"}
+  idea: {of: silver, use: "role idea"}
+  instruction: {of: grey, use: "role instruction"}
+  method: {of: blue, use: "role method"}
+  notation: {of: olive, use: "role notation of scholia-math"}
+  objective: {of: green, use: "role objective"}
+  proof: {of: grey, use: "role proof of scholia-math"}
+  question: {of: cerulean, use: "role question"}
+  remark: {of: violet, use: "role remark"}
+  summary: {of: ash, use: "role summary"}
+  theorem: {of: crimson, use: "role theorem of scholia-math"}
+  tip: {of: yellow, use: "role tip"}
+  warning: {of: orange, use: "role warning"}

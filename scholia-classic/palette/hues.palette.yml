@@ -1,0 +1,36 @@
+# Hues of the classic look: every colour value, named after its hue.
+# Generates scholia-classic-color-values.tex. The other records of this folder bind the public
+# colour names to these hues. Retune a hue within its family, so that its name stays true.
+_schema: chromata:palette@1
+level: hues
+
+layers:
+  chromatic:
+    gloss: saturated hues
+    tokens:
+      teal: {value: "00BFBC", use: "teal"}
+      red: {value: "DC2828", use: "red"}
+      crimson: {value: "E93147", use: "crimson red"}
+      flame: {value: "E66432", use: "flame orange"}
+      orange: {value: "FFAA28", use: "orange"}
+      gold: {value: "FABE19", use: "gold"}
+      yellow: {value: "FADC12", use: "yellow"}
+      green: {value: "08B94E", use: "green"}
+      cerulean: {value: "0096C8", use: "cerulean blue"}
+      blue: {value: "086DDD", use: "blue"}
+      slate: {value: "465AA0", use: "slate blue"}
+      steel: {value: "648CB4", use: "steel blue"}
+      violet: {value: "7852EE", use: "violet"}
+  neutral:
+    gloss: greys, from the darkest to the lightest
+    note: >-
+      The grey of xcolor has no token: a role takes it as black at 50 %, which xcolor prints with
+      the same operator as its colour gray, whereas a hexadecimal value gives another grey.
+    tokens:
+      ink: {value: "1E1E1E", use: "near-black"}
+      olive: {value: "5A5A46", use: "olive grey"}
+      pewter: {value: "646478", use: "bluish grey"}
+      grey: {value: "828282", use: "medium grey"}
+      silver: {value: "B4B4B4", use: "light grey"}
+      ash: {value: "C8C8C8", use: "pale grey"}
+      mist: {value: "F0F0F0", use: "near-white"}

@@ -1,0 +1,15 @@
+# Colours that the skins of the classic look read by a name of their own, scholia-classic-<name>
+# in LaTeX, because they belong to no role and to no resource type.
+# Generates scholia-classic-color-marks.tex.
+_schema: chromata:palette@1
+level: style
+extends: palette/hues.palette.yml
+
+roles:
+  exercisetitle: {of: ink, use: "heading of an exercise"}
+  statement: {of: mist, use: "shade behind the marker and the statement of an item"}
+  iconstar:
+    of: gold
+    use: "star in the banner of a typed page or of a resource index"
+    note: >-
+      The name scholia-classic-icon-<icon> gives an icon a colour of its own in these banners.

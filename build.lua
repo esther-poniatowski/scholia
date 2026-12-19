@@ -57,6 +57,8 @@ sourcefiles    = {
   "scholia/i18n/*.tex",
   "scholia-classic/*.sty",
   "scholia-classic/*.tex",
+  "scholia-classic/chromata.yml",
+  "scholia-classic/palette/*.yml",
   "scholia-classic/skins/*.tex",
   "paideia/*.sty",
   "paideia/adapters/*.sty",
@@ -194,7 +196,12 @@ local manifest_code_layout = {
   {
     name = "Classic look (`scholia-classic/`)",
     dir = "scholia-classic",
-    files = {"*.sty", "*.tex"},
+    files = {"*.sty", "*.tex", "*.yml"},
+  },
+  {
+    name = "Classic palette records (`scholia-classic/palette/`)",
+    dir = "scholia-classic/palette",
+    files = {"*.yml"},
   },
   {
     name = "Classic skins (`scholia-classic/skins/`)",
@@ -265,7 +272,7 @@ local manifest_repo_only_layout = {
   {
     name = "Build support",
     dir = ".",
-    files = {"build.lua"},
+    files = {"build.lua", "environment.yml"},
     exclude = {},
   },
   {
@@ -880,6 +887,11 @@ local function run_installed_smoke_check()
   for _, path in ipairs({
     "tds/tex/latex/scholia/scholia-classic/scholia-classic.sty",
     "tds/tex/latex/scholia/scholia-classic/scholia-classic-colors.tex",
+    "tds/tex/latex/scholia/scholia-classic/scholia-classic-color-values.tex",
+    "tds/tex/latex/scholia/scholia-classic/scholia-classic-color-scholia.tex",
+    "tds/tex/latex/scholia/scholia-classic/scholia-classic-color-paideia.tex",
+    "tds/tex/latex/scholia/scholia-classic/scholia-classic-color-resources.tex",
+    "tds/tex/latex/scholia/scholia-classic/scholia-classic-color-marks.tex",
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-titlebar.tex",
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-attached.tex",
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-mark.tex",
@@ -2892,8 +2904,20 @@ local function run_static_boundary_check()
   return run(".", "ruby scripts/static-boundary check")
 end
 
+-- The palette gate runs Chromata, which the environment of environment.yml
+-- provides. It compares the colour layers of the classic look with their records
+-- and measures the contrast of the badges.
+local function run_palette_check()
+  return run(".", "ruby scripts/palette check")
+end
+
 function checkinit_hook()
   local errorlevel = run_static_boundary_check()
+  if errorlevel ~= 0 then
+    return errorlevel
+  end
+
+  errorlevel = run_palette_check()
   if errorlevel ~= 0 then
     return errorlevel
   end

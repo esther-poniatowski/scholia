@@ -1,0 +1,15 @@
+# Tools of the maintainer checks of Scholia that TeX Live does not provide.
+# The folder scholia-classic holds the palette records that Chromata compiles and checks.
+
+name: scholia-tools
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      # Chromata requires Hodegos, which no package index holds. Both are pinned at exact commits.
+      - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86
+      - chromata @ git+https://github.com/esther-poniatowski/chromata.git@61ef90d24815d8fbd5c77cf73e4541a429a2dba0

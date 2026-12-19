@@ -1,0 +1,17 @@
+# Colours of the roles of paideia, named paideia-<role> in LaTeX.
+# Generates scholia-classic-color-paideia.tex. The record extends the roles of scholia, as paideia
+# depends on scholia, so that badges.palette.yml measures the roles of both packages.
+_schema: chromata:palette@1
+level: style
+extends: palette/scholia.palette.yml
+
+roles:
+  exercise: {of: black, tint: 50, use: "frame of an exercise"}
+  solution: {of: black, tint: 50, use: "frame of a solution"}
+  hint:
+    of: black
+    tint: 50
+    use: "mark of a hint"
+    note: The block of a hint uses no colour, so the hint takes the grey of the exercises.
+  approach: {of: orange, use: "frame and title of the mark of an approach"}
+  grade: {of: pewter, use: "grading scale, its points and the header of a grading table"}

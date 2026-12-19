@@ -129,7 +129,7 @@ Each registry owns its entries, and no entry reuses the colour name or the forms
 - a role entry names its colour `<package>-<role>`, such as `scholia-warning` and `paideia-exercise`, and its forms `<role>box`, `<role>mark`, `<role>tag` and `<role>badge`;
 - a resource-type entry names its colour `<package>-resource-<type>`, such as `paideia-resource-knowledge` and `paideia-resource-exercise`, and the name `resource <type>` of its label string in the string table of `paideia`. The entry produces no command of its own: the single command `\paideiaresource{<type>}` draws the form `resource tag` of `paideia` for every resource type, with the keys `number`, `title` and `arrow`. `paideia` declares the form with `box=false`, and each skin keeps a tag that fits its line in one box, and lets a longer tag break between the words of its title.
 
-The resource types differ only by data, so one command with the type as argument serves all of them, as the criteria require. A look defines the value of each colour name that its skins read, and a document redefines a name after loading the look to apply its own palette. A plain skin reads no colour.
+The resource types differ only by data, so one command with the type as argument serves all of them, as the criteria require. A look defines the value of each colour name that its skins read, as the [palette gate](#palette-gate) states for `scholia-classic`, and a document redefines a name after loading the look to apply its own palette. A plain skin reads no colour.
 
 A role entry may also name a counter. The block grammar steps that counter at each instance of a form of the role, and fills the title slot `number` with the counter value. A `\label` inside the instance records that value. The declared key `number` replaces that value for one instance, and that instance leaves the counter unchanged. A package resets the counter of a role with the standard command `\counterwithin*`. An instance numbered by key still opens a new unit, so the grammar resets the counters placed within the counter of its role. The roles `exercise` and `solution` of `paideia` name one counter, `paideia-exercise`, and one label string, so that the solutions of a sheet follow the numbering of its exercises. The counter does not take the name `exercise`, because `xsim` defines a counter of that name. The role `approach` names the counter `paideia-approach`, placed within `paideia-exercise`. Thus the approaches restart at each exercise and each solution. The items `question` and `subquestion` also restart that counter, as the section [items](#items) states.
 
@@ -629,6 +629,30 @@ Outside an allowlisted interface, each of these commands fails the check in core
 The command `scripts/static-boundary check` runs this gate. It reads the layers from the target units of the [source inventory](source-inventory.md), and it rejects each production file that this table does not assign. The record `tests/static-boundary/gate.yaml` holds the folders outside the production files, the core targets that may declare key names or call class tests, and the allowlist of interfaces that build control-sequence names.
 
 Amended on 2026-12-10: the table of adapter files, and the commands that build a name from text.
+
+### Palette gate
+
+The colours of `scholia-classic` have one source, the records of the folder `scholia-classic/palette/`. Chromata compiles these records into LaTeX layers, as the manifest `scholia-classic/chromata.yml` lists them. The layers are committed, so a document loads them without Chromata. The records divide the colours by their readers:
+
+| Record | Content | Names in LaTeX |
+| --- | --- | --- |
+| `hues.palette.yml` | every colour value, named after its hue | `scholia-classic-hue-<hue>`, private to the look |
+| `scholia.palette.yml` | the hue of each role of `scholia` and `scholia-math` | `scholia-<role>` |
+| `paideia.palette.yml` | the hue of each role of `paideia` | `paideia-<role>` |
+| `resources.palette.yml` | the hue of each resource type of `paideia-defaults` | `paideia-resource-<type>` |
+| `marks.palette.yml` | the hue of each colour that a skin reads by a name of its own | `scholia-classic-<name>` |
+| `badges.palette.yml` | the contrast of the icon of each role on the badge of its card | no layer |
+
+A record holds the names of one prefix, because Chromata writes one layer per record with one prefix. A skin mixes its tints itself. A layer that held a tint would copy it when the look loads, so the tint would ignore a colour that the document redefines.
+
+The command `scripts/palette check` runs this gate, and `scripts/palette write` refreshes the layers after an edit of a record. The gate rejects four states:
+
+- a layer that differs from its record;
+- a contrast below the floor of `badges.palette.yml`;
+- a role of `scholia.palette.yml` or `paideia.palette.yml` whose badge is not measured;
+- a tint in `badges.palette.yml` that differs from the tint of the badge in the card skin.
+
+The floor is frozen at 1.25, the contrast of the role `tip`. It rejects a paler role and does not establish that an icon is legible. The gate fails when Chromata is absent, as the other gates do for their tools.
 
 ### Behavior and visual gate
 

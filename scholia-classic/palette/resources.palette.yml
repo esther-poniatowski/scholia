@@ -1,0 +1,18 @@
+# Colours of the resource types of paideia-defaults, named paideia-resource-<type> in LaTeX.
+# Generates scholia-classic-color-resources.tex.
+_schema: chromata:palette@1
+level: style
+extends: palette/hues.palette.yml
+
+roles:
+  knowledge: {of: teal, use: "resource type knowledge"}
+  exercise: {of: orange, use: "resource type exercise"}
+  solution: {of: green, use: "resource type solution"}
+  selfcheck: {of: violet, use: "resource type selfcheck"}
+  method: {of: blue, use: "resource type method"}
+  assessment: {of: crimson, use: "resource type assessment"}
+  summary: {of: olive, use: "resource type summary"}
+  keypoint: {of: gold, use: "resource type keypoint"}
+  research: {of: flame, use: "resource type research"}
+  presentation: {of: slate, use: "resource type presentation"}
+  diagnostic: {of: steel, use: "resource type diagnostic"}
