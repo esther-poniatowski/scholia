@@ -30,3 +30,12 @@ images:
   - classic-palette
   - classic-entry
   - paideia-defaults
+- page: 3
+  path: page-003.png
+  sha256: 43bd740e4670ac8865df21d0d0a6e78cd64032742764bfacbcdef7566dad9b77
+  target-units:
+  - skin-tables
+  - skin-tag
+  - classic-palette
+  - classic-entry
+  - paideia-defaults

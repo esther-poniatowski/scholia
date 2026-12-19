@@ -37,3 +37,11 @@ images:
   - skin-tag
   - classic-palette
   - classic-entry
+- page: 4
+  path: page-004.png
+  sha256: fcc9cb35afab9ab5cf2a7e7f07856fd77d19691741f4dcf3a6de3815f2da038c
+  target-units:
+  - skin-tables
+  - skin-tag
+  - classic-palette
+  - classic-entry

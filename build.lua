@@ -2282,6 +2282,17 @@ local function exercises_cases()
 \begin{grille}\criterion{1.a}{The definition is stated.}{1}\criterion{1.b}{The method is named.}{2}\end{grille}]=],
         {"Grading Scale (Exercise 1).", "Question 1 Total 2 points 2 points", "Solve.", "[1,5 pt]",
           "Success Criteria The definition is stated. The method is named."}),
+      -- A title and a group row longer than the line wrap in every table. The text
+      -- is set once, so that a counter in it steps once.
+      {file = "table-wrap.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\newcounter{probe}\n",
+        body = [[\begin{rubric}[title={\stepcounter{probe}Competencies of the chapter on functions, their images, their antecedents, their graphs and their equations}]\criterion{1}{a}{1}\end{rubric}
+\begin{competencies}[title={\stepcounter{probe}Competencies of the chapter on functions, their images, their antecedents, their graphs and their equations}]
+\competencygroup{\stepcounter{probe}Competencies of the chapter on functions, their images, their antecedents, their graphs and their equations}\competency{b}{c}\end{competencies}
+\begin{resourceindex}[title={\stepcounter{probe}Competencies of the chapter on functions, their images, their antecedents, their graphs and their equations}]{method}\resource{M1}{a}\end{resourceindex}
+\typeout{PROBE=\arabic{probe}.}]],
+        expected = "PROBE=4.",
+        absent = {"Warning:", "Overfull"}},
       -- The French table gives the label of the grade box and the words of
       -- the tables.
       -- The plain skin of the competency grid prints its header, its group
@@ -2531,6 +2542,23 @@ local function classic_exercises_cases()
 \competency{b}{c}\end{competencies}]],
         text = {"Marking", "Competencies of the chapter on functions", "their equations"},
         absent = {"Warning:", "Overfull"}},
+      -- The title of an index and a group row wrap too. The text is set once, so
+      -- that a counter in it steps once.
+      {file = "classic-table-wrap.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n\\newcounter{probe}\n",
+        body = [[\begin{resourceindex}[title={\stepcounter{probe}Competencies of the chapter on functions, their images, their antecedents, their graphs and their equations}]{method}\resource{M1}{a}\end{resourceindex}
+\begin{competencies}\competencygroup{\stepcounter{probe}Competencies of the chapter on functions, their images, their antecedents, their graphs and their equations}\competency{b}{c}\end{competencies}
+\typeout{PROBE=\arabic{probe}.}]],
+        expected = "PROBE=2.",
+        absent = {"Warning:", "Overfull"}},
+      -- No page breaks between the title of a grid and its first row. The space
+      -- above leaves room for the title and the header row only.
+      {file = "classic-table-foot.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n",
+        body = [[\vspace*{\dimexpr\textheight-62pt\relax}x\par
+\begin{competencies}[title={T\write16{TITLE=\thepage.}}]\competencygroup{G\write16{ROW=\thepage.}}\competency{a}{b}\end{competencies}]],
+        expected = {"TITLE=2.", "ROW=2."},
+        absent = "TITLE=1."},
       -- The run-in block omits its heading under the key title row=false.
       {file = "classic-run-in-title-row.tex", outcome = "success",
         preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n",

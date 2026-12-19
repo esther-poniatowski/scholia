@@ -7,8 +7,8 @@
 % label commands. The second page shows the resource
 % index in the skin classic-tables: an index of two resources, one of whose titles wraps, the index
 % of the type keypoint, whose star takes its gold, and an index whose title, colour and icon come by
-% key. The baseline record tests/visual-baselines/resources-classic/article/baseline.yaml lists the
-% target units of each page.
+% key. The third page shows an index whose title wraps. The baseline record
+% tests/visual-baselines/resources-classic/article/baseline.yaml lists the target units of each page.
 
 \documentclass[10pt,a4paper]{article}
 % T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
@@ -68,6 +68,12 @@ A type that the document declares: \paideiaresource[number=1]{lab}.
 \end{resourceindex}
 
 \begin{resourceindex}[title=Methods to know, color=gray, icon=flag]{method}
+  \resource{M1}{Compute images and antecedents}
+\end{resourceindex}
+
+\clearpage
+\begin{resourceindex}[title={Methods of the chapter on the functions, their images, their antecedents
+  and their graphs}]{method}
   \resource{M1}{Compute images and antecedents}
 \end{resourceindex}
 

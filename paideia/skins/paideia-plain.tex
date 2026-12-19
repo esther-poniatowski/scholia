@@ -31,7 +31,8 @@
 % table in one layout, under a row of its title when the record holds one: the
 % title, the header, the labels and a total in bold,
 % a rule under the header and above a total, a group row across the columns,
-% and a blank before the points of a score. The columns label and text share
+% and a blank before the points of a score. A title or a group row longer than
+% the line wraps. The columns label and text share
 % the line, ragged right, a check column takes 1em, and each other column
 % takes 4em. A
 % table of one row without a title is a tabular, and any other table a
@@ -181,6 +182,7 @@
 \tl_new:N \l__paideia_plain_body_tl
 \tl_const:Nn \c__paideia_plain_narrow_tl { 4em }
 \tl_const:Nn \c__paideia_plain_check_tl { 1em }
+\box_new:N \l__paideia_plain_span_box
 
 \cs_new_protected:Npn \__paideia_plain_table_spec:
   {
@@ -300,6 +302,25 @@
   }
 \cs_generate_variant:Nn \__paideia_plain_cells:nn { ne }
 
+% The text #1 of a cell that spans the columns, in bold. A text that fits the line
+% keeps its natural width, so that it widens no column. A longer text wraps,
+% ragged right. The text is set once, so that a counter in it steps once.
+\cs_new_protected:Npn \__paideia_plain_span:n #1
+  {
+    \hbox_set:Nn \l__paideia_plain_span_box { \textbf {#1} }
+    \dim_compare:nNnTF
+      { \box_wd:N \l__paideia_plain_span_box } > { \linewidth - 2 \tabcolsep }
+      {
+        \parbox [ t ] { \dim_eval:n { \linewidth - 2 \tabcolsep } }
+          {
+            \raggedright
+            \hbox_unpack_drop:N \l__paideia_plain_span_box
+            \@finalstrut \@arstrutbox
+          }
+      }
+      { \hbox_unpack_drop:N \l__paideia_plain_span_box }
+  }
+
 \cs_new_protected:Npn \__paideia_plain_row:nn #1#2
   {
     \int_incr:N \l__paideia_plain_rows_int
@@ -311,7 +332,7 @@
               {
                 \exp_not:N \multicolumn
                   { \clist_count:N \l__paideia_plain_columns_clist } { l }
-                  { \exp_not:N \textbf { \tl_item:nn {#2} { 1 } } }
+                  { \exp_not:N \__paideia_plain_span:n { \tl_item:nn {#2} { 1 } } }
                 \exp_not:N \\
               }
           }
@@ -336,7 +357,7 @@
           {
             \exp_not:N \multicolumn
               { \clist_count:N \l__paideia_plain_columns_clist } { l }
-              { \exp_not:N \textbf { \scholiaField { title } } }
+              { \exp_not:N \__paideia_plain_span:n { \scholiaField { title } } }
             \exp_not:N \\
           }
       }

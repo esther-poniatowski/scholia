@@ -39,7 +39,8 @@
 %                spans the columns.
 % The competency grid and the bordered table print their title on a row of its own
 % above the first line of the table, once, in the font and in the colour of the
-% banner of an index. A long title wraps within the table.
+% banner of an index. A title or a group row longer than the line wraps. In the
+% banner of an index, the first line of the title stands level with the icon.
 % Every table that sets columns spans the line, \linewidth, in any class and
 % inside a box: the widths of its columns follow from the line, less the
 % padding of each column and the vertical rules.
@@ -63,8 +64,10 @@
 \tl_new:N \l__scholia_classic_tables_label_tl
 \box_new:N \l__scholia_classic_tables_check_box
 \box_new:N \l__scholia_classic_tables_cell_box
+\box_new:N \l__scholia_classic_tables_line_box
 \dim_new:N \l__scholia_classic_tables_free_dim
 \dim_new:N \l__scholia_classic_tables_cell_dim
+\dim_new:N \l__scholia_classic_tables_line_dim
 \fp_new:N \l__scholia_classic_tables_weight_fp
 
 % ---------------------------------------------------------------------------
@@ -102,12 +105,44 @@
   }
 
 % ---------------------------------------------------------------------------
+% Text on one line, or wrapped
+% ---------------------------------------------------------------------------
+% Sets the line box to the text #2 in the font #1. The text is set once, so that
+% a counter in it steps once.
+\cs_new_protected:Npn \__scholia_classic_tables_line_set:nn #1#2
+  { \hbox_set:Nn \l__scholia_classic_tables_line_box { #1 #2 } }
+% Prints the line box at its natural width when it fits the width #2, else wraps
+% its text to that width, ragged right, with the line spacing of the font #1.
+\cs_new_protected:Npn \__scholia_classic_tables_line_use:nn #1#2
+  {
+    \dim_compare:nNnTF { \box_wd:N \l__scholia_classic_tables_line_box } > {#2}
+      {
+        \parbox [ t ] { \dim_eval:n {#2} }
+          { #1 \raggedright \hbox_unpack_drop:N \l__scholia_classic_tables_line_box }
+      }
+      { \hbox_unpack_drop:N \l__scholia_classic_tables_line_box }
+  }
+
+% A cell that spans the columns: the text #2 in the font #1, within the line less
+% the width #3 of the vertical rules. The strut ends the last line of a wrapped
+% text as it ends the paragraph of a column.
+\cs_new_protected:Npn \__scholia_classic_tables_span:nnn #1#2#3
+  {
+    \__scholia_classic_tables_line_set:nn {#1} { #2 \@finalstrut \@arstrutbox }
+    \__scholia_classic_tables_line_use:nn {#1} { \linewidth - 2 \tabcolsep - #3 }
+  }
+% The text #1 of a group row, between two vertical rules.
+\cs_new_protected:Npn \__scholia_classic_tables_group:n #1
+  { \__scholia_classic_tables_span:nnn { \bfseries } {#1} { 2 \arrayrulewidth } }
+
+% ---------------------------------------------------------------------------
 % Title
 % ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__scholia_classic_tables_title_font:
+  { \sffamily \bfseries \large }
 % Sets \l__scholia_classic_tables_title_tl to a row that holds the title in the
 % colour #2 and spans the #1 columns of the table, or to nothing without a title.
-% No page breaks after the row. The cell takes the width of the table, so a long
-% title wraps and no title widens a column.
+% No page breaks after the row, provided that the next rule allows no break.
 \cs_new_protected:Npn \__scholia_classic_tables_title:nn #1#2
   {
     \tl_clear:N \l__scholia_classic_tables_title_tl
@@ -115,18 +150,18 @@
       {
         \tl_set:Ne \l__scholia_classic_tables_title_tl
           {
-            \exp_not:N \multicolumn {#1} { p { \dim_eval:n { \linewidth - 2 \tabcolsep } } }
+            \exp_not:N \multicolumn {#1} { l }
               {
-                \exp_not:N \__scholia_classic_tables_title_text:nn {#2}
-                  { \scholiaField { title } }
+                \exp_not:N \__scholia_classic_tables_span:nnn
+                  { \exp_not:N \__scholia_classic_tables_title_font: }
+                  { \exp_not:N \color {#2} \scholiaField { title } }
+                  { 0pt }
               }
             \exp_not:N \\* [ 2pt ]
           }
       }
   }
 \cs_generate_variant:Nn \__scholia_classic_tables_title:nn { ee }
-\cs_new_protected:Npn \__scholia_classic_tables_title_text:nn #1#2
-  { \raggedright \sffamily \bfseries \large \leavevmode \color {#1} #2 }
 
 % ---------------------------------------------------------------------------
 % Bordered table
@@ -302,7 +337,7 @@
               {
                 \exp_not:N \multicolumn
                   { \clist_count:N \l__scholia_classic_tables_columns_clist } { | l | }
-                  { \exp_not:N \textbf { \tl_item:nn {#2} { 1 } } }
+                  { \exp_not:N \__scholia_classic_tables_group:n { \tl_item:nn {#2} { 1 } } }
                 \exp_not:N \\ \exp_not:N \hline
               }
           }
@@ -362,6 +397,23 @@
       { black } { \scholiaField { color } }
   }
 
+% The rule above and below the header row. \hline of longtable draws two overlaid
+% rules and lets a page break between them, at the penalty -\@lowpenalty, which
+% would leave the title or the header alone at the foot of a page. This rule
+% forbids that break, then restores the penalty. It expands to \noalign at the
+% start of a row, so it is not protected.
+\int_new:N \g__scholia_classic_tables_penalty_int
+\cs_new:Npn \__scholia_classic_tables_grid_rule:
+  {
+    \noalign
+      {
+        \int_gset_eq:NN \g__scholia_classic_tables_penalty_int \@lowpenalty
+        \int_gset:Nn \@lowpenalty { -\@M }
+      }
+    \hline
+    \noalign { \int_gset_eq:NN \@lowpenalty \g__scholia_classic_tables_penalty_int }
+  }
+
 \cs_new_protected:Npn \__scholia_classic_tables_grid_row:nn #1#2
   {
     \str_if_eq:nnTF {#1} { group }
@@ -371,7 +423,10 @@
             \exp_not:N \arrayrulecolor { black!10 }
             \exp_not:N \rowcolor { black!10 }
             \exp_not:N \multicolumn { 3 } { | l | }
-              { \exp_not:N \textbf { \exp_not:e { \tl_item:nn {#2} { 1 } } } }
+              {
+                \exp_not:N \__scholia_classic_tables_group:n
+                  { \exp_not:e { \tl_item:nn {#2} { 1 } } }
+              }
             \exp_not:N \\
             \exp_not:N \arrayrulecolor { black!20 }
             \exp_not:N \hline
@@ -394,7 +449,7 @@
     \tl_set:Ne \l__scholia_classic_tables_body_tl
       {
         \exp_not:V \l__scholia_classic_tables_title_tl
-        \exp_not:N \hline
+        \exp_not:N \__scholia_classic_tables_grid_rule:
         \exp_not:N \rowcolor { \__scholia_classic_tables_grid_color: }
         \exp_not:N \textcolor { white } { }
         & \exp_not:N \textcolor { white }
@@ -402,7 +457,7 @@
         & \exp_not:N \textcolor { white }
           { \exp_not:N \textbf { \exp_not:e { \tl_item:en { \scholiaField { header } } { 3 } } } }
         \exp_not:N \\
-        \exp_not:N \hline
+        \exp_not:N \__scholia_classic_tables_grid_rule:
       }
     \paideia_table_map_rows:n { \__scholia_classic_tables_grid_row:nn {##1} {##2} }
     \hbox_set:Nn \l__scholia_classic_tables_check_box { \( \square \) }
@@ -427,9 +482,11 @@
 % Resource index
 % ---------------------------------------------------------------------------
 % The banner: the icon #2 in a badge of the tint of the colour #1, then the
-% title #3 in that colour.
+% title #3 in that colour. The title takes the rest of the line, less the padding
+% of its node. Its first line is centred on the badge, as a title of one line is.
 \cs_new_protected:Npn \__scholia_classic_tables_banner:nnn #1#2#3
   {
+    \__scholia_classic_tables_line_set:nn { \__scholia_classic_tables_title_font: } {#3}
     \noindent
     \begin { tikzpicture }
       \node [ semeia~badge = { color = #1 ! 20 , padding = 3pt } , anchor = west ]
@@ -442,8 +499,33 @@
                 {#2}
             }
         } ;
-      \node [ anchor = west , font = \sffamily \bfseries \large , text = #1 ]
-        ~ at ~ ( [ xshift = 6pt ] icon.east ) {#3} ;
+      \pgfextractx \l__scholia_classic_tables_line_dim { \pgfpointanchor { icon } { east } }
+      \pgfmathsetlength \l__scholia_classic_tables_line_dim
+        {
+          \linewidth - \l__scholia_classic_tables_line_dim - 6pt
+          - 2 * ( \pgfkeysvalueof { /pgf/inner~xsep } )
+        }
+      \node
+        [
+          anchor = base~west ,
+          text = #1
+        ]
+        ~ at ~
+        (
+          [
+            xshift = 6pt ,
+            yshift =
+              \dim_eval:n
+                {
+                  ( \box_dp:N \l__scholia_classic_tables_line_box
+                    - \box_ht:N \l__scholia_classic_tables_line_box ) / 2
+                }
+          ] icon.east
+        )
+        {
+          \__scholia_classic_tables_line_use:nn { \__scholia_classic_tables_title_font: }
+            { \l__scholia_classic_tables_line_dim }
+        } ;
     \end { tikzpicture }
     \par \vspace { 0.1em }
   }

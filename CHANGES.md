@@ -374,6 +374,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The rubric and the competency grid of `scholia-classic` print their `title`
   above the table, in the font of the title of a resource index. Formerly, the
   look dropped the title without a message
+- The title of a table and the group row of a competency grid wrap when they are
+  longer than the line, with and without `scholia-classic`. Formerly, they
+  overflowed the line and widened the table
+- No page break separates the title and the header of a competency grid of
+  `scholia-classic` from its first row
 - The badge of a card no longer touches the line or the box above it. The card
   reserves the height of its badge and of its label, also at the top of a page
 - A counter in the title of a breakable card steps once, instead of twice

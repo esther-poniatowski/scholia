@@ -18,3 +18,8 @@ images:
   sha256: 2152837eb91c5b2e4aa1a717a5631db532503e99772c51b8a65c943160346298
   target-units:
   - paideia-plain
+- page: 2
+  path: page-002.png
+  sha256: 17b105eeb6158cd1fd10b1ad6756abeb7019627405d34ba088dfcffc48c30180
+  target-units:
+  - paideia-plain
