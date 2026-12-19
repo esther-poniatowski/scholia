@@ -927,6 +927,7 @@ local function run_installed_smoke_check()
     "tds/tex/latex/scholia/paideia/adapters/paideia-article.sty",
     "tds/tex/latex/scholia/paideia/i18n/paideia-strings-en.tex",
     "tds/tex/latex/scholia/paideia/skins/paideia-plain.tex",
+    "tds/tex/latex/scholia/paideia/skins/paideia-tables.tex",
   }) do
     if not file_contains(paideia_fls, path) then
       print("Installed smoke of paideia did not load " .. path .. " from the generated TDS tree.")
@@ -2308,6 +2309,19 @@ local function exercises_cases()
 \begin{resourceindex}[title={T\write16{DTITLE=\thepage.}}]{method}\resource{M1}{a\write16{DROW=\thepage.}}\end{resourceindex}]],
         expected = {"ATITLE=2.", "AROW=2.", "BTITLE=2.", "BROW=2.", "CGROUP=2.", "CROW=2.", "DTITLE=2.", "DROW=2."},
         absent = {"ATITLE=1.", "BTITLE=1.", "CGROUP=1.", "DTITLE=1.", "Warning:"}},
+      -- Every table breaks between its rows in two columns, in incolumns and in
+      -- multicols. A float in the column of a table keeps its place.
+      {file = "table-columns.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{multicol}\\ExplSyntaxOn\\cs_new_eq:NN\\Repeat\\prg_replicate:nn\\ExplSyntaxOff\n\\AtBeginDocument{\\twocolumn}\n",
+        body = [[x\begin{figure}[t]\rule{1cm}{5cm}\end{figure}y\par
+\begin{rubric}[title=T]\criterion{a\write16{AFIRST=\thepage.}}{b}{1}\Repeat{98}{\criterion{a}{b}{1}}\criterion{a\write16{ALAST=\thepage.}}{b}{1}\end{rubric}
+z\begin{figure}[t]\rule{1cm}{5cm}\end{figure}\Repeat{900}{word }
+\onecolumn\setcounter{page}{1}
+\begin{incolumns}\begin{competencies}\competencygroup{G\write16{BFIRST=\thepage.}}\Repeat{98}{\competency{a}{b}}\competency{a\write16{BLAST=\thepage.}}{b}\end{competencies}\end{incolumns}
+\clearpage\setcounter{page}{1}
+\begin{multicols}{2}\begin{resourceindex}{method}\resource{M}{a\write16{CFIRST=\thepage.}}\Repeat{98}{\resource{M}{a}}\resource{M}{a\write16{CLAST=\thepage.}}\end{resourceindex}\end{multicols}]],
+        expected = {"AFIRST=1.", "ALAST=2.", "BFIRST=1.", "BLAST=2.", "CFIRST=1.", "CLAST=2."},
+        absent = {"Warning:", "Overfull \\vbox"}},
       -- The French table gives the label of the grade box and the words of
       -- the tables.
       -- The plain skin of the competency grid prints its header, its group
@@ -2584,6 +2598,18 @@ local function classic_exercises_cases()
 \begin{resourceindex}[title={T\write16{FTITLE=\thepage.}}]{method}\resource{M1}{a\write16{FROW=\thepage.}}\end{resourceindex}]],
         expected = {"EGROUP=2.", "EROW=2.", "FTITLE=2.", "FROW=2."},
         absent = {"EGROUP=1.", "FTITLE=1.", "Warning:"}},
+      -- The tables of the look break in columns as the plain ones do.
+      {file = "classic-table-columns.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n\\usepackage{multicol}\\ExplSyntaxOn\\cs_new_eq:NN\\Repeat\\prg_replicate:nn\\ExplSyntaxOff\n\\AtBeginDocument{\\twocolumn}\n",
+        body = [[x\begin{figure}[t]\rule{1cm}{5cm}\end{figure}y\par
+\begin{rubric}[title=T]\criterion{a\write16{AFIRST=\thepage.}}{b}{1}\Repeat{98}{\criterion{a}{b}{1}}\criterion{a\write16{ALAST=\thepage.}}{b}{1}\end{rubric}
+z\begin{figure}[t]\rule{1cm}{5cm}\end{figure}\Repeat{900}{word }
+\onecolumn\setcounter{page}{1}
+\begin{incolumns}\begin{competencies}\competencygroup{G\write16{BFIRST=\thepage.}}\Repeat{98}{\competency{a}{b}}\competency{a\write16{BLAST=\thepage.}}{b}\end{competencies}\end{incolumns}
+\clearpage\setcounter{page}{1}
+\begin{multicols}{2}\begin{resourceindex}{method}\resource{M}{a\write16{CFIRST=\thepage.}}\Repeat{98}{\resource{M}{a}}\resource{M}{a\write16{CLAST=\thepage.}}\end{resourceindex}\end{multicols}]],
+        expected = {"AFIRST=1.", "ALAST=2.", "BFIRST=1.", "BLAST=2.", "CFIRST=1.", "CLAST=2."},
+        absent = {"Warning:", "Overfull \\vbox"}},
       -- An index breaks across pages between two rows, in one column and in two.
       -- The last row stays with the row before it: the space above the second
       -- index leaves room for three rows of four.

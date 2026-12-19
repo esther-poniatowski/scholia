@@ -31,8 +31,9 @@
 %                an error.
 %   other names  the former rubric: a longtable with light grey rules, whose
 %                header row, in a tint of the colour of the table, repeats on
-%                each page. Each column other than a label or a text column
-%                takes the natural width of its widest cell, aligned right.
+%                each page, and stands once in columns. Each column other
+%                than a label or a text column takes the natural width of its
+%                widest cell, aligned right.
 %                The label and text columns share the rest of the line: a
 %                label column weighs 0.22, and the text columns share a weight
 %                of 0.85 less the weight of the labels. A text cell starts as
@@ -385,14 +386,11 @@
     \cs_set:Npn \arraystretch { 1.3 }
     \__scholia_classic_tables_with_rules:nn { black!25 }
       {
-        \__scholia_classic_tables_longtable:VV
+        \paideia_table_longtable:VV
           \l__scholia_classic_tables_spec_tl \l__scholia_classic_tables_body_tl
       }
     \par \vspace { 10pt }
   }
-\cs_new_protected:Npn \__scholia_classic_tables_longtable:nn #1#2
-  { \begin { longtable } {#1} #2 \end { longtable } }
-\cs_generate_variant:Nn \__scholia_classic_tables_longtable:nn { VV }
 
 % ---------------------------------------------------------------------------
 % Competency grid
@@ -462,7 +460,7 @@
       }
     \__scholia_classic_tables_with_rules:nn { black!20 }
       {
-        \__scholia_classic_tables_longtable:VV
+        \paideia_table_longtable:VV
           \l__scholia_classic_tables_spec_tl \l__scholia_classic_tables_body_tl
       }
   }

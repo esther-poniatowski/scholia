@@ -150,6 +150,7 @@ The following groups list the files included in the development repository of th
 
 
 * paideia-plain.tex 
+* paideia-tables.tex 
 
 ### Manual sources (`doc/`)
 
@@ -429,6 +430,7 @@ the package into a TeX distribution.
 
 
 * paideia-plain.tex 
+* paideia-tables.tex 
 
 ### Manual sources (`doc/`)
 
@@ -671,6 +673,7 @@ The following groups list the files included in the CTAN package.
 
 
 * paideia-plain.tex 
+* paideia-tables.tex 
 
 ### Manual sources (`doc/`)
 

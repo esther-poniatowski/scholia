@@ -49,9 +49,7 @@
 % The portable keys title, icon and color complete the record. A skin maps the
 % rows with \paideia_table_map_rows:n {<code>}, in which #1 is the kind of a
 % row and #2 its cells, read with \tl_item:nn; the mapping does not nest. The
-% rule \paideia_table_unbroken_rule: draws \hline without the page break that
-% \hline of longtable allows, so that a title or a header ended with \\* stays on
-% the page of the next row.
+% file skins/paideia-tables.tex holds the drawing tools that the table skins share.
 %
 % ADAPTERS
 % The package declares its article adapter, paideia-article, for the class
@@ -96,22 +94,6 @@
     \scholiaField { rows }
   }
 
-% \hline of longtable draws two overlaid rules and lets a page break between
-% them, at the penalty -\@lowpenalty. This rule forbids that break, then restores
-% the penalty. It expands to \noalign at the start of a row, so it is not
-% protected.
-\int_new:N \g__paideia_table_penalty_int
-\cs_new:Npn \paideia_table_unbroken_rule:
-  {
-    \noalign
-      {
-        \int_gset_eq:NN \g__paideia_table_penalty_int \@lowpenalty
-        \int_gset:Nn \@lowpenalty { -\@M }
-      }
-    \hline
-    \noalign { \int_gset_eq:NN \@lowpenalty \g__paideia_table_penalty_int }
-  }
-
 % ---------------------------------------------------------------------------
 % Features, defaults and plain skins
 % ---------------------------------------------------------------------------
@@ -123,6 +105,7 @@
 \RequirePackage{paideia-competencies}
 \RequirePackage{paideia-disclosure}
 \bool_if:NT \l__paideia_defaults_bool { \RequirePackage{paideia-defaults} }
+\file_input:n { paideia-tables.tex }
 \file_input:n { paideia-plain.tex }
 
 % ---------------------------------------------------------------------------

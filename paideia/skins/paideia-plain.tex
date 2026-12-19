@@ -371,15 +371,15 @@
     \bool_lazy_or:nnTF
       { \int_compare_p:nNn { \l__paideia_plain_rows_int } > { 1 } }
       { ! \tl_if_blank_p:e { \scholiaField { title } } }
-      { \__paideia_plain_table:nVV { longtable } \l__paideia_plain_spec_tl \l__paideia_plain_body_tl }
+      { \paideia_table_longtable:VV \l__paideia_plain_spec_tl \l__paideia_plain_body_tl }
       {
         \noindent
-        \__paideia_plain_table:nVV { tabular } \l__paideia_plain_spec_tl \l__paideia_plain_body_tl
+        \__paideia_plain_tabular:VV \l__paideia_plain_spec_tl \l__paideia_plain_body_tl
       }
   }
-\cs_new_protected:Npn \__paideia_plain_table:nnn #1#2#3
-  { \begin {#1} {#2} #3 \end {#1} }
-\cs_generate_variant:Nn \__paideia_plain_table:nnn { nVV }
+\cs_new_protected:Npn \__paideia_plain_tabular:nn #1#2
+  { \begin { tabular } {#1} #2 \end { tabular } }
+\cs_generate_variant:Nn \__paideia_plain_tabular:nn { VV }
 
 \scholiaDeclareSkin { paideia-plain } { }
 \scholiaDeclareSkinForm { paideia-plain } { disclosure~placeholder }
