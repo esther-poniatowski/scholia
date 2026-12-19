@@ -380,6 +380,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - No page break separates the title, the header or a group row of a table from
   the row that follows it, with and without `scholia-classic`. Formerly, each of
   them could remain alone at the foot of a page
+- A resource index of `scholia-classic` breaks across pages and columns.
+  Formerly, an index longer than a page ran past the foot of the page, and its
+  last rows were lost
 - The badge of a card no longer touches the line or the box above it. The card
   reserves the height of its badge and of its label, also at the top of a page
 - A counter in the title of a breakable card steps once, instead of twice

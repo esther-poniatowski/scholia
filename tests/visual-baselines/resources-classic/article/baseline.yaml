@@ -23,7 +23,7 @@ images:
   - paideia-defaults
 - page: 2
   path: page-002.png
-  sha256: a8a8e46673145adc36631b8682663f3602fe53bae1f7ce6f53310cbf0ebec869
+  sha256: 33bba4fc4df80bba4ba51fde4908b53c0bb263807f49db15ee6196d66bd6958b
   target-units:
   - skin-tables
   - skin-tag

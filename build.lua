@@ -2584,6 +2584,19 @@ local function classic_exercises_cases()
 \begin{resourceindex}[title={T\write16{FTITLE=\thepage.}}]{method}\resource{M1}{a\write16{FROW=\thepage.}}\end{resourceindex}]],
         expected = {"EGROUP=2.", "EROW=2.", "FTITLE=2.", "FROW=2."},
         absent = {"EGROUP=1.", "FTITLE=1.", "Warning:"}},
+      -- An index breaks across pages between two rows, in one column and in two.
+      -- The last row stays with the row before it: the space above the second
+      -- index leaves room for three rows of four.
+      {file = "classic-index-break.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n\\usepackage{multicol}\n"
+          .. "\\ExplSyntaxOn\\cs_new_eq:NN\\Repeat\\prg_replicate:nn\\ExplSyntaxOff\n",
+        body = [[\begin{resourceindex}{method}\resource{M}{a\write16{AFIRST=\thepage.}}\Repeat{50}{\resource{M}{a}}\resource{M}{a\write16{ALAST=\thepage.}}\end{resourceindex}
+\clearpage\setcounter{page}{1}\vspace*{\dimexpr\textheight-90pt\relax}x\par
+\begin{resourceindex}{method}\resource{M}{a}\resource{M}{a\write16{BSECOND=\thepage.}}\resource{M}{a\write16{BTHIRD=\thepage.}}\resource{M}{a\write16{BLAST=\thepage.}}\end{resourceindex}
+\clearpage\setcounter{page}{1}
+\begin{multicols}{2}\begin{resourceindex}{method}\resource{M}{a\write16{CFIRST=\thepage.}}\Repeat{98}{\resource{M}{a}}\resource{M}{a\write16{CLAST=\thepage.}}\end{resourceindex}\end{multicols}]],
+        expected = {"AFIRST=1.", "ALAST=2.", "BSECOND=1.", "BTHIRD=2.", "BLAST=2.", "CFIRST=1.", "CLAST=2."},
+        absent = {"Warning:", "Overfull"}},
       -- The run-in block omits its heading under the key title row=false.
       {file = "classic-run-in-title-row.tex", outcome = "success",
         preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n",
