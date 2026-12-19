@@ -40,7 +40,8 @@
 % The competency grid and the bordered table print their title on a row of its own
 % above the first line of the table, once, in the font and in the colour of the
 % banner of an index. A title or a group row longer than the line wraps. In the
-% banner of an index, the first line of the title stands level with the icon.
+% banner of an index, the first line of the title stands level with the icon. No
+% page breaks after a title, a header or a group row.
 % Every table that sets columns spans the line, \linewidth, in any class and
 % inside a box: the widths of its columns follow from the line, less the
 % padding of each column and the vertical rules.
@@ -142,7 +143,8 @@
   { \sffamily \bfseries \large }
 % Sets \l__scholia_classic_tables_title_tl to a row that holds the title in the
 % colour #2 and spans the #1 columns of the table, or to nothing without a title.
-% No page breaks after the row, provided that the next rule allows no break.
+% No page breaks after the row, provided that \paideia_table_unbroken_rule:
+% follows it.
 \cs_new_protected:Npn \__scholia_classic_tables_title:nn #1#2
   {
     \tl_clear:N \l__scholia_classic_tables_title_tl
@@ -338,7 +340,7 @@
                 \exp_not:N \multicolumn
                   { \clist_count:N \l__scholia_classic_tables_columns_clist } { | l | }
                   { \exp_not:N \__scholia_classic_tables_group:n { \tl_item:nn {#2} { 1 } } }
-                \exp_not:N \\ \exp_not:N \hline
+                \exp_not:N \\* \exp_not:N \paideia_table_unbroken_rule:
               }
           }
         { total }
@@ -361,7 +363,7 @@
     \tl_set_eq:NN \l__scholia_classic_tables_body_tl \l__scholia_classic_tables_title_tl
     \tl_if_blank:eTF { \scholiaField { header } }
       {
-        \tl_put_right:Nn \l__scholia_classic_tables_body_tl { \hline }
+        \tl_put_right:Nn \l__scholia_classic_tables_body_tl { \paideia_table_unbroken_rule: }
       }
       {
         \__scholia_classic_tables_header:
@@ -397,23 +399,6 @@
       { black } { \scholiaField { color } }
   }
 
-% The rule above and below the header row. \hline of longtable draws two overlaid
-% rules and lets a page break between them, at the penalty -\@lowpenalty, which
-% would leave the title or the header alone at the foot of a page. This rule
-% forbids that break, then restores the penalty. It expands to \noalign at the
-% start of a row, so it is not protected.
-\int_new:N \g__scholia_classic_tables_penalty_int
-\cs_new:Npn \__scholia_classic_tables_grid_rule:
-  {
-    \noalign
-      {
-        \int_gset_eq:NN \g__scholia_classic_tables_penalty_int \@lowpenalty
-        \int_gset:Nn \@lowpenalty { -\@M }
-      }
-    \hline
-    \noalign { \int_gset_eq:NN \@lowpenalty \g__scholia_classic_tables_penalty_int }
-  }
-
 \cs_new_protected:Npn \__scholia_classic_tables_grid_row:nn #1#2
   {
     \str_if_eq:nnTF {#1} { group }
@@ -427,9 +412,9 @@
                 \exp_not:N \__scholia_classic_tables_group:n
                   { \exp_not:e { \tl_item:nn {#2} { 1 } } }
               }
-            \exp_not:N \\
+            \exp_not:N \\*
             \exp_not:N \arrayrulecolor { black!20 }
-            \exp_not:N \hline
+            \exp_not:N \paideia_table_unbroken_rule:
           }
       }
       {
@@ -449,15 +434,15 @@
     \tl_set:Ne \l__scholia_classic_tables_body_tl
       {
         \exp_not:V \l__scholia_classic_tables_title_tl
-        \exp_not:N \__scholia_classic_tables_grid_rule:
+        \exp_not:N \paideia_table_unbroken_rule:
         \exp_not:N \rowcolor { \__scholia_classic_tables_grid_color: }
         \exp_not:N \textcolor { white } { }
         & \exp_not:N \textcolor { white }
           { \exp_not:N \textbf { \exp_not:e { \tl_item:en { \scholiaField { header } } { 2 } } } }
         & \exp_not:N \textcolor { white }
           { \exp_not:N \textbf { \exp_not:e { \tl_item:en { \scholiaField { header } } { 3 } } } }
-        \exp_not:N \\
-        \exp_not:N \__scholia_classic_tables_grid_rule:
+        \exp_not:N \\*
+        \exp_not:N \paideia_table_unbroken_rule:
       }
     \paideia_table_map_rows:n { \__scholia_classic_tables_grid_row:nn {##1} {##2} }
     \hbox_set:Nn \l__scholia_classic_tables_check_box { \( \square \) }
@@ -527,7 +512,7 @@
             { \l__scholia_classic_tables_line_dim }
         } ;
     \end { tikzpicture }
-    \par \vspace { 0.1em }
+    \par \nobreak \vspace { 0.1em }
   }
 \cs_generate_variant:Nn \__scholia_classic_tables_banner:nnn { eee }
 

@@ -36,7 +36,8 @@
 % the line, ragged right, a check column takes 1em, and each other column
 % takes 4em. A
 % table of one row without a title is a tabular, and any other table a
-% longtable, which breaks across pages.
+% longtable, which breaks across pages, but not after its title, its header or a
+% group row.
 \ProvidesExplFile{paideia-plain.tex}{2026-12-11}{0.1.0}{Plain skins of paideia}
 \RequirePackage{amssymb}
 \RequirePackage{multicol}
@@ -284,7 +285,8 @@
       }
   }
 
-% Appends a row of the kind #1 with the cells #2, one per column.
+% Appends a row of the kind #1 with the cells #2, one per column. A header ends
+% with its rule, and no page breaks after it.
 \cs_new_protected:Npn \__paideia_plain_cells:nn #1#2
   {
     \int_step_inline:nn { \clist_count:N \l__paideia_plain_columns_clist }
@@ -298,7 +300,9 @@
               { \tl_item:nn {#2} {##1} }
           }
       }
-    \tl_put_right:Nn \l__paideia_plain_body_tl { \\ }
+    \str_if_eq:nnTF {#1} { header }
+      { \tl_put_right:Nn \l__paideia_plain_body_tl { \\* \paideia_table_unbroken_rule: } }
+      { \tl_put_right:Nn \l__paideia_plain_body_tl { \\ } }
   }
 \cs_generate_variant:Nn \__paideia_plain_cells:nn { ne }
 
@@ -333,7 +337,7 @@
                 \exp_not:N \multicolumn
                   { \clist_count:N \l__paideia_plain_columns_clist } { l }
                   { \exp_not:N \__paideia_plain_span:n { \tl_item:nn {#2} { 1 } } }
-                \exp_not:N \\
+                \exp_not:N \\*
               }
           }
         { total }
@@ -358,14 +362,11 @@
             \exp_not:N \multicolumn
               { \clist_count:N \l__paideia_plain_columns_clist } { l }
               { \exp_not:N \__paideia_plain_span:n { \scholiaField { title } } }
-            \exp_not:N \\
+            \exp_not:N \\*
           }
       }
     \tl_if_blank:eF { \scholiaField { header } }
-      {
-        \__paideia_plain_cells:ne { header } { \scholiaField { header } }
-        \tl_put_right:Nn \l__paideia_plain_body_tl { \hline }
-      }
+      { \__paideia_plain_cells:ne { header } { \scholiaField { header } } }
     \paideia_table_map_rows:n { \__paideia_plain_row:nn {##1} {##2} }
     \bool_lazy_or:nnTF
       { \int_compare_p:nNn { \l__paideia_plain_rows_int } > { 1 } }

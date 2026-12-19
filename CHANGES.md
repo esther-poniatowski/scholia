@@ -377,8 +377,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The title of a table and the group row of a competency grid wrap when they are
   longer than the line, with and without `scholia-classic`. Formerly, they
   overflowed the line and widened the table
-- No page break separates the title and the header of a competency grid of
-  `scholia-classic` from its first row
+- No page break separates the title, the header or a group row of a table from
+  the row that follows it, with and without `scholia-classic`. Formerly, each of
+  them could remain alone at the foot of a page
 - The badge of a card no longer touches the line or the box above it. The card
   reserves the height of its badge and of its label, also at the top of a page
 - A counter in the title of a breakable card steps once, instead of twice

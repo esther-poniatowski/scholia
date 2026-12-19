@@ -2293,6 +2293,21 @@ local function exercises_cases()
 \typeout{PROBE=\arabic{probe}.}]],
         expected = "PROBE=4.",
         absent = {"Warning:", "Overfull"}},
+      -- No page breaks after a title, a header or a group row. The space above
+      -- leaves room for the title and the header of the first table, for the title
+      -- of the second one and of the index, and for the group row of the grid.
+      {file = "table-foot.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n",
+        body = [[\clearpage\setcounter{page}{1}\vspace*{\dimexpr\textheight-62pt\relax}x\par
+\begin{rubric}[title={T\write16{ATITLE=\thepage.}}]\criterion{a\write16{AROW=\thepage.}}{b}{1}\end{rubric}
+\clearpage\setcounter{page}{1}\vspace*{\dimexpr\textheight-50pt\relax}x\par
+\begin{rubric}[title={T\write16{BTITLE=\thepage.}}]\criterion{a\write16{BROW=\thepage.}}{b}{1}\end{rubric}
+\clearpage\setcounter{page}{1}\vspace*{\dimexpr\textheight-86pt\relax}x\par
+\begin{competencies}\competency{a}{b}\competency{a}{b}\competencygroup{G\write16{CGROUP=\thepage.}}\competency{a\write16{CROW=\thepage.}}{b}\end{competencies}
+\clearpage\setcounter{page}{1}\vspace*{\dimexpr\textheight-50pt\relax}x\par
+\begin{resourceindex}[title={T\write16{DTITLE=\thepage.}}]{method}\resource{M1}{a\write16{DROW=\thepage.}}\end{resourceindex}]],
+        expected = {"ATITLE=2.", "AROW=2.", "BTITLE=2.", "BROW=2.", "CGROUP=2.", "CROW=2.", "DTITLE=2.", "DROW=2."},
+        absent = {"ATITLE=1.", "BTITLE=1.", "CGROUP=1.", "DTITLE=1.", "Warning:"}},
       -- The French table gives the label of the grade box and the words of
       -- the tables.
       -- The plain skin of the competency grid prints its header, its group
@@ -2559,6 +2574,16 @@ local function classic_exercises_cases()
 \begin{competencies}[title={T\write16{TITLE=\thepage.}}]\competencygroup{G\write16{ROW=\thepage.}}\competency{a}{b}\end{competencies}]],
         expected = {"TITLE=2.", "ROW=2."},
         absent = "TITLE=1."},
+      -- No page breaks after a group row of a grid, nor after the title of an
+      -- index. The space above leaves room for that row and for that title.
+      {file = "classic-group-foot.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n",
+        body = [[\clearpage\setcounter{page}{1}\vspace*{\dimexpr\textheight-90pt\relax}x\par
+\begin{competencies}\competency{a}{b}\competency{a}{b}\competencygroup{G\write16{EGROUP=\thepage.}}\competency{a\write16{EROW=\thepage.}}{b}\end{competencies}
+\clearpage\setcounter{page}{1}\vspace*{\dimexpr\textheight-62pt\relax}x\par
+\begin{resourceindex}[title={T\write16{FTITLE=\thepage.}}]{method}\resource{M1}{a\write16{FROW=\thepage.}}\end{resourceindex}]],
+        expected = {"EGROUP=2.", "EROW=2.", "FTITLE=2.", "FROW=2."},
+        absent = {"EGROUP=1.", "FTITLE=1.", "Warning:"}},
       -- The run-in block omits its heading under the key title row=false.
       {file = "classic-run-in-title-row.tex", outcome = "success",
         preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n",
