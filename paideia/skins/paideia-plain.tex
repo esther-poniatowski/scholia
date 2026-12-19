@@ -164,7 +164,8 @@
   { \hfill \hbox:n { [ \scholiaField { points } ] } }
 
 % A table: the columns label and text share the line, a label taking a
-% quarter of the shared width when a text column exists, both set ragged
+% quarter of the shared width when a text column exists, or the longest word of
+% its header when that word is wider, both set ragged
 % right; a check column takes 1em, centred, and each other column takes 4em,
 % aligned right. A title that
 % the record holds opens the table, in bold, in a row across the columns. A
@@ -218,6 +219,8 @@
       }
       {
         \dim_set:Nn \l__paideia_plain_label_dim { 0.25 \l__paideia_plain_free_dim }
+        \paideia_table_fit_label:NNN \l__paideia_plain_label_dim
+          \l__paideia_plain_free_dim \l__paideia_plain_columns_clist
         \dim_set:Nn \l__paideia_plain_text_dim
           {
             ( \l__paideia_plain_free_dim

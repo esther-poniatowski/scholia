@@ -2309,6 +2309,12 @@ local function exercises_cases()
 \begin{resourceindex}[title={T\write16{DTITLE=\thepage.}}]{method}\resource{M1}{a\write16{DROW=\thepage.}}\end{resourceindex}]],
         expected = {"ATITLE=2.", "AROW=2.", "BTITLE=2.", "BROW=2.", "CGROUP=2.", "CROW=2.", "DTITLE=2.", "DROW=2."},
         absent = {"ATITLE=1.", "BTITLE=1.", "CGROUP=1.", "DTITLE=1.", "Warning:"}},
+      -- The label column of a rubric widens to the word Question of its header in
+      -- a column of half a page.
+      {file = "table-narrow.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n",
+        body = [[\begin{incolumns}\begin{rubric}\criterion{1}{a}{1}\criterion{2}{b}{1}\end{rubric}\end{incolumns}]],
+        absent = {"Warning:", "Overfull"}},
       -- Every table breaks between its rows in two columns, in incolumns and in
       -- multicols. A float in the column of a table keeps its place.
       {file = "table-columns.tex", outcome = "success",
@@ -2598,6 +2604,11 @@ local function classic_exercises_cases()
 \begin{resourceindex}[title={T\write16{FTITLE=\thepage.}}]{method}\resource{M1}{a\write16{FROW=\thepage.}}\end{resourceindex}]],
         expected = {"EGROUP=2.", "EROW=2.", "FTITLE=2.", "FROW=2."},
         absent = {"EGROUP=1.", "FTITLE=1.", "Warning:"}},
+      -- The look widens the label column as the plain skin does.
+      {file = "classic-table-narrow.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n",
+        body = [[\begin{incolumns}\begin{rubric}\criterion{1}{a}{1}\criterion{2}{b}{1}\end{rubric}\end{incolumns}]],
+        absent = {"Warning:", "Overfull"}},
       -- The tables of the look break in columns as the plain ones do.
       {file = "classic-table-columns.tex", outcome = "success",
         preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n\\usepackage{multicol}\\ExplSyntaxOn\\cs_new_eq:NN\\Repeat\\prg_replicate:nn\\ExplSyntaxOff\n\\AtBeginDocument{\\twocolumn}\n",

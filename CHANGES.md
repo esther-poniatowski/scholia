@@ -383,6 +383,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A rubric, a competency grid and a resource index work in two-column text, in
   `multicols` and in `incolumns`, with and without `scholia-classic`. Formerly,
   each of them raised an error there, except the index of `scholia-classic`
+- The label column of a rubric widens to the longest word of its header, with and
+  without `scholia-classic`. Formerly, the word *Question* ran into the next cell
+  in a column of half a page. The other words of the header wrap without hyphenation
 - A resource index of `scholia-classic` breaks across pages and columns.
   Formerly, an index longer than a page ran past the foot of the page, and its
   last rows were lost

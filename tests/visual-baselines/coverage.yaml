@@ -130,8 +130,8 @@ targets:
     gate: visual
   - id: paideia-tables
     gate: behavior
-    evidence: the cases table-foot.tex, table-columns.tex, classic-table-foot.tex, classic-group-foot.tex and classic-table-columns.tex of build.lua, which cover the rows kept together at the foot of a page, and the tables in two columns, in incolumns and in multicols
-    reason: The tools decide where a table breaks; the skins that call them own the rendered form.
+    evidence: the cases table-foot.tex, table-columns.tex, classic-table-foot.tex, classic-group-foot.tex, classic-table-columns.tex, table-narrow.tex and classic-table-narrow.tex of build.lua, which cover the rows kept together at the foot of a page, the tables in two columns, in incolumns and in multicols, and the header of a rubric on a narrow line
+    reason: The tools decide where a table breaks and how wide its label column is; the skins that call them own the rendered form.
   - id: paideia-article
     gate: visual
   - id: paideia-exam

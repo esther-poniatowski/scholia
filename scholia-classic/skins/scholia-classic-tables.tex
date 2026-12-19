@@ -36,7 +36,8 @@
 %                widest cell, aligned right.
 %                The label and text columns share the rest of the line: a
 %                label column weighs 0.22, and the text columns share a weight
-%                of 0.85 less the weight of the labels. A text cell starts as
+%                of 0.85 less the weight of the labels. A label column
+%                widens to the longest word of its header. A text cell starts as
 %                a minipage starts, so that a list in it adds no space above
 %                its first line, which stands on the line of the label; a
 %                score cell writes a blank before the points; a group row
@@ -74,6 +75,7 @@
 \box_new:N \l__scholia_classic_tables_line_box
 \dim_new:N \l__scholia_classic_tables_free_dim
 \dim_new:N \l__scholia_classic_tables_cell_dim
+\dim_new:N \l__scholia_classic_tables_label_dim
 \dim_new:N \l__scholia_classic_tables_line_dim
 \fp_new:N \l__scholia_classic_tables_weight_fp
 
@@ -213,6 +215,26 @@
                     / \l__scholia_classic_tables_weight_fp
                   }
               }
+            \dim_set:Nn \l__scholia_classic_tables_label_dim
+              { \l__scholia_classic_tables_label_tl }
+            \paideia_table_fit_label:NNN \l__scholia_classic_tables_label_dim
+              \l__scholia_classic_tables_free_dim \l__scholia_classic_tables_columns_clist
+            \dim_compare:nNnT
+              { \l__scholia_classic_tables_label_dim } > { \l__scholia_classic_tables_label_tl }
+              {
+                \tl_set:Ne \l__scholia_classic_tables_label_tl
+                  { \dim_use:N \l__scholia_classic_tables_label_dim }
+                \tl_set:Ne \l__scholia_classic_tables_text_tl
+                  {
+                    \dim_eval:n
+                      {
+                        ( \l__scholia_classic_tables_free_dim
+                          - \l__scholia_classic_tables_label_dim
+                            * \l__scholia_classic_tables_label_int )
+                        / \l__scholia_classic_tables_text_int
+                      }
+                  }
+              }
           }
       }
     \tl_set:Nn \l__scholia_classic_tables_spec_tl { | }
@@ -294,8 +316,15 @@
   { \legacy_if_set_true:n { @minipage } }
 
 % One cell: #1 the kind of its row, #2 the kind of its column, #3 its content.
+% The header of a text column wraps ragged right, between its words. \raggedright
+% would redefine the \\ that ends the row.
 \cs_new_protected:Npn \__scholia_classic_tables_cell:nnn #1#2#3
   {
+    \bool_lazy_and:nnT { \str_if_eq_p:nn {#1} { header } } { \str_if_eq_p:nn {#2} { text } }
+      {
+        \skip_set_eq:NN \rightskip \@flushglue
+        \int_set:Nn \hyphenpenalty { 10000 }
+      }
     \bool_lazy_or:nnTF { \str_if_eq_p:nn {#1} { header } } { \str_if_eq_p:nn {#1} { total } }
       { \textbf {#3} }
       {
