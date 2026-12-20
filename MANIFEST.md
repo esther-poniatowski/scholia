@@ -1,7 +1,6 @@
 # Manifest for scholia
 
-This file is a listing of all files considered to be part of this package.
-It is automatically generated with `l3build manifest`.
+This file is a listing of all files considered to be part of this package. It is automatically generated with `l3build manifest`.
 
 
 ## Repository manifest
@@ -301,8 +300,7 @@ The following groups list the files included in the development repository of th
 
 ## TDS manifest
 
-The following groups list the files included in the TeX Directory Structure used to install
-the package into a TeX distribution.
+The following groups list the files included in the TeX Directory Structure used to install the package into a TeX distribution.
 
 ### Semeia modules (`semeia/`)
 

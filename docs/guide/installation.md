@@ -6,10 +6,8 @@ A source checkout installs the packages `semeia`, `scholia`, `scholia-classic` a
 
 An installation from a source checkout requires the following software:
 
-- a LaTeX release of November 2023 or later. The regression suite runs under TeX Live 2026
-  with pdfLaTeX;
-- the packages that each package of Scholia loads, all part of TeX Live. The section
-  *Requirements* of the [manual](../../doc/scholia-manual.pdf) lists them;
+- a LaTeX release of November 2023 or later. The regression suite runs under TeX Live 2026 with pdfLaTeX;
+- the packages that each package of Scholia loads, all part of TeX Live. The section *Requirements* of the [manual](../../doc/scholia-manual.pdf) lists them;
 - `l3build`, which copies the files into the texmf tree.
 
 The command `l3build check` needs four additional tools:
@@ -35,15 +33,13 @@ A document that loads the packages needs none of these four tools.
 
 ## Runtime Installation
 
-The standard target installs the four packages into the specified texmf root, rather than
-into the final package directory:
+The standard target installs the four packages into the specified texmf root, rather than into the final package directory:
 
 ```sh
 l3build install --texmfhome ~/texmf
 ```
 
-The command installs only the complete runtime tree under
-`~/texmf/tex/latex/scholia/`. The checkout retains these non-runtime contents:
+The command installs only the complete runtime tree under `~/texmf/tex/latex/scholia/`. The checkout retains these non-runtime contents:
 
 - documentation;
 - regression fixtures;
@@ -57,8 +53,7 @@ Afterward, a document loads each package by its bare name, without a path. The f
 \usepackage{scholia-classic}
 ```
 
-The TeX variable `TEXMFHOME` selects this texmf root when a build must use the
-isolated package tree:
+The TeX variable `TEXMFHOME` selects this texmf root when a build must use the isolated package tree:
 
 ```sh
 TEXMFHOME=/absolute/path/to/texmf latexmk document.tex
@@ -68,13 +63,10 @@ TEXMFHOME=/absolute/path/to/texmf latexmk document.tex
 
 The following targets keep the maintainer steps separate:
 
-Release targets follow the TeX Directory Structure (TDS) and Comprehensive
-TeX Archive Network (CTAN) conventions.
+Release targets follow the TeX Directory Structure (TDS) and Comprehensive TeX Archive Network (CTAN) conventions.
 
 - `l3build doc` typesets the manual.
-- `l3build check` compiles the regression fixtures, audits runtime assets, and
-  verifies an installed-use build staged by the standard `l3build` installer.
-  The runtime-only target described earlier uses Scholia’s own installer.
+- `l3build check` compiles the regression fixtures, audits runtime assets, and verifies an installed-use build staged by the standard `l3build` installer. The runtime-only target described earlier uses Scholia's own installer.
 - `l3build manifest` regenerates the repository, TDS, and CTAN inventories.
 - `l3build ctan` validates the package and assembles the CTAN and TDS archives.
 
