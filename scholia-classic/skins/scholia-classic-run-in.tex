@@ -42,7 +42,11 @@
     \tl_if_blank:eF { \scholiaField { title } }
       {
         \;
-        \__scholia_classic_run_in_text:ee { \scholiaField { color } ! 60 ! black }
+        \__scholia_classic_run_in_text:ee
+          {
+            \scholiaField { color }
+            ! \int_min:nn { 60 } { \__scholia_classic_darken_rest: } ! black
+          }
           { \scholiaField { title } }
       }
     \str_if_eq:eeT { \scholiaField { provisional } } { true }

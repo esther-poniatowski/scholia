@@ -16,6 +16,8 @@ class PaletteGateTest < Minitest::Test
     @folder = Dir.mktmpdir
     FileUtils.cp_r(LOOK.to_s, @folder)
     @look = Pathname(@folder).join("scholia-classic")
+    @manual = Pathname(@folder).join("manual.tex")
+    recommend(50)
     @out = StringIO.new
     @err = StringIO.new
   end
@@ -25,7 +27,11 @@ class PaletteGateTest < Minitest::Test
   end
 
   def gate(command = "check", runner: CommandRunner.new)
-    CLI.new(look: @look, runner: runner, out: @out, err: @err).run([command])
+    CLI.new(look: @look, manual: @manual, runner: runner, out: @out, err: @err).run([command])
+  end
+
+  def recommend(share)
+    @manual.write("\\scholiaclassicsetup{color/darken=#{share}}\n")
   end
 
   def replace(path, from, to)
@@ -54,29 +60,66 @@ class PaletteGateTest < Minitest::Test
     assert_includes @err.string, "stale: scholia-classic-color-scholia.tex"
   end
 
-  def test_icon_below_the_floor_fails
-    replace(MIXTURES, "#1 ! 60 ! black", "#1 ! 70 ! black")
+  def test_manual_recommends_the_measured_share
+    assert_equal 0, CLI.new(look: @look, out: @out, err: @err).run(["check"]), @err.string
+    assert_includes @out.string, "color/darken=50"
+  end
+
+  def test_undarkened_colours_fail
+    recommend(0)
     assert_equal 1, gate
-    assert_match(/tipicon on tipfill +2\.58:1  << under 3:1/, @err.string)
+    assert_match(/tipicon on tipfill +1\.25:1  << under 3:1/, @err.string)
+    assert_match(/tiptext100 on tipground8 +1\.33:1  << under 4\.5:1/, @err.string)
+  end
+
+  def test_text_below_the_floor_fails
+    recommend(45)
+    assert_equal 1, gate
+    assert_match(/tiptext100 on tipground8 +4\.23:1  << under 4\.5:1/, @err.string)
+  end
+
+  def test_manual_without_a_share_stops_the_gate
+    @manual.write("")
+    assert_equal 2, gate
+    assert_includes @err.string, "no recommended value of the key color/darken"
+  end
+
+  # A resource type colours the label of a typed page and the title of a resource index.
+  def test_paler_resource_type_fails
+    replace("palette/resources.palette.yml", "keypoint: {of: gold", "keypoint: {of: mist")
+    assert_equal 1, gate("write")
+    assert_match(/resourcekeypointtext100 on resourcekeypointground0 .*under 4\.5:1/, @err.string)
+  end
+
+  def test_darker_title_ground_fails
+    replace("skins/scholia-classic-titlebar.tex", "colbacktitle=#1!8", "colbacktitle=#1!60")
+    assert_equal 1, gate
+    assert_match(/text100 on \w+ground60 .*under 4\.5:1/, @err.string)
+  end
+
+  def test_unreadable_title_ground_stops_the_gate
+    replace("skins/scholia-classic-titlebar.tex", "colbacktitle=#1!8", "colbacktitle=gray")
+    assert_equal 2, gate
+    assert_includes @err.string, "scholia-classic-titlebar.tex: the value gray of colbacktitle"
   end
 
   def test_paler_role_fails
     replace("palette/hues.palette.yml", "FADC12", "FFFFFF")
     assert_equal 1, gate("write")
-    assert_match(/tipicon on tipfill .*under 3:1/, @err.string)
+    assert_match(/tiptext100 on tipground0 .*under 4\.5:1/, @err.string)
   end
 
   # The role example is black at 50 %, so its tint must enter the measure.
   def test_tinted_role_fails_when_its_tint_is_too_pale
     replace("palette/scholia.palette.yml", "example: {of: black, tint: 50", "example: {of: black, tint: 1")
     assert_equal 1, gate("write")
-    assert_match(/exampleicon on examplefill .*under 3:1/, @err.string)
+    assert_match(/exampletext100 on exampleground0 .*under 4\.5:1/, @err.string)
   end
 
-  def test_unreadable_mixture_stops_the_gate
-    replace(MIXTURES, "#1 ! 60 ! black", "#1 ! 60 ! blue")
+  def test_unreadable_fill_stops_the_gate
+    replace(MIXTURES, "{ #1 ! 25 }", "{ #1 ! 25 ! blue }")
     assert_equal 2, gate
-    assert_includes @err.string, "no mixture \\__scholia_classic_badge_shade:n"
+    assert_includes @err.string, "no \\__scholia_classic_badge_fill:n"
   end
 
   def test_absent_chromata_stops_the_gate

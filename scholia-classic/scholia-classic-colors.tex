@@ -32,12 +32,28 @@
 \file_input:n { scholia-classic-color-resources.tex }
 \file_input:n { scholia-classic-color-marks.tex }
 
-% The two mixtures of the colour #1 in the badge of a role, which the card and the
-% badge in a line share: the fill of the circle, and the icon on that fill. The
-% icon is darker than the colour of the role, so that it reaches a contrast of 3
-% on its fill in every colour of the look, which `scripts/palette' checks.
+% The fill of the badge of a role in the colour #1, which the card and the badge in
+% a line share.
 \cs_new:Npn \__scholia_classic_badge_fill:n #1 { #1 ! 25 }
-\cs_new:Npn \__scholia_classic_badge_shade:n #1 { #1 ! 60 ! black }
+
+% The colour #1 of a text or of an icon, darkened by the key color/darken of
+% \scholiaclassicsetup, the percentage of black in the mixture. Its default 0 keeps
+% the colour. The skins pass through it the heading of a block or a mark with its
+% icon, the title of a rubric and of a resource index, the label of a typed page, the
+% points of a question, and the icon of a badge. `scripts/palette' checks the share
+% that the manual recommends. The key scholia-classic title color of tcolorbox gives
+% the colour to the title of a box.
+\cs_new:Npn \__scholia_classic_darken:n #1
+  {
+    \int_compare:nNnTF { \scholiaSetupValue { scholia-classic } { color } { darken } } = { 0 }
+      {#1}
+      { #1 ! \__scholia_classic_darken_rest: ! black }
+  }
+% The percentage of the colour that the mixture keeps.
+\cs_new:Npn \__scholia_classic_darken_rest:
+  { \int_eval:n { 100 - \scholiaSetupValue { scholia-classic } { color } { darken } } }
+\tcbset
+  { scholia-classic~title~color/.style = { coltitle = \__scholia_classic_darken:n {#1} } }
 
 % The colour of the icon #1: its colour in the look, else the colour in force.
 % The banners of the typed pages and of the resource index read it, and thus draw

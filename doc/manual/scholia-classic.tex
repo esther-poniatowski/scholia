@@ -131,6 +131,22 @@ Each name changes alone: a new value of \val{scholia-warning} leaves \val{paidei
 
 A role or a type declared by the document has no colour yet. Its preamble defines the name, as section~\ref{sec:declare-role} shows, or each instance gives the key \key{color}.
 
+\section{Contrast of the colours}
+\label{sec:contrast}
+
+The titles, their icons and the icons of the badges take the colour of their role. Pale colours, such as \val{scholia-tip}, have a low contrast on their ground. The key \key{color/darken} gives the percentage of black to mix with these colours. The default \val{0} keeps the colours of section~\ref{sec:colours}. With \val{50}, every title in these colours reaches a contrast of 4.5, the minimum of the accessibility guidelines WCAG~2.1 for a text.
+
+The key also darkens the labels of the typed pages, the titles of the rubrics and of the resource indexes, and the points of a question. The grounds and the frames keep their colour, and so does the title of \env{competencies}, which matches its header row.
+
+% The two boxes stand on one page.
+\ExampleRoom[6cm]
+\begin{example}
+\begin{tipbox}[title=Original colour]Text.\end{tipbox}
+\scholiaclassicsetup{color/darken=50}
+\begin{tipbox}[title=Darkened colour]Text.\end{tipbox}
+\scholiaclassicsetup{color/darken=0}
+\end{example}
+
 \section{Sizes of a sequence}
 \label{sec:classic-sequences}
 
@@ -144,7 +160,7 @@ The command \cmd{scholiaclassicsetup} sizes the drawings of the sequences of sec
   \key{sequence/stage skip} & \val{0.4em} & space between two stages of the list \\
 \end{reftable}
 
-The command accepts these five keys only. The colour of a diagram is a key of the sequence itself, as in \verb|\scholiasetup{sequence/color=teal}|.
+The component \key{sequence} accepts these five keys only. The colour of a diagram is a key of the sequence itself, as in \verb|\scholiasetup{sequence/color=teal}|.
 
 \begin{example}
 \scholiaclassicsetup{sequence/stage width=2.6cm, sequence/stage height=1cm}

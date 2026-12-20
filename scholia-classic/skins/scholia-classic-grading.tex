@@ -14,7 +14,7 @@
 % colour of the role, with a darker frame, whose title bar holds the icon,
 % the label of the role and the title after an en dash. The label leads the
 % heading even without a number. The skin also draws the form points, in
-% brackets in the colour of the role, at the right margin of the line.
+% brackets in that colour, at the right margin of the line.
 \ProvidesExplFile{scholia-classic-grading.tex}{2026-12-15}{0.1.0}{Grading skin of the classic look}
 
 \ExplSyntaxOff
@@ -25,7 +25,7 @@
     colback=#1!6,
     colframe=#1!40,
     colbacktitle=#1!6,
-    coltitle=#1,
+    scholia-classic title color=#1,
     fonttitle=\bfseries\sffamily,
     boxrule=0.6pt,
     arc=2mm,
@@ -52,7 +52,14 @@
   }
 
 \cs_new_protected:Npn \__scholia_classic_grading_points:
-  { \hfill \hbox:n { \textcolor { \scholiaField { color } } { [ \scholiaField { points } ] } } }
+  {
+    \hfill
+    \hbox:n
+      {
+        \textcolor { \__scholia_classic_darken:n { \scholiaField { color } } }
+          { [ \scholiaField { points } ] }
+      }
+  }
 
 \scholiaDeclareSkin { classic-grading } { tcolorbox }
 \scholiaDeclareSkinForm { classic-grading } { block }

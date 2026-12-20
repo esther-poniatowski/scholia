@@ -3,7 +3,8 @@
 % Visual fixture of the skins of scholia-classic on the states that the current look never drew:
 % the heading with a number from the counter of a role or from the key number, the provisional
 % mark, the keys title align and title row in each block skin, verbatim content, and the tag and
-% badge forms among paragraphs. The fixtures test-callouts.tex and test-cards.tex hold the states
+% badge forms among paragraphs. The last page darkens the colours with the key color/darken of
+% \scholiaclassicsetup, for each skin that draws a text or an icon in the colour of its role. The fixtures test-callouts.tex and test-cards.tex hold the states
 % that the classic skins reproduce. The baseline record
 % tests/visual-baselines/blocks-classic/article/baseline.yaml lists the target units of each page.
 
@@ -61,7 +62,34 @@
 Tags sit on the baseline of the text: \tiptag, \warningtag[title=Short title],
 \claimtag{} and \tiptag[number=7, provisional].
 
-Badges draw the icon in a shade of its colour: \tipbadge, \warningbadge[provisional],
+Badges draw the icon of the role in its colour: \tipbadge, \warningbadge[provisional],
 \claimbadge{} and \methodbadge[engine/semeia={padding=0.3em}], whose group enlarges its circle.
+
+\clearpage
+\section*{Darkened colours}
+
+\scholiaclassicsetup{color/darken=50}
+
+\begin{tipbox}[title=Title bar]
+  The title and its icon are darker, and the ground keeps its tint.
+\end{tipbox}
+
+\begin{remarkbox}[skin=classic-attached, title=Attached title]
+  The dotted frame keeps its colour.
+\end{remarkbox}
+
+\begin{examplebox}[title=Caption, color=scholia-tip]
+  The caption darkens the tint of its colour.
+\end{examplebox}
+
+\begin{methodbox}[skin=classic-card, title=Card label]
+  The badge keeps its fill and darkens its icon.
+\end{methodbox}
+
+\warningmark[title=Mark]
+\remarkmark[skin=classic-attached, title=Attached mark]
+\tipmark[skin=classic-run-in, title=Run-in mark]
+
+Badges in a line: \tipbadge, \warningbadge{} and \claimbadge.
 
 \end{document}

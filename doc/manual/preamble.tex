@@ -96,8 +96,8 @@
 \cs_new_protected:Npn \ExampleWithoutLook { \seq_clear:N \g__scholia_theme_order_seq }
 \ExplSyntaxOff
 \newcommand{\ExamplePlain}{\begingroup\ExampleWithoutLook\ExampleRendering\par\endgroup}
-% A caption starts a new page when less than 4 cm remain for its rendering.
-\newcommand{\ExampleRoom}{\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<4cm \newpage\fi}
+% A new page starts when less than the given height remains for a rendering.
+\newcommand{\ExampleRoom}[1][4cm]{\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<\dimexpr#1\relax\newpage\fi}
 \newcommand{\ExampleCaption}[1]{{\footnotesize\color{gray}#1\par}\vspace{0.4em}}
 
 \newenvironment{example}

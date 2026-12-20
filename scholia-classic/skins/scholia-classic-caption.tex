@@ -12,9 +12,9 @@
 % attached-title skin, whose style it extends. The skin classic-caption draws
 % the block of classic-attached in a thinner, lighter dotted frame, and
 % attaches a caption in place of the heading: the label of the role in small
-% italics, in a tint of the colour of its role, then the number, the title,
-% the provisional mark and the extras as in every heading. The caption draws
-% no icon, so the label signs the role even when the instance has no number.
+% italics, in a tint of the colour of its role, then the number, the title, the
+% provisional mark and the extras as in every heading. The caption draws no icon,
+% so the label signs the role even when the instance has no number.
 % The skin implements only the block; a theme that assigns it to a role leaves
 % the other forms of the role to the skins of the forms.
 \ProvidesExplFile{scholia-classic-caption.tex}{2026-12-10}{0.1.0}{Caption skin of the classic look}
@@ -33,7 +33,7 @@
     right=2.5mm,
     boxed title style={colback=white, colframe=white, boxrule=0pt, sharp corners},
     fonttitle=\small\itshape,
-    coltitle=#1!70,
+    scholia-classic title color=#1!70!white,
   },
 }
 \ExplSyntaxOn

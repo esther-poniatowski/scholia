@@ -144,7 +144,7 @@ A block combines two axes:
 
 A positive or a negative variant of content is a role of its own, such as `improvement` or `failure`. A document or a package declares such a role with the declaration command. The portable key `provisional` marks content that is not final, such as a draft, a pending task, an open question or a hypothesis. Every skin renders it, for example with a dashed border.
 
-A block appears in one of four forms: a *block* environment, a title-only *mark*, an inline *tag* and an inline *badge*. The badge draws the sign of the role: a look draws the icon of the role entry in its colour or in a shade of that colour. In contrast, `\semeiabadge` takes an icon and a colour as arguments and carries no meaning. By default, the declaration command names the block form `<role>box`, the mark form `<role>mark`, the tag form `<role>tag` and the badge form `<role>badge`. A declaration may give an explicit name instead. The roles of `paideia` keep the default names, such as `exercisebox` and `solutionbox`. Bare names such as `solution` would clash with the many classes and packages that define them, `beamer` and `xsim` among them. Kind, level, skin and colour are keys with defaults, never parts of a name. For example, an exercise is `\begin{exercisebox}[kind=guided, level=2]`, and `autonomous` is the default kind. A consumer that wants a shorter name declares it in its own preamble with the same declaration command. `paideia` also declares the column layout `incolumns`. The layout sets exercises or any other content in columns, and takes the keys `columns` and `rule`. It is the form `columns` rather than a role: a role states what its content means, whereas the layout only arranges its content.
+A block appears in one of four forms: a *block* environment, a title-only *mark*, an inline *tag* and an inline *badge*. The badge draws the sign of the role: a look draws the icon of the role entry in its colour. In contrast, `\semeiabadge` takes an icon and a colour as arguments and carries no meaning. By default, the declaration command names the block form `<role>box`, the mark form `<role>mark`, the tag form `<role>tag` and the badge form `<role>badge`. A declaration may give an explicit name instead. The roles of `paideia` keep the default names, such as `exercisebox` and `solutionbox`. Bare names such as `solution` would clash with the many classes and packages that define them, `beamer` and `xsim` among them. Kind, level, skin and colour are keys with defaults, never parts of a name. For example, an exercise is `\begin{exercisebox}[kind=guided, level=2]`, and `autonomous` is the default kind. A consumer that wants a shorter name declares it in its own preamble with the same declaration command. `paideia` also declares the column layout `incolumns`. The layout sets exercises or any other content in columns, and takes the keys `columns` and `rule`. It is the form `columns` rather than a role: a role states what its content means, whereas the layout only arranges its content.
 
 Each form takes its options as keys in one optional argument. Thus the four forms share one syntax: `\begin{tipbox}[title=…, provisional]`, `\tipmark[title=…]`, `\tiptag[title=…]` and `\tipbadge[…]`. The rewrite script turns the title argument of a current call, `[<title>]`, into `[title={<title>}]`. A mark stands in a paragraph of its own, as the [skin interface](#skin-interface) states, whereas a tag stays in the line.
 
@@ -406,13 +406,14 @@ The core fixes the portable keys. Every component that a form draws accepts them
 
 A package declares each further key of a component together with its default. A declared key may serve the skins as well: every block skin reads the declared keys `provisional` and `number` of the block. A declared key whose default is `true` or `false` is boolean: it takes the value `true` or `false`, and `true` when the key has no value.
 
-The packages call seven commands of the core:
+The packages call eight commands of the core:
 
 - `\scholiaDeclareSetup{<command>}{<package>}` declares the setup command of a package, and the core declares `\scholiasetup` with it;
 - `\scholiaDeclareComponent{<package>}{<component>}{<key>=<default>, …}` declares a component and its keys. The starred form declares a component of settings, which no form draws, such as the sizes of a sequence in `scholia-classic`. That component takes its declared keys only, so a portable key or an engine group raises an error;
 - `\scholiaDeclareName{<package>}{<component>/<key>}{<kind>}{<construct>}{<code>}` declares that a key holds the name of an environment or of a command, and gives the code that defines the name;
 - `\scholiaSetKeys{<package>}{<component>}{<keys>}` applies the keys of one instance;
 - `\scholiaKeyValue{<key>}` and `\scholiaEngineGroup{<engine>}` read the keys of the current instance;
+- `\scholiaSetupValue{<package>}{<component>}{<key>}` reads the default in force of a key. It expands, and a skin can call it inside the instance of another component, for example to read the key `color/darken` of `scholia-classic`;
 - `\scholiaNoteEngineGroup{<engine>}` notes the engine of a group that a package stores outside a component, such as the group of a stage.
 
 Because `semeia` loads without Scholia, it defines the keys of `\semeiasetup` itself.
@@ -644,12 +645,15 @@ The colours of `scholia-classic` have one source, the records of the folder `sch
 
 A record holds the names of one prefix, because Chromata writes one layer per record with one prefix. A skin mixes its tints itself. A layer that held a tint would copy it when the look loads, so the tint would ignore a colour that the document redefines.
 
-The command `scripts/palette check` runs this gate, and `scripts/palette write` refreshes the layers after an edit of a record. The gate rejects two states:
+The command `scripts/palette check` runs this gate, and `scripts/palette write` refreshes the layers after an edit of a record. The gate rejects three states. The last two concern the colours darkened by the share that the manual recommends for the key `color/darken`:
 
 - a layer that differs from its record;
-- an icon of a role whose contrast on its badge is below 3, the minimum of WCAG 2.1 for a graphic that carries information (criterion 1.4.11).
+- an icon of a role whose contrast on its badge is below 3, the minimum of WCAG 2.1 for a graphic that carries information (criterion 1.4.11);
+- a text in the colour of a role or of a resource type whose contrast on its ground is below 4.5, the minimum of WCAG 2.1 for a text (criterion 1.4.3).
 
-The badge of a card and the badge in a line share two mixtures of the colour of the role, which `scholia-classic-colors.tex` defines: the fill, at 25 %, and the icon, at 60 % with black. Chromata mixes a colour with white only, so no record can hold the second mixture. Therefore, the gate reads both mixtures in that file, computes their values for each role of `scholia` and `paideia`, and measures them with `chromata-check`. The measure excludes the colour that a document or a key gives.
+By default, the look draws the texts and the icons of a role in its original colour, and some of these colours are below both minimums. The key `color/darken` of `\scholiaclassicsetup` gives the percentage of black to mix with them, 0 by default. The command `\__scholia_classic_darken:n` of `scholia-classic-colors.tex` computes the mixture. The skins pass through it the titles with their icons, the caption of an example, the label of a typed page, the points of a question and the icon of a badge. The key leaves the title of the competency grid unchanged, because the document alone gives its colour, which the header row shares.
+
+Chromata mixes a colour with white only, so no record can hold a mixture with black. Therefore, the gate reads the recommended share in the manual, the fill of the badges in `scholia-classic-colors.tex`, and the colour and the ground of each title in the skins. It computes the mixtures for each role of `scholia` and `paideia`, and for each resource type. Then `chromata-check` measures each pair. The measure excludes the colour that a document or a key gives.
 
 The gate fails when Chromata is absent, as the other gates do for their tools.
 

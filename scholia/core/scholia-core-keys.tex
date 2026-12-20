@@ -36,6 +36,9 @@
 %   \scholiaKeyValue{<key>}      expandable; the value of the current instance
 %   \scholiaEngineGroup{<engine>} expandable; the setup group of the component,
 %                                 then the group of the instance, comma-joined
+% A skin reads a default of the setup outside an instance, such as a setting of a
+% look, also while it draws the instance of another component:
+%   \scholiaSetupValue{scholia-classic}{color}{darken}   expandable
 % A key is a key of the component, an engine group engine/<engine>={...}, or
 % an error.
 % At the end of the document, one warning lists the engines that received a
@@ -188,6 +191,7 @@
 % An expandable error prints only the first line of its message, cut to about
 % 28 characters, so the message opens on the unknown name.
 \msg_new:nnn { scholia-core } { reader-key } { No~key~'#1'~here. }
+\msg_new:nnn { scholia-core } { reader-setup } { No~setup~key~'#1'. }
 
 % ---------------------------------------------------------------------------
 % Setup commands
@@ -608,6 +612,14 @@
       { \msg_expandable_error:nnn { scholia-core } { reader-key } {#1} }
   }
 
+% The default in force of the key #3 of the component #2 of the package #1.
+\cs_new:Npn \__scholia_setup_value:nnn #1#2#3
+  {
+    \prop_if_in:NnTF \g__scholia_component_prop { #1 / #2 / #3 }
+      { \prop_item:Nn \g__scholia_component_prop { #1 / #2 / #3 } }
+      { \msg_expandable_error:nnn { scholia-core } { reader-setup } { #1 / #2 / #3 } }
+  }
+
 % ---------------------------------------------------------------------------
 % Names
 % ---------------------------------------------------------------------------
@@ -735,6 +747,8 @@
   { \__scholia_instance_set:nnn {#1} {#2} {#3} }
 \NewExpandableDocumentCommand \scholiaKeyValue { m }
   { \__scholia_key_value:n {#1} }
+\NewExpandableDocumentCommand \scholiaSetupValue { m m m }
+  { \__scholia_setup_value:nnn {#1} {#2} {#3} }
 \NewExpandableDocumentCommand \scholiaEngineGroup { m }
   { \prop_item:Nn \l__scholia_instance_prop { engine / #1 } }
 \NewDocumentCommand \scholiaNoteEngineGroup { m }

@@ -7,6 +7,8 @@
 % that wraps, then a table that the preamble builds on the form table, with a group row, two entry
 % rows and a total row, in the layout that the skin classic-tables gives to any table other than
 % the scale. The third page draws a rubric with a title, and one in another colour whose title wraps.
+% The fourth page darkens the colours with the key color/darken of \scholiaclassicsetup, for the grade
+% box, the points, the title of a rubric and the title of a resource index.
 % The preamble sets the page geometry, the font family, the spacing and the lists that
 % the former scholia set, so that the first page and the rubric reproduce the former grading box,
 % question indicators and rubric. The baseline record
@@ -96,5 +98,25 @@ wrap onto a second line of the page, so that the points close that line. \gradep
   antecedents and the graphs of the linear functions of the chapter}]
   \criterion{Question 1}{The equation is stated, then solved.}{2}
 \end{rubric}
+
+\clearpage
+\section*{Darkened colours}
+
+\scholiaclassicsetup{color/darken=50}
+
+\begin{gradebox}[title=Exercise 1, color=scholia-warning]
+  \gradeitem{Question 1}{2 points}
+  \gradetotal{2 points}
+\end{gradebox}
+
+The points follow the key. \gradepoints[color=scholia-warning]{3 pts}
+
+\begin{rubric}[title=Exercise 1, color=scholia-objective]
+  \criterion{Question 1}{The image is computed.}{1}
+\end{rubric}
+
+\begin{resourceindex}{keypoint}
+  \resource{K1}{Key points of the chapter}
+\end{resourceindex}
 
 \end{document}

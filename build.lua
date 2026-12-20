@@ -1237,6 +1237,20 @@ local function core_cases()
         "command \\coresetup."),
       core_key_error("core-key-reader.tex", [[\edef\x{\scholiaKeyValue{ghost}}]], nil,
         "No key 'ghost' here."),
+      -- The reader of a setup value expands, follows the last setup, and reads a
+      -- component from inside the instance of another one.
+      {
+        file = "core-key-setup-value.tex",
+        outcome = "success",
+        preamble = core_registry .. core_keys .. [[\scholiaDeclareComponent*{coretest}{sizes}{length=2}]],
+        body = [[\edef\x{\scholiaSetupValue{coretest}{sizes}{length}}\typeout{V1=\x}]]
+          .. [[\coresetup{sizes/length=5}{\scholiaSetKeys{coretest}{box}{}]]
+          .. [[\typeout{V2=\scholiaSetupValue{coretest}{sizes}{length}}}]],
+        expected = {"V1=2", "V2=5"},
+      },
+      -- TeX cuts the message of an expandable error at the width of an error line.
+      core_key_error("core-key-setup-reader.tex", [[\edef\x{\scholiaSetupValue{coretest}{box}{ghost}}]], nil,
+        "No setup key 'coretest/box/"),
       core_key_error("core-component-outside.tex", "", [[\scholiaDeclareComponent{coretest}{late}{}]],
         "Can be used only in preamble."),
       -- The core defines a declared name at the end of the preamble, after a

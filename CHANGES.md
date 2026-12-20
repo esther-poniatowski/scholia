@@ -37,9 +37,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - A setup command takes `<component>/<key>=<value>` and
     `<component>/engine/<engine>={...}`. `\scholiaSetKeys{<package>}{<component>}{<keys>}`
     applies the keys of one instance, and `\scholiaKeyValue{<key>}` and
-    `\scholiaEngineGroup{<engine>}` read them. Any other key raises an error
-    that names the faulty part, and at the end of the document one warning
-    lists the engines that received a group but have no skin.
+    `\scholiaEngineGroup{<engine>}` read them.
+    `\scholiaSetupValue{<package>}{<component>}{<key>}` reads a default. Any
+    other key raises an error that names the faulty part, and at the end of the
+    document one warning lists the engines that received a group but have no
+    skin.
     `\scholiaNoteEngineGroup{<engine>}` adds to this warning the engine of a
     group that a package stores outside a component
   - `\scholiaDeclareStrings{<package>}{<code>}{<string>=<text>, ...}` declares
@@ -133,9 +135,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     skin to that form. An arrow precedes the frame when the key `arrow` is
     `true`
   - `classic-badge` draws the badge as `\semeiabadge` in the colour of the
-    role, sized for a line of text. The badge and the badge of `classic-card`
-    draw the icon in a dark shade of that colour, with a contrast of at least 3
-    on its fill, where the former icon took the plain colour
+    role, sized for a line of text
   - `classic-page` draws the banner of a typed page of `paideia` and its
     full-page frame. The banner holds the icon badge and the label of the
     type, then a box for the chapter and the title. Once `paideia` has
@@ -167,7 +167,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     `scholia-sequence` has loaded, in either order, the theme takes both skins
   - `\scholiaclassicsetup` sets the keys of the look. Its keys
     `sequence/stage width`, `stage height`, `stage font` and `scale` size the
-    diagram, and `sequence/stage skip` spaces the list
+    diagram, and `sequence/stage skip` spaces the list. Its key `color/darken`
+    mixes the titles, their icons and the icons of the badges with a percentage
+    of black, 0 by default. With 50, each text reaches a contrast of 4.5
   - a heading shows the icon and the title, the label and the number before
     the title when the instance has a number, and the provisional mark
   - the theme assigns `classic-card` to the role `idea`, `classic-attached`

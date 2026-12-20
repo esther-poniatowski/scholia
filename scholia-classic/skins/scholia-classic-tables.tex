@@ -394,7 +394,8 @@
   {
     \__scholia_classic_tables_spec:
     \__scholia_classic_tables_title:ee
-      { \clist_count:N \l__scholia_classic_tables_columns_clist } { \scholiaField { color } }
+      { \clist_count:N \l__scholia_classic_tables_columns_clist }
+      { \__scholia_classic_darken:n { \scholiaField { color } } }
     \tl_set_eq:NN \l__scholia_classic_tables_body_tl \l__scholia_classic_tables_title_tl
     \tl_if_blank:eTF { \scholiaField { header } }
       {
@@ -424,7 +425,9 @@
 % ---------------------------------------------------------------------------
 % Competency grid
 % ---------------------------------------------------------------------------
-% The colour of the header row: the colour of the table, else black.
+% The colour of the title and of the header row: the colour of the table, else
+% black. The document alone gives it, so the key color/darken of the look leaves it
+% unchanged.
 \cs_new:Npn \__scholia_classic_tables_grid_color:
   {
     \tl_if_blank:eTF { \scholiaField { color } }
@@ -525,7 +528,7 @@
       \node
         [
           anchor = base~west ,
-          text = #1
+          text = \__scholia_classic_darken:n {#1}
         ]
         ~ at ~
         (

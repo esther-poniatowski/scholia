@@ -63,8 +63,11 @@
 % classic-run-in to the roles approach and hint.
 %
 % SETUP
-% \scholiaclassicsetup sets the keys of the components of the look. The
-% component sequence sizes the sequence skins:
+% \scholiaclassicsetup sets the keys of the components of the look. The component
+% color darkens the texts and the icons that take the colour of a role or of a
+% resource type, by a percentage of black, 0 by default:
+%   \scholiaclassicsetup{color/darken=50}
+% The component sequence sizes the sequence skins:
 %   \scholiaclassicsetup{sequence/stage width=3.2cm, sequence/stage height=1.6cm,
 %     sequence/stage font=\scriptsize, sequence/scale=0.82, sequence/stage skip=0.4em}
 % stage width, stage height and stage font size each box of a diagram, scale
@@ -103,6 +106,7 @@
 % Setup
 % ---------------------------------------------------------------------------
 \scholiaDeclareSetup { \scholiaclassicsetup } { scholia-classic }
+\scholiaDeclareComponent * { scholia-classic } { color } { darken = 0 }
 \scholiaDeclareComponent * { scholia-classic } { sequence }
   {
     stage~width = 3.2cm ,
@@ -315,11 +319,10 @@
 \file_input:n { scholia-classic-tag.tex }
 \file_input:n { scholia-classic-run-in.tex }
 
-% The badge draws the icon badge of semeia in the fill and the shade of the badge
-% of the card, which scholia-classic-colors.tex mixes from the colour of the role,
-% and at a size that keeps the line spacing of the text: an icon of 0.8em in a
-% circle of 1em. The skin reads the
-% group engine/semeia, whose keys are the keys of \semeiabadge.
+% The badge draws the icon badge of semeia in the colour of the role, with the fill
+% of the badge of the card, and at a size that keeps the line spacing of the text:
+% an icon of 0.8em in a circle of 1em. The skin reads the group engine/semeia,
+% whose keys are the keys of \semeiabadge.
 \tl_const:Nn \c__scholia_classic_badge_icon_tl { 0.8em }
 \tl_const:Nn \c__scholia_classic_badge_padding_tl { 0.1em }
 \cs_new_protected:Npn \__scholia_classic_badge:
@@ -331,7 +334,7 @@
             icon~height = \c__scholia_classic_badge_icon_tl ,
             padding = \c__scholia_classic_badge_padding_tl ,
             color = \__scholia_classic_badge_fill:n { \scholiaField { color } } ,
-            icon~color = \__scholia_classic_badge_shade:n { \scholiaField { color } } ,
+            icon~color = \__scholia_classic_darken:n { \scholiaField { color } } ,
             \scholiaField { engine }
           ]
           { \scholiaField { icon } }
