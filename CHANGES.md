@@ -168,8 +168,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - `\scholiaclassicsetup` sets the keys of the look. Its keys
     `sequence/stage width`, `stage height`, `stage font` and `scale` size the
     diagram, and `sequence/stage skip` spaces the list. Its key `color/darken`
-    mixes the titles, their icons and the icons of the badges with a percentage
-    of black, 0 by default. With 50, each text reaches a contrast of 4.5
+    mixes the titles, their icons, the icons of the badges and the grey texts
+    with a percentage of black, 0 by default. With 50, each text reaches a
+    contrast of 4.5
   - a heading shows the icon and the title, the label and the number before
     the title when the instance has a number, and the provisional mark
   - the theme assigns `classic-card` to the role `idea`, `classic-attached`
@@ -207,7 +208,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     `\newTypedPage`, `summarypage`, `keypointpage` and `typedpagefull`. The
     keys `type`, `reference`, `chapter` and `title` describe the resource;
     `frame` surrounds its pages with a frame, `rules=false` removes the rules
-    of the header and the footer, and `headings=false` removes both. The keys
+    of the header and the footer, and `headings=false` removes both.
+    `heading color` gives the colour of their texts. The keys
     `typedpage/author` and `typedpage/year` of `\paideiasetup` replace
     `\Author` and `\Year`
   - the environment `exercisebox` replaces `exauto`, `exguided`, `exsemiguided`

@@ -4,7 +4,8 @@
 % and follows the typed pages, in the page style of the document. The typed pages show the header
 % and the footer with their rules over two pages of one resource, a framed page whose type label is
 % wider than its badge, and a type that the document declares, with a colour given by key and a
-% header and a footer without rules. The baseline record
+% header and a footer without rules. The last page darkens the label, the chapter, the header and
+% the footer by the keys color/darken and typedpage/heading color. The baseline record
 % tests/visual-baselines/pages-classic/article/baseline.yaml lists the target units of each page.
 
 \documentclass[10pt,a4paper]{article}
@@ -45,5 +46,13 @@ A page of the document before the typed pages, in the page style of the document
 \end{typedpage}
 
 A page of the document after the typed pages, in the page style of the document again.
+
+\scholiaclassicsetup{color/darken=50}
+\paideiasetup{typedpage/heading color=black!60}
+\begin{typedpage}[type=keypoint, reference=chapter-1-keypoint-1, chapter=Functions,
+    title=Darkened texts]
+  The label, the chapter, the header and the footer are darker. The rules and the frames keep their
+  colour.
+\end{typedpage}
 
 \end{document}

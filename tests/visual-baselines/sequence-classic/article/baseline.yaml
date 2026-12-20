@@ -20,3 +20,11 @@ images:
   - skin-sequence-list
   - skin-sequence-diagram
   - classic-entry
+- page: 2
+  path: page-002.png
+  sha256: 5123cd1e0f70d58e95a62f573b1181d2ddc8c233d7ba83660f342d7bc7150471
+  target-units:
+  - skin-sequence-list
+  - skin-sequence-diagram
+  - classic-entry
+  - classic-palette

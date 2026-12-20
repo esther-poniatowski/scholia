@@ -91,6 +91,25 @@ class PaletteGateTest < Minitest::Test
     assert_match(/resourcekeypointtext100 on resourcekeypointground0 .*under 4\.5:1/, @err.string)
   end
 
+  # The chapter of a typed page is a grey on white, and a stage of a diagram a grey on a tint.
+  def test_paler_grey_text_fails
+    replace("skins/scholia-classic-page.tex", "gray!70!white", "gray!5!white")
+    assert_equal 1, gate
+    assert_match(/greygray5 on greyground0 .*under 4\.5:1/, @err.string)
+  end
+
+  def test_darker_ground_of_a_grey_text_fails
+    replace("skins/scholia-classic-sequence-diagram.tex", "fill = black!3 ", "fill = black!40 ")
+    assert_equal 1, gate
+    assert_match(/greyblack40 on greyground40 .*under 4\.5:1/, @err.string)
+  end
+
+  def test_unknown_grey_stops_the_gate
+    replace("skins/scholia-classic-page.tex", "gray!70!white", "olive!70!white")
+    assert_equal 2, gate
+    assert_includes @err.string, "key not found: \"olive\""
+  end
+
   def test_darker_title_ground_fails
     replace("skins/scholia-classic-titlebar.tex", "colbacktitle=#1!8", "colbacktitle=#1!60")
     assert_equal 1, gate

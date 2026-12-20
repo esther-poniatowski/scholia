@@ -56,3 +56,13 @@ images:
   sha256: d7ca656b4828212ae7df1016d81e1f9c7cd2969a916e09182a54f691c0509439
   target-units:
   - paideia-article
+- page: 7
+  path: page-007.png
+  sha256: 4ee65176f5fc285dd68a1c60846837c4189ba1747870f5210ec68cbf7156191b
+  target-units:
+  - skin-pages
+  - semeia-shapes
+  - paideia-defaults
+  - paideia-article
+  - classic-entry
+  - classic-palette

@@ -10,11 +10,11 @@ require_relative "scholia_records"
 # The palette gate of scholia-classic. Chromata compiles the palette records of the look into
 # LaTeX layers, and this gate rejects a layer that differs from its record.
 #
-# The look draws some texts and icons in the colour of a role or of a resource type, and the key
-# color/darken of \scholiaclassicsetup mixes them with black. Its default keeps the colours, some of
-# which are paler than the contrast minimum. The gate therefore measures the share of black that the
-# manual recommends: it computes each mixture, which a palette record cannot express, and hands the
-# pairs to chromata-check in temporary records.
+# The look draws some texts and icons in the colour of a role, in that of a resource type or in a
+# grey, and the key color/darken of \scholiaclassicsetup mixes them with black. Its default keeps
+# the colours, some of which are paler than the contrast minimum. The gate therefore measures the
+# share of black that the manual recommends: it computes each mixture, which a palette record cannot
+# express, and hands the pairs to chromata-check in temporary records.
 module ScholiaPalette
   class Error < StandardError; end
 
@@ -45,6 +45,8 @@ module ScholiaPalette
   # of pairs per floor.
   class MixedColours
     BUILTINS = { "black" => [0.0, 0.0, 0.0], "white" => [1.0, 1.0, 1.0] }.freeze
+    # The bases of the grey texts, with the colours that xcolor gives them.
+    GREYS = { "black" => [0.0] * 3, "gray" => [0.5] * 3 }.freeze
 
     def initialize(look, share)
       @look = look
@@ -77,6 +79,10 @@ module ScholiaPalette
           out["#{name}ground#{ground}"] = token(mix(colour, ground, "white"), "ground of #{name}")
         end
       end
+      greys.each do |base, tint, ground|
+        out["grey#{base}#{tint}"] = token(darken(mix(GREYS.fetch(base), tint, "white")), "grey text")
+        out["greyground#{ground}"] = token(mix(BUILTINS["black"], ground, "white"), "ground of a grey text")
+      end
       out
     end
 
@@ -87,7 +93,16 @@ module ScholiaPalette
     def text_pairs
       roles.merge(types).keys.product(texts).map do |name, (tint, ground)|
         { "mark" => "#{name}text#{tint}", "ground" => "#{name}ground#{ground}" }
-      end
+      end + greys.map { |base, tint, ground| { "mark" => "grey#{base}#{tint}", "ground" => "greyground#{ground}" } }
+    end
+
+    # The grey texts of the skins: the base of each grey, its share, and the share of black in its
+    # ground. A line that gives no fill sets its text on white.
+    def greys
+      @greys ||= @look.glob(SKINS).sort.flat_map { |path| path.read.lines.grep_v(/\A\s*%/) }.flat_map do |line|
+        ground = line[/fill\s*=\s*black!(\d+)/, 1].to_i
+        line.scan(/\\__scholia_classic_darken:n \{ (\w+)!(\d+)!white \}/).map { |base, tint| [base, tint.to_i, ground] }
+      end.uniq.sort
     end
 
     # The shares of the colour in each text and in its ground. A skin gives both for a title; the

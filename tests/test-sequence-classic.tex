@@ -3,8 +3,8 @@
 % Visual fixture of the sequences of scholia in the classic look, in article: the list and the
 % diagram, each with one current stage and with none. The colour of a diagram stage comes from the
 % stage, else from the drawing, else black, and a link takes its path and its style from its group
-% engine/tikz. The baseline record tests/visual-baselines/sequence-classic/article/baseline.yaml
-% lists the target units of the page.
+% engine/tikz. The second page darkens the grey texts by the key color/darken. The baseline record
+% tests/visual-baselines/sequence-classic/article/baseline.yaml lists the target units of each page.
 
 \documentclass{article}
 \usepackage[T1]{fontenc}
@@ -39,5 +39,14 @@
 
 \section*{List, no current stage}
 \scholiasequence[form=list]{talk}
+
+\newpage
+\scholiaclassicsetup{color/darken=50}
+
+\section*{Darkened diagram, current stage 3}
+\scholiasequence[current=3]{talk}
+
+\section*{Darkened list, current stage 2}
+\scholiasequence[form=list, current=2]{talk}
 
 \end{document}

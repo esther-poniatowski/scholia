@@ -14,7 +14,7 @@
 %
 % The banner has two parts. At the left, the icon stands in the icon badge of
 % semeia, under the label of the type in bold. At the right, a rounded box
-% holds the chapter in grey, then the title in bold; the box runs from a gap
+% holds the chapter in grey, which the key color/darken darkens, then the title in bold; the box runs from a gap
 % after the left part to the right margin, whatever the width of the label.
 % Without an icon, the label stands alone. An icon with a colour of the look,
 % scholia-classic-icon-<icon>, takes that colour; any other icon takes the
@@ -179,7 +179,7 @@
           { \dim_eval:n { \l__scholia_classic_page_width_dim - 2 \c__scholia_classic_page_padding_dim } }
           \raggedright
           \vspace { 0.4cm }
-          { \sffamily \normalsize \color { gray!70 } #2 }
+          { \sffamily \normalsize \color { \__scholia_classic_darken:n { gray!70!white } } #2 }
           \par \vspace { 0.15cm }
           { \sffamily \bfseries \large #3 }
           \vspace { 0.4cm }

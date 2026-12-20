@@ -13,8 +13,8 @@
 % adapter sets the page style of each typed page in the hook paideia/typedpage
 % of paideia-pages: the header holds the reference and the chapter, and the
 % footer the author and the year, then the number of the page within the
-% typed page, all in small grey type above and below grey rules. The key
-% rules=false omits the rules, and headings=false sets the page style empty.
+% typed page, all in small type above and below grey rules. The key
+% heading color gives the colour of the type, rules=false omits the rules, and headings=false sets the page style empty.
 % The page style holds until the typed page ends; the pages outside typed
 % pages keep the page style of the document.
 %
@@ -66,7 +66,7 @@
       { \skip_vertical:n { 0pt } }
   }
 
-% Two texts at the two ends of the line, in small grey type. #1 the alignment
+% Two texts at the two ends of the line, in small type. #1 the alignment
 % of a text that wraps: b sets its last line on the line, and t its first.
 % The strut keeps the distance to the rule independent of the text.
 \cs_new_protected:Npn \__paideia_article_line:nnn #1#2#3
@@ -74,10 +74,10 @@
     \hbox_to_wd:nn { \textwidth }
       {
         \hbox_overlap_right:n
-          { \parbox [#1] { \textwidth } { \raggedright \leavevmode \small \color { gray!80 } #2 \strut } }
+          { \parbox [#1] { \textwidth } { \raggedright \leavevmode \small \color { \l__paideia_page_heading_color_tl } #2 \strut } }
         \hfil
         \hbox_overlap_left:n
-          { \parbox [#1] { \textwidth } { \raggedleft \leavevmode \small \color { gray!80 } #3 \strut } }
+          { \parbox [#1] { \textwidth } { \raggedleft \leavevmode \small \color { \l__paideia_page_heading_color_tl } #3 \strut } }
       }
   }
 

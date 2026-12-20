@@ -14,6 +14,7 @@
 % its subtitle in parentheses when the stage has one.
 %   - the current stage draws its circle and its text in black, and every other
 %     stage in grey; without a current stage, every stage is drawn in black;
+%   - the key color/darken of \scholiaclassicsetup darkens the grey texts;
 %   - the key sequence/stage skip of \scholiaclassicsetup sets the space
 %     between two stages;
 %   - a line break \\ of a title or a subtitle, which shapes the box of a
@@ -29,13 +30,21 @@
       size=1.6em, line width=0.8pt},
     font=\bfseries\sffamily\small,
   },
-  scholia-classic sequence number other/.style={
-    semeia circled number={color=black!30, text color=black!40, padding=0pt,
-      size=1.6em, line width=0.8pt},
-    font=\bfseries\sffamily\small,
-  },
 }
 \ExplSyntaxOn
+\tikzset
+  {
+    scholia-classic~sequence~number~other/.style =
+      {
+        semeia~circled~number =
+          {
+            color = black!30 ,
+            text~color = \__scholia_classic_darken:n { black!40!white } ,
+            padding = 0pt , size = 1.6em , line~width = 0.8pt
+          } ,
+        font = \bfseries \sffamily \small
+      }
+  }
 
 \tl_new:N \l__scholia_classic_sequence_text_tl
 \tl_new:N \l__scholia_classic_sequence_state_tl
@@ -89,7 +98,7 @@
                 font = \exp_not:N \sffamily \exp_not:N \small ,
                 text =
                   \str_if_eq:VnTF \l__scholia_classic_sequence_state_tl { other }
-                    { black!50 } { black }
+                    { \__scholia_classic_darken:n { black!50!white } } { black }
               ]
               (txt) ~ at ~ ([xshift=0.8em]c.base~east)
               { \exp_not:V \l__scholia_classic_sequence_text_tl } ;

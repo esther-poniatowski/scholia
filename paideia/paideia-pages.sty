@@ -23,7 +23,8 @@
 % type names a declared resource type, reference the reference of the
 % resource, chapter the chapter and title the title of the resource. frame=true
 % surrounds the pages of the resource with a frame. headings=false omits the
-% header and the footer, and rules=false keeps them without their rules. The
+% header and the footer, rules=false keeps them without their rules, and
+% heading color gives the colour of their texts, a grey by default. The
 % keys author and year give the metadata that the footer prints, usually once
 % for the document:
 %   \paideiasetup{typedpage/author=A. Teacher, typedpage/year=2025--2026}
@@ -61,6 +62,7 @@
 \tl_new:N \l__paideia_page_chapter_tl
 \tl_new:N \l__paideia_page_author_tl
 \tl_new:N \l__paideia_page_year_tl
+\tl_new:N \l__paideia_page_heading_color_tl
 \int_new:N \l__paideia_page_start_int
 \bool_new:N \l__paideia_page_rules_bool
 \bool_new:N \l__paideia_page_headings_bool
@@ -85,7 +87,7 @@
 \scholiaDeclareComponent { paideia } { typedpage }
   {
     type = , reference = , chapter = , frame = false , rules = true , headings = true ,
-    author = , year = , name = typedpage
+    heading~color = gray!80 , author = , year = , name = typedpage
   }
 \hook_new:n { paideia/typedpage }
 
@@ -120,6 +122,7 @@
     \tl_set:Ne \l__paideia_page_chapter_tl { \scholiaKeyValue { chapter } }
     \tl_set:Ne \l__paideia_page_author_tl { \scholiaKeyValue { author } }
     \tl_set:Ne \l__paideia_page_year_tl { \scholiaKeyValue { year } }
+    \tl_set:Ne \l__paideia_page_heading_color_tl { \scholiaKeyValue { heading~color } }
     \int_set:Nn \l__paideia_page_start_int { \value { page } }
     \__paideia_page_bool_set:Nn \l__paideia_page_rules_bool { rules }
     \__paideia_page_bool_set:Nn \l__paideia_page_headings_bool { headings }
