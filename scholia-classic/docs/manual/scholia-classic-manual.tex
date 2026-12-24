@@ -1,0 +1,40 @@
+%% scholia-classic/docs/manual/scholia-classic-manual.tex
+%% User manual of the package scholia-classic
+%% Copyright 2025-2026 Esther Poniatowski
+%% LPPL 1.3c
+%
+% The preamble loads the packages that the look draws, the look, then the
+% preamble shared by the manuals, then the declarations that the examples use.
+% The build copies the examples of the manuals of scholia and paideia into the
+% folders scholia-examples/ and paideia-examples/, which this manual prints
+% drawn.
+
+\documentclass[11pt, a4paper]{article}
+\usepackage{scholia}
+\usepackage{scholia-math}
+\usepackage{scholia-sequence}
+\usepackage{paideia}
+\usepackage{scholia-classic}
+\input{manual}
+\ManualTitle{scholia-classic}{Colours, frames and icons for \pkg{scholia} and \pkg{paideia}}
+\renewcommand{\ManualExampleCounters}{claim,paideia-exercise,paideia-question,paideia-subquestion,paideia-approach,step,substep}
+
+% --- Declarations of the examples ---
+% Each file holds one declaration that a section of another manual prints.
+\input{scholia-examples/role.tex}
+\input{scholia-examples/sequence.tex}
+\input{scholia-examples/skin.tex}
+\input{paideia-examples/item.tex}
+\input{paideia-examples/exercise-kind.tex}
+\input{paideia-examples/resource-type.tex}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\input{introduction.tex}
+\input{scholia-classic.tex}
+\input{drawn-examples.tex}
+
+\end{document}

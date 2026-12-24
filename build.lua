@@ -9,7 +9,7 @@
 --                     of the repository and the examples of the manual
 --   l3build ctan    - build the archive of each package from a clean build
 --   l3build install - install each package into the local texmf tree
---   l3build doc     - typeset the manual against the installed packages
+--   l3build doc     - typeset the manual of each package from a clean build
 --   l3build manifest - write the file MANIFEST.md of each package
 --   l3build clean   - delete the build outputs
 --   l3build tag     - run the target tag in each package
@@ -17,12 +17,21 @@
 module  = ""
 modules = {"semeia", "scholia", "paideia", "scholia-classic"}
 
--- The scratch installation that the examples check and the manual read.
+-- The scratch installation that the examples check reads.
 local installed = "build/installed"
 
--- The documents of doc/manual/examples/ that compile alone; the other files of
--- that folder hold one declaration each.
-local manual_examples = {"report", "worksheet", "slides"}
+-- The complete documents of the manuals, each in the folder docs/manual/examples/
+-- of its package; the other files of these folders hold one declaration or one
+-- example each.
+local manual_examples = {
+  {package = "scholia", name = "report"},
+  {package = "scholia", name = "slides"},
+  {package = "paideia", name = "worksheet"},
+}
+
+-- The line that gives a complete document the look scholia-classic, which the
+-- manual of scholia-classic states.
+local look_line = "\\usepackage{scholia-classic}\n"
 
 -- The packages share the folder build/, and l3build check never empties the
 -- folder of installed requirements, so each package runs its target after the
@@ -62,10 +71,11 @@ local function warning_count(log, document)
   return warnings
 end
 
--- The complete examples of the manual load the packages by the lines that the
--- manual prints. Each compiles twice against the scratch installation with no
--- warning in its last log; every file of the four packages that an example
--- reads lies in that installation, and each package is read by an example.
+-- The complete examples of the manuals load the packages by the lines that the
+-- manuals print. Each compiles twice against the scratch installation with no
+-- warning in its last log, once as written and once with the look line before
+-- \begin{document}; every file of the four packages that an example reads lies
+-- in that installation, and each package is read by an example.
 local function check_examples()
   local errorlevel = install_scratch()
   if errorlevel ~= 0 then
@@ -76,9 +86,27 @@ local function check_examples()
   local root = installed .. "/examples"
   mkdir(root)
   local read = {}
+  local documents = {}
   for _, example in ipairs(manual_examples) do
+    local source = example.package .. "/docs/manual/examples"
+    errorlevel = cp(example.name .. ".tex", source, root)
+    if errorlevel ~= 0 then
+      return errorlevel
+    end
+    documents[#documents + 1] = example.name
+    local content = io.open(source .. "/" .. example.name .. ".tex"):read("a")
+    local drawn, count = string.gsub(content, "\\begin{document}", look_line .. "\n\\begin{document}", 1)
+    if count ~= 1 then
+      print("The example " .. example.name .. ".tex has no line \\begin{document}.")
+      return 1
+    end
+    local file = io.open(root .. "/" .. example.name .. "-classic.tex", "w")
+    file:write(drawn)
+    file:close()
+    documents[#documents + 1] = example.name .. "-classic"
+  end
+  for _, example in ipairs(documents) do
     local document = example .. ".tex"
-    cp(document, "doc/manual/examples", root)
     for _ = 1, 2 do
       errorlevel = run(root, 'TEXMFHOME="' .. texmf
         .. '" pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder "' .. document .. '"')
@@ -137,12 +165,7 @@ local targets = {
     return call(modules, "install")
   end,
   doc = function()
-    local errorlevel = install_scratch()
-    if errorlevel ~= 0 then
-      return errorlevel
-    end
-    return run("doc", 'TEXMFHOME="' .. abspath(installed .. "/texmf")
-      .. '" latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -recorder scholia-manual.tex')
+    return from_clean_build("doc")
   end,
   manifest = function()
     return call(modules, "manifest")

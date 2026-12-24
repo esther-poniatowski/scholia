@@ -15,11 +15,18 @@ sourcefiledir  = "src"
 sourcefiles    = {"**/*.sty", "**/*.tex", "**/*.pdf"}
 installfiles   = {"*.sty", "*.tex", "*.pdf"}
 
-typesetfiles   = {}
-docfiles       = {}
-textfiledir    = ".."
-textfiles      = {"semeia/README.md", "LICENSE"}
-ctanreadme     = "README.md"
+-- The manual stands in docs/manual/. The target doc typesets it with the
+-- preamble support/manual.tex, which the four manuals share, and copies its
+-- PDF back into docs/manual/, where the repository tracks it, so the target
+-- clean keeps the PDF files.
+docfiledir       = "docs/manual"
+typesetfiles     = {"semeia-manual.tex"}
+docfiles         = {"introduction.tex", "semeia.tex"}
+typesetsuppfiles = {"manual.tex"}
+typesetdeps      = {}
+cleanfiles       = {"*.log", "*.zip"}
+textfiles        = {"README.md", "LICENSE", "CHANGES.md", "CREDITS.md"}
+ctanreadme       = "README.md"
 
 -- The fixtures and the document cases stand in tests/ as standalone documents,
 -- not as .lvt files: the check phase runs them from checkinit_hook, and l3build
@@ -28,6 +35,26 @@ testfiledir    = "tests"
 checkengines   = {"pdftex"}
 checkruns      = 0
 checkdeps      = {}
+
+uploadconfig = {
+  pkg          = "semeia",
+  version      = packageversion,
+  author       = "Esther Poniatowski",
+  uploader     = "Esther Poniatowski",
+  email        = "esther.poniatowski@ens.psl.eu",
+  license      = "lppl1.3c",
+  summary      = "Icons, arrows, halos, badges and circled numbers",
+  description  = [[
+    Semeia draws small graphic signs in a line of text or in a TikZ
+    picture: registered icons, inline and tapered arrows, halos, icon
+    badges and circled numbers. The signs carry no meaning of their own,
+    and each colour and dimension is a key.
+  ]],
+  topic        = {"graphics"},
+  ctanPath     = "/macros/latex/contrib/semeia",
+  repository   = "https://github.com/esther-poniatowski/scholia",
+  bugtracker   = "https://github.com/esther-poniatowski/scholia/issues",
+}
 
 -- The manifest lists the files of this folder that the repository tracks.
 function manifest_setup()

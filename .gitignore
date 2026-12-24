@@ -26,7 +26,6 @@
 *.run.xml
 
 ## Build directories and archives
-doc/.latexmk_build/
 build/
 *.zip
 

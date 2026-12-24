@@ -12,7 +12,7 @@ targets:
     gate: visual
   - id: scholia-entry
     gate: delivery
-    evidence: the fixtures that load scholia or paideia, the entry cases of scholia/tests/cases.lua, and the examples check of build.lua, which compiles the example documents of the manual against the installed packages
+    evidence: the fixtures that load scholia or paideia, the entry cases of scholia/tests/cases.lua, and the examples check of build.lua, which compiles the complete documents of the manuals against the installed packages
     reason: The entry point loads modules without defining a rendered form.
   - id: core-registry
     gate: behavior

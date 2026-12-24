@@ -1,0 +1,25 @@
+%% scholia-classic/docs/manual/introduction.tex
+\section{Introduction}
+\label{sec:introduction}
+
+The package \pkg{scholia-classic} is a look: it draws every form of \pkg{scholia} and \pkg{paideia} with colours, frames and icons. It needs one line, before or after the line of \pkg{scholia} or of \pkg{paideia}:
+
+\begin{source}
+\usepackage{scholia-classic}
+\end{source}
+
+The package loads the blocks of \pkg{scholia}, and adds no environment of its own. When the document loads \pkg{paideia}, the package also draws the constructs of \pkg{paideia}. With this line, each complete document of the manuals of \pkg{scholia} and \pkg{paideia} takes the drawing of this manual. This manual uses the terms \emph{role}, \emph{form}, \emph{skin} and \emph{look} of \OtherManual{scholia}{Terms}.
+
+The manual shows the drawing of each role, then the skins that another role can take, the colours, their contrast, and the sizes of a sequence. The last two sections print the examples of the manuals of \pkg{scholia} and \pkg{paideia} drawn by the look.
+
+\subsection{Requirements}
+\label{sec:requirements}
+
+The package declares the \LaTeX{} release of November 2023 as its minimum. Its checks run pdf\LaTeX{} under TeX Live~2026 only, with the classes \pkg{article}, \pkg{beamer} and \pkg{exam}. The package loads \pkg{scholia}, \pkg{semeia}, \pkg{tcolorbox} and \pkg{tikz}. With \pkg{paideia}, it also loads \pkg{amssymb}, \pkg{array}, \pkg{colortbl}, \pkg{longtable}, \pkg{multicol}, \pkg{multicolrule} and \pkg{ulem}. With a version of \pkg{semeia}, \pkg{scholia} or \pkg{paideia} older than its minimum, the package stops with an error that names the package and the minimum date.
+
+The package sets neither the fonts nor the margins nor the section titles of the document. These settings belong to the preamble.
+
+\subsection{Licence}
+\label{sec:licence}
+
+The package is distributed under the \LaTeX{} Project Public License, version 1.3c or later (\url{https://www.latex-project.org/lppl/}). Its maintainer is Esther Poniatowski.

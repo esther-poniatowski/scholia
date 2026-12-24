@@ -1,0 +1,57 @@
+%% scholia/docs/manual/introduction.tex
+\section{Introduction}
+\label{sec:introduction}
+
+The package \pkg{scholia} provides blocks of content that state their meaning, such as a warning, a theorem or an exercise. The source of a document names the meaning of each block, and a separate package draws it. Therefore, the drawing of every block can change without any edit of the text. Without such a package, each block prints the name of its meaning in bold, without colour, frame or icon. This manual prints its examples in that form, and the manual of \pkg{scholia-classic} prints the same examples drawn with colours, frames and icons.
+
+The manual presents the roles and their four forms, then the keys that adjust one block or every block. Sequences of stages follow. The last two sections serve authors who declare roles or draw a look.
+
+\subsection{Loading}
+\label{sec:loading}
+
+The package consists of three modules. A document loads one line for each kind of content that it uses:
+
+\begin{pairtable}{Content of the document}{Loading line}
+  blocks such as warnings, tips and methods & \verb|\usepackage{scholia}| \\
+  definitions, theorems, proofs and notations & \verb|\usepackage{scholia-math}| \\
+  a list of sessions, or the outline of a talk as a diagram & \verb|\usepackage{scholia-sequence}| \\
+\end{pairtable}
+
+Each line loads the modules that it needs, so \pkg{scholia-math} also works alone. The order of the lines does not matter. Each line must give the bare name of the module, without a path, because the modules find each other by that name. The package \pkg{paideia} adds the constructs of teaching material, and loads \pkg{scholia}.
+
+\subsection{First documents}
+\label{sec:first-documents}
+
+Two complete documents use the package. The first document is a report with a warning and a tip:
+
+\ExampleFile{report.tex}
+
+The second document is a presentation. Its first frame lists the sessions of a course and marks the second one as current:
+
+\ExampleFile{slides.tex}
+
+\subsection{Terms}
+\label{sec:terms}
+
+The manuals of \pkg{scholia}, \pkg{scholia-classic} and \pkg{paideia} use six terms:
+
+\begin{description}
+  \item[role] the meaning of a block, such as \val{warning} or \val{exercise};
+  \item[form] the shape in which a role appears: a block with a body, a mark, a tag or a badge; a construct without a role, such as a sequence, has forms of its own;
+  \item[skin] the drawing of one or several forms, such as \val{classic-titlebar};
+  \item[look] a package that assigns a skin to each form, such as \pkg{scholia-classic}; the code calls this assignment a \emph{theme};
+  \item[component] a construct whose defaults a setup command holds, such as the role \val{tip} or the rubric of \pkg{paideia};
+  \item[engine] the package that draws a skin, such as \pkg{tcolorbox}.
+\end{description}
+
+\subsection{Requirements}
+\label{sec:requirements}
+
+The package declares the \LaTeX{} release of November 2023 as its minimum. Its checks run pdf\LaTeX{} under TeX Live~2026 only, with the class \pkg{article}, and they compile the presentation of section~\ref{sec:first-documents} with the class \pkg{beamer}. Short documents also compile with Xe\LaTeX{} and Lua\LaTeX{}, which the checks do not cover. The modules load no package besides modules of \pkg{scholia}.
+
+No module sets the fonts, the margins or the section titles of the document. These settings belong to the preamble. The font encoding \verb|T1| supplies the bold italic of the default sans-serif family.
+
+\subsection{Licence}
+\label{sec:licence}
+
+The package is distributed under the \LaTeX{} Project Public License, version 1.3c or later (\url{https://www.latex-project.org/lppl/}). Its maintainer is Esther Poniatowski.

@@ -13,8 +13,37 @@ folders, with the README and the license.
 ### Package folder
 
 
+* CHANGES.md 
+* LICENSE 
 * MANIFEST.md 
+* README.md 
 * build.lua 
+
+### `docs/manual/`
+
+
+* introduction.tex 
+* scholia-manual.pdf 
+* scholia-manual.tex 
+* scholia.tex 
+
+### `docs/manual/examples/`
+
+
+* engine-group.tex 
+* forms-block.tex 
+* forms-inline.tex 
+* forms-mark.tex 
+* instance-keys.tex 
+* report.tex 
+* role-instances.tex 
+* role.tex 
+* sequence-diagram.tex 
+* sequence-list.tex 
+* sequence.tex 
+* skin-margin-bar.tex 
+* skin.tex 
+* slides.tex 
 
 ### `src/`
 

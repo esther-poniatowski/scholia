@@ -13,9 +13,21 @@ folders, with the README and the license.
 ### Package folder
 
 
+* CHANGES.md 
+* LICENSE 
 * MANIFEST.md 
+* README.md 
 * build.lua 
 * chromata.yml 
+
+### `docs/manual/`
+
+
+* drawn-examples.tex 
+* introduction.tex 
+* scholia-classic-manual.pdf 
+* scholia-classic-manual.tex 
+* scholia-classic.tex 
 
 ### `palette/`
 
@@ -93,6 +105,7 @@ folders, with the README and the license.
 * test-sequence-classic.tex 
 * test-typedpagefull.pdf 
 * test-typedpagefull.tex 
+* test-worksheet-classic.tex 
 * test_palette_gate.rb 
 
 ### `tests/visual-baselines/blocks-classic/article/`
@@ -191,3 +204,9 @@ folders, with the README and the license.
 * baseline.yaml 
 * page-001.png 
 * page-002.png 
+
+### `tests/visual-baselines/worksheet-classic/article/`
+
+
+* baseline.yaml 
+* page-001.png 

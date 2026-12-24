@@ -513,4 +513,20 @@ function checks.visual(package)
   end
 end
 
+-- Compares a copy with its source, byte for byte, such as the image of a
+-- reference page that a manual of another package prints.
+function checks.same_file(source, copy)
+  return function()
+    if not fileexists(source) or not fileexists(copy) then
+      print("The copy " .. copy .. " or its source " .. source .. " is missing.")
+      return 1
+    end
+    if read_file(source) ~= read_file(copy) then
+      print("The copy " .. copy .. " differs from its source " .. source .. "; copy the source again.")
+      return 1
+    end
+    return 0
+  end
+end
+
 return checks

@@ -10,7 +10,7 @@ Typesets blocks that state their meaning, such as warnings, theorems and exercis
 ## Table of Contents
 
 - [Overview](#overview)
-- [Features](#features)
+- [Packages](#packages)
 - [Quick Start](#quick-start)
 - [Documentation](#documentation)
 - [Contributing](#contributing)
@@ -34,15 +34,30 @@ Reports, articles and course documents repeat the same kinds of content, such as
 
 ---
 
-## Features
+## Packages
 
-- [x] **Blocks** (`scholia`): Set warnings, tips, methods, summaries and seven other kinds of blocks, each also as a one-line mark, an inline tag or a badge. A document declares further kinds of its own.
-- [x] **Mathematical exposition** (`scholia-math`): Set definitions, theorems, proofs and notations.
-- [x] **Sequences** (`scholia-sequence`): Draw the sessions of a course or the parts of a talk as a list or as a diagram, and mark the current stage.
-- [x] **Classic look** (`scholia-classic`): Draw every block with colours, frames and icons.
-- [x] **Teaching material** (`paideia`): Compose exercises, solutions, numbered questions, grading scales, rubrics, competency grids and typed pages.
-- [x] **Answers to fill in** (`paideia`): Print each answer, or a line or dots in its place, from the same source.
-- [x] **Graphic marks** (`semeia`): Draw icons, arrows, halos, badges and circled numbers, without the other packages.
+The repository holds four packages. Each package has its own README, manual, change log and version:
+
+| Package | Content | Manual |
+| ------- | ------- | ------ |
+| [`scholia`](scholia/README.md) | blocks for any document, roles of mathematical exposition, and sequences of stages | [scholia-manual.pdf](scholia/docs/manual/scholia-manual.pdf) |
+| [`paideia`](paideia/README.md) | teaching: exercises, solutions, questions, answers to fill in, grading, and typed pages | [paideia-manual.pdf](paideia/docs/manual/paideia-manual.pdf) |
+| [`scholia-classic`](scholia-classic/README.md) | colours, frames and icons for the blocks of `scholia` and `paideia` | [scholia-classic-manual.pdf](scholia-classic/docs/manual/scholia-classic-manual.pdf) |
+| [`semeia`](semeia/README.md) | icons, arrows, halos, badges and circled numbers, for use without the other packages | [semeia-manual.pdf](semeia/docs/manual/semeia-manual.pdf) |
+
+A document loads one line for each kind of content that it uses:
+
+| Content of the document | Loading line |
+| ----------------------- | ------------ |
+| blocks such as warnings, tips and methods | `\usepackage{scholia}` |
+| definitions, theorems, proofs and notations | `\usepackage{scholia-math}` |
+| a list of sessions, or the outline of a talk as a diagram | `\usepackage{scholia-sequence}` |
+| teaching material | `\usepackage{paideia}`, which also loads `scholia` |
+| colours, frames and icons for all of these | `\usepackage{scholia-classic}` |
+| an icon in the text | `\usepackage{semeia-icons}` |
+| an arrow, a halo, a badge or a circled number | `\usepackage{semeia-shapes}` |
+
+Each line loads the modules that it needs, and the order of the lines does not matter. Each line gives the bare name of the package, without a path, because the packages find each other by that name.
 
 ---
 
@@ -79,11 +94,11 @@ No package changes the fonts, the margins or the section titles of the document.
 
 ## Documentation
 
-The source checkout provides these documents for users and maintainers. The release archive includes the manual.
+The source checkout provides these documents for users and maintainers. The archive of each package includes its manual.
 
 | Guide | Content |
 | ----- | ------- |
-| [Manual](doc/scholia-manual.pdf) | Interfaces, defaults, drawings and requirements of the packages `scholia`, `scholia-classic`, `paideia` and `semeia` |
+| Manuals | Interfaces, defaults, drawings and requirements of each package, linked from the [table of packages](#packages) |
 | [Installation](docs/guide/installation.md) | Runtime installation and maintainer targets |
 | [Migration](docs/guide/migration.md) | Replacement of each former interface by the four packages |
 | [Architecture and internals](docs/internals/index.md) | Source boundaries and implementation contracts |
@@ -104,7 +119,7 @@ Contribution guidelines are described in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Credits
 
-- Icons: [Lucide](https://lucide.dev/) (ISC License).
+- Icons: [Lucide](https://lucide.dev/) (ISC License), as the [icon credits](semeia/CREDITS.md) of `semeia` state.
 
 ---
 

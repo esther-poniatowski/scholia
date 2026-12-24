@@ -1,0 +1,154 @@
+%% semeia/docs/manual/semeia.tex
+\section{Icons}
+\label{sec:icons}
+
+The command \cmd{semeiaicon}\oarg{keys}\marg{name} draws an icon in the colour of the text:
+
+\begin{example}
+An icon in a line \semeiaicon{goal}, in colour \semeiaicon[color=teal]{star},
+{\color{red}in the colour of its text \semeiaicon{flag}},
+and in a larger size \semeiaicon[height=1.8em]{compass}.
+\end{example}
+
+\begin{reftable}{Key}{Default}{Effect}
+  \key{height} & \val{1em} & the height of the icon \\
+  \key{color} & the colour of the text & the colour of the icon \\
+\end{reftable}
+
+The package registers these names:
+
+\newcommand{\IconEntry}[1]{\semeiaicon[height=1.2em]{#1} & \val{#1}}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllll@{}}
+  \toprule
+  \IconEntry{ban} & \IconEntry{loader} & \IconEntry{minimalist-paper-1} \\
+  \IconEntry{book-marked} & \IconEntry{map-pin-check} & \IconEntry{minimalist-right-curve-arrow} \\
+  \IconEntry{clipboard-check} & \IconEntry{map-pin-pen} & \IconEntry{pencil} \\
+  \IconEntry{cog} & \IconEntry{map-pin-plus} & \IconEntry{pencil-line} \\
+  \IconEntry{compass} & \IconEntry{megaphone} & \IconEntry{pin} \\
+  \IconEntry{component} & \IconEntry{message-circle-question-mark} & \IconEntry{puzzle} \\
+  \IconEntry{file-stack} & \IconEntry{minimalist-bi-arrow-horizontal} & \IconEntry{search} \\
+  \IconEntry{flag} & \IconEntry{minimalist-down-arrow} & \IconEntry{search-check} \\
+  \IconEntry{goal} & \IconEntry{minimalist-down-arrow-outline} & \IconEntry{star} \\
+  \IconEntry{library-big} & \IconEntry{minimalist-light-bulb} & \IconEntry{telescope} \\
+  \IconEntry{lightbulb} & \IconEntry{minimalist-observation} & \IconEntry{triangle-alert} \\
+  \IconEntry{list-checks} & & & & \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+A document adds an icon with \cmd{semeiaDeclareIcon}\marg{name}\marg{file}. The file is any file that \cmd{includegraphics} accepts, and an existing name takes the new file:
+
+\begin{source}
+\semeiaDeclareIcon{flask}{figures/flask.pdf}
+\end{source}
+
+The name then serves in \cmd{semeiaicon} and in the key \key{icon} of every block. An icon follows the key \key{color} only when its file sets no colour.
+
+\section{Badges}
+\label{sec:badges}
+
+The command \cmd{semeiabadge}\oarg{keys}\marg{icon} draws an icon in a filled circle. In a TikZ picture, the style \key{semeia badge} draws the circle around any content:
+
+\begin{example}
+\semeiabadge{goal} \quad \semeiabadge[color=teal!20, icon color=teal]{star} \quad
+\tikz[baseline=(b.base)] \node[semeia badge={color=red!20, size=2em}] (b) {A};
+\end{example}
+
+\begin{reftable}{Key}{Default}{Effect}
+  \key{color} & \val{gray!15} & the colour of the circle \\
+  \key{padding} & \val{3pt} & the space between the content and the circle \\
+  \key{size} & \val{0pt} & the minimum diameter \\
+  \key{icon height} & \val{1em} & the height of the icon, for the command only \\
+  \key{icon color} & the colour of the text & the colour of the icon, for the command only \\
+\end{reftable}
+
+\section{Circled numbers}
+\label{sec:circled}
+
+The command \cmd{semeiacircled}\oarg{keys}\marg{number} draws a circle around a short text, on the baseline of the line. The TikZ style is \key{semeia circled number}:
+
+\begin{example}
+\semeiacircled{1} \quad \semeiacircled[color=teal, text color=teal]{2} \quad
+\tikz[baseline=(n.base)]
+  \node[semeia circled number={size=2em, line width=1pt}] (n) {3};
+\end{example}
+
+\begin{reftable}{Key}{Default}{Effect}
+  \key{color} & \val{black} & the colour of the circle \\
+  \key{text color} & the colour of the text & the colour of the number \\
+  \key{padding} & \val{1pt} & the space between the number and the circle \\
+  \key{size} & \val{0pt} & the minimum diameter \\
+  \key{line width} & \val{0.4pt} & the width of the circle line \\
+\end{reftable}
+
+\section{Arrows}
+\label{sec:arrows}
+
+The command \cmd{semeiaarrow}\oarg{keys} draws a filled arrow in the line:
+
+\begin{example}
+\semeiaarrow \quad \semeiaarrow[direction=right, color=teal] \quad
+\semeiaarrow[direction=left, length=1.2cm, color=orange!40, border=orange]
+\end{example}
+
+\begin{reftable}{Key}{Default}{Effect}
+  \key{direction} & \val{down} & \val{down}, \val{up}, \val{left} or \val{right} \\
+  \key{length} & \val{0.6cm} & the length from the tail to the tip \\
+  \key{head} & \val{0.35cm} & the length of the head \\
+  \key{width} & \val{0.20cm} & half the width of the head \\
+  \key{shaft} & \val{0.10cm} & half the width of the shaft \\
+  \key{color} & \val{black} & the fill colour \\
+  \key{opacity} & \val{1.0} & the fill opacity \\
+  \key{border} & none & the colour of the outline; without the key, the arrow has no outline \\
+  \key{border width} & \val{0.4pt} & the width of the outline \\
+\end{reftable}
+
+In a TikZ picture, the pic \key{semeia taper arrow} draws an arrow that widens toward its head, along a straight or a curved line:
+
+\begin{example}
+\begin{tikzpicture}
+  \pic {semeia taper arrow={from={(0,0)}, to={(3,0)}, color=teal}};
+  \pic {semeia taper arrow={from={(4,0)}, to={(8,0)}, bend=0.5cm, color=orange}};
+\end{tikzpicture}
+\end{example}
+
+\begin{reftable}{Key}{Default}{Effect}
+  \key{from}, \key{to} & \val{(0,0)}, \val{(1,0)} & the coordinates of the tail and of the tip in the picture, in braces \\
+  \key{bend} & \val{0pt} & the offset of the control point of the curve, whose middle reaches three quarters of it; a positive value bends to the left of the arrow, a negative value to the right \\
+  \key{tail width}, \key{neck width} & \val{0.5pt}, \val{3.5pt} & half the width of the body at the tail and at the head \\
+  \key{head}, \key{width} & \val{7pt}, \val{9pt} & the length of the head and half its width \\
+  \key{color} & \val{black} & the fill colour \\
+  \key{path options} & none & further TikZ options of the filled path \\
+\end{reftable}
+
+\section{Halo}
+\label{sec:halo}
+
+The command \cmd{semeiahalo}\oarg{keys}\marg{text} shades an ellipse behind a centred text, for instance on a slide:
+
+\begin{example}
+\semeiahalo[color=teal, vertical radius=0.9cm]{A halo behind its text}
+\end{example}
+
+\begin{reftable}{Key}{Default}{Effect}
+  \key{color} & \val{black} & the colour of the shade \\
+  \key{horizontal radius} & \val{3.5cm} & the radius along the line \\
+  \key{vertical radius} & \val{2cm} & the radius across the line \\
+  \key{text width} & \val{6cm} & the width of the text \\
+  \key{inner tint}, \key{outer tint} & \val{20}, \val{0} & the percentage of colour at the centre and at the rim \\
+  \key{baseline skip} & \val{1.7em} & the distance between two lines of the text \\
+\end{reftable}
+
+\section{Defaults}
+\label{sec:semeia-setup}
+
+The command \cmd{semeiasetup} sets the default of each key under the path \key{\meta{component}/\meta{key}}. The components are \key{icon}, \key{badge}, \key{circled number}, \key{arrow}, \key{taper} and \key{halo}:
+
+\begin{source}
+\semeiasetup{icon/height=1.2em, arrow/color=gray}
+\end{source}
+
+Such a default ends with the group that contains the command, unlike the defaults of the setup commands of \pkg{scholia}, \pkg{paideia} and \pkg{scholia-classic}.

@@ -13,9 +13,20 @@ folders, with the README and the license.
 ### Package folder
 
 
+* CHANGES.md 
+* CREDITS.md 
+* LICENSE 
 * MANIFEST.md 
 * README.md 
 * build.lua 
+
+### `docs/manual/`
+
+
+* introduction.tex 
+* semeia-manual.pdf 
+* semeia-manual.tex 
+* semeia.tex 
 
 ### `scripts/`
 

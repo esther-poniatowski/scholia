@@ -1,0 +1,20 @@
+%% semeia/docs/manual/introduction.tex
+\section{Introduction}
+\label{sec:introduction}
+
+The package \pkg{semeia} draws small graphic signs in a line of text or in a TikZ picture. The signs carry no meaning of their own. The package needs none of the other packages, and has two modules:
+
+\begin{source}
+\usepackage{semeia-icons}   % icons
+\usepackage{semeia-shapes}  % the icons, badges, circled numbers, arrows and halos
+\end{source}
+
+\subsection{Requirements}
+\label{sec:requirements}
+
+The package declares the \LaTeX{} release of October 2020 as its minimum. Its checks run pdf\LaTeX{} under TeX Live~2026 only, with the class \pkg{article}. The module \pkg{semeia-icons} loads \pkg{graphicx}, \pkg{pgfkeys} and \pkg{xcolor}, and the module \pkg{semeia-shapes} also loads \pkg{tikz}.
+
+\subsection{Licence}
+\label{sec:licence}
+
+The package is distributed under the \LaTeX{} Project Public License, version 1.3c or later (\url{https://www.latex-project.org/lppl/}). Its maintainer is Esther Poniatowski. The icons come from the Lucide set (\url{https://lucide.dev}), under the ISC licence, except the icons whose name starts with \val{minimalist-}. The file \pkg{CREDITS.md} states the origin of both sets.

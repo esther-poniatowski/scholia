@@ -15,11 +15,18 @@ sourcefiledir  = "src"
 sourcefiles    = {"**/*.sty", "**/*.tex"}
 installfiles   = {"*.sty", "*.tex"}
 
-typesetfiles   = {}
-docfiles       = {}
-textfiledir    = ".."
-textfiles      = {"README.md", "LICENSE"}
-ctanreadme     = "README.md"
+-- The manual stands in docs/manual/. The target doc typesets it with the
+-- preamble support/manual.tex, which the four manuals share, and copies its
+-- PDF back into docs/manual/, where the repository tracks it, so the target
+-- clean keeps the PDF files.
+docfiledir       = "docs/manual"
+typesetfiles     = {"scholia-manual.tex"}
+docfiles         = {"introduction.tex", "scholia.tex", "examples"}
+typesetsuppfiles = {"manual.tex"}
+typesetdeps      = {}
+cleanfiles       = {"*.log", "*.zip"}
+textfiles        = {"README.md", "LICENSE", "CHANGES.md"}
+ctanreadme       = "README.md"
 
 -- The fixtures and the document cases stand in tests/ as standalone documents,
 -- not as .lvt files: the check phase runs them from checkinit_hook, and l3build
@@ -37,13 +44,13 @@ uploadconfig = {
   uploader     = "Esther Poniatowski",
   email        = "esther.poniatowski@ens.psl.eu",
   license      = "lppl1.3c",
-  summary      = "Semantic blocks for documents and teaching material",
+  summary      = "Semantic blocks for LaTeX documents",
   description  = [[
     Scholia provides blocks that state their meaning, such as warnings,
-    definitions and exercises, and a separate package that draws them.
-    The package paideia adds teaching features: exercises, solutions,
-    grading scales, answers to fill in and typed pages. The labels follow
-    the language of the document, English or French.
+    tips, definitions and theorems, each as a block, a mark, a tag and a
+    badge, and sequences of stages. A separate package, a look, draws
+    them; without a look, each block prints its label in bold. The labels
+    follow the language of the document, English or French.
   ]],
   topic        = {"class", "education"},
   ctanPath     = "/macros/latex/contrib/scholia",

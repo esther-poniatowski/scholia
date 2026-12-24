@@ -13,8 +13,44 @@ folders, with the README and the license.
 ### Package folder
 
 
+* CHANGES.md 
+* LICENSE 
 * MANIFEST.md 
+* README.md 
 * build.lua 
+
+### `docs/manual/`
+
+
+* introduction.tex 
+* paideia-manual.pdf 
+* paideia-manual.tex 
+* paideia.tex 
+* worksheet-classic.png 
+
+### `docs/manual/examples/`
+
+
+* answers.tex 
+* columns.tex 
+* competencies.tex 
+* exercise-kind.tex 
+* exercises.tex 
+* grading.tex 
+* hints.tex 
+* item.tex 
+* items-commands.tex 
+* items-environments.tex 
+* items-statement.tex 
+* resource-index.tex 
+* resource-lab.tex 
+* resource-references.tex 
+* resource-type.tex 
+* rubric.tex 
+* solution.tex 
+* steps.tex 
+* typed-page.tex 
+* worksheet.tex 
 
 ### `src/`
 

@@ -39,7 +39,7 @@ Both arrows measure each width from the spine, the center line of the arrow. The
 
 ## Quick start
 
-Semeia ships in the repository of the Scholia package and installs with it. The command `l3build install` installs both packages when it runs at the root of that repository. In the following document, `semeia-shapes` loads both modules. The document raises the height of inline icons and draws a teal icon, an arrow, a badge and a circled number in one line:
+Run in this folder, the command `l3build install` installs semeia. Run at the root of the repository, the same command installs the four packages of the repository. In the following document, `semeia-shapes` loads both modules. The document raises the height of inline icons and draws a teal icon, an arrow, a badge and a circled number in one line:
 
 ```latex
 \documentclass{article}
@@ -63,8 +63,10 @@ Inside a TikZ picture, the tapered arrow takes its end points as keys, and the b
 
 ## Documentation
 
-In the [shapes module](semeia-shapes.sty), the header comment of each section lists the keys of its shape with their defaults. The [icons module](semeia-icons.sty) lists its keys in its header comment and registers the name of each icon of the set.
+The [manual](docs/manual/semeia-manual.pdf) shows each primitive with its keys and their defaults, and the table of the registered icons. In the [shapes module](src/semeia-shapes.sty), the header comment of each section lists the keys of its shape. The [icons module](src/semeia-icons.sty) lists its keys in its header comment and registers the name of each icon of the set.
+
+The [change log](CHANGES.md) records the changes of each version.
 
 ## License
 
-The [LaTeX Project Public License](../LICENSE), version 1.3c or later, covers the code of semeia. The [icon credits](../CREDITS.md) give the source of each icon: Lucide, under the ISC License, or the minimalist Beamer theme.
+The [LaTeX Project Public License](LICENSE), version 1.3c or later, covers the code of semeia. The [icon credits](CREDITS.md) give the source of each icon: Lucide, under the ISC License, or the minimalist Beamer theme.

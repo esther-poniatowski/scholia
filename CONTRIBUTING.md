@@ -14,7 +14,7 @@ Each change must serve one stated outcome. Preserve every public interface outsi
 
 A focused fixture must exercise the changed behavior. Add each new regression fixture to the list `fixtures` in the build file of its package, such as [the build file of `scholia`](scholia/build.lua). A document case compiles a small document and reads its log or its printed text. Add each new case to the case file `tests/cases.lua` of its package. A fixture or a case that loads several packages belongs to the folder `tests/` of the package among them that requires the others. The check of a package compiles against that package and its requirements alone. A case that loads `scholia-classic` belongs to [the case file of `scholia-classic`](scholia-classic/tests/cases.lua). A rendering change covered by an existing baseline record must also follow the [visual-baseline protocol](docs/internals/visual-baselines.md).
 
-Update the applicable user guide when public behavior changes. Record a user-visible change in [the change log](CHANGES.md). When the set of files of a package changes, regenerate the manifest of each package with `l3build manifest`.
+Update the applicable user guide when public behavior changes. Record a user-visible change in the change log `CHANGES.md` of each package that it concerns. When the set of files of a package changes, regenerate the manifest of each package with `l3build manifest`.
 
 The build file of each package holds its version and the table `requirements`. The table gives the minimum date of each package that the package requires. When a package starts to use an interface of a newer release of a required package, raise the date of that package in the table. After that change, `l3build tag --date <date>` writes the dates into the date tests. The check of a package fails while a date test differs from its table, or while a `\RequirePackage` of a module of another package has no date test after it.
 
@@ -28,7 +28,7 @@ The standard gate runs from [the build file of the repository](build.lua). The b
 - the audits of the icons and of the string tables;
 - the visual baselines.
 
-Then, the build file audits the coverage of the baselines and compiles the examples of the manual against the four installed packages. The following command runs the whole gate:
+Then, the build file audits the coverage of the baselines and compiles the complete examples of the manuals against the four installed packages, as written and with the look `scholia-classic`. The following command runs the whole gate:
 
 ```sh
 conda run -n scholia-tools l3build check

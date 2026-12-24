@@ -1,0 +1,129 @@
+%% support/manual.tex
+%% Copyright 2025-2026 Esther Poniatowski
+%% LPPL 1.3c
+%
+% The preamble shared by the manuals of semeia, scholia, paideia and
+% scholia-classic. A manual loads its documented packages, then reads this
+% file. The file sets up the document, the names of commands and keys, the
+% tables, and the printing of an example as its source, then its output.
+% It loads no documented package, so each manual builds with its package and
+% the requirements of that package alone.
+
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+
+% --- Document setup ---
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{fancyvrb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+% The contents list the sections only, so they hold on the first page.
+\setcounter{tocdepth}{1}
+% A paragraph that holds long typewriter names, which do not hyphenate, may stretch its spaces.
+\setlength{\emergencystretch}{3em}
+% No line of a paragraph stands alone at the top or at the bottom of a page.
+\widowpenalty=10000
+\clubpenalty=10000
+% No page break falls between a lead-in sentence and its list or its source.
+\makeatletter
+\@beginparpenalty=10000
+\newcommand{\KeepNext}{\@endparpenalty=10000\relax}
+\makeatother
+% The links take the blue of the role method in scholia-classic, which the
+% other manuals do not load. Each example restarts the counters, so the names
+% of their anchors would repeat.
+\definecolor{manual-link}{HTML}{086DDD}
+\hypersetup{
+  hypertexnames=false,
+  colorlinks=true,
+  linkcolor=manual-link,
+  urlcolor=manual-link,
+  pdfauthor={Esther Poniatowski},
+}
+
+% --- Title ---
+% \ManualTitle[<module>]{<package>}{<subtitle>} sets the title, the author, and
+% the date and the version that the identification line of <module>.sty
+% states; the module is the package by default.
+\makeatletter
+% A date of the form 2026/12/24, which \ProvidesPackage takes, prints as 2026-12-24.
+\def\Manual@version#1 v#2 #3\@nil{Version #2 of \Manual@date#1///\@nil}
+\def\Manual@date#1/#2/#3/#4\@nil{\ifx\relax#2\relax#1\else#1-#2-#3\fi}
+\newcommand{\ManualTitle}[3][]{%
+  \title{\bfseries #2\\[0.4em]\Large\mdseries #3}%
+  \author{Esther Poniatowski\\\texttt{esther.poniatowski@ens.psl.eu}}%
+  \date{\expandafter\expandafter\expandafter\Manual@version
+    \csname ver@\ifx\relax#1\relax#2\else#1\fi.sty\endcsname\@nil}%
+  \hypersetup{pdftitle={#2: user manual}}}
+\makeatother
+
+% --- Names ---
+\newcommand{\pkg}[1]{\texttt{#1}}
+\newcommand{\cmd}[1]{\texttt{\textbackslash#1}}
+\newcommand{\env}[1]{\texttt{#1}}
+\newcommand{\key}[1]{\texttt{#1}}
+\newcommand{\val}[1]{\texttt{#1}}
+\newcommand{\marg}[1]{\allowbreak\texttt{\{}$\langle$\textit{#1}$\rangle$\texttt{\}}}
+\newcommand{\oarg}[1]{\allowbreak\texttt{[}$\langle$\textit{#1}$\rangle$\texttt{]}}
+\newcommand{\meta}[1]{$\langle$\textit{#1}$\rangle$}
+% \OtherManual{<package>}{<section>} names a section of the manual of another
+% package, which a cross-reference cannot reach.
+\newcommand{\OtherManual}[2]{the section \emph{#2} of the manual of \pkg{#1}}
+
+% --- Tables ---
+% A table stays on one page.
+% \begin{reftable}{<header>}{<header>}{<header>} sets three columns: a name, a value and a text.
+\newenvironment{reftable}[3]
+  {\par\nobreak\medskip\noindent\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}
+      >{\raggedright\arraybackslash}p{0.25\linewidth}
+      >{\raggedright\arraybackslash}p{0.44\linewidth}@{}}
+    \toprule \textbf{#1} & \textbf{#2} & \textbf{#3} \\ \midrule}
+  {\bottomrule\end{tabular}\par\medskip}
+% \begin{pairtable}{<header>}{<header>} sets two columns: a name and a text.
+\newenvironment{pairtable}[2]
+  {\par\nobreak\medskip\noindent\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\linewidth}
+      >{\raggedright\arraybackslash}p{0.56\linewidth}@{}}
+    \toprule \textbf{#1} & \textbf{#2} \\ \midrule}
+  {\bottomrule\end{tabular}\par\medskip}
+
+% --- Sources ---
+% A source stays on one page, and its lines hold at most 82 characters.
+\fvset{fontsize=\small, samepage=true, frame=leftline, framerule=2pt, rulecolor=\color{gray!40}, framesep=8pt}
+% \begin{source} prints its body. \ExampleFile{<file>} prints a file of the
+% folder examples/, which the preamble of the manual also reads or which
+% compiles as a document of its own; a complete document may break across
+% pages, as a reader copies it whole.
+\DefineVerbatimEnvironment{source}{Verbatim}{}
+\newcommand{\ExampleFile}[1]{\VerbatimInput[samepage=false]{examples/#1}}
+
+% --- Examples ---
+% Each example restarts the counters that the manual lists in
+% \ManualExampleCounters, so that its output matches its source alone.
+\newcommand{\ManualExampleCounters}{}
+\makeatletter
+\newcommand{\ExampleCounters}{%
+  \@for\Manual@counter:=\ManualExampleCounters\do{%
+    \ifx\Manual@counter\@empty\else\setcounter{\Manual@counter}{0}\fi}}
+\makeatother
+% The source stays on the page of its output.
+\newcommand{\ExampleOutput}[1]{\ExampleCounters\input{#1}\par\medskip}
+% The environment example prints its body, then its output. The body goes to
+% the file \jobname.vrb, which is printed, then read.
+\newenvironment{example}
+  {\VerbatimEnvironment\begin{VerbatimOut}{\jobname.vrb}}
+  {\end{VerbatimOut}%
+    {\KeepNext\VerbatimInput{\jobname.vrb}}\ExampleOutput{\jobname.vrb}}
+% \Example[<folder>]{<name>} prints the file <folder>/<name>.tex, then its
+% output; the folder is examples by default. The manual of a package prints
+% its examples without a look, and the manual of scholia-classic prints the
+% same files drawn.
+\newcommand{\Example}[2][examples]{%
+  {\KeepNext\VerbatimInput{#1/#2.tex}}\ExampleOutput{#1/#2.tex}}
+% A new page starts when less than the given height remains for an output.
+\newcommand{\ExampleRoom}[1][4cm]{\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<\dimexpr#1\relax\newpage\fi}

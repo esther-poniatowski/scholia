@@ -23,7 +23,7 @@ module ScholiaPalette
   ROLE_RECORDS = %w[palette/scholia.palette.yml palette/paideia.palette.yml].freeze
   TYPE_RECORD = "palette/resources.palette.yml"
   MIXTURES = "src/scholia-classic-colors.tex"
-  MANUAL = ScholiaRecords::ROOT.join("doc/manual/scholia-classic.tex")
+  MANUAL = ScholiaRecords::ROOT.join("scholia-classic/docs/manual/scholia-classic.tex")
   SKINS = "src/skins/*.tex"
   # The minimum of WCAG 2.1 for a graphic that carries information (criterion 1.4.11).
   ICON_FLOOR = 3.0

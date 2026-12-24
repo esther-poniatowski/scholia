@@ -7,7 +7,7 @@ A source checkout installs the packages `semeia`, `scholia`, `scholia-classic` a
 An installation from a source checkout requires the following software:
 
 - a LaTeX release of November 2023 or later. The regression suite runs under TeX Live 2026 with pdfLaTeX;
-- the packages that each package of Scholia loads, all part of TeX Live. The section *Requirements* of the [manual](../../doc/scholia-manual.pdf) lists them;
+- the packages that each package of Scholia loads, all part of TeX Live. The section *Requirements* of the manual of each package lists them;
 - `l3build`, which copies the files into the texmf tree.
 
 The command `l3build check` needs four additional tools:
@@ -67,14 +67,14 @@ The following targets keep the maintainer steps separate:
 
 Release targets follow the TeX Directory Structure (TDS) and Comprehensive TeX Archive Network (CTAN) conventions.
 
-- `l3build doc` installs the four packages into a scratch folder of `build/`, then typesets the manual against them.
-- `l3build check` checks each package against its requirements alone: its regression fixtures, its document cases, its audits and its visual baselines. Then, the target compiles the examples of the manual against the four installed packages.
+- `l3build doc` typesets the manual of each package in its folder `docs/manual/`, with the packages that it requires.
+- `l3build check` checks each package against its requirements alone: its regression fixtures, its document cases, its audits and its visual baselines. Then, the target compiles the complete examples of the manuals against the four installed packages, as written and with the look `scholia-classic`.
 - `l3build manifest` regenerates the file `MANIFEST.md` of each package.
 - `l3build tag --date <date>` writes the version of each package and the date into its modules, and the minimum dates of its requirements into its date tests.
 - `l3build ctan` checks each package and assembles its CTAN and TDS archives.
 
 Maintainer targets also require `latexmk`.
 
-The archive of each package holds the files that TeX reads, the README and the license. The source checkout holds the manual, the regression fixtures, the Markdown guides and the contribution instructions.
+The archive of each package holds the files that TeX reads, its manual, its README, its change log and its license. The source checkout also holds the sources of the manuals, the regression fixtures, the Markdown guides and the contribution instructions.
 
 The [visual-baseline protocol](../internals/visual-baselines.md) documents each command and its review gate.

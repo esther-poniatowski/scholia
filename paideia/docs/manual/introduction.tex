@@ -1,0 +1,39 @@
+%% paideia/docs/manual/introduction.tex
+\section{Introduction}
+\label{sec:introduction}
+
+The package \pkg{paideia} provides the constructs of worksheets, solutions, assessments and course summaries. It builds on \pkg{scholia}, so its blocks take the forms that \OtherManual{scholia}{Forms of a role} describes and the keys that \OtherManual{scholia}{Keys of one instance} describes. The command \cmd{paideiasetup} sets its defaults, as \OtherManual{scholia}{Defaults of a document} describes for \cmd{scholiasetup}. This manual uses the terms \emph{role}, \emph{form}, \emph{skin} and \emph{look} of \OtherManual{scholia}{Terms}.
+
+This manual prints its examples without a look. The page before this introduction shows the worksheet of section~\ref{sec:first-document} drawn by the look \pkg{scholia-classic}, whose manual prints every example of this manual drawn.
+
+The sections follow the preparation of a chapter: exercises and their questions, answers and solutions, grading, then the resources of the chapter and their pages.
+
+\subsection{Loading}
+\label{sec:loading}
+
+A document loads the package with one line, which also loads \pkg{scholia}:
+
+\begin{source}
+\usepackage{paideia}
+\end{source}
+
+The line must give the bare name of the package, without a path, because the packages find each other by that name. A document that also needs the roles of mathematical exposition or the sequences of stages loads the modules \pkg{scholia-math} or \pkg{scholia-sequence} of \pkg{scholia}.
+
+\subsection{First document}
+\label{sec:first-document}
+
+The document below is a worksheet. The package numbers its exercises and their questions, prints the points of each question at the right margin, and leaves a line in place of each answer:
+
+\ExampleFile{worksheet.tex}
+
+\subsection{Requirements}
+\label{sec:requirements}
+
+The package declares the \LaTeX{} release of November 2023 as its minimum. Its checks run pdf\LaTeX{} under TeX Live~2026 only, with the classes \pkg{article}, \pkg{beamer} and \pkg{exam}. The package loads \pkg{scholia}, \pkg{amssymb}, \pkg{array}, \pkg{longtable}, \pkg{multicol} and \pkg{xcolor}. With a version of \pkg{scholia} older than its minimum, the package stops with an error that names the minimum date.
+
+No module sets the fonts, the margins or the section titles of the document. These settings belong to the preamble.
+
+\subsection{Licence}
+\label{sec:licence}
+
+The package is distributed under the \LaTeX{} Project Public License, version 1.3c or later (\url{https://www.latex-project.org/lppl/}). Its maintainer is Esther Poniatowski.

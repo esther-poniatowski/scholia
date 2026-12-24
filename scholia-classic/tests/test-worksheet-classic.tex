@@ -1,0 +1,10 @@
+%% scholia-classic/tests/test-worksheet-classic.tex
+% The worksheet of the manual of paideia, drawn by scholia-classic. The hook
+% loads the look after paideia, so the worksheet keeps its one source, and the
+% sans-serif family of the previews applies from the start of the document. The
+% visual-baseline gate runs latexmk from the root of the repository, where
+% the path of the worksheet starts. The manual of paideia opens with a copy of
+% the page of this fixture, which the check of scholia-classic compares.
+\AddToHook{package/paideia/after}{\RequirePackage{scholia-classic}}
+\AtBeginDocument{\renewcommand{\familydefault}{\sfdefault}\normalfont}
+\input{paideia/docs/manual/examples/worksheet.tex}

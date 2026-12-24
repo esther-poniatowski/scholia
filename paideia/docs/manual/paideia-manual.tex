@@ -1,0 +1,38 @@
+%% paideia/docs/manual/paideia-manual.tex
+%% User manual of the package paideia
+%% Copyright 2025-2026 Esther Poniatowski
+%% LPPL 1.3c
+%
+% The preamble loads paideia, then the preamble shared by the manuals, then the
+% declarations that the examples use. The examples print without a look. The
+% image worksheet-classic.png copies a reference page of scholia-classic, whose
+% check rejects a copy that differs.
+
+\documentclass[11pt, a4paper]{article}
+\usepackage{paideia}
+\input{manual}
+\ManualTitle{paideia}{Teaching material on \pkg{scholia}}
+\renewcommand{\ManualExampleCounters}{paideia-exercise,paideia-question,paideia-subquestion,paideia-approach,step,substep}
+
+% --- Declarations of the examples ---
+% Each file holds one declaration that a section prints.
+\input{examples/item.tex}
+\input{examples/exercise-kind.tex}
+\input{examples/resource-type.tex}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\newpage
+\begin{center}
+  \fbox{\includegraphics[height=0.9\textheight, width=\linewidth, keepaspectratio]{worksheet-classic.png}}\par
+  \medskip\footnotesize The worksheet of section~\ref{sec:first-document}, drawn by \pkg{scholia-classic}.
+\end{center}
+\newpage
+
+\input{introduction.tex}
+\input{paideia.tex}
+
+\end{document}

@@ -1,0 +1,255 @@
+%% scholia/docs/manual/scholia.tex
+\section{Roles}
+\label{sec:roles}
+
+The package declares eleven roles for documents of any domain, and the module \pkg{scholia-math} adds four roles for mathematical texts:
+
+\begin{reftable}{Role}{English label}{Module}
+  \val{error} & Common Mistake & \pkg{scholia} \\
+  \val{example} & Example & \pkg{scholia} \\
+  \val{idea} & Idea & \pkg{scholia} \\
+  \val{instruction} & Instructions & \pkg{scholia} \\
+  \val{method} & Method & \pkg{scholia} \\
+  \val{objective} & Objective & \pkg{scholia} \\
+  \val{question} & Question & \pkg{scholia} \\
+  \val{remark} & Remark & \pkg{scholia} \\
+  \val{summary} & Summary & \pkg{scholia} \\
+  \val{tip} & Tip & \pkg{scholia} \\
+  \val{warning} & Warning & \pkg{scholia} \\
+  \val{definition} & Definition & \pkg{scholia-math} \\
+  \val{notation} & Notation & \pkg{scholia-math} \\
+  \val{proof} & Proof & \pkg{scholia-math} \\
+  \val{theorem} & Theorem & \pkg{scholia-math} \\
+\end{reftable}
+
+\section{Forms of a role}
+\label{sec:forms}
+
+Each role has four forms, named after the role. For the role \val{tip}, the forms are:
+
+\begin{reftable}{Form}{Name}{Use}
+  block & \verb|\begin{tipbox}|\oarg{keys} & a body of any length \\
+  mark & \cmd{tipmark}\oarg{keys} & a heading alone, in a paragraph of its own \\
+  tag & \cmd{tiptag}\oarg{keys} & a label in the line, with its title \\
+  badge & \cmd{tipbadge}\oarg{keys} & the sign of the role alone, in the line \\
+\end{reftable}
+
+The \emph{block} encloses its content. Verbatim text is allowed in the body:
+
+\Example{forms-block}
+
+The \emph{mark} opens a passage without enclosing it:
+
+\Example{forms-mark}
+
+The \emph{tag} and the \emph{badge} stand in a sentence. Without a look, the badge prints the label of the role, because no icon is available:
+
+\Example{forms-inline}
+
+\section{Keys of one instance}
+\label{sec:instance-keys}
+
+Every form takes its options as keys in one optional argument. Ten keys apply to every role:
+
+\begin{reftable}{Key}{Values}{Effect}
+  \key{title} & text & adds a title to the heading; a title with a comma, an equals sign or a bracket stands in braces \\
+  \key{number} & text & gives the number of the instance; the counter of the role keeps its value \\
+  \key{provisional} & \val{true}, \val{false} & marks content that is not final \\
+  \key{color} & colour & replaces the colour of the role \\
+  \key{icon} & icon name & replaces the icon of the role, by a name that \OtherManual{semeia}{Icons} lists \\
+  \key{skin} & skin name & selects another drawing, such as a skin that \OtherManual{scholia-classic}{Choice of a skin} lists \\
+  \key{title align} & \val{left}, \val{center}, \val{right} & places the title \\
+  \key{title row} & \val{true}, \val{false} & \val{false} omits the heading of a block \\
+  \key{width} & length & sets the width of the box \\
+  \key{breakable} & \val{true}, \val{false} & \val{true} lets a block break across pages \\
+\end{reftable}
+
+A key with the values \val{true} and \val{false} means \val{true} when it stands alone. An unknown key raises an error.
+
+The keys \key{color}, \key{icon}, \key{title align}, \key{width} and \key{breakable} concern the drawing. Thus, they take effect only with a look:
+
+\Example{instance-keys}
+
+An option of the drawing package goes in an \emph{engine group}, the key \key{engine/}\meta{engine}. Only a skin drawn by that engine reads the group:
+
+\Example{engine-group}
+
+When no loaded skin uses the engine, the document compiles without the group, and one warning at its end lists that engine. Therefore, the same source compiles with and without a look.
+
+\section{Defaults of a document}
+\label{sec:setup}
+
+The command \cmd{scholiasetup} sets the default of a key, under the path \key{\meta{component}/\meta{key}}. A component is a role of a loaded module, or \key{sequence}:
+
+\begin{source}
+\scholiasetup{
+  tip/color=teal,
+  example/breakable,
+  warning/engine/tcolorbox={boxrule=1pt},
+}
+\end{source}
+
+A default holds from the command to the end of the document, also when the command stands in a group. The keys of an instance take precedence over the defaults. Each package has a setup command of its own, with the same syntax: \cmd{paideiasetup}, \cmd{scholiaclassicsetup} and \cmd{semeiasetup}. Only the defaults of \cmd{semeiasetup} end with the group of the command.
+
+\subsection{Names of the forms}
+\label{sec:names}
+
+A document may already use a name such as \env{tipbox}. Four keys of each role, set in the preamble, rename its forms: \key{block name}, \key{mark name}, \key{tag name} and \key{badge name}. The line below renames the block of the role \val{tip}:
+
+\begin{source}
+\scholiasetup{tip/block name=advice}
+\end{source}
+
+The names exist only from \verb|\begin{document}|, once every package has loaded. If another package has defined a name, an error states the key that renames the form. A setup in the body can no longer rename a form, and raises an error. For the same reason, the preamble cannot apply \cmd{renewenvironment} to the block. Instead, a hook of the \LaTeX{} kernel adds code to the block:
+
+\begin{source}
+\AddToHook{env/tipbox/begin}{\small}
+\end{source}
+
+\subsection{Language and labels}
+\label{sec:language}
+
+The labels exist in English and in French. The packages follow the main language of \pkg{babel} or \pkg{polyglossia}, and use English without either. Two keys change the labels:
+
+\begin{pairtable}{Key}{Effect}
+  \key{strings/language} of \cmd{scholiasetup} & sets the language of every package, such as \val{french}; it belongs to the preamble, and raises an error in the body \\
+  \key{strings/}\meta{string} & replaces one label, in every language \\
+\end{pairtable}
+
+The name of the string is the name of the role, or \val{provisional} for the mark of provisional content. The two lines below set the language, then one label:
+
+\begin{source}
+\scholiasetup{strings/language=french}
+\scholiasetup{strings/error=Pitfall}
+\end{source}
+
+A further language needs its names and its table. A label missing from the table is printed in English, and the log lists it:
+
+\begin{source}
+\scholiaDeclareLanguage{de}{german, ngerman}
+\scholiaDeclareStrings{scholia}{de}{tip=Tipp, warning=Warnung}
+\end{source}
+
+The labels of \pkg{paideia} form a second table, with \val{paideia} as the first argument.
+
+\section{Roles of a document}
+\label{sec:declare-role}
+
+The preamble declares a further role with \cmd{scholiaDeclareRole}\marg{package}\marg{role}\marg{keys}. A document gives \val{scholia} as the package. The role then has the four forms, its defaults in \cmd{scholiasetup} and the colour name \val{scholia-}\meta{role}. The document also declares its English label. Without it, an error at \verb|\begin{document}| states the declaration to write. The lines below declare a numbered role \val{claim}:
+
+\ExampleFile{role.tex}
+
+The last line needs \pkg{xcolor}, which \pkg{scholia-classic} and \pkg{paideia} load, whereas \pkg{scholia} does not.
+
+Each instance takes the next number, whatever its form. A \cmd{label} in the body of a block records that number:
+
+\Example{role-instances}
+
+The declaration takes these keys:
+
+\begin{pairtable}{Key}{Value}
+  \key{icon} & the icon name, required \\
+  \key{label} & the name of the label string, by default the name of the role \\
+  \key{counter} & an existing counter, which each instance steps \\
+  \key{block name}, \key{mark name}, \key{tag name}, \key{badge name} & the names of the forms, by default \val{claimbox}, \val{claimmark}, \val{claimtag} and \val{claimbadge} for this role \\
+  \key{keys} & further keys of the role, with their defaults \\
+  \key{prepare} & a command that runs at each instance, after its keys and its counter \\
+\end{pairtable}
+
+The command given by \key{prepare} reads a key with \cmd{scholiaKeyValue}\marg{key}. It passes values to the skin with \cmd{scholiaBlockFields}\marg{fields}. The field \key{icon} replaces the icon, and the field \key{extras} adds content to the heading, such as the stars of an exercise.
+
+\section{Sequences}
+\label{sec:sequences}
+
+A sequence orders named stages, such as the sessions of a course or the parts of a talk. Each drawing can mark one stage as current. The module \pkg{scholia-sequence} provides four commands:
+
+\begin{pairtable}{Command}{Effect}
+  \cmd{scholiaDeclareSequence}\marg{sequence}\marg{keys} & declares a sequence and its defaults \\
+  \cmd{scholiaDeclareStage}\marg{sequence}\marg{stage}\marg{keys} & adds a stage at the end of the sequence \\
+  \cmd{scholiaDeclareLink}\marg{sequence}\marg{from}\marg{to}\marg{keys} & adds an arrow between two stages \\
+  \cmd{scholiasequence}\oarg{keys}\marg{sequence} & draws the sequence \\
+\end{pairtable}
+
+The declarations stand in the preamble or in the body, before the drawing. The lines below declare the outline of a talk:
+
+\ExampleFile{sequence.tex}
+
+The key \key{current} names the current stage. The key \key{form} selects a \val{list}, its default value, or a \val{diagram}:
+
+\Example{sequence-list}
+
+\Example{sequence-diagram}
+
+Without a look, both forms print a numbered list, and the current stage stands in bold. A drawing without the key \key{current} gives every stage the same weight.
+
+A stage takes the keys below. Declaring a stage again replaces its keys and keeps its place:
+
+\begin{pairtable}{Key of a stage}{Effect}
+  \key{title} & the title, required \\
+  \key{subtitle} & a second line of the box, or text in parentheses in a list \\
+  \key{color} & the colour of the box in a diagram, by default the colour of the drawing, or else black \\
+  \key{engine/tikz} & options of the node in a diagram, such as its position \val{at=\{(5.5,0)\}}; without a position, the stages cover each other \\
+\end{pairtable}
+
+A link takes only the key \key{engine/tikz}, with the options of its arrow. The option \key{path} gives the path between both ends, \verb|--| by default. Each box is a TikZ node named after its stage, so the path can refer to it, as in \val{(model.south)}.
+
+\section{Drawing a look}
+\label{sec:write-look}
+
+A look consists of skins and of a theme that assigns them. The preamble declares both. A document can declare a single skin and select it with the key \key{skin}. The lines below, which need \pkg{xcolor}, draw the block with a vertical bar:
+
+\ExampleFile{skin.tex}
+
+\Example{skin-margin-bar}
+
+The command \cmd{scholiaDeclareSkin}\marg{skin}\marg{engine} registers a skin. The engine is the name under which engine groups address the skin, and it stays empty for a skin without options. The command \cmd{scholiaDeclareSkinForm}\marg{skin}\marg{form}\marg{parts} then draws one form. Its parts depend on the form:
+
+\begin{reftable}{Form}{Parts}{Fields}
+  \val{block} & \key{begin}, \key{end} & \val{label}, \val{number}, \val{extras}, \val{provisional} \\
+  \val{mark}, \val{tag}, \val{badge} & \key{code} & \val{label}, \val{number}, \val{extras}, \val{provisional} \\
+  \val{sequence list}, \val{sequence diagram} & \key{code} & \val{sequence}, \val{current} \\
+\end{reftable}
+
+The command \cmd{scholiaField}\marg{field} reads a field of the instance. The field can also be \val{role}, \val{engine}, which gives the engine group, or one of the keys of section~\ref{sec:instance-keys} other than \key{number} and \key{provisional}. Without a look, no role has a colour, so a skin that reads \val{color} requires the key \key{color} of the instance. A skin of a sequence also reads the stages and the links. The header of \pkg{scholia-sequence} documents the commands that give them, such as \cmd{scholiaMapStages} and \cmd{scholiaMapLinks}. The constructs of \pkg{paideia} have further forms, such as \val{item} and \val{table}, whose fields the headers of its modules state.
+
+A package that draws several forms assigns its skins in a theme, as in these lines:
+
+\begin{source}
+\scholiaDeclareTheme{bars}{
+  form/block=margin-bar,
+  role/summary=margin-bar,
+}
+\end{source}
+
+The skin of an instance is the first one found in this order:
+
+\begin{enumerate}
+  \item the key \key{skin} of the instance; an error reports a skin that does not draw the form;
+  \item the default of the key \key{skin} in the setup, if that skin draws the form;
+  \item the skin that the theme assigns to the role, if it draws the form;
+  \item the skin that the theme assigns to the form;
+  \item the skin without a look, \val{scholia-plain} for the four forms of a role.
+\end{enumerate}
+
+An instance may draw a further form inside its own, such as the stars in the heading of an exercise. If the skin of step 1 does not draw this inner form, steps 3 to 5 choose the skin of the inner form.
+
+A document that loads one theme uses it. With several themes, the preamble lists them by preference in the key \key{skins/theme}, as in \verb|\scholiasetup{skins/theme={bars, classic}}|. Steps 3 and 4 then apply to the first theme, next to the second one. Without that key, an error at \verb|\begin{document}| asks for it. In the body, the key raises an error, because the order holds for the whole document.
+
+\section{Packages built on scholia}
+\label{sec:package-authors}
+
+A package of another domain can declare roles and constructs on the same mechanisms, as \pkg{paideia} does. The module \pkg{scholia-core} provides these mechanisms, and the header of its source files documents each command:
+
+\begin{pairtable}{Command}{Purpose}
+  \cmd{scholiaDeclareSetup} & a setup command for the package \\
+  \cmd{scholiaDeclareComponent} & a construct with its keys and their defaults; the starred form declares a group of settings, without the keys common to every construct \\
+  \cmd{scholiaDeclareName} & a key that holds the name of an environment or of a command \\
+  \cmd{scholiaSetKeys}, \cmd{scholiaKeyValue}, \cmd{scholiaEngineGroup} & the keys of one instance \\
+  \cmd{scholiaSetupValue} & the default in force of a key \\
+  \cmd{scholiaDeclareForm} & a form that skins draw \\
+  \cmd{scholiaSkinBegin}, \cmd{scholiaSkinEnd}, \cmd{scholiaSkinOpen}, \cmd{scholiaSkinUse} & the drawing of one instance \\
+  \cmd{scholiaExtendTheme} & further assignments in a declared theme \\
+  \cmd{scholiaDeclareStringFiles}, \cmd{scholiaString}, \cmd{scholiaIfStringTF} & the labels of the package \\
+  \cmd{scholiaDeclareRegistry}, \cmd{scholiaDeclareEntry}, \cmd{scholiaEntryProperty}, \cmd{scholiaIfEntryTF}, \cmd{scholiaMapEntries} & named entries with properties \\
+  \cmd{scholiaDeclareAdapter} & a module for one document class \\
+\end{pairtable}

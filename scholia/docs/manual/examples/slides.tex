@@ -1,0 +1,22 @@
+\documentclass{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{scholia}
+\usepackage{scholia-sequence}
+
+\scholiaDeclareSequence{course}{form=list}
+\scholiaDeclareStage{course}{1}{title=Notion of function}
+\scholiaDeclareStage{course}{2}{title=Graphs}
+
+\begin{document}
+
+\begin{frame}{Sessions}
+  \scholiasequence[current=2]{course}
+\end{frame}
+
+\begin{frame}{Method}
+  \begin{methodbox}[title=Read an image]
+    Start from the value on the horizontal axis.
+  \end{methodbox}
+\end{frame}
+
+\end{document}

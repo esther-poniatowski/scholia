@@ -1,0 +1,32 @@
+%% scholia/docs/manual/scholia-manual.tex
+%% User manual of the package scholia
+%% Copyright 2025-2026 Esther Poniatowski
+%% LPPL 1.3c
+%
+% The preamble loads the three modules of scholia, then the preamble shared by
+% the manuals, then the declarations that the examples use. The examples print
+% without a look.
+
+\documentclass[11pt, a4paper]{article}
+\usepackage{scholia}
+\usepackage{scholia-math}
+\usepackage{scholia-sequence}
+\input{manual}
+\ManualTitle{scholia}{Semantic blocks for \LaTeX{} documents}
+\renewcommand{\ManualExampleCounters}{claim}
+
+% --- Declarations of the examples ---
+% Each file holds one declaration that a section prints.
+\input{examples/role.tex}
+\input{examples/sequence.tex}
+\input{examples/skin.tex}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\input{introduction.tex}
+\input{scholia.tex}
+
+\end{document}
