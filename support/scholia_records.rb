@@ -5,12 +5,11 @@ require "psych"
 require "yaml"
 
 # Readers of the repository records that several gate checkers share: YAML records
-# and the source inventory, whose tables assign each production file to a layer.
+# and the target record of each package, which assigns each production file to a layer.
 module ScholiaRecords
   class Error < StandardError; end
 
   ROOT = Pathname.new(__dir__).parent.realpath
-  INVENTORY_PATH = ROOT.join("docs/internals/source-inventory.md")
   # Text inputs are UTF-8 whatever the locale of the calling process, such as l3build.
   TEXT_ENCODING = "UTF-8"
   TARGET_ID = /\A[a-z][a-z0-9]*(?:-[a-z0-9]+)*\z/
@@ -48,72 +47,79 @@ module ScholiaRecords
     end
   end
 
-  # Reads one Markdown table, identified by the first cell of its header row.
-  module MarkdownTable
-    module_function
+  # The target units of one package, read from <package>/tests/targets.yaml: each unit
+  # with one layer and its path patterns, relative to the folder of the package. The
+  # mapping static-gate of a unit belongs to the static gate, which validates it.
+  class TargetUnits
+    Target = Struct.new(:id, :layer, :paths, :static_gate)
 
-    def rows(lines, first_header)
-      header = nil
-      rows = []
-      lines.each do |line|
-        if header.nil?
-          header = cells(line) if line.start_with?("| #{first_header} |")
-          next
-        end
-        break unless line.start_with?("|")
-        next if line.start_with?("| ---")
+    RECORD = "tests/targets.yaml"
+    KEYS = %w[id module layer owns paths static-gate].freeze
+    REQUIRED = %w[id layer owns paths].freeze
 
-        values = cells(line)
-        raise Error, "table row has #{values.length} cells, header has #{header.length}: #{line.strip}" unless values.length == header.length
+    def self.load(package_root)
+      path = Pathname.new(package_root).join(RECORD)
+      data = YamlFile.load(path)
+      raise Error, "#{path} must hold exactly the keys schema and targets" unless data.keys.sort == %w[schema targets]
+      raise Error, "#{path} must declare schema 1" unless data.fetch("schema") == 1
+      raise Error, "#{path}: targets must be a list" unless data.fetch("targets").is_a?(Array)
 
-        rows << header.zip(values).to_h
+      new(targets: data.fetch("targets").map.with_index { |raw, index| target(raw, "#{path} target #{index + 1}") })
+    end
+
+    # The units of several packages, whose identifiers must differ.
+    def self.join(units)
+      new(targets: units.flat_map(&:targets))
+    end
+
+    def self.target(raw, context)
+      raise Error, "#{context} must be a mapping" unless raw.is_a?(Hash)
+
+      unknown = raw.keys - KEYS
+      missing = REQUIRED - raw.keys
+      raise Error, "#{context} has unknown key(s): #{unknown.join(', ')}" unless unknown.empty?
+      raise Error, "#{context} lacks key(s): #{missing.join(', ')}" unless missing.empty?
+
+      id = raw.fetch("id")
+      raise Error, "#{context}: unstable target identifier #{id.inspect}" unless id.is_a?(String) && TARGET_ID.match?(id)
+
+      layer = raw.fetch("layer")
+      raise Error, "target #{id} has unknown layer #{layer.inspect}" unless LAYERS.include?(layer)
+
+      %w[owns module].each do |key|
+        next unless raw.key?(key)
+        raise Error, "target #{id}: #{key} must be a nonblank text" unless raw[key].is_a?(String) && !raw[key].strip.empty?
       end
-      raise Error, "no table whose header starts with #{first_header.inspect}" if header.nil?
+      paths = raw.fetch("paths")
+      raise Error, "target #{id}: paths must be a nonempty list" unless paths.is_a?(Array) && !paths.empty?
 
-      rows
-    end
-
-    def cells(line)
-      line.strip.sub(/\A\|/, "").sub(/\|\z/, "").split("|").map(&:strip)
-    end
-
-    def code_spans(cell)
-      cell.scan(/`([^`]+)`/).flatten
-    end
-  end
-
-  # The target units of the source inventory, each with one layer and its target paths.
-  class SourceInventory
-    Target = Struct.new(:id, :layer, :paths)
-
-    def self.load(path = INVENTORY_PATH)
-      lines = path.each_line(encoding: TEXT_ENCODING).to_a
-      targets = MarkdownTable.rows(lines, "Target identifier").map do |row|
-        id = MarkdownTable.code_spans(row.fetch("Target identifier")).first.to_s
-        raise Error, "unstable target identifier: #{row.fetch('Target identifier')}" unless TARGET_ID.match?(id)
-
-        layer = row.fetch("Layer")
-        raise Error, "target #{id} has unknown layer #{layer.inspect}" unless LAYERS.include?(layer)
-
-        Target.new(id, layer, MarkdownTable.code_spans(row.fetch("Target path")))
+      paths.each do |pattern|
+        raise Error, "target #{id}: path #{pattern.inspect} must be relative to the package folder" unless
+          pattern.is_a?(String) && !pattern.empty? && !pattern.start_with?("/") && !pattern.split("/").include?("..")
       end
-      new(targets: targets)
+      static_gate = raw.fetch("static-gate", {})
+      raise Error, "target #{id}: static-gate must be a mapping" unless static_gate.is_a?(Hash)
+
+      Target.new(id, layer, paths.freeze, static_gate.freeze)
     end
+    private_class_method :target
 
     attr_reader :targets
 
     def initialize(targets:)
       @targets = targets.freeze
       ids = targets.map(&:id)
-      raise Error, "source inventory holds no target unit" if ids.empty?
-      raise Error, "source inventory repeats a target identifier" unless ids.uniq.length == ids.length
+      raise Error, "the target record holds no target unit" if ids.empty?
+
+      repeated = ids.select { |id| ids.count(id) > 1 }.uniq
+      raise Error, "the target records repeat identifier(s): #{repeated.join(', ')}" unless repeated.empty?
     end
 
     def target(id)
       @targets.find { |target| target.id == id }
     end
 
-    # The target whose path pattern matches a repository-relative path, or nil.
+    # The target whose path pattern matches a path relative to the package folder, or nil.
     def target_for(path)
       matches = @targets.select do |target|
         target.paths.any? { |pattern| File.fnmatch?(pattern, path, File::FNM_PATHNAME) }

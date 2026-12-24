@@ -61,6 +61,7 @@ folders, with the README and the license.
 
 
 * cases.lua 
+* targets.yaml 
 * test-blocks-plain.pdf 
 * test-blocks-plain.tex 
 * test-core.pdf 

@@ -4,7 +4,7 @@ The protocol protects the rendering of Scholia while its source moves into the p
 
 ## Coverage model
 
-Each target unit receives a persistent identifier in the [source inventory](source-inventory.md). The coverage registry assigns one gate to each identifier. Visual identifiers must occur in committed image records. Nonvisual entries name their governing checks. Their reasons explain why pixels cannot test the contract.
+Each target unit receives a persistent identifier in the target record `tests/targets.yaml` of its package. The coverage registry assigns one gate to each identifier. Visual identifiers must occur in committed image records. Nonvisual entries name their governing checks. Their reasons explain why pixels cannot test the contract.
 
 However, a visual state may have no source yet, such as a plain skin before its slice. The identifier of such a state holds the key `pending`. Its value names the task of the [task list](../../TODO.md) that creates the source. That task must capture the baseline of the identifier in the change that creates the source. The same change must delete the key `pending`.
 
@@ -65,7 +65,7 @@ The check form `support/visual-baseline check <record>` reads without writing. T
 
 One unequal pixel fails the check. The report gives both image hashes, the unequal-pixel count and the diff path.
 
-The audit form `support/visual-baseline audit` compares the source inventory, coverage registry and committed image records. The audit succeeds after each target has one gate and each visual target has an image or an open pending task. The report lists each pending identifier with its task.
+The audit form `support/visual-baseline audit` compares the target records of the four packages, the coverage registry and the committed image records. The audit succeeds after each target has one gate and each visual target has an image or an open pending task. The report lists each pending identifier with its task.
 
 The command admits only the engine `pdflatex` and owns its fixed invocation templates. Records name each tool and its release. Records never store shell commands. Every path remains relative to its declared repository area. The parser rejects these inputs:
 

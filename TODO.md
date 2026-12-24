@@ -131,7 +131,7 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   - [x] Name the icon files `semeia-icon-<name>.pdf`, and make the recorder audit search for that prefix. ✅ 2026-12-24
   - [x] Move the runner and the document cases out of `build.lua`, with one case file per package, and move the cases that load the look to `scholia-classic`. ✅ 2026-12-24
   - [x] Give each package the folders `src/` and `tests/` and a build file, and install each package flat into `tex/latex/<package>/`. Move the check tools that several packages run to `support/`, the palette gate to `scholia-classic`, and the colour-stripping script to `semeia`. Delete the custom installation code and the installed-use check. ✅ 2026-12-24
-  - [ ] Move the layers and target units of each package into a YAML file of its `tests/`, and delete the parser of the Markdown table.
+  - [x] Move the layers and target units of each package into a YAML file of its `tests/`, and delete the parser of the Markdown table. ✅ 2026-12-24
   - [ ] Give each package its version, and each requirement between packages a minimum date, with an error that names the package and the date.
   - [ ] Give each package its README, its change log and its license, and one manual in `docs/manual/`, which takes the chapter of the package from the manual of the task `deletions`. The `docfiles` of the package ship the manual PDF, which installs in `doc/latex/<package>/` as now. The [decision log](docs/internals/refactoring-handoff.md#decision-log) fixes the examples of each manual. Move the choice of a package to the README of the repository, and the shared terms to the manual of `scholia`. Delete the folder `doc/`.
   - [ ] Amend the source boundary and the handoff to the new paths.

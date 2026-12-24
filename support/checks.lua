@@ -4,8 +4,9 @@
 -- package in its checkinit_hook; checks.run runs them in order and stops at
 -- the first step that fails. Each step is a function that returns 0 when it
 -- passes. The steps run in the package folder, from which l3build reads the
--- build file, and use the l3build functions abspath, fileexists, filelist, run
--- and tree, the folder testdir and the variable maindir.
+-- build file, and use the l3build functions abspath, basename, fileexists,
+-- filelist, run and tree, the folder testdir and the variables checkdeps,
+-- maindir and module.
 
 local checks = {}
 
@@ -414,6 +415,19 @@ function checks.cases(case_file, ...)
       end
     end
     return 0
+  end
+end
+
+-- Scans each production file of the package for the syntax that its layer must
+-- not hold. The skin files that its adapters must not load come from its own
+-- target record and from the records of the packages named in checkdeps.
+function checks.static_boundary()
+  return function()
+    local command = 'ruby "' .. maindir .. '/support/static-boundary" check --package ' .. module
+    for _, dependency in ipairs(checkdeps) do
+      command = command .. " --requires " .. basename(dependency)
+    end
+    return run(".", command)
   end
 end
 

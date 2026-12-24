@@ -1,0 +1,87 @@
+# Target units of scholia. Each production file, a .sty or .tex file of src/, belongs to
+# one unit with one layer; docs/internals/source-boundary.md defines the layers. Paths are
+# relative to the folder of the package. support/static-boundary checks each file against
+# its layer, with the allowances of the mapping static-gate, and the coverage registry
+# tests/visual-baselines/coverage.yaml assigns each identifier a gate.
+schema: 1
+targets:
+  - id: scholia-entry
+    layer: core
+    owns: loading of `scholia-core`, `scholia-blocks` and `scholia-plain`
+    paths:
+      - src/scholia.sty
+  - id: core-registry
+    module: scholia-core
+    layer: core
+    owns: registry mechanism, with the optional counter name of a role entry; adapter registry and `\scholiaDeclareAdapter`, with the fallback class `*`
+    paths:
+      - src/core/scholia-core.sty
+    static-gate:
+      adapter-registry: true
+  - id: core-keys
+    module: scholia-core
+    layer: core
+    owns: '`\scholiasetup`; portable keys; `engine/<engine>` groups; unknown-key error; declared names'
+    paths:
+      - src/core/scholia-core-keys.tex
+    static-gate:
+      declares-key-names: true
+      name-builders:
+        - interface: '\__scholia_name_define_free:nnnnn'
+          reason: checks, at the end of the preamble, that each name declared with \scholiaDeclareName is free, as an environment or as a command, then hands the control sequence of a command to the code that defines it
+  - id: core-strings
+    module: scholia-core
+    layer: core
+    owns: string lookup at `\begin{document}`; language detection from `\languagename`; alias list; per-string override keys
+    paths:
+      - src/core/scholia-core-strings.tex
+  - id: core-skin-interface
+    module: scholia-core
+    layer: core
+    owns: form declaration; skin registration with name, engine and forms; themes and their assignment of skins to forms and roles; the extension of a declared theme; the key `skins/theme`; resolution order of the skin of an instance; resolved record and its accessor; the opening of an instance that no end closes
+    paths:
+      - src/core/scholia-core-skins.tex
+    static-gate:
+      declares-key-names: true
+  - id: blocks-grammar
+    module: scholia-blocks
+    layer: features
+    owns: roles; the declared keys `provisional` and `number`; the further keys and the preparing command that a role declares, and `\scholiaBlockFields`; the `number` slot filled from the counter of a role, and the reset of the counters within it by an instance numbered by key; the forms block, mark, tag and badge; the declaration command with default and explicit names; title slots
+    paths:
+      - src/blocks/scholia-blocks.sty
+  - id: blocks-roles
+    module: scholia-blocks
+    layer: features
+    owns: the neutral role entries `error`, `example`, `idea`, `instruction`, `method`, `objective`, `question`, `remark`, `summary`, `tip` and `warning`, each with colour name, icon name and label string
+    paths:
+      - src/blocks/scholia-blocks-roles.tex
+  - id: math-roles
+    module: scholia-math
+    layer: features
+    owns: the role entries `definition`, `theorem`, `proof` and `notation`
+    paths:
+      - src/math/scholia-math.sty
+  - id: scholia-plain
+    module: scholia-plain
+    layer: skins
+    owns: plain skins of the block, mark, tag and badge forms, without a box engine, TikZ or icons, which print the label of the role, the title and the extras
+    paths:
+      - src/skins/scholia-plain.sty
+  - id: scholia-strings
+    module: shared by its modules
+    layer: features
+    owns: 'string table of `scholia`: labels of the neutral and mathematical roles, example label, the mark of provisional content'
+    paths:
+      - src/i18n/scholia-strings-*.tex
+  - id: sequence-model
+    module: scholia-sequence
+    layer: features
+    owns: declared stages and links; current stage; stage states; the forms sequence list and sequence diagram
+    paths:
+      - src/sequence/scholia-sequence.sty
+  - id: sequence-plain
+    module: scholia-sequence
+    layer: skins
+    owns: a list, the plain skin of both sequence forms
+    paths:
+      - src/sequence/scholia-sequence-plain.tex

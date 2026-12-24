@@ -1,0 +1,103 @@
+# Target units of scholia-classic. Each production file, a .sty or .tex file of src/, belongs to
+# one unit with one layer; docs/internals/source-boundary.md defines the layers. Paths are
+# relative to the folder of the package. support/static-boundary checks each file against
+# its layer, with the allowances of the mapping static-gate, and the coverage registry
+# tests/visual-baselines/coverage.yaml assigns each identifier a gate.
+schema: 1
+targets:
+  - id: classic-entry
+    layer: skins
+    owns: loading of the skins; registration of the skins of `scholia-sequence` and `paideia` through package hooks; the theme `classic`, with the skins assigned to forms and roles; imports of `tcolorbox`, TikZ and `semeia`; the badge skin; icon constants; the setup command of the look
+    paths:
+      - src/scholia-classic.sty
+  - id: classic-palette
+    layer: skins
+    owns: colour values of the roles of `scholia`, `scholia-math` and `paideia`, of the resource types of `paideia-defaults`, and of the star icon; the colour of an icon, read by the banners of the typed pages and of the resource index
+    paths:
+      - src/scholia-classic-colors.tex
+      - src/scholia-classic-color-*.tex
+  - id: skin-titlebar
+    layer: skins
+    owns: block skin with a title bar, and its variant without a title row
+    paths:
+      - src/skins/scholia-classic-titlebar.tex
+  - id: skin-attached
+    layer: skins
+    owns: block skin with an attached title
+    paths:
+      - src/skins/scholia-classic-attached.tex
+  - id: skin-card
+    layer: skins
+    owns: block skin with a floating label and an icon badge
+    paths:
+      - src/skins/scholia-classic-card.tex
+  - id: skin-mark
+    layer: skins
+    owns: the mark forms of the skins `classic-titlebar` and `classic-attached`, each a bar that holds the heading
+    paths:
+      - src/skins/scholia-classic-mark.tex
+  - id: skin-outlined
+    layer: skins
+    owns: block and mark skin outlined in a darker tint of the colour of the role, with a black heading; the theme `classic` assigns it to the role `summary`
+    paths:
+      - src/skins/scholia-classic-outlined.tex
+  - id: skin-caption
+    layer: skins
+    owns: block skin that attaches the label of the role as a caption to a thin dotted frame, in place of the icon; the theme `classic` assigns it to the role `example`
+    paths:
+      - src/skins/scholia-classic-caption.tex
+  - id: skin-tag
+    layer: skins
+    owns: inline tag skin, for the form tag of the roles and the form `resource tag` of `paideia`
+    paths:
+      - src/skins/scholia-classic-tag.tex
+  - id: skin-run-in
+    layer: skins
+    owns: 'the skin `classic-run-in`: the mark as the frame of `classic-tag` followed by the title in the role colour, and the block as a bold heading run into an italic body; assigned to the roles `approach` and `hint`'
+    paths:
+      - src/skins/scholia-classic-run-in.tex
+  - id: skin-sequence-list
+    layer: skins
+    owns: list layout of a sequence, with circled numbers
+    paths:
+      - src/skins/scholia-classic-sequence-list.tex
+  - id: skin-sequence-diagram
+    layer: skins
+    owns: diagram layout, which reads positions and paths from the group `engine/tikz`
+    paths:
+      - src/skins/scholia-classic-sequence-diagram.tex
+  - id: skin-pages
+    layer: skins
+    owns: 'the skin `classic-page`: typed-page banner and full-page frame; the gold of the star icon, in `classic-palette`'
+    paths:
+      - src/skins/scholia-classic-page.tex
+  - id: skin-tables
+    layer: skins
+    owns: 'the skin `classic-tables` of the table form: the grading scale as lines, the layouts of the competency grid and of the resource index with its banner, and the bordered layout of the rubric and of any other table'
+    paths:
+      - src/skins/scholia-classic-tables.tex
+  - id: skin-grading
+    layer: skins
+    owns: 'the skin `classic-grading`: the box and the heading of the block of the role `grade`, and the points of a question'
+    paths:
+      - src/skins/scholia-classic-grading.tex
+  - id: skin-numbering
+    layer: skins
+    owns: 'the skin `classic-numbering` of the form `item`: circled, squared and parenthesized markers, the hanging indentation, and the shaded statement'
+    paths:
+      - src/skins/scholia-classic-numbering.tex
+  - id: skin-disclosure
+    layer: skins
+    owns: 'placeholders: a dotted line of the width of the instance, 3cm by default, and ellipses; the blank line is dropped'
+    paths:
+      - src/skins/scholia-classic-disclosure.tex
+  - id: skin-exercises
+    layer: skins
+    owns: 'the skin `classic-exercise`: the frame and the attached heading of the block of the roles `exercise` and `solution`, and the difficulty stars of the form `exercise level`; fonts of hints'
+    paths:
+      - src/skins/scholia-classic-exercises.tex
+  - id: skin-columns
+    layer: skins
+    owns: 'the skin `classic-columns`: the gap of the column layout and its dotted rule'
+    paths:
+      - src/skins/scholia-classic-columns.tex

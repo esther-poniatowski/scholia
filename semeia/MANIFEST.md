@@ -102,6 +102,7 @@ folders, with the README and the license.
 
 
 * cases.lua 
+* targets.yaml 
 * test-semeia.pdf 
 * test-semeia.tex 
 

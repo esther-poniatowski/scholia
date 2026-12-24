@@ -9,14 +9,17 @@ require_relative "../scholia_records"
 class ScholiaRecordsTest < Minitest::Test
   include ScholiaRecords
 
-  FORMER_TABLE = "| Former file | Targets |\n| --- | --- |\n| `scholia.sty` | `scholia-entry` |\n\n"
-  TARGET_HEADER = "| Target identifier | Layer | Target path |\n| --- | --- | --- |\n"
+  PACKAGES = %w[semeia scholia paideia scholia-classic].freeze
+  CARD = "  - id: skin-card\n    layer: skins\n    owns: block skin with a floating label\n    paths:\n" \
+         "      - src/skins/scholia-classic-card.tex\n"
 
-  def inventory_from(target_rows)
+  # Loads the target record that a temporary package folder holds with these targets.
+  def units_from(targets)
     Dir.mktmpdir do |directory|
-      path = Pathname.new(directory).join("inventory.md")
-      path.write("#{FORMER_TABLE}#{TARGET_HEADER}#{target_rows}\n", encoding: "UTF-8")
-      return SourceInventory.load(path)
+      root = Pathname.new(directory)
+      root.join("tests").mkpath
+      root.join(TargetUnits::RECORD).write("schema: 1\ntargets:\n#{targets}", encoding: "UTF-8")
+      return TargetUnits.load(root)
     end
   end
 
@@ -29,35 +32,57 @@ class ScholiaRecordsTest < Minitest::Test
     end
   end
 
-  def test_inventory_reads_utf8_whatever_the_locale
+  def test_record_reads_utf8_whatever_the_locale
     previous = Encoding.default_external
     Encoding.default_external = Encoding::US_ASCII
-    inventory = inventory_from("| `skin-card` | skins | `scholia-classic/skins/card–skin.tex` |")
-    assert_equal ["skin-card"], inventory.targets.map(&:id)
+    units = units_from(CARD.sub("scholia-classic-card.tex", "card–skin.tex"))
+    assert_equal ["src/skins/card–skin.tex"], units.target("skin-card").paths
   ensure
     Encoding.default_external = previous
   end
 
-  def test_inventory_rejects_malformed_target_rows
+  def test_record_rejects_malformed_targets
     {
-      "| missing-code-span | skins | `a.tex` |" => "unstable target identifier",
-      "| `skin-card` | looks | `a.tex` |" => "unknown layer",
-      "| `skin-card` | skins |" => "table row has 2 cells",
-      "" => "holds no target unit"
-    }.each do |rows, message|
-      error = assert_raises(Error) { inventory_from(rows) }
+      CARD.sub("id: skin-card", "id: Skin_Card") => "unstable target identifier",
+      CARD.sub("layer: skins", "layer: looks") => "unknown layer",
+      CARD.sub("    layer:", "    fixture: test-cards.tex\n    layer:") => "unknown key(s): fixture",
+      CARD.sub(/    owns: .*\n/, "") => "lacks key(s): owns",
+      CARD.sub("      - src/skins/", "      - /src/skins/") => "relative to the package folder",
+      CARD.sub("      - src/skins/", "      - ../scholia/src/skins/") => "relative to the package folder",
+      CARD.sub(/    paths:\n.*\n/, "    paths: []\n") => "paths must be a nonempty list",
+      "#{CARD}    static-gate: true\n" => "static-gate must be a mapping",
+      "#{CARD}#{CARD}" => "repeat identifier(s): skin-card",
+      "" => "targets must be a list"
+    }.each do |targets, message|
+      error = assert_raises(Error) { units_from(targets) }
       assert_includes error.message, message
     end
   end
 
-  def test_inventory_matches_target_path_patterns
-    inventory = inventory_from("| `scholia-strings` | features | `scholia/i18n/strings-*.tex` |")
-    assert_equal "scholia-strings", inventory.target_for("scholia/i18n/strings-fr.tex").id
-    assert_nil inventory.target_for("scholia/i18n/extra/strings-fr.tex")
+  def test_record_matches_path_patterns_relative_to_the_package_folder
+    units = units_from("  - id: scholia-strings\n    layer: features\n    owns: string table\n    paths:\n" \
+                       "      - src/i18n/scholia-strings-*.tex\n")
+    assert_equal "scholia-strings", units.target_for("src/i18n/scholia-strings-fr.tex").id
+    assert_nil units.target_for("src/i18n/extra/scholia-strings-fr.tex")
+    assert_nil units.target_for("scholia/src/i18n/scholia-strings-fr.tex")
   end
 
-  def test_repository_inventory_loads
-    inventory = SourceInventory.load
-    assert_equal "core", inventory.target("core-keys").layer
+  def test_join_rejects_an_identifier_held_by_two_packages
+    error = assert_raises(Error) { TargetUnits.join([units_from(CARD), units_from(CARD)]) }
+    assert_includes error.message, "repeat identifier(s): skin-card"
+  end
+
+  # Each path pattern of each package record names at least one file of its package.
+  def test_each_package_record_loads_and_names_existing_files
+    PACKAGES.each do |package|
+      root = ROOT.join(package)
+      files = Dir.glob("**/*", base: root.to_s).select { |path| root.join(path).file? }
+      TargetUnits.load(root).targets.each do |target|
+        target.paths.each do |pattern|
+          assert(files.any? { |path| File.fnmatch?(pattern, path, File::FNM_PATHNAME) }, "#{package}: #{target.id}: #{pattern}")
+        end
+      end
+    end
+    assert_equal "core", TargetUnits.load(ROOT.join("scholia")).target("core-keys").layer
   end
 end

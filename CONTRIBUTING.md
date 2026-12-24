@@ -6,7 +6,7 @@ Contributors must serve one authorized repository outcome. This repository is th
 
 Install the maintainer prerequisites stated in the [installation guide](docs/guide/installation.md). Then, select a task from the [task list](TODO.md).
 
-Read the [source boundary](docs/internals/source-boundary.md) before changing a production file. The record assigns each functionality to its package, module and layer. Apply every Scholia edit in this checkout rather than through a consumer repository or an installed package tree.
+Read the [source boundary](docs/internals/source-boundary.md) before changing a production file. The record assigns each functionality to its package, module and layer. Assign each new production file to a target unit of the record `tests/targets.yaml` of its package. Apply every Scholia edit in this checkout rather than through a consumer repository or an installed package tree.
 
 ## Change scope
 
@@ -21,11 +21,12 @@ Update the applicable user guide when public behavior changes. Record a user-vis
 The standard gate runs from [the build file of the repository](build.lua). The build file checks each package from a clean build, against a tree that holds the package and its requirements alone. The check of a package runs these gates:
 
 - the palette gate of `scholia-classic`;
+- the static gate of the production files;
 - the regression fixtures and the document cases;
 - the audits of the icons and of the string tables;
 - the visual baselines.
 
-Then, the build file scans the production files for the syntax that their layer rejects, audits the coverage of the baselines, and compiles the examples of the manual against the four installed packages. The following command runs the whole gate:
+Then, the build file audits the coverage of the baselines and compiles the examples of the manual against the four installed packages. The following command runs the whole gate:
 
 ```sh
 conda run -n scholia-tools l3build check

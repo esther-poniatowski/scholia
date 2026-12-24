@@ -11,20 +11,22 @@ require_relative "../static_boundary"
 class StaticBoundaryTest < Minitest::Test
   include ScholiaStaticBoundary
 
-  Target = ScholiaRecords::SourceInventory::Target
+  Target = ScholiaRecords::TargetUnits::Target
+  TargetUnits = ScholiaRecords::TargetUnits
   SOURCE_BOUNDARY = ScholiaRecords::ROOT.join("docs/internals/source-boundary.md")
 
-  INVENTORY = ScholiaRecords::SourceInventory.new(
+  # Targets of several layers, with paths relative to a package folder.
+  INVENTORY = TargetUnits.new(
     targets: [
-      Target.new("core-registry", "core", ["scholia/src/core/scholia-core.sty"]),
-      Target.new("core-keys", "core", ["scholia/src/core/scholia-core-keys.tex"]),
-      Target.new("core-skin-interface", "core", ["scholia/src/core/scholia-core-skins.tex"]),
-      Target.new("blocks-grammar", "features", ["scholia/src/blocks/scholia-blocks.sty"]),
-      Target.new("scholia-strings", "features", ["scholia/i18n/strings-*.tex"]),
-      Target.new("skin-card", "skins", ["scholia-classic/src/skins/scholia-classic-card.tex"]),
+      Target.new("core-registry", "core", ["src/core/scholia-core.sty"], {}),
+      Target.new("core-keys", "core", ["src/core/scholia-core-keys.tex"], {}),
+      Target.new("core-skin-interface", "core", ["src/core/scholia-core-skins.tex"], {}),
+      Target.new("blocks-grammar", "features", ["src/blocks/scholia-blocks.sty"], {}),
+      Target.new("scholia-strings", "features", ["src/i18n/strings-*.tex"], {}),
+      Target.new("skin-card", "skins", ["src/skins/scholia-classic-card.tex"], {}),
       # The files that the planted cases of the skin-import row load.
-      Target.new("skin-planted", "skins", ["planted/planted-skin.sty", "planted/planted-skin-part.tex"]),
-      Target.new("paideia-article", "adapters", ["paideia/src/adapters/paideia-article.sty"])
+      Target.new("skin-planted", "skins", ["src/planted-skin.sty", "src/planted-skin-part.tex"], {}),
+      Target.new("paideia-article", "adapters", ["src/adapters/paideia-article.sty"], {})
     ]
   )
 
@@ -81,8 +83,7 @@ class StaticBoundaryTest < Minitest::Test
   }.freeze
 
   def gate(name_builders: [])
-    Gate.new(inventory: INVENTORY, outside_production: %w[doc/ examples/ tests/ semeia/tests/ scholia/tests/ paideia/tests/
-                                                                  scholia-classic/tests/],
+    Gate.new(inventory: INVENTORY,
              key_name_declarers: %w[core-keys core-skin-interface], adapter_registries: %w[core-registry],
              name_builders: name_builders)
   end
@@ -95,6 +96,18 @@ class StaticBoundaryTest < Minitest::Test
     scan(text, target_id, gate: gate).findings.map(&:rule)
   end
 
+  # The rows of the first Markdown table at or after the line with index `start` whose
+  # header row begins with the cell `first_header`, each as a mapping from header to cell.
+  def table_rows(lines, start, first_header)
+    first = (start...lines.length).find { |index| lines[index].start_with?("| #{first_header} |") }
+    header = cells(lines[first])
+    lines[(first + 2)..].take_while { |line| line.start_with?("|") }.map { |line| header.zip(cells(line)).to_h }
+  end
+
+  def cells(line)
+    line.strip.sub(/\A\|/, "").sub(/\|\z/, "").split("|").map(&:strip)
+  end
+
   # The rows of the three tables of the static gate, each with the code spans of its
   # rejected syntax, apart from the `=` that follows a key.
   def documented_rows
@@ -103,8 +116,8 @@ class StaticBoundaryTest < Minitest::Test
       "Adapter files reject" => ADAPTERS }
       .flat_map do |lead, scope|
         start = lines.index { |line| line.start_with?(lead) }
-        ScholiaRecords::MarkdownTable.rows(lines[start..-1], "Class").map do |row|
-          ["#{scope}: #{row.fetch('Class')}", ScholiaRecords::MarkdownTable.code_spans(row.fetch("Rejected syntax")) - ["="]]
+        table_rows(lines, start, "Class").map do |row|
+          ["#{scope}: #{row.fetch('Class')}", row.fetch("Rejected syntax").scan(/`([^`]+)`/).flatten - ["="]]
         end
       end.to_h
   end
@@ -251,8 +264,8 @@ class StaticBoundaryTest < Minitest::Test
   end
 
   def test_allowlist_rejects_undefined_unused_and_fileless_interfaces
-    defined_unused = { "scholia/src/core/scholia-core.sty" => "\\newcommand\\scholiaDeclareRole{}" }
-    undefined = { "scholia/src/core/scholia-core.sty" => "\\newcommand\\other{}" }
+    defined_unused = { "src/core/scholia-core.sty" => "\\newcommand\\scholiaDeclareRole{}" }
+    undefined = { "src/core/scholia-core.sty" => "\\newcommand\\other{}" }
     {
       defined_unused => /encloses no runtime name/,
       undefined => /is not defined in target core-registry/,
@@ -268,32 +281,76 @@ class StaticBoundaryTest < Minitest::Test
     assert status.success?, "git #{arguments.join(' ')}"
   end
 
-  def test_tests_and_examples_lie_outside_the_production_files
+  # The production files of a package are the TeX files of its folder src/; a file of
+  # src/ that no target assigns fails the gate.
+  def test_only_the_files_of_src_are_production_files
     Dir.mktmpdir do |directory|
-      root = Pathname.new(directory)
+      root = Pathname.new(directory).join("scholia")
+      root.mkpath
       git(root, "init", "--quiet")
       {
-        "scholia-classic/tests/test-callouts.tex" => "\\color{red}",
-        "examples/demo.tex" => "\\color{red}",
-        "scholia/src/core/scholia-core.sty" => "\\color{red}"
+        "tests/test-core.tex" => "\\color{red}",
+        "doc/demo.tex" => "\\color{red}",
+        "stray.sty" => "\\color{red}",
+        "src/core/scholia-core.sty" => "\\color{red}"
       }.each do |path, text|
         root.join(path).dirname.mkpath
         root.join(path).write(text)
       end
       checker = Checker.new(inventory: INVENTORY, gate: gate, root: root)
       result = checker.check
-      assert_equal ["scholia/src/core/scholia-core.sty"], result.scanned
-      assert_equal ["scholia/src/core/scholia-core.sty"], result.findings.map(&:path)
+      assert_equal ["src/core/scholia-core.sty"], result.scanned
+      assert_equal ["src/core/scholia-core.sty"], result.findings.map(&:path)
 
-      root.join("stray.sty").write("")
+      root.join("src/stray.sty").write("")
       error = assert_raises(Error) { checker.check }
-      assert_match(/does not assign: stray\.sty/, error.message)
+      assert_match(%r{does not assign: src/stray\.sty}, error.message)
     end
   end
 
-  def test_repository_gate_loads
-    gate = Gate.load(inventory: ScholiaRecords::SourceInventory.load)
-    assert_equal %w[core-registry], gate.adapter_registries
+  def units(*targets)
+    TargetUnits.new(targets: targets)
+  end
+
+  def test_static_gate_fields_give_the_allowances
+    core = Target.new("core-keys", "core", ["src/a.tex"],
+                      { "declares-key-names" => true, "adapter-registry" => true,
+                        "name-builders" => [{ "interface" => "\\x", "reason" => "builds x" }] })
+    gate = Gate.load(inventory: units(core))
+    assert_equal %w[core-keys], gate.key_name_declarers
+    assert_equal %w[core-keys], gate.adapter_registries
+    assert_equal [Allowance.new("core-keys", "\\x", "builds x")], gate.name_builders
+    {
+      { "outside-production" => ["tests/"] } => /unknown key\(s\): outside-production/,
+      { "adapter-registry" => "yes" } => /adapter-registry must be true/,
+      { "name-builders" => [{ "interface" => "\\x" }] } => /needs interface and reason/,
+      { "name-builders" => "\\x" } => /name-builders must be a list/
+    }.each do |fields, message|
+      error = assert_raises(Error) { Gate.load(inventory: units(Target.new("core-keys", "core", ["src/a.tex"], fields))) }
+      assert_match message, error.message
+    end
+    feature = Target.new("blocks-grammar", "features", ["src/b.sty"], { "declares-key-names" => true })
+    error = assert_raises(Error) { Gate.load(inventory: units(feature)) }
+    assert_match(/layer features/, error.message)
+  end
+
+  def test_skin_imports_read_the_skins_of_the_required_packages
+    own = units(Target.new("paideia-article", "adapters", ["src/adapters/paideia-article.sty"], {}))
+    required = units(Target.new("scholia-plain", "skins", ["src/skins/scholia-plain.sty"], {}))
+    text = "\\RequirePackage{scholia-plain}"
+    target = own.target("paideia-article")
+    with = Scanner.new(gate: Gate.load(inventory: own, required: [required])).scan(text, target: target, path: "a.sty")
+    without = Scanner.new(gate: Gate.load(inventory: own)).scan(text, target: target, path: "a.sty")
+    assert_equal ["#{ADAPTERS}: Skin import"], with.findings.map(&:rule)
+    assert_empty without.findings
+  end
+
+  def test_package_records_give_their_allowances
+    root = ScholiaRecords::ROOT
+    scholia = Gate.load(inventory: TargetUnits.load(root.join("scholia")))
+    assert_equal %w[core-registry], scholia.adapter_registries
+    assert_equal %w[core-keys core-skin-interface], scholia.key_name_declarers
+    assert_equal %w[paideia-numbering], Gate.load(inventory: TargetUnits.load(root.join("paideia"))).name_builders.map(&:target)
   end
 
   FakeChecker = Struct.new(:result) do
@@ -305,12 +362,18 @@ class StaticBoundaryTest < Minitest::Test
   def test_cli_reports_findings_and_fails
     finding = Finding.new("a.sty", 3, "#{CORE_AND_FEATURES}: Color use", "\\color")
     out = StringIO.new
-    status = CLI.new(out: out, err: StringIO.new, checker: FakeChecker.new(Result.new(["a.sty"], [finding]))).run(["check"])
+    status = CLI.new(out: out, err: StringIO.new, checker: FakeChecker.new(Result.new(["a.sty"], [finding])))
+                .run(%w[check --package scholia])
     assert_equal 1, status
-    assert_equal "a.sty:3: core and features: Color use: \\color\n" \
-                 "static boundary: 1 production file(s) scanned, 1 finding(s)\n", out.string
+    assert_equal "scholia/a.sty:3: core and features: Color use: \\color\n" \
+                 "static boundary of scholia: 1 production file(s) scanned, 1 finding(s)\n", out.string
     clean = CLI.new(out: StringIO.new, err: StringIO.new, checker: FakeChecker.new(Result.new(["b.sty"], [])))
-    assert_equal 0, clean.run(["check"])
-    assert_equal 2, CLI.new(out: StringIO.new, err: StringIO.new).run([])
+    assert_equal 0, clean.run(%w[check --package paideia --requires scholia])
+    [[], ["check"], %w[check --package a --package b], %w[check --package a --tree b], %w[check --package]].each do |arguments|
+      assert_equal 2, CLI.new(out: StringIO.new, err: StringIO.new).run(arguments), arguments.inspect
+    end
+    err = StringIO.new
+    assert_equal 1, CLI.new(out: StringIO.new, err: err).run(%w[check --package nowhere])
+    assert_includes err.string, "nowhere is not a package folder with tests/targets.yaml"
   end
 end

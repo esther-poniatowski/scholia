@@ -39,6 +39,7 @@ local fixtures = {"test-semeia.tex"}
 
 function checkinit_hook()
   return checks.run({
+    checks.static_boundary(),
     checks.fixtures(fixtures),
     checks.icon_files("src/semeia-icons.sty", "src/icons"),
     checks.icon_references("src/semeia-icons.sty"),

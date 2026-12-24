@@ -1,0 +1,26 @@
+# Target units of semeia. Each production file, a .sty or .tex file of src/, belongs to
+# one unit with one layer; docs/internals/source-boundary.md defines the layers. Paths are
+# relative to the folder of the package. support/static-boundary checks each file against
+# its layer, with the allowances of the mapping static-gate, and the coverage registry
+# tests/visual-baselines/coverage.yaml assigns each identifier a gate.
+schema: 1
+targets:
+  - id: semeia-base
+    module: shared by its modules
+    layer: skins
+    owns: '`\semeiasetup` and the defaults of both modules'
+    paths:
+      - src/semeia-base.tex
+  - id: semeia-icons
+    module: semeia-icons
+    layer: skins
+    owns: the icon set; the icon-name registry; `\semeiaDeclareIcon`; `\semeiaicon` and its key `height`; the error for file names
+    paths:
+      - src/semeia-icons.sty
+      - src/icons/*.pdf
+  - id: semeia-shapes
+    module: semeia-shapes
+    layer: skins
+    owns: the inline arrow `\semeiaarrow`; the halo `\semeiahalo`; the icon badge; the circled number; the tapered arrow as a TikZ `pic`
+    paths:
+      - src/semeia-shapes.sty

@@ -1,0 +1,82 @@
+# Target units of paideia. Each production file, a .sty or .tex file of src/, belongs to
+# one unit with one layer; docs/internals/source-boundary.md defines the layers. Paths are
+# relative to the folder of the package. support/static-boundary checks each file against
+# its layer, with the allowances of the mapping static-gate, and the coverage registry
+# tests/visual-baselines/coverage.yaml assigns each identifier a gate.
+schema: 1
+targets:
+  - id: paideia-entry
+    layer: core
+    owns: loading of `scholia`, the teaching features and `paideia-defaults`; the load key that omits `paideia-defaults`; `\paideiasetup`; declaration of the table form, shared by grading, the competency grid and the resource index; declaration of the adapters of `paideia`
+    paths:
+      - src/paideia.sty
+  - id: paideia-resources
+    layer: features
+    owns: resource-type registry; `\paideiaDeclareResourceType`; the form `resource tag`, and `\paideiaresource`, which draws it for every resource type and replaces the labels and `\summaryRef`; the resource index
+    paths:
+      - src/paideia-resources.sty
+  - id: paideia-defaults
+    module: paideia-defaults
+    layer: features
+    owns: the eleven resource-type entries, with `knowledge` in place of `notion` and `selfcheck` in place of `autocheck`
+    paths:
+      - src/paideia-defaults.sty
+  - id: paideia-strings
+    layer: features
+    owns: teaching strings in English and French
+    paths:
+      - src/i18n/paideia-strings-*.tex
+  - id: paideia-pages
+    layer: features
+    owns: the environment `typedpage` and its keys `type`, `reference`, `chapter`, `frame`, `rules` and `headings`, with the portable key `title`; the metadata keys `author` and `year`; the page state and the relative page number, which the adapters read; the hook `paideia/typedpage`; the forms typed-page frame and banner
+    paths:
+      - src/paideia-pages.sty
+  - id: paideia-exercises
+    layer: features
+    owns: the roles `exercise` (block `exercisebox`, keys `kind` and `level`) and `solution` (block `solutionbox`), declared in the block-role registry, with their counter `paideia-exercise`; the registry `exercise kind` and its four kinds; the form `exercise level`; the role `approach` with its counter `paideia-approach`, placed within `paideia-exercise`, replacing `\approachHint`; the role `hint` (block `hintbox`); the column layout `incolumns`, with the keys `columns` and `rule`, and its form `columns`
+    paths:
+      - src/paideia-exercises.sty
+  - id: paideia-numbering
+    layer: features
+    owns: the item mechanism with a `marker` key and reset relations; `\paideiaDeclareItem`; the items `question` and `subquestion`, with a renaming key; the form `item`; the key `statement` of the item `question`
+    paths:
+      - src/paideia-numbering.sty
+    static-gate:
+      name-builders:
+        - interface: '\__paideia_item_store:'
+          reason: sets the representation of the counter of a declared item, the command \the<counter> that its key numbering names
+  - id: paideia-grading
+    layer: features
+    owns: the role `grade`, declared in the block-role registry; the form `points` and `\gradepoints`; the lines of a grading scale and the rubric, on the table form
+    paths:
+      - src/paideia-grading.sty
+  - id: paideia-competencies
+    layer: features
+    owns: the competency grid on the table form, with its group rows and its competency rows
+    paths:
+      - src/paideia-competencies.sty
+  - id: paideia-disclosure
+    layer: features
+    owns: 'the disclosure command `\answer` and its keys `policy`, `placeholder`, `count` and `name`; the document-level `policy` default and the reading of `\ForceSolutions`; the form disclosure placeholder; `\dotsBlank`: rewritten as a placeholder with `policy=blank`'
+    paths:
+      - src/paideia-disclosure.sty
+  - id: paideia-plain
+    layer: skins
+    owns: plain skins of the resource tag, the typed-page frame and banner, the exercise level, the column layout, the table with its title row and its check column, the item and the disclosure placeholder, without a box engine, TikZ or icons
+    paths:
+      - src/skins/paideia-plain.tex
+  - id: paideia-tables
+    layer: skins
+    owns: 'drawing tools that the table skins share: the rule that no page break splits, the `longtable` that also works in columns, and the label column fitted to its header'
+    paths:
+      - src/skins/paideia-tables.tex
+  - id: paideia-article
+    layer: adapters
+    owns: page style of typed pages, set in the hook `paideia/typedpage`
+    paths:
+      - src/adapters/paideia-article.sty
+  - id: paideia-exam
+    layer: adapters
+    owns: name of the block of the role `solution` under the class `exam`
+    paths:
+      - src/adapters/paideia-exam.sty

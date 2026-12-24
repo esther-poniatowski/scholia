@@ -102,7 +102,7 @@ class VisualBaselineTest < Minitest::Test
   def audit(covered_ids:, open_task_ids: ["slice-plain"], registry: pending_registry)
     CoverageAudit.new(
       registry: registry,
-      inventory_ids: %w[skin-card package-plain],
+      target_ids: %w[skin-card package-plain],
       covered_ids: covered_ids,
       open_task_ids: open_task_ids
     ).verify!

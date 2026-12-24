@@ -59,6 +59,7 @@ local fixtures = {
 function checkinit_hook()
   return checks.run({
     checks.command("ruby scripts/palette check"),
+    checks.static_boundary(),
     checks.fixtures(fixtures),
     checks.icon_references(testdir .. "/semeia-icons.sty"),
     checks.cases("tests/cases.lua", checks.load_cases(maindir .. "/paideia/tests/cases.lua")),

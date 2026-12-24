@@ -61,6 +61,7 @@ local fixtures = {"test-blocks-plain.tex", "test-core.tex", "test-sequence-plain
 
 function checkinit_hook()
   return checks.run({
+    checks.static_boundary(),
     checks.fixtures(fixtures),
     checks.icon_references(nil),
     checks.plain_recorders(fixtures),

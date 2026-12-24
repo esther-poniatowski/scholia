@@ -110,16 +110,14 @@ local function check_examples()
   return 0
 end
 
--- The gates that read the whole repository: the static gate scans each
--- production file for the syntax that its layer must not hold, and the audit of
--- the visual baselines checks the coverage record against the records of the
--- four packages.
+-- The gates that read the whole repository: the audit of the visual baselines
+-- checks the coverage record against the target records and the baseline
+-- records of the four packages, whose baselines cover targets of other
+-- packages, and the examples check compiles the manual examples.
 local function check_repository()
-  for _, command in ipairs({"ruby support/static-boundary check", "ruby support/visual-baseline audit"}) do
-    local errorlevel = run(".", command)
-    if errorlevel ~= 0 then
-      return errorlevel
-    end
+  local errorlevel = run(".", "ruby support/visual-baseline audit")
+  if errorlevel ~= 0 then
+    return errorlevel
   end
   return check_examples()
 end

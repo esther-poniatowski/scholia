@@ -563,7 +563,7 @@ Amended on 2026-12-10: the gate for a package without forms, and the static rule
 
 ### Static gate
 
-The source inventory assigns every production `.sty` and `.tex` file to a layer. The checker discards text after an unescaped `%`, then scans the remaining token stream. The scan includes every macro body. The scan also includes the right side of `\let`, so a local wrapper does not hide a forbidden token.
+The target record `tests/targets.yaml` of each package assigns each production file to a target unit with one layer. The production files of a package are the `.sty` and `.tex` files of its folder `src/`. The checker discards text after an unescaped `%`, then scans the remaining token stream. The scan includes every macro body. The scan also includes the right side of `\let`, so a local wrapper does not hide a forbidden token.
 
 Core and feature files reject the following detectable syntax. Each row names one class, and lists every member that the checker rejects, including the expl3 forms:
 
@@ -615,7 +615,7 @@ Adapter files reject the following detectable syntax:
 | --- | --- |
 | Skin import | `\usepackage`, `\RequirePackage`, `\RequirePackageWithOptions`, `\input`, `\@@input`, `\@input`, `\include`, `\InputIfFileExists`; a control sequence beginning with `\file_input:`, `\file_input_raw:` or `\file_if_exist_input:`; each one when it loads a file of a target of the skins layer, or a name built from a control sequence |
 
-The checker resolves a package name to the file `<name>.sty`, and an input name without extension to the file `<name>.tex`. Then it compares that file name with the file names of the target paths of the skins layer, because TeX finds an installed file by its name alone. A package entry or a feature may load the plain skins of its package, so only adapter files reject a skin import.
+The checker resolves a package name to the file `<name>.sty`, and an input name without extension to the file `<name>.tex`. Then it compares that file name with the file names of the targets of the skins layer, because TeX finds an installed file by its name alone. The checker reads these targets from the target record of the package and from the records of its requirements. A package entry or a feature may load the plain skins of its package, so only adapter files reject a skin import.
 
 Only three cases bypass these scans. Tests and examples lie outside the production-file inventory. The skin interface may name record fields, and the key scheme may declare portable key names such as `breakable`, but neither may contain other rejected syntax. Finally, the adapter registry of the core may use the class calls only to load the declared adapters.
 
@@ -627,9 +627,11 @@ Code that builds a control-sequence name at runtime requires an explicit allowli
 
 Outside an allowlisted interface, each of these commands fails the check in core and feature files. For each table row and bypass case, a test must plant matching source and confirm the expected result.
 
-The command `support/static-boundary check` runs this gate. It reads the layers from the target units of the [source inventory](source-inventory.md), and it rejects each production file that this table does not assign. The record `tests/static-boundary/gate.yaml` holds the folders outside the production files, the core targets that may declare key names or call class tests, and the allowlist of interfaces that build control-sequence names.
+The command `support/static-boundary check --package <name>` runs this gate in the check of each package. Its option `--requires` names each requirement of the package. The gate reads the layers from the target record of the package, and it rejects each production file that this record does not assign. The mapping `static-gate` of a target holds its allowances. Its key `declares-key-names` admits the key names of a core target, its key `adapter-registry` admits the class tests of a core target, and its list `name-builders` admits the interfaces that build control-sequence names.
 
 Amended on 2026-12-10: the table of adapter files, and the commands that build a name from text.
+
+Amended on 2026-12-24: the target record of each package, in place of the table of target units and of the gate record `tests/static-boundary/gate.yaml`.
 
 ### Palette gate
 

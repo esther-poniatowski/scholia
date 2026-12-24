@@ -51,6 +51,7 @@ folders, with the README and the license.
 
 
 * cases.lua 
+* targets.yaml 
 * test-competencies-plain.pdf 
 * test-competencies-plain.tex 
 * test-disclosure-plain.pdf 

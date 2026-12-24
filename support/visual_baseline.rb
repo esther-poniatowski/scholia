@@ -152,17 +152,17 @@ module ScholiaVisualBaseline
 
   # Decides whether every target has a gate and every visual target has images or an open task.
   class CoverageAudit
-    def initialize(registry:, inventory_ids:, covered_ids:, open_task_ids:)
+    def initialize(registry:, target_ids:, covered_ids:, open_task_ids:)
       @registry = registry
-      @inventory_ids = inventory_ids
+      @target_ids = target_ids
       @covered_ids = covered_ids
       @open_task_ids = open_task_ids
     end
 
     def verify!
-      missing = @inventory_ids - @registry.ids
-      extra = @registry.ids - @inventory_ids
-      raise Error, "coverage registry lacks inventory target(s): #{missing.join(', ')}" unless missing.empty?
+      missing = @target_ids - @registry.ids
+      extra = @registry.ids - @target_ids
+      raise Error, "coverage registry lacks target(s) of the package records: #{missing.join(', ')}" unless missing.empty?
       raise Error, "coverage registry has unknown target(s): #{extra.join(', ')}" unless extra.empty?
 
       pending = @registry.pending_tasks
@@ -579,7 +579,9 @@ module ScholiaVisualBaseline
       records.each { |record| validate_record_targets!(record) }
       pending = CoverageAudit.new(
         registry: @registry,
-        inventory_ids: ScholiaRecords::SourceInventory.load.targets.map(&:id),
+        target_ids: ScholiaRecords::TargetUnits.join(
+          PACKAGES.map { |package| ScholiaRecords::TargetUnits.load(ROOT.join(package)) }
+        ).targets.map(&:id),
         covered_ids: records.flat_map(&:target_ids).uniq,
         open_task_ids: TaskList.open_task_ids
       ).verify!

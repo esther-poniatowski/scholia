@@ -10,7 +10,6 @@ require_relative "scholia_records"
 module ScholiaStaticBoundary
   Error = ScholiaRecords::Error
   ROOT = ScholiaRecords::ROOT
-  GATE_PATH = ROOT.join("tests/static-boundary/gate.yaml")
 
   Token = Struct.new(:kind, :text, :line)
 
@@ -330,12 +329,12 @@ module ScholiaStaticBoundary
     end
   end
 
-  # The file names of the targets of the skins layer, which TeX finds by name alone once
-  # the packages are installed.
+  # The file names of the targets of the skins layer in the given target records, which
+  # TeX finds by name alone once the packages are installed.
   class SkinFiles
-    def initialize(inventory)
-      @patterns = inventory.targets.select { |target| target.layer == "skins" }
-                           .flat_map(&:paths).map { |path| File.basename(path) }
+    def initialize(inventories)
+      @patterns = inventories.flat_map(&:targets).select { |target| target.layer == "skins" }
+                             .flat_map(&:paths).map { |path| File.basename(path) }
     end
 
     def include?(file)
@@ -597,44 +596,51 @@ module ScholiaStaticBoundary
     end
   end
 
-  # tests/static-boundary/gate.yaml: the roots outside the production files, the
-  # targets that may declare key names, the adapter registries that may test the
-  # document class, and the allowlist of runtime-name builders.
+  # The gate of one package: its target record, the records of the packages that it
+  # requires, which supply the skin files that its adapters must not load, and the
+  # allowances that the mapping static-gate of each target holds: the targets that may
+  # declare key names, the adapter registries that may test the document class, and the
+  # allowlist of runtime-name builders.
   class Gate
-    KEYS = %w[schema outside-production key-name-declarers adapter-registries name-builders].freeze
+    KEYS = %w[declares-key-names adapter-registry name-builders].freeze
 
-    attr_reader :inventory, :outside_production, :key_name_declarers, :adapter_registries, :name_builders
+    attr_reader :inventory, :required, :key_name_declarers, :adapter_registries, :name_builders
 
-    def self.load(inventory:, path: GATE_PATH)
-      data = ScholiaRecords::YamlFile.load(path)
-      unknown = data.keys - KEYS
-      missing = KEYS - data.keys
-      raise Error, "#{path} has unknown key(s): #{unknown.join(', ')}" unless unknown.empty?
-      raise Error, "#{path} lacks key(s): #{missing.join(', ')}" unless missing.empty?
-      raise Error, "#{path} must declare schema 1" unless data.fetch("schema") == 1
+    def self.load(inventory:, required: [])
+      declarers = []
+      registries = []
+      allowances = []
+      inventory.targets.each do |target|
+        fields = target.static_gate
+        unknown = fields.keys - KEYS
+        raise Error, "target #{target.id}: static-gate has unknown key(s): #{unknown.join(', ')}" unless unknown.empty?
 
-      allowances = Array(data.fetch("name-builders")).map do |entry|
-        raise Error, "#{path}: each name-builder entry needs target, interface and reason" unless
-          entry.is_a?(Hash) && entry.keys.sort == %w[interface reason target] &&
-          entry.values.all? { |value| value.is_a?(String) && !value.strip.empty? }
+        %w[declares-key-names adapter-registry].each do |key|
+          raise Error, "target #{target.id}: static-gate #{key} must be true" if fields.key?(key) && fields[key] != true
+        end
+        declarers << target.id if fields["declares-key-names"]
+        registries << target.id if fields["adapter-registry"]
+        entries = fields.fetch("name-builders", [])
+        raise Error, "target #{target.id}: static-gate name-builders must be a list" unless entries.is_a?(Array)
 
-        Allowance.new(entry.fetch("target"), entry.fetch("interface"), entry.fetch("reason"))
+        entries.each do |entry|
+          raise Error, "target #{target.id}: each name-builder entry needs interface and reason" unless
+            entry.is_a?(Hash) && entry.keys.sort == %w[interface reason] &&
+            entry.values.all? { |value| value.is_a?(String) && !value.strip.empty? }
+
+          allowances << Allowance.new(target.id, entry.fetch("interface"), entry.fetch("reason"))
+        end
       end
-      new(inventory: inventory, outside_production: Array(data.fetch("outside-production")),
-          key_name_declarers: Array(data.fetch("key-name-declarers")),
-          adapter_registries: Array(data.fetch("adapter-registries")), name_builders: allowances)
+      new(inventory: inventory, required: required, key_name_declarers: declarers,
+          adapter_registries: registries, name_builders: allowances)
     end
 
-    def initialize(inventory:, outside_production:, key_name_declarers:, adapter_registries:, name_builders:)
+    def initialize(inventory:, key_name_declarers:, adapter_registries:, name_builders:, required: [])
       @inventory = inventory
-      @outside_production = outside_production.freeze
+      @required = required.freeze
       @key_name_declarers = key_name_declarers.freeze
       @adapter_registries = adapter_registries.freeze
       @name_builders = name_builders.freeze
-      outside_production.each do |root|
-        raise Error, "outside-production root must be a relative folder ending in /: #{root}" unless
-          root.is_a?(String) && root.end_with?("/") && !root.start_with?("/")
-      end
       key_name_declarers.each { |id| require_layer(inventory, id, %w[core], "key-name declarer") }
       adapter_registries.each { |id| require_layer(inventory, id, %w[core], "adapter registry") }
       name_builders.each { |entry| require_layer(inventory, entry.target, %w[core features], "name-builder entry") }
@@ -677,7 +683,7 @@ module ScholiaStaticBoundary
     def initialize(gate:, rules: RULES)
       @gate = gate
       @rules = rules
-      @skin_files = SkinFiles.new(gate.inventory)
+      @skin_files = SkinFiles.new([gate.inventory, *gate.required])
     end
 
     def scan(text, target:, path:)
@@ -710,32 +716,32 @@ module ScholiaStaticBoundary
     end
   end
 
-  # Lists the production TeX files: every tracked or untracked, unignored `.sty` and
-  # `.tex` file outside the declared roots.
+  # Lists the production TeX files of a package: every tracked or untracked, unignored
+  # `.sty` and `.tex` file of its folder src/, relative to the folder of the package.
   class ProductionFiles
-    def initialize(root:, outside_production:)
+    SOURCES = "src"
+
+    def initialize(root:)
       @root = root
-      @outside_production = outside_production
     end
 
     def paths
       output, status = Open3.capture2("git", "ls-files", "-z", "--cached", "--others", "--exclude-standard",
-                                      "--", "*.sty", "*.tex", chdir: @root.to_s)
+                                      "--", "#{SOURCES}/*.sty", "#{SOURCES}/*.tex", chdir: @root.to_s)
       raise Error, "git ls-files failed in #{@root}" unless status.success?
 
-      output.split("\0").uniq.select { |path| @root.join(path).file? }
-            .reject { |path| @outside_production.any? { |root| path.start_with?(root) } }.sort
+      output.split("\0").uniq.select { |path| @root.join(path).file? }.sort
     end
   end
 
   Result = Struct.new(:scanned, :findings)
 
   class Checker
-    def initialize(inventory:, gate:, root: ROOT, files: nil)
+    def initialize(inventory:, gate:, root:, files: nil)
       @inventory = inventory
       @gate = gate
       @root = root
-      @files = files || ProductionFiles.new(root: root, outside_production: gate.outside_production)
+      @files = files || ProductionFiles.new(root: root)
       @scanner = Scanner.new(gate: gate)
     end
 
@@ -757,7 +763,7 @@ module ScholiaStaticBoundary
           unassigned << path
         end
       end
-      raise Error, "production file(s) that the source inventory does not assign: #{unassigned.join(', ')}" unless unassigned.empty?
+      raise Error, "production file(s) that the target record does not assign: #{unassigned.join(', ')}" unless unassigned.empty?
 
       verify_allowances!(defined, used)
       Result.new(scanned, findings)
@@ -786,11 +792,13 @@ module ScholiaStaticBoundary
     end
 
     def run(arguments)
-      return usage unless arguments == ["check"]
+      package, required = options(arguments)
+      return usage unless package
 
-      result = checker.check
-      result.findings.each { |finding| @out.puts finding }
-      @out.puts "static boundary: #{result.scanned.length} production file(s) scanned, #{result.findings.length} finding(s)"
+      result = checker(package, required).check
+      result.findings.each { |finding| @out.puts "#{package}/#{finding}" }
+      @out.puts "static boundary of #{package}: #{result.scanned.length} production file(s) scanned, " \
+                "#{result.findings.length} finding(s)"
       result.findings.empty? ? 0 : 1
     rescue Error => e
       @err.puts "static-boundary: #{e.message}"
@@ -799,15 +807,41 @@ module ScholiaStaticBoundary
 
     private
 
-    def checker
-      @checker ||= begin
-        inventory = ScholiaRecords::SourceInventory.load
-        Checker.new(inventory: inventory, gate: Gate.load(inventory: inventory))
+    # The package and the packages that it requires, from `check --package NAME
+    # [--requires NAME]...`; nil for any other argument list.
+    def options(arguments)
+      return nil unless arguments.first == "check" && arguments.length.odd?
+
+      package = nil
+      required = []
+      arguments.drop(1).each_slice(2) do |flag, name|
+        case flag
+        when "--package" then return nil if package; package = name
+        when "--requires" then required << name
+        else return nil
+        end
       end
+      package ? [package, required] : nil
+    end
+
+    def checker(package, required)
+      return @checker if @checker
+
+      inventory = units(package)
+      Checker.new(inventory: inventory, root: ROOT.join(package),
+                  gate: Gate.load(inventory: inventory, required: required.map { |name| units(name) }))
+    end
+
+    def units(package)
+      root = ROOT.join(package)
+      raise Error, "#{package} is not a package folder with #{ScholiaRecords::TargetUnits::RECORD}" unless
+        root.join(ScholiaRecords::TargetUnits::RECORD).file?
+
+      ScholiaRecords::TargetUnits.load(root)
     end
 
     def usage
-      @err.puts "usage: support/static-boundary check"
+      @err.puts "usage: support/static-boundary check --package NAME [--requires NAME]..."
       2
     end
   end
