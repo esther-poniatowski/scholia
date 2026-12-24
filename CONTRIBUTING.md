@@ -49,6 +49,12 @@ To change the target of a former interface, edit its row in the data file `schol
 texlua scholia/scripts/rewrite-tables write
 ```
 
+The modules of the rewrite script stand in `scholia/scripts/rewrite/`, and their golden cases in `scholia/tests/rewrite/cases.lua`. The check of `scholia` runs these cases, and the following command runs them alone, from the folder `scholia/`:
+
+```sh
+texlua tests/rewrite/run.lua
+```
+
 To change a colour of `scholia-classic`, edit its record in `scholia-classic/palette/`, then refresh the generated layers:
 
 ```sh

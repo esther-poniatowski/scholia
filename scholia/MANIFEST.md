@@ -51,6 +51,13 @@ folders, with the README and the license.
 * rewrite-data.lua 
 * rewrite-tables 
 
+### `scripts/rewrite/`
+
+
+* edits.lua 
+* files.lua 
+* scanner.lua 
+
 ### `src/`
 
 
@@ -103,6 +110,30 @@ folders, with the README and the license.
 * test-core.tex 
 * test-sequence-plain.pdf 
 * test-sequence-plain.tex 
+
+### `tests/rewrite/`
+
+
+* cases.lua 
+* run.lua 
+
+### `tests/rewrite/files/common/preambles/`
+
+
+* packages.tex 
+* user.tex 
+
+### `tests/rewrite/files/doc/`
+
+
+* chapter.tex 
+* localpkg.sty 
+* main.tex 
+
+### `tests/rewrite/files/doc/sub/`
+
+
+* part.tex 
 
 ### `tests/support/`
 
