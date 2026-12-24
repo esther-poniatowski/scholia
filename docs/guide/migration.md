@@ -82,6 +82,7 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 
 ### Blocks and marks
 
+<!-- rewrite-tables: guide/blocks-and-marks -->
 | Former name | Replacement |
 | --- | --- |
 | `exampleillustration` | `examplebox` |
@@ -94,9 +95,11 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | style `centered` | key `title align=center` |
 | key `box icon` | key `icon`, with an icon name |
 | a raw `tcolorbox` key | the same key inside `engine/tcolorbox={…}`; a colour key that restates one base colour becomes `color` |
+<!-- /rewrite-tables -->
 
 ### Resource tags and typed pages
 
+<!-- rewrite-tables: guide/resource-tags-and-typed-pages -->
 | Former name | Replacement |
 | --- | --- |
 | `\<type>label`, such as `\exerciselabel` | `\paideiaresource{<type>}`, such as `\paideiaresource{exercise}` |
@@ -104,18 +107,20 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | `\notionlabel`, type `notion` | `\paideiaresource{knowledge}`, type `knowledge` |
 | `\autochecklabel`, type `autocheck` | `\paideiaresource{selfcheck}`, type `selfcheck` |
 | `\summaryRef` | `\paideiaresource{<type>}` with the keys `number` and `title` |
-| `\newTypedPage` | environment `typedpage`, with the key `type` and keys for the reference, the chapter title and the topic *(names open)* |
-| `summarypage`, `keypointpage` | environment `typedpage` with the key `type`; `keypointpage` also sets `rules=false` |
+| `\newTypedPage` | environment `typedpage`, with the keys `type`, `reference`, `chapter` and `title` |
+| `summarypage`, `keypointpage` | environment `typedpage` with the keys `type` and `frame`; `summarypage` also sets `headings=false`, and `keypointpage` sets `rules=false` |
 | `\Author`, `\Year` | `\paideiasetup{typedpage/author=…, typedpage/year=…}` |
+<!-- /rewrite-tables -->
 
 ### Exercises, grading and answers
 
+<!-- rewrite-tables: guide/exercises-grading-and-answers -->
 | Former name | Replacement |
 | --- | --- |
 | `exauto` | `exercisebox`; the second optional argument becomes the key `level` |
 | `exguided`, `exsemiguided`, `exmodel` | `exercisebox` with `kind=guided`, `kind=semiguided` or `kind=modeling` |
 | `excorrection` | `solutionbox`, or `paideiasolutionbox` under the class `exam` |
-| `extwocol` | the environment that sets exercises in two columns *(name open)* |
+| `extwocol` | environment `incolumns`, with the keys `columns`, 2 by default, and `rule`, which replaces the argument `[separator]` |
 | `\qstatement` | key `statement` of the item `question` |
 | `\gradeq`, `\gradesubq` | `\gradepoints{<points>}` |
 | `\gradeitem`, `\gradetotal` | the same names inside `gradebox`, whose title becomes the key `title`, as in `\begin{gradebox}[title={Exercise 1}]` |
@@ -124,9 +129,11 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | `\solutionDotsBlank{<n>}{<answer>}` | `\answer[placeholder=dots, count=<n>]{<answer>}` |
 | `\dotsBlank{<n>}` | `\answer[placeholder=dots, count=<n>, policy=blank]{}` |
 | `\solutionstrue` | `\paideiasetup{disclosure/policy=shown}` |
+<!-- /rewrite-tables -->
 
 ### Summaries, indexes and sequences
 
+<!-- rewrite-tables: guide/summaries-indexes-and-sequences -->
 | Former name | Replacement |
 | --- | --- |
 | `summaryTable` | the environment `competencies` |
@@ -140,9 +147,11 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | `\outlineRender` | `\scholiasequence` |
 | `\outlineFrame` | a frame that holds `\scholiasequence`, with the former frame title |
 | `\outlineSet`, keys `box width`, `box height`, `box font`, `scale` | `\scholiaclassicsetup`, subtree `sequence`, keys `stage width`, `stage height`, `stage font`, `scale` |
+<!-- /rewrite-tables -->
 
 ### Icons and drawings
 
+<!-- rewrite-tables: guide/icons-and-drawings -->
 | Former name | Replacement |
 | --- | --- |
 | `\scholiaicon{<file>}` | `\semeiaicon{<icon name>}`, for each file of the former icon set |
@@ -151,11 +160,13 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | keys of `/scholia/arrow` | the keys of the same names of `\semeiaarrow` |
 | `\fadedoval` | `\semeiahalo` |
 | keys of `/scholia/fadedoval` | the keys of the same names of `\semeiahalo` |
+<!-- /rewrite-tables -->
 
 ### Beamer headline
 
 The replacements below belong to SlateFlow. The theme that step 4 adds defines them, so a presentation compiles again only after step 4.
 
+<!-- rewrite-tables: guide/beamer-headline -->
 | Former interface | Replacement |
 | --- | --- |
 | `\scholiaBeamerSetup{headline mode=frametitle}` | `\SetKeys[slateflow]{layout=title-banner}` |
@@ -163,6 +174,7 @@ The replacements below belong to SlateFlow. The theme that step 4 adds defines t
 | `\setobjective{<statement>}` | `\SlateFlowBannerStatement{<statement>}` |
 | key `frametitle underline color` | `\setbeamercolor{slateflow title rule}{fg=<color>}` |
 | key `progress color` | `\setbeamercolor{slateflow progress bar}{fg=<color>}` |
+<!-- /rewrite-tables -->
 
 A project may keep `\setobjective` in its documents. In that case, its shared preamble defines the command:
 

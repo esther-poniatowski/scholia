@@ -76,6 +76,7 @@ local fixtures = {"test-blocks-plain.tex", "test-core.tex", "test-sequence-plain
 
 function checkinit_hook()
   return checks.run({
+    checks.command("texlua scripts/rewrite-tables check"),
     checks.static_boundary(),
     checks.requirement_dates(requirements),
     checks.fixtures(fixtures),

@@ -45,6 +45,12 @@ folders, with the README and the license.
 * skin.tex 
 * slides.tex 
 
+### `scripts/`
+
+
+* rewrite-data.lua 
+* rewrite-tables 
+
 ### `src/`
 
 

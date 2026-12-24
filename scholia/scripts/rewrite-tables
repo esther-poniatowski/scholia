@@ -1,0 +1,157 @@
+#!/usr/bin/env texlua
+-- scholia/scripts/rewrite-tables
+-- Writes the tables of the data file rewrite-data.lua into the documents that
+-- state the mapping from the former package to the four packages: the tables
+-- of the public-surface inventory, its deletion registry, and the rename tables
+-- of step 2 of the migration guide. Each table stands between two markers,
+--   <!-- rewrite-tables: <id> -->
+--   <!-- /rewrite-tables -->
+-- and the text outside the markers stays unchanged.
+--
+-- Usage: texlua rewrite-tables write|check [ROOT]
+--   write  rewrites each table of the documents from the data file
+--   check  writes nothing, and fails when a table differs from the data file
+--          or when a row coded rewrite names no known kind of rule
+-- ROOT is the root of the repository, by default the parent of the folder that
+-- holds the folder of this script.
+
+local mode, root = arg[1], arg[2]
+if mode ~= "write" and mode ~= "check" then
+  io.stderr:write("usage: texlua rewrite-tables write|check [ROOT]\n")
+  os.exit(3)
+end
+local here = arg[0]:match("^(.*)/[^/]*$") or "."
+root = root or (here .. "/../..")
+
+local data = dofile(here .. "/rewrite-data.lua")
+
+local DOCUMENTS = {
+  inventory = root .. "/docs/internals/public-surface-inventory.md",
+  guide = root .. "/docs/guide/migration.md",
+}
+
+-- The kinds of rule that the rewrite script implements, one transformation each.
+local KINDS = {
+  ["rename"] = true, ["rename-keys"] = true, ["arguments"] = true, ["content"] = true,
+  ["region"] = true, ["declarations"] = true, ["setup"] = true, ["option-keys"] = true,
+  ["icon-files"] = true, ["conditional"] = true,
+}
+
+local problems = {}
+
+local function markdown_table(header, rows)
+  local lines = {"| " .. table.concat(header, " | ") .. " |"}
+  local rule = {}
+  for _ = 1, #header do
+    rule[#rule + 1] = "---"
+  end
+  lines[#lines + 1] = "| " .. table.concat(rule, " | ") .. " |"
+  for _, row in ipairs(rows) do
+    lines[#lines + 1] = "| " .. table.concat(row, " | ") .. " |"
+  end
+  return table.concat(lines, "\n") .. "\n"
+end
+
+-- The generated text of each marked table, by document and identifier.
+local generated = {inventory = {}, guide = {}}
+
+for _, spec in ipairs(data.inventory) do
+  local rows = {}
+  for _, row in ipairs(spec.rows) do
+    rows[#rows + 1] = {row.former, row.definition, row.target, row.reason}
+    if row.reason:find("^`rewrite`") then
+      if not row.rule then
+        problems[#problems + 1] = "the row " .. row.former .. " is coded rewrite and names no rule"
+      elseif not KINDS[row.rule] then
+        problems[#problems + 1] = "the row " .. row.former .. " names the unknown rule " .. row.rule
+      end
+    elseif row.rule then
+      problems[#problems + 1] = "the row " .. row.former .. " names a rule, but is not coded rewrite"
+    end
+  end
+  generated.inventory["inventory/" .. spec.id] = markdown_table(spec.header, rows)
+end
+
+local registry = {"```yaml", "no_known_use:"}
+for _, group in ipairs(data.deleted.no_known_use) do
+  registry[#registry + 1] = "  " .. group.group .. ": [" .. table.concat(group.names, ", ") .. "]"
+end
+registry[#registry + 1] = "duplicate_of:"
+for _, duplicate in ipairs(data.deleted.duplicate_of) do
+  registry[#registry + 1] = "  " .. duplicate.name .. ": " .. duplicate.replacement
+end
+registry[#registry + 1] = "```"
+generated.inventory["inventory/deleted-interfaces"] = table.concat(registry, "\n") .. "\n"
+
+for _, spec in ipairs(data.guide) do
+  local rows = {}
+  for _, row in ipairs(spec.rows) do
+    rows[#rows + 1] = {row.former, row.replacement}
+  end
+  generated.guide["guide/" .. spec.id] = markdown_table(spec.header, rows)
+end
+
+local function read(path)
+  local file = assert(io.open(path, "rb"))
+  local text = file:read("a")
+  file:close()
+  return text
+end
+
+-- Replaces the text between each pair of markers; each generated table must have
+-- its markers, and each pair of markers its generated table.
+local function render(path, tables)
+  local text = read(path)
+  local seen = {}
+  local result = text:gsub("(<!%-%- rewrite%-tables: ([%w/%-]+) %-%->\n)(.-)(<!%-%- /rewrite%-tables %-%->)",
+    function(open, id, _, close)
+      local body = tables[id]
+      if not body then
+        problems[#problems + 1] = path .. ": the markers " .. id .. " name no table of the data file"
+        return nil
+      end
+      seen[id] = true
+      return open .. body .. close
+    end)
+  for id in pairs(tables) do
+    if not seen[id] then
+      problems[#problems + 1] = path .. ": no markers for the table " .. id
+    end
+  end
+  return text, result
+end
+
+local changed = {}
+for name, path in pairs(DOCUMENTS) do
+  local before, after = render(path, generated[name])
+  if before ~= after then
+    changed[#changed + 1] = path
+    if mode == "write" then
+      local file = assert(io.open(path, "wb"))
+      file:write(after)
+      file:close()
+    end
+  end
+end
+
+table.sort(problems)
+for _, problem in ipairs(problems) do
+  io.stderr:write(problem .. "\n")
+end
+table.sort(changed)
+if mode == "check" then
+  for _, path in ipairs(changed) do
+    io.stderr:write(path .. " differs from the data file rewrite-data.lua; run texlua rewrite-tables write\n")
+  end
+  if #problems > 0 or #changed > 0 then
+    os.exit(1)
+  end
+  print("rewrite tables: the documents match the data file")
+else
+  for _, path in ipairs(changed) do
+    print("wrote " .. path)
+  end
+  if #problems > 0 then
+    os.exit(1)
+  end
+end
