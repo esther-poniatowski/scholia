@@ -1,0 +1,48 @@
+% FILE: paideia/tests/test-pages-plain.tex
+% ==================================================================================================
+% Visual fixture of the plain skins of the typed-page forms of paideia, without a look, under the
+% page style of the article adapter. A page of the document precedes and follows the typed pages,
+% in the page style of the document. The typed pages show the header and the footer with their
+% rules over two pages of one resource, a page with the key frame, which the plain skin does not
+% draw, and a type that the document declares, with a header and a footer without rules. The
+% baseline record tests/visual-baselines/pages-plain/article/baseline.yaml lists the target units
+% of each page.
+
+\documentclass[10pt,a4paper]{article}
+% T1 supplies the bold italic of the sans family and the backslash of the typewriter family.
+\usepackage[T1]{fontenc}
+\usepackage{paideia}
+\renewcommand{\familydefault}{\sfdefault}
+
+\paideiasetup{typedpage/author=Scholia Package Tests, typedpage/year=2025--2026}
+
+% A type of the document, with its label string.
+\paideiaDeclareResourceType{lab}{icon=cog}
+\scholiaDeclareStrings{paideia}{en}{resource lab=Lab Sessions}
+
+\begin{document}
+
+A page of the document before the typed pages, in the page style of the document.
+
+\begin{typedpage}[type=knowledge, reference=chapter-1-knowledge-1, chapter=Functions,
+    title=Definition of a function]
+  The header holds the reference and the chapter, and the footer the author, the year and the
+  number of the page within the typed page.
+
+  \newpage
+  The second page of the typed page carries the number 2.
+\end{typedpage}
+
+\begin{typedpage}[type=diagnostic, reference=chapter-1-diagnostic-1, chapter=Functions,
+    title=Diagnostic of the chapter, frame]
+  The key frame asks for a frame, which the plain skin does not draw.
+\end{typedpage}
+
+\begin{typedpage}[type=lab, reference=lab-1, chapter=Functions, title=First lab session,
+    rules=false]
+  A type that the document declares, with a header and a footer without rules.
+\end{typedpage}
+
+A page of the document after the typed pages, in the page style of the document again.
+
+\end{document}

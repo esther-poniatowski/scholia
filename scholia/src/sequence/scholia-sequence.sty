@@ -1,0 +1,500 @@
+%% scholia/src/sequence/scholia-sequence.sty
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Sequences of scholia. A sequence orders named stages, a link joins two of its
+% stages, and a drawing marks one stage as current. A document declares each
+% sequence by name, and each stage, link and drawing names its sequence.
+%
+% DECLARATIONS
+% A document declares a sequence, its stages and its links in the preamble or
+% in the body, before the drawing:
+%   \scholiaDeclareSequence{talk}{form=diagram}
+%   \scholiaDeclareStage{talk}{model}{title=Model, subtitle=Microscopic\\dynamics,
+%     color=scholia-method, engine/tikz={at={(0,0)}}}
+%   \scholiaDeclareLink{talk}{model}{analysis}{engine/tikz={path={|- (analysis.north) --}}}
+% The keys of a sequence are keys of the component sequence of \scholiasetup:
+% form, current, the portable keys and the engine groups. They give the
+% defaults of that sequence, after the setup and before the keys of a drawing.
+% A stage takes the keys title, which is required, subtitle, color and the
+% engine groups; a link takes engine groups only. The order of declaration
+% numbers the stages, and a second declaration of a stage replaces its keys and
+% keeps its place. A name may be a number, such as 1.
+%
+% DRAWING
+%   \scholiasequence[current=model]{talk}
+% The key form selects the form sequence list or sequence diagram, both of
+% kind display, and the key current names the current stage. The record holds
+% the fields sequence and current. Within a drawing, the current stage has the
+% state current and every other stage the state other; when current is empty,
+% every stage has the state neutral.
+%
+% READERS
+% A skin reads the stages and links of the sequence that it draws:
+%   \scholiaMapStages{<sequence>}{<command>}    <command>{<stage>} for each stage
+%   \scholiaStageProperty{<sequence>}{<stage>}{<property>}  expandable; the
+%     property title, subtitle, color, number or engine/<engine>
+%   \scholiaStageState{<stage>}                  expandable; the state of the
+%     stage within the current drawing
+%   \scholiaMapLinks{<sequence>}{<command>}    <command>{<link>} for each link
+%   \scholiaLinkProperty{<sequence>}{<link>}{<property>}  expandable; the
+%     property from, to or engine/<engine>
+% An optional property that a declaration does not give is empty.
+\NeedsTeXFormat{LaTeX2e}[2023-11-01]
+\ProvidesExplPackage{scholia-sequence}{2026-12-11}{0.2.0}{Sequences of scholia}
+\RequirePackage{scholia-core}
+
+% ---------------------------------------------------------------------------
+% Storage
+% ---------------------------------------------------------------------------
+% \g__scholia_sequence_prop
+%   <sequence>                          the keys of its declaration
+%   <sequence>/stages                    its stages in order, as {<s>}{<s>}...
+%   <sequence>/stage/<stage>/<property>   title, subtitle, color and number
+%   <sequence>/stage/<stage>/engines      the engines of its groups, as {<e>}...
+%   <sequence>/stage/<stage>/engine/<e>   the group of that engine
+%   <sequence>/links                    the number of its links
+%   <sequence>/link/<n>/<property>      from, to and engine/<e>
+% Names hold no slash, so the paths never coincide.
+\prop_new:N \g__scholia_sequence_prop
+\prop_new:N \l__scholia_sequence_keys_prop
+\tl_new:N \l__scholia_sequence_tl
+\tl_new:N \l__scholia_sequence_name_tl
+\tl_new:N \l__scholia_sequence_engines_tl
+\tl_new:N \l__scholia_sequence_form_tl
+\tl_new:N \l__scholia_sequence_current_tl
+\tl_new:N \l__scholia_sequence_value_tl
+\tl_new:N \l__scholia_sequence_path_tl
+\seq_new:N \l__scholia_sequence_path_seq
+\bool_new:N \l__scholia_sequence_valid_bool
+
+% ---------------------------------------------------------------------------
+% Messages
+% ---------------------------------------------------------------------------
+\msg_new:nnn { scholia-sequence } { bad-name }
+  { The~name~of~a~#1~must~be~non-empty~and~free~of~slashes,~not~'#2'. }
+\msg_new:nnn { scholia-sequence } { sequence-exists } { The~sequence~'#1'~is~already~declared. }
+\msg_new:nnn { scholia-sequence } { unknown-sequence }
+  { No~sequence~'#1'~is~declared;~declare~it~with~\token_to_str:N \scholiaDeclareSequence. }
+\msg_new:nnn { scholia-sequence } { unknown-stage } { The~sequence~'#1'~has~no~stage~'#2'. }
+\msg_new:nnn { scholia-sequence } { stage-key }
+  { The~stage~'#1'~takes~the~keys~title,~subtitle,~color~and~engine/<engine>,~not~'#2'. }
+\msg_new:nnn { scholia-sequence } { stage-title } { The~stage~'#1'~needs~a~title:~write~title=<title>. }
+\msg_new:nnn { scholia-sequence } { link-key }
+  { A~link~of~the~sequence~'#1'~takes~only~engine/<engine>~groups,~not~'#2'. }
+\msg_new:nnn { scholia-sequence } { bad-form } { The~key~form~takes~list~or~diagram,~not~'#1'. }
+% Expandable errors print only about 28 characters, so they open on the name.
+\msg_new:nnn { scholia-sequence } { reader-sequence } { No~sequence~'#1'. }
+\msg_new:nnn { scholia-sequence } { reader-stage } { No~stage~'#1'. }
+\msg_new:nnn { scholia-sequence } { reader-link } { No~link~'#1'. }
+\msg_new:nnn { scholia-sequence } { reader-property } { No~property~'#1'. }
+
+% ---------------------------------------------------------------------------
+% Component and forms
+% ---------------------------------------------------------------------------
+\scholiaDeclareComponent { scholia } { sequence } { form = list , current = }
+
+\scholiaDeclareForm { sequence~list }
+  { kind = display , fields = { sequence , current } , plain = sequence-plain }
+\scholiaDeclareForm { sequence~diagram }
+  { kind = display , fields = { sequence , current } , plain = sequence-plain }
+
+% ---------------------------------------------------------------------------
+% Names
+% ---------------------------------------------------------------------------
+% \__scholia_sequence_name:nnT {<kind>} {<name>} {<code>}: <code> runs when
+% the expanded name is non-empty and free of slashes; the name is then in
+% \l__scholia_sequence_name_tl.
+\cs_new_protected:Npn \__scholia_sequence_name:nnT #1#2#3
+  {
+    \tl_set:Ne \l__scholia_sequence_name_tl { \tl_trim_spaces:e {#2} }
+    \tl_if_blank:VTF \l__scholia_sequence_name_tl
+      { \msg_error:nnnV { scholia-sequence } { bad-name } {#1} \l__scholia_sequence_name_tl }
+      {
+        \tl_if_in:NnTF \l__scholia_sequence_name_tl { / }
+          { \msg_error:nnnV { scholia-sequence } { bad-name } {#1} \l__scholia_sequence_name_tl }
+          {#3}
+      }
+  }
+\cs_generate_variant:Nn \tl_trim_spaces:n { e }
+\cs_generate_variant:Nn \tl_if_blank:nTF { V }
+\cs_generate_variant:Nn \msg_error:nnnn { nnnV }
+
+% Runs #2 when the sequence #1 is declared, with its name in
+% \l__scholia_sequence_tl.
+\cs_new_protected:Npn \__scholia_sequence_if_declared:nT #1#2
+  {
+    \__scholia_sequence_name:nnT { sequence } {#1}
+      {
+        \tl_set_eq:NN \l__scholia_sequence_tl \l__scholia_sequence_name_tl
+        \prop_if_in:NVTF \g__scholia_sequence_prop \l__scholia_sequence_tl
+          {#2}
+          { \msg_error:nnV { scholia-sequence } { unknown-sequence } \l__scholia_sequence_tl }
+      }
+  }
+\cs_generate_variant:Nn \prop_if_in:NnTF { NV }
+
+% True when the sequence in \l__scholia_sequence_tl has the stage #1.
+\prg_new_conditional:Npnn \__scholia_sequence_if_stage:n #1 { p , F , TF }
+  {
+    \prop_if_in:NeTF \g__scholia_sequence_prop
+      { \l__scholia_sequence_tl / stage / #1 / number }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\prg_generate_conditional_variant:Nnn \__scholia_sequence_if_stage:n { V } { p , F , TF }
+
+% ---------------------------------------------------------------------------
+% Declaring a sequence
+% ---------------------------------------------------------------------------
+% The keys are checked once here, in a group, and applied again at each
+% drawing.
+\cs_new_protected:Npn \__scholia_sequence_declare:nn #1#2
+  {
+    \__scholia_sequence_name:nnT { sequence } {#1}
+      {
+        \tl_set_eq:NN \l__scholia_sequence_tl \l__scholia_sequence_name_tl
+        \prop_if_in:NVTF \g__scholia_sequence_prop \l__scholia_sequence_tl
+          { \msg_error:nnV { scholia-sequence } { sequence-exists } \l__scholia_sequence_tl }
+          {
+            \group_begin:
+              \scholiaSetKeys { scholia } { sequence } {#2}
+              \__scholia_sequence_form_check:e { \scholiaKeyValue { form } }
+            \group_end:
+            \prop_gput:NVn \g__scholia_sequence_prop \l__scholia_sequence_tl {#2}
+            \prop_gput:Nen \g__scholia_sequence_prop { \l__scholia_sequence_tl / stages } { }
+            \prop_gput:Nen \g__scholia_sequence_prop { \l__scholia_sequence_tl / links } { 0 }
+          }
+      }
+  }
+\cs_generate_variant:Nn \prop_gput:Nnn { NVn , Nen , Nee , NeV }
+
+\cs_new_protected:Npn \__scholia_sequence_form_check:n #1
+  {
+    \str_case:nnF {#1} { { list } { } { diagram } { } }
+      { \msg_error:nnn { scholia-sequence } { bad-form } {#1} }
+  }
+\cs_generate_variant:Nn \__scholia_sequence_form_check:n { e }
+
+% ---------------------------------------------------------------------------
+% Engine groups of stages and links
+% ---------------------------------------------------------------------------
+% \__scholia_sequence_engine_key:nnn {<key>} {<value>} {<error>}: stores the
+% group of the key engine/<engine> in \l__scholia_sequence_keys_prop, lists the
+% engine and notes it to the core, which warns at the end of the document when
+% no skin of that engine is registered; any other key runs <error>.
+\cs_new_protected:Npn \__scholia_sequence_engine_key:nnn #1#2#3
+  {
+    \seq_set_split:Nnn \l__scholia_sequence_path_seq { / } {#1}
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn { \seq_count:N \l__scholia_sequence_path_seq } = { 2 } }
+      {
+        \bool_lazy_and_p:nn
+          { \str_if_eq_p:en { \seq_item:Nn \l__scholia_sequence_path_seq { 1 } } { engine } }
+          { ! \tl_if_blank_p:e { \seq_item:Nn \l__scholia_sequence_path_seq { 2 } } }
+      }
+      {
+        \tl_put_right:Ne \l__scholia_sequence_engines_tl
+          { { \seq_item:Nn \l__scholia_sequence_path_seq { 2 } } }
+        \scholiaNoteEngineGroup { \seq_item:Nn \l__scholia_sequence_path_seq { 2 } }
+        \prop_put:Nen \l__scholia_sequence_keys_prop
+          { engine / \seq_item:Nn \l__scholia_sequence_path_seq { 2 } } {#2}
+      }
+      {
+        \bool_set_false:N \l__scholia_sequence_valid_bool
+        #3
+      }
+  }
+\cs_generate_variant:Nn \str_if_eq_p:nn { en }
+\cs_generate_variant:Nn \tl_if_blank_p:n { e }
+\cs_generate_variant:Nn \prop_put:Nnn { Nen }
+
+% ---------------------------------------------------------------------------
+% Declaring a stage
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__scholia_sequence_stage_declare:nnn #1#2#3
+  {
+    \__scholia_sequence_if_declared:nT {#1}
+      {
+        \__scholia_sequence_name:nnT { stage } {#2}
+          {
+            \prop_clear:N \l__scholia_sequence_keys_prop
+            \tl_clear:N \l__scholia_sequence_engines_tl
+            \bool_set_true:N \l__scholia_sequence_valid_bool
+            \keyval_parse:nnn
+              \__scholia_sequence_stage_bare:n
+              \__scholia_sequence_stage_key:nn
+              {#3}
+            \tl_if_blank:eT { \prop_item:Nn \l__scholia_sequence_keys_prop { title } }
+              {
+                \bool_set_false:N \l__scholia_sequence_valid_bool
+                \msg_error:nnV { scholia-sequence } { stage-title } \l__scholia_sequence_name_tl
+              }
+            \bool_if:NT \l__scholia_sequence_valid_bool { \__scholia_sequence_stage_store: }
+          }
+      }
+  }
+\cs_generate_variant:Nn \tl_if_blank:nT { e }
+
+\cs_new_protected:Npn \__scholia_sequence_stage_bare:n #1
+  { \__scholia_sequence_stage_key:nn {#1} { } }
+\cs_new_protected:Npn \__scholia_sequence_stage_key:nn #1#2
+  {
+    \str_case:nnTF {#1} { { title } { } { subtitle } { } { color } { } }
+      { \prop_put:Nnn \l__scholia_sequence_keys_prop {#1} {#2} }
+      {
+        \__scholia_sequence_engine_key:nnn {#1} {#2}
+          { \msg_error:nnVn { scholia-sequence } { stage-key } \l__scholia_sequence_name_tl {#1} }
+      }
+  }
+\cs_generate_variant:Nn \msg_error:nnnn { nnVn }
+
+% A new stage takes the next number; a declared stage keeps its number and loses
+% the properties and groups of its former declaration.
+\cs_new_protected:Npn \__scholia_sequence_stage_store:
+  {
+    \tl_set:Ne \l__scholia_sequence_value_tl
+      { \l__scholia_sequence_tl / stage / \l__scholia_sequence_name_tl }
+    \__scholia_sequence_if_stage:VTF \l__scholia_sequence_name_tl
+      {
+        \clist_map_inline:nn { title , subtitle , color }
+          { \prop_gremove:Ne \g__scholia_sequence_prop { \l__scholia_sequence_value_tl / ##1 } }
+        \tl_map_inline:en
+          { \prop_item:Ne \g__scholia_sequence_prop { \l__scholia_sequence_value_tl / engines } }
+          { \prop_gremove:Ne \g__scholia_sequence_prop { \l__scholia_sequence_value_tl / engine / ##1 } }
+      }
+      {
+        \prop_gput:Nee \g__scholia_sequence_prop { \l__scholia_sequence_tl / stages }
+          {
+            \prop_item:Ne \g__scholia_sequence_prop { \l__scholia_sequence_tl / stages }
+            { \exp_not:V \l__scholia_sequence_name_tl }
+          }
+        \prop_gput:Nee \g__scholia_sequence_prop { \l__scholia_sequence_value_tl / number }
+          {
+            \tl_count:e
+              { \prop_item:Ne \g__scholia_sequence_prop { \l__scholia_sequence_tl / stages } }
+          }
+      }
+    \prop_map_inline:Nn \l__scholia_sequence_keys_prop
+      { \prop_gput:Nen \g__scholia_sequence_prop { \l__scholia_sequence_value_tl / ##1 } {##2} }
+    \prop_gput:NeV \g__scholia_sequence_prop { \l__scholia_sequence_value_tl / engines }
+      \l__scholia_sequence_engines_tl
+  }
+\cs_generate_variant:Nn \prop_gremove:Nn { Ne }
+\cs_generate_variant:Nn \tl_map_inline:nn { en }
+\cs_generate_variant:Nn \tl_count:n { e }
+
+% ---------------------------------------------------------------------------
+% Declaring a link
+% ---------------------------------------------------------------------------
+% The ends of a link are checked at each drawing, so that a link may precede
+% the declaration of its stages.
+\cs_new_protected:Npn \__scholia_sequence_link_declare:nnnn #1#2#3#4
+  {
+    \__scholia_sequence_if_declared:nT {#1}
+      {
+        \__scholia_sequence_name:nnT { stage } {#2}
+          {
+            \tl_set_eq:NN \l__scholia_sequence_value_tl \l__scholia_sequence_name_tl
+            \__scholia_sequence_name:nnT { stage } {#3}
+              { \__scholia_sequence_link_keys:n {#4} }
+          }
+      }
+  }
+
+% The two ends are in \l__scholia_sequence_value_tl and
+% \l__scholia_sequence_name_tl.
+\cs_new_protected:Npn \__scholia_sequence_link_keys:n #1
+  {
+    \prop_clear:N \l__scholia_sequence_keys_prop
+    \tl_clear:N \l__scholia_sequence_engines_tl
+    \bool_set_true:N \l__scholia_sequence_valid_bool
+    \keyval_parse:nnn
+      \__scholia_sequence_link_bare:n
+      \__scholia_sequence_link_key:nn
+      {#1}
+    \bool_if:NT \l__scholia_sequence_valid_bool
+      {
+        \tl_set:Ne \l__scholia_sequence_path_tl
+          {
+            \l__scholia_sequence_tl / link /
+            \int_eval:n
+              { \prop_item:Ne \g__scholia_sequence_prop { \l__scholia_sequence_tl / links } + 1 }
+          }
+        \prop_gput:Nee \g__scholia_sequence_prop { \l__scholia_sequence_tl / links }
+          { \int_eval:n { \prop_item:Ne \g__scholia_sequence_prop { \l__scholia_sequence_tl / links } + 1 } }
+        \prop_gput:NeV \g__scholia_sequence_prop { \l__scholia_sequence_path_tl / from }
+          \l__scholia_sequence_value_tl
+        \prop_gput:NeV \g__scholia_sequence_prop { \l__scholia_sequence_path_tl / to }
+          \l__scholia_sequence_name_tl
+        \prop_map_inline:Nn \l__scholia_sequence_keys_prop
+          { \prop_gput:Nen \g__scholia_sequence_prop { \l__scholia_sequence_path_tl / ##1 } {##2} }
+      }
+  }
+
+\cs_new_protected:Npn \__scholia_sequence_link_bare:n #1
+  { \__scholia_sequence_link_key:nn {#1} { } }
+\cs_new_protected:Npn \__scholia_sequence_link_key:nn #1#2
+  {
+    \__scholia_sequence_engine_key:nnn {#1} {#2}
+      { \msg_error:nnVn { scholia-sequence } { link-key } \l__scholia_sequence_tl {#1} }
+  }
+
+% ---------------------------------------------------------------------------
+% Drawing
+% ---------------------------------------------------------------------------
+% Applies the keys of the sequence, then those of the drawing, checks the form,
+% the current stage and the ends of each link, and hands the record to the core.
+\cs_new_protected:Npn \__scholia_sequence_draw:nn #1#2
+  {
+    \__scholia_sequence_if_declared:nT {#1}
+      {
+        \group_begin:
+          \__scholia_sequence_set_keys:en
+            { \prop_item:NV \g__scholia_sequence_prop \l__scholia_sequence_tl } {#2}
+          \tl_set:Ne \l__scholia_sequence_form_tl { \scholiaKeyValue { form } }
+          \tl_set:Ne \l__scholia_sequence_current_tl
+            { \tl_trim_spaces:e { \scholiaKeyValue { current } } }
+          \bool_set_true:N \l__scholia_sequence_valid_bool
+          \str_case:VnF \l__scholia_sequence_form_tl { { list } { } { diagram } { } }
+            {
+              \bool_set_false:N \l__scholia_sequence_valid_bool
+              \msg_error:nnV { scholia-sequence } { bad-form } \l__scholia_sequence_form_tl
+            }
+          \tl_if_blank:VF \l__scholia_sequence_current_tl
+            { \__scholia_sequence_stage_check:V \l__scholia_sequence_current_tl }
+          \int_step_inline:nn
+            { \prop_item:Ne \g__scholia_sequence_prop { \l__scholia_sequence_tl / links } }
+            {
+              \__scholia_sequence_stage_check:e
+                { \prop_item:Ne \g__scholia_sequence_prop { \l__scholia_sequence_tl / link / ##1 / from } }
+              \__scholia_sequence_stage_check:e
+                { \prop_item:Ne \g__scholia_sequence_prop { \l__scholia_sequence_tl / link / ##1 / to } }
+            }
+          \bool_if:NT \l__scholia_sequence_valid_bool
+            {
+              \__scholia_sequence_use:eee
+                { sequence ~ \l__scholia_sequence_form_tl }
+                { \exp_not:V \l__scholia_sequence_tl }
+                { \exp_not:V \l__scholia_sequence_current_tl }
+            }
+        \group_end:
+      }
+  }
+\cs_generate_variant:Nn \prop_item:Nn { NV }
+\cs_generate_variant:Nn \str_case:nnF { Vn }
+\cs_generate_variant:Nn \tl_if_blank:nF { V }
+
+% The keys of the sequence come first, so that the keys of the drawing replace
+% them and its engine groups follow theirs.
+\cs_new_protected:Npn \__scholia_sequence_set_keys:nn #1#2
+  { \scholiaSetKeys { scholia } { sequence } { #1 , #2 } }
+\cs_generate_variant:Nn \__scholia_sequence_set_keys:nn { en }
+
+\cs_new_protected:Npn \__scholia_sequence_stage_check:n #1
+  {
+    \__scholia_sequence_if_stage:nF {#1}
+      {
+        \bool_set_false:N \l__scholia_sequence_valid_bool
+        \msg_error:nnVn { scholia-sequence } { unknown-stage } \l__scholia_sequence_tl {#1}
+      }
+  }
+\cs_generate_variant:Nn \__scholia_sequence_stage_check:n { V , e }
+
+\cs_new_protected:Npn \__scholia_sequence_use:nnn #1#2#3
+  { \scholiaSkinUse {#1} { sequence = {#2} , current = {#3} } }
+\cs_generate_variant:Nn \__scholia_sequence_use:nnn { eee }
+
+% ---------------------------------------------------------------------------
+% Readers
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__scholia_sequence_map_stages:nn #1#2
+  {
+    \__scholia_sequence_if_declared:nT {#1}
+      {
+        \tl_map_inline:en
+          { \prop_item:Ne \g__scholia_sequence_prop { \l__scholia_sequence_tl / stages } }
+          { #2 {##1} }
+      }
+  }
+
+\cs_new_protected:Npn \__scholia_sequence_map_links:nn #1#2
+  {
+    \__scholia_sequence_if_declared:nT {#1}
+      {
+        \int_step_inline:nn
+          { \prop_item:Ne \g__scholia_sequence_prop { \l__scholia_sequence_tl / links } }
+          { #2 {##1} }
+      }
+  }
+
+% The property #3 of the object #2 of the kind #1, stage or link, in the
+% sequence #4. A declared object without that optional property gives nothing.
+\cs_new:Npn \__scholia_sequence_property:nnnn #1#2#3#4
+  {
+    \prop_if_in:NeTF \g__scholia_sequence_prop {#4}
+      {
+        \prop_if_in:NeTF \g__scholia_sequence_prop
+          { #4 / #1 / #2 / \str_if_eq:nnTF {#1} { stage } { number } { from } }
+          {
+            \__scholia_sequence_if_property:nnTF {#1} {#3}
+              { \prop_item:Ne \g__scholia_sequence_prop { #4 / #1 / #2 / #3 } }
+              { \msg_expandable_error:nnn { scholia-sequence } { reader-property } {#3} }
+          }
+          { \msg_expandable_error:nnn { scholia-sequence } { reader- #1 } {#2} }
+      }
+      { \msg_expandable_error:nnn { scholia-sequence } { reader-sequence } {#4} }
+  }
+\cs_generate_variant:Nn \prop_if_in:NnTF { Ne }
+\cs_generate_variant:Nn \prop_item:Nn { Ne }
+
+% True when #2 is a property of the kind #1: an engine group, or a named one.
+\prg_new_conditional:Npnn \__scholia_sequence_if_property:nn #1#2 { TF }
+  {
+    \str_if_eq:eeTF { \str_range:nnn {#2} { 1 } { 7 } } { engine/ }
+      { \prg_return_true: }
+      {
+        \str_if_eq:nnTF {#1} { stage }
+          {
+            \str_case:nnTF {#2} { { title } { } { subtitle } { } { color } { } { number } { } }
+              { \prg_return_true: } { \prg_return_false: }
+          }
+          {
+            \str_case:nnTF {#2} { { from } { } { to } { } }
+              { \prg_return_true: } { \prg_return_false: }
+          }
+      }
+  }
+
+\cs_new:Npn \__scholia_sequence_state:n #1
+  {
+    \tl_if_blank:VTF \l__scholia_sequence_current_tl
+      { neutral }
+      { \str_if_eq:eeTF { \l__scholia_sequence_current_tl } {#1} { current } { other } }
+  }
+\cs_generate_variant:Nn \tl_if_blank:nTF { V }
+
+% ---------------------------------------------------------------------------
+% Public commands
+% ---------------------------------------------------------------------------
+\NewDocumentCommand \scholiaDeclareSequence { m m } { \__scholia_sequence_declare:nn {#1} {#2} }
+\NewDocumentCommand \scholiaDeclareStage { m m +m }
+  { \__scholia_sequence_stage_declare:nnn {#1} {#2} {#3} }
+\NewDocumentCommand \scholiaDeclareLink { m m m m }
+  { \__scholia_sequence_link_declare:nnnn {#1} {#2} {#3} {#4} }
+\NewDocumentCommand \scholiasequence { O { } m } { \__scholia_sequence_draw:nn {#2} {#1} }
+\NewDocumentCommand \scholiaMapStages { m m } { \__scholia_sequence_map_stages:nn {#1} {#2} }
+\NewDocumentCommand \scholiaMapLinks { m m } { \__scholia_sequence_map_links:nn {#1} {#2} }
+\NewExpandableDocumentCommand \scholiaStageProperty { m m m }
+  { \__scholia_sequence_property:nnnn { stage } {#2} {#3} {#1} }
+\NewExpandableDocumentCommand \scholiaLinkProperty { m m m }
+  { \__scholia_sequence_property:nnnn { link } {#2} {#3} {#1} }
+\NewExpandableDocumentCommand \scholiaStageState { m } { \__scholia_sequence_state:n {#1} }
+
+% The plain skin of both forms.
+\file_input:n { scholia-sequence-plain.tex }

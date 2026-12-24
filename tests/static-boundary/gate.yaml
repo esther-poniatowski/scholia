@@ -1,11 +1,15 @@
 # Record of the static gate; docs/internals/source-boundary.md, section "Static gate",
-# defines the gate, and scripts/static-boundary checks it.
+# defines the gate, and support/static-boundary checks it.
 schema: 1
 # Folders whose TeX files are not production files: the manual, the examples and the tests.
 outside-production:
   - doc/
   - examples/
   - tests/
+  - semeia/tests/
+  - scholia/tests/
+  - paideia/tests/
+  - scholia-classic/tests/
 # Core targets that may name record fields and declare portable key names, such as `breakable`.
 key-name-declarers:
   - core-keys

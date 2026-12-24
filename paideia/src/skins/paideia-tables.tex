@@ -1,0 +1,179 @@
+%% paideia/src/skins/paideia-tables.tex
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Drawing tools that the table skins share, input by paideia.sty in expl3 syntax
+% before the plain skins:
+%   \paideia_table_unbroken_rule:
+%     \hline without the page break that \hline of longtable allows, so that a
+%     title or a header ended with \\* stays on the page of the next row
+%   \paideia_table_longtable:nn {<columns>} {<rows>}
+%     a longtable that also works in two columns and in multicols
+%   \paideia_table_fit_label:NNN <width> <free> <columns>
+%     widens the label columns, of the width <width>, to the longest word of
+%     their header; <free> is the width that the label and text columns share,
+%     and <columns> the list of the kinds of the columns
+\ProvidesExplFile{paideia-tables.tex}{2026-12-19}{0.1.0}{Drawing tools of the table skins}
+\RequirePackage{longtable}
+
+% \hline of longtable draws two overlaid rules and lets a page break between
+% them, at the penalty -\@lowpenalty. This rule forbids that break, then restores
+% the penalty. It expands to \noalign at the start of a row, so it is not
+% protected.
+\int_new:N \g__paideia_table_penalty_int
+\cs_new:Npn \paideia_table_unbroken_rule:
+  {
+    \noalign
+      {
+        \int_gset_eq:NN \g__paideia_table_penalty_int \@lowpenalty
+        \int_gset:Nn \@lowpenalty { -\@M }
+      }
+    \hline
+    \noalign { \int_gset_eq:NN \@lowpenalty \g__paideia_table_penalty_int }
+  }
+
+% A longtable with the column specification #1 and the rows #2. longtable raises
+% an error in two columns and in multicols, because its output routine repeats the
+% header in one column only. There, the table is set in a box, whose rows then
+% join the column: the column breaks between them as a page does, and the header
+% stands once.
+\box_new:N \l__paideia_table_box
+\dim_new:N \g__paideia_table_room_dim
+\dim_new:N \g__paideia_table_depth_dim
+\cs_new_protected:Npn \paideia_table_longtable:nn #1#2
+  {
+    \bool_lazy_or:nnTF
+      { \legacy_if_p:n { @twocolumn } }
+      { \int_compare_p:nNn { \col@number } > { 1 } }
+      { \__paideia_table_columns:nn {#1} {#2} }
+      { \begin { longtable } {#1} #2 \end { longtable } }
+  }
+\cs_generate_variant:Nn \paideia_table_longtable:nn { VV }
+% longtable compares its first rows with the room left on the page, and breaks the
+% page before them when they do not fit. In the box, that break would remain in the
+% column, so the box hides the state of the page: the column breaks by itself.
+% longtable ends with the penalty -\LT@end@pen, a signal for its output routine,
+% which the output routine of LaTeX would misread; the box sets it to zero.
+% longtable also resets \@colroom, the height left by the floats of the column,
+% which is restored. The depth of the last line passes through the box, so that the
+% text below stands at the distance that longtable gives.
+\cs_new_protected:Npn \__paideia_table_columns:nn #1#2
+  {
+    \par
+    \legacy_if:nT { @noskipsec } { \mbox { } \par }
+    \dim_gset_eq:NN \g__paideia_table_room_dim \@colroom
+    \dim_gset:Nn \g__paideia_table_depth_dim { \prevdepth }
+    \vbox_set:Nn \l__paideia_table_box
+      {
+        \dim_set:Nn \prevdepth { \g__paideia_table_depth_dim }
+        \legacy_if_set_false:n { @twocolumn }
+        \int_set:Nn \col@number { 1 }
+        \cs_set_eq:NN \pagetotal \c_zero_dim
+        \cs_set_eq:NN \pageshrink \c_zero_dim
+        \cs_set_eq:NN \pagegoal \c_max_dim
+        \cs_set_eq:NN \LT@end@pen \c_zero_int
+        \begin { longtable } {#1} #2 \end { longtable }
+        \dim_gset:Nn \g__paideia_table_depth_dim { \prevdepth }
+      }
+    \dim_gset_eq:NN \@colroom \g__paideia_table_room_dim
+    \vbox_unpack_drop:N \l__paideia_table_box
+    \dim_set:Nn \prevdepth { \g__paideia_table_depth_dim }
+  }
+
+% The width #1 of the label columns becomes the width of the longest word of their
+% header when that word is wider, as far as the text columns keep the width of the
+% longest word of their own header. The free width #2 is shared by the label and
+% text columns among the columns #3. Only the header is measured: a cell of a row
+% could hold a counter, which a second setting would step again.
+\int_new:N \l__paideia_table_column_int
+\int_new:N \l__paideia_table_label_int
+\int_new:N \l__paideia_table_text_int
+\dim_new:N \l__paideia_table_label_dim
+\dim_new:N \l__paideia_table_text_dim
+\cs_new_protected:Npn \paideia_table_fit_label:NNN #1#2#3
+  {
+    \tl_if_blank:eF { \scholiaField { header } }
+      { \__paideia_table_fit_label:eNNN { \scholiaField { header } } #1 #2 #3 }
+  }
+\cs_new_protected:Npn \__paideia_table_fit_label:nNNN #1#2#3#4
+  {
+    \int_zero:N \l__paideia_table_column_int
+    \int_zero:N \l__paideia_table_label_int
+    \int_zero:N \l__paideia_table_text_int
+    \dim_zero:N \l__paideia_table_label_dim
+    \dim_zero:N \l__paideia_table_text_dim
+    \clist_map_inline:Nn #4
+      {
+        \int_incr:N \l__paideia_table_column_int
+        \str_case:nn {##1}
+          {
+            { label }
+              {
+                \int_incr:N \l__paideia_table_label_int
+                \__paideia_table_word:Ne \l__paideia_table_label_dim
+                  { \tl_item:nn {#1} { \l__paideia_table_column_int } }
+              }
+            { text }
+              {
+                \int_incr:N \l__paideia_table_text_int
+                \__paideia_table_word:Ne \l__paideia_table_text_dim
+                  { \tl_item:nn {#1} { \l__paideia_table_column_int } }
+              }
+          }
+      }
+    \int_compare:nNnF { \l__paideia_table_label_int } = { 0 }
+      {
+        \dim_set:Nn #2
+          {
+            \dim_max:nn {#2}
+              {
+                \dim_min:nn { \l__paideia_table_label_dim }
+                  {
+                    ( #3 - \l__paideia_table_text_dim * \l__paideia_table_text_int )
+                    / \l__paideia_table_label_int
+                  }
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \__paideia_table_fit_label:nNNN { e }
+
+% Widens #1 to the longest word of the header #2, set in bold. On a line of no
+% width, each word takes a line of its own.
+\box_new:N \l__paideia_table_line_box
+\dim_new:N \g__paideia_table_word_dim
+\cs_new_protected:Npn \__paideia_table_word:Nn #1#2
+  {
+    \dim_gset_eq:NN \g__paideia_table_word_dim #1
+    \vbox_set:Nn \l__paideia_table_box
+      {
+        \dim_zero:N \hsize
+        \@parboxrestore
+        \raggedright
+        \int_set:Nn \hbadness { 10000 }
+        \dim_set_eq:NN \hfuzz \c_max_dim
+        \int_set_eq:NN \hyphenpenalty \hbadness
+        \noindent \textbf {#2} \par
+        \box_set_to_last:N \l__paideia_table_line_box
+        \bool_until_do:nn { \box_if_empty_p:N \l__paideia_table_line_box }
+          {
+            \hbox_set:Nn \l__paideia_table_line_box
+              { \hbox_unpack_drop:N \l__paideia_table_line_box }
+            \dim_gset:Nn \g__paideia_table_word_dim
+              {
+                \dim_max:nn { \g__paideia_table_word_dim }
+                  { \box_wd:N \l__paideia_table_line_box }
+              }
+            \tex_unskip:D \tex_unpenalty:D
+            \box_set_to_last:N \l__paideia_table_line_box
+          }
+      }
+    \dim_set_eq:NN #1 \g__paideia_table_word_dim
+  }
+\cs_generate_variant:Nn \__paideia_table_word:Nn { Ne }

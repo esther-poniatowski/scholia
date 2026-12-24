@@ -1,0 +1,93 @@
+%% paideia/src/paideia-competencies.sty
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Competency grid of paideia, loaded by paideia.sty after the table form. The
+% grid lists the competencies that a learner checks, each with the resources
+% to consult:
+%   \begin{competencies}
+%     \competencygroup{1. Notion of function}
+%     \competency{Define a function}{\paideiaresource[number=N1]{knowledge}}
+%   \end{competencies}
+% \competencygroup{<title>} adds a row across the columns that opens a group
+% of competencies, and \competency{<statement>}{<resources>} adds a row with
+% an empty box that the learner checks. Both are defined inside the
+% environment only. The grid is a table named competencies, with the columns
+% check, text and text, under a header row of two strings. The keys are the
+% portable keys of the component competencies of \paideiasetup, whose key name
+% renames the environment.
+%
+% NAMES
+% The name competencies is checked at the end of the preamble; a taken name
+% raises an error that names the key competencies/name.
+\NeedsTeXFormat{LaTeX2e}[2023-11-01]
+\ProvidesExplPackage{paideia-competencies}{2026-12-15}{0.1.0}{Competency grid of paideia}
+\RequirePackage{scholia-blocks}
+
+% ---------------------------------------------------------------------------
+% Storage
+% ---------------------------------------------------------------------------
+\tl_new:N \l__paideia_competencies_rows_tl
+
+% ---------------------------------------------------------------------------
+% Component
+% ---------------------------------------------------------------------------
+\scholiaDeclareComponent { paideia } { competencies } { name = competencies }
+
+% ---------------------------------------------------------------------------
+% Grid
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__paideia_competencies_begin:n #1
+  {
+    \scholiaSetKeys { paideia } { competencies } {#1}
+    \tl_clear:N \l__paideia_competencies_rows_tl
+    \cs_set_protected:Npn \competencygroup ##1
+      {
+        \tl_put_right:Nn \l__paideia_competencies_rows_tl
+          { \paideia_table_row:nn { group } { {##1} } }
+      }
+    \cs_set_protected:Npn \competency ##1##2
+      {
+        \tl_put_right:Nn \l__paideia_competencies_rows_tl
+          { \paideia_table_row:nn { entry } { { } {##1} {##2} } }
+      }
+  }
+
+\cs_new_protected:Npn \__paideia_competencies_end:
+  {
+    \use:e
+      {
+        \scholiaSkinUse { table }
+          {
+            table = competencies ,
+            columns = { check , text , text } ,
+            header =
+              {
+                { }
+                { \exp_not:N \scholiaString { paideia } { competency } }
+                { \exp_not:N \scholiaString { paideia } { competency~resources } }
+              } ,
+            rows = { \exp_not:V \l__paideia_competencies_rows_tl } ,
+            color = \scholiaKeyValue { color }
+          }
+      }
+  }
+
+% The core defines the grid at the end of the preamble, under the name that the
+% component competencies holds.
+\scholiaDeclareName { paideia } { competencies / name } { environment } { competency~grid }
+  { \__paideia_competencies_define:n }
+
+% The kernel defines the environment globally.
+\cs_new_protected:Npn \__paideia_competencies_define:n #1
+  {
+    \NewDocumentEnvironment {#1} { O { } }
+      { \__paideia_competencies_begin:n {##1} }
+      { \__paideia_competencies_end: }
+  }

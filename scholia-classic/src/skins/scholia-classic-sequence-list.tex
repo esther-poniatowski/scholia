@@ -1,0 +1,115 @@
+%% scholia-classic/src/skins/scholia-classic-sequence-list.tex
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% List skin of the sequences in the classic look, input by scholia-classic.sty
+% once scholia-sequence has loaded. The skin classic-sequence-list draws one
+% paragraph per stage: the number of the stage in a circle, then its title, and
+% its subtitle in parentheses when the stage has one.
+%   - the current stage draws its circle and its text in black, and every other
+%     stage in grey; without a current stage, every stage is drawn in black;
+%   - the key color/darken of \scholiaclassicsetup darkens the grey texts;
+%   - the key sequence/stage skip of \scholiaclassicsetup sets the space
+%     between two stages;
+%   - a line break \\ of a title or a subtitle, which shapes the box of a
+%     diagram, becomes a space;
+%   - the group engine/tikz of the drawing joins the options of the picture
+%     of each stage.
+\ProvidesExplFile{scholia-classic-sequence-list.tex}{2026-12-11}{0.1.0}{List skin of the sequences in the classic look}
+
+\ExplSyntaxOff
+\tikzset{
+  scholia-classic sequence number current/.style={
+    semeia circled number={color=black, text color=black, padding=0pt,
+      size=1.6em, line width=0.8pt},
+    font=\bfseries\sffamily\small,
+  },
+}
+\ExplSyntaxOn
+\tikzset
+  {
+    scholia-classic~sequence~number~other/.style =
+      {
+        semeia~circled~number =
+          {
+            color = black!30 ,
+            text~color = \__scholia_classic_darken:n { black!40!white } ,
+            padding = 0pt , size = 1.6em , line~width = 0.8pt
+          } ,
+        font = \bfseries \sffamily \small
+      }
+  }
+
+\tl_new:N \l__scholia_classic_sequence_text_tl
+\tl_new:N \l__scholia_classic_sequence_state_tl
+
+\cs_new_protected:Npn \__scholia_classic_sequence_list:
+  {
+    \scholiaSetKeys { scholia-classic } { sequence } { }
+    \skip_set:Nn \parskip { \scholiaKeyValue { stage~skip } }
+    \dim_set:Nn \parindent { 0pt }
+    \scholiaMapStages { \scholiaField { sequence } } \__scholia_classic_sequence_item:n
+  }
+
+% Sets the text of the stage #1, its title and its subtitle in parentheses,
+% with each line break as a space.
+\cs_new_protected:Npn \__scholia_classic_sequence_list_text:n #1
+  {
+    \tl_set:Ne \l__scholia_classic_sequence_text_tl
+      { \scholiaStageProperty { \scholiaField { sequence } } {#1} { title } }
+    \tl_if_blank:eF { \scholiaStageProperty { \scholiaField { sequence } } {#1} { subtitle } }
+      {
+        \tl_put_right:Ne \l__scholia_classic_sequence_text_tl
+          {
+            \c_space_tl (
+            \scholiaStageProperty { \scholiaField { sequence } } {#1} { subtitle }
+            )
+          }
+      }
+    \tl_replace_all:Nnn \l__scholia_classic_sequence_text_tl { \\ } { ~ }
+  }
+
+\cs_new_protected:Npn \__scholia_classic_sequence_item:n #1
+  {
+    \par
+    \group_begin:
+      \__scholia_classic_sequence_list_text:n {#1}
+      \tl_set:Ne \l__scholia_classic_sequence_state_tl { \scholiaStageState {#1} }
+      \use:e
+        {
+          \exp_not:N \begin { tikzpicture } [ baseline = (c.base) , \scholiaField { engine } ]
+            \exp_not:N \node
+              [
+                scholia-classic~sequence~number~
+                \str_if_eq:VnTF \l__scholia_classic_sequence_state_tl { other }
+                  { other } { current }
+              ]
+              (c) ~ at ~ (0,0)
+              { \scholiaStageProperty { \scholiaField { sequence } } {#1} { number } } ;
+            \exp_not:N \node
+              [
+                anchor = base~west ,
+                font = \exp_not:N \sffamily \exp_not:N \small ,
+                text =
+                  \str_if_eq:VnTF \l__scholia_classic_sequence_state_tl { other }
+                    { \__scholia_classic_darken:n { black!50!white } } { black }
+              ]
+              (txt) ~ at ~ ([xshift=0.8em]c.base~east)
+              { \exp_not:V \l__scholia_classic_sequence_text_tl } ;
+          \exp_not:N \end { tikzpicture }
+        }
+    \group_end:
+  }
+
+\cs_generate_variant:Nn \tl_if_blank:nF { e }
+\cs_generate_variant:Nn \str_if_eq:nnTF { Vn }
+
+\scholiaDeclareSkin { classic-sequence-list } { tikz }
+\scholiaDeclareSkinForm { classic-sequence-list } { sequence~list }
+  { code = { \__scholia_classic_sequence_list: } }

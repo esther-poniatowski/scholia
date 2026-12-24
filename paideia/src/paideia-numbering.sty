@@ -1,0 +1,361 @@
+%% paideia/src/paideia-numbering.sty
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Numbered items of paideia, loaded by paideia.sty: the item mechanism, its
+% form item, and the items question and subquestion.
+%
+% ITEMS
+% An item is a numbered unit of text, such as a question of an exercise. A
+% document opens an item as an environment, or as a bare command whose text
+% runs until the next item or the end of the paragraph:
+%   \begin{question} Compute the image of 4. \end{question}
+%   \question Compute the image of 4.
+% The subquestions of a question are lettered:
+%   \begin{question}
+%     \begin{subquestion} Solve g(x) = 0. \end{subquestion}
+%     \begin{subquestion} Solve f(x) = g(x). \end{subquestion}
+%   \end{question}
+% The key statement sets the statement of a question apart, as a solution
+% recalls it, and the text after the item answers it:
+%   \question[statement={Compute the image of 4.}] The image is 9.
+% The portable key title gives an item a title, and the portable key skin a
+% skin of its own. The keys of an item are the keys of its component in
+% \paideiasetup, named after the item, whose key name renames the item:
+%   \paideiasetup{question/name=exquestion}
+%
+% DECLARATIONS
+% A package or a document declares an item with its counter and the marker
+% that a skin draws, and optionally with the item in which it nests and the
+% representation of its counter:
+%   \newcounter{step}
+%   \paideiaDeclareItem{step}{counter=step, marker=squared}
+%   \newcounter{substep}
+%   \paideiaDeclareItem{substep}{counter=substep, marker=parenthesized,
+%     parent=step, numbering=alph}
+% Each item of the parent restarts the counter of an item nested in it, and a
+% nested item cannot itself be a parent. numbering takes arabic, alph, Alph,
+% roman or Roman; without it, the counter keeps its representation. The look
+% scholia-classic draws the markers circled, squared and parenthesized; the
+% plain skin prints the number alone.
+%
+% COUNTERS
+% The counter paideia-question numbers the questions and restarts at each
+% exercise and each solution. The counter paideia-subquestion letters the
+% subquestions and restarts at each question. Each subquestion restarts the
+% counter paideia-approach of the approaches. Each question restarts it too,
+% with no declaration of its own: the kernel resets in turn the counters
+% placed within a reset counter, so the question resets the subquestion, and
+% the subquestion resets the approach.
+%
+% FORM
+% The record of the form item holds the fields number, marker, parent marker,
+% joined and statement. The field parent marker holds the marker of the parent
+% item, and is empty for an item without a parent. The field joined is true
+% for a nested item that directly follows the opening of its parent, and false
+% for every other item. A skin sets a joined item on the line in progress, and
+% starts a paragraph for every other item. The skin draws the opening of the
+% item in its begin code, and the close of an item opened as an environment in
+% its end code. A bare command runs the begin code alone, through
+% \scholiaSkinOpen, so that the block around it keeps its record.
+%
+% NAMES
+% The name of each declared item is checked at the end of the preamble; a
+% taken name, such as the command question of the class exam, raises an error
+% that names its renaming key, such as question/name.
+\NeedsTeXFormat{LaTeX2e}[2023-11-01]
+\ProvidesExplPackage{paideia-numbering}{2026-12-15}{0.1.0}{Numbered items of paideia}
+\RequirePackage{scholia-core}
+\RequirePackage{paideia-exercises}
+
+% ---------------------------------------------------------------------------
+% Storage
+% ---------------------------------------------------------------------------
+% \g__paideia_item_prop
+%   <item>/counter          the counter of the item
+%   <item>/marker           the marker of the item
+%   <item>/parent           the item in which it nests, or empty
+%   <item>/parent marker    the marker of that item, or empty
+\prop_new:N \g__paideia_item_prop
+\prop_new:N \l__paideia_item_keys_prop
+\tl_new:N \l__paideia_item_tl
+\tl_new:N \l__paideia_item_parent_tl
+\tl_new:N \l__paideia_item_counter_tl
+\bool_new:N \l__paideia_item_valid_bool
+\bool_new:N \l__paideia_item_environment_bool
+\bool_new:N \l__paideia_item_joined_bool
+% The penalties that mark the opening of an item without a parent and of a
+% nested item. Any value from 10000 forbids a line break and takes no width;
+% these two are unlikely to come from another package.
+\int_const:Nn \c__paideia_item_mark_int { 10317 }
+\int_const:Nn \c__paideia_item_nested_mark_int { 10318 }
+\int_new:N \g__paideia_item_mark_int
+
+% ---------------------------------------------------------------------------
+% Messages
+% ---------------------------------------------------------------------------
+\msg_new:nnn { paideia } { item-exists } { The~item~'#1'~is~already~declared. }
+\msg_new:nnn { paideia } { item-key }
+  { The~item~'#1'~takes~the~keys~counter,~marker,~parent~and~numbering,~not~'#2'. }
+\msg_new:nnn { paideia } { item-required } { The~item~'#1'~needs~a~#2:~write~#2=<#2>. }
+\msg_new:nnn { paideia } { unknown-parent-item }
+  { The~parent~'#2'~of~the~item~'#1'~is~not~a~declared~item. }
+\msg_new:nnn { paideia } { nested-parent-item }
+  { The~item~'#1'~cannot~nest~in~'#2',~which~nests~in~another~item. }
+\msg_new:nnn { paideia } { item-numbering }
+  {
+    The~key~numbering~of~the~item~'#1'~takes~arabic,~alph,~Alph,~roman~or~
+    Roman,~not~'#2'.
+  }
+
+% ---------------------------------------------------------------------------
+% Form
+% ---------------------------------------------------------------------------
+\scholiaDeclareForm { item }
+  {
+    kind = environment ,
+    fields = { number , marker , parent~marker , joined , statement } ,
+    plain = paideia-plain
+  }
+
+% ---------------------------------------------------------------------------
+% Declaring an item
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__paideia_item_declare:nn #1#2
+  {
+    \tl_set:Ne \l__paideia_item_tl { \tl_trim_spaces:n {#1} }
+    \prop_if_in:NeTF \g__paideia_item_prop { \l__paideia_item_tl / counter }
+      { \msg_error:nnV { paideia } { item-exists } \l__paideia_item_tl }
+      {
+        \prop_clear:N \l__paideia_item_keys_prop
+        \bool_set_true:N \l__paideia_item_valid_bool
+        \keyval_parse:NNn \__paideia_item_key:n \__paideia_item_key:nn {#2}
+        \__paideia_item_require:n { counter }
+        \__paideia_item_require:n { marker }
+        \__paideia_item_check_parent:
+        \__paideia_item_check_numbering:
+        \bool_if:NT \l__paideia_item_valid_bool { \__paideia_item_store: }
+      }
+  }
+
+\cs_new_protected:Npn \__paideia_item_key:n #1 { \__paideia_item_key:nn {#1} { } }
+
+\cs_new_protected:Npn \__paideia_item_key:nn #1#2
+  {
+    \str_case:nnTF {#1} { { counter } { } { marker } { } { parent } { } { numbering } { } }
+      { \prop_put:Nne \l__paideia_item_keys_prop {#1} { \tl_trim_spaces:n {#2} } }
+      {
+        \bool_set_false:N \l__paideia_item_valid_bool
+        \msg_error:nnVn { paideia } { item-key } \l__paideia_item_tl {#1}
+      }
+  }
+
+\cs_new_protected:Npn \__paideia_item_require:n #1
+  {
+    \tl_if_blank:eT { \prop_item:Nn \l__paideia_item_keys_prop {#1} }
+      {
+        \bool_set_false:N \l__paideia_item_valid_bool
+        \msg_error:nnVn { paideia } { item-required } \l__paideia_item_tl {#1}
+      }
+  }
+
+% A parent is a declared item that nests in no other item.
+\cs_new_protected:Npn \__paideia_item_check_parent:
+  {
+    \tl_set:Ne \l__paideia_item_parent_tl
+      { \prop_item:Nn \l__paideia_item_keys_prop { parent } }
+    \tl_if_blank:VF \l__paideia_item_parent_tl
+      {
+        \prop_if_in:NeTF \g__paideia_item_prop { \l__paideia_item_parent_tl / counter }
+          {
+            \tl_if_blank:eF
+              { \prop_item:Ne \g__paideia_item_prop { \l__paideia_item_parent_tl / parent } }
+              {
+                \bool_set_false:N \l__paideia_item_valid_bool
+                \msg_error:nnVV { paideia } { nested-parent-item }
+                  \l__paideia_item_tl \l__paideia_item_parent_tl
+              }
+          }
+          {
+            \bool_set_false:N \l__paideia_item_valid_bool
+            \msg_error:nnVV { paideia } { unknown-parent-item }
+              \l__paideia_item_tl \l__paideia_item_parent_tl
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__paideia_item_check_numbering:
+  {
+    \str_case:enF { \prop_item:Nn \l__paideia_item_keys_prop { numbering } }
+      { { } { } { arabic } { } { alph } { } { Alph } { } { roman } { } { Roman } { } }
+      {
+        \bool_set_false:N \l__paideia_item_valid_bool
+        \msg_error:nnVe { paideia } { item-numbering } \l__paideia_item_tl
+          { \prop_item:Nn \l__paideia_item_keys_prop { numbering } }
+      }
+  }
+
+% Stores the item, places its counter within the counter of its parent, sets
+% the representation of its counter, and declares its component and its name.
+\cs_new_protected:Npn \__paideia_item_store:
+  {
+    \tl_set:Ne \l__paideia_item_counter_tl
+      { \prop_item:Nn \l__paideia_item_keys_prop { counter } }
+    \clist_map_inline:nn { counter , marker , parent }
+      {
+        \prop_gput:Nee \g__paideia_item_prop { \l__paideia_item_tl / ##1 }
+          { \prop_item:Nn \l__paideia_item_keys_prop {##1} }
+      }
+    \prop_gput:Nee \g__paideia_item_prop { \l__paideia_item_tl / parent~marker }
+      {
+        \tl_if_blank:VF \l__paideia_item_parent_tl
+          { \prop_item:Ne \g__paideia_item_prop { \l__paideia_item_parent_tl / marker } }
+      }
+    \tl_if_blank:VF \l__paideia_item_parent_tl
+      {
+        \use:e
+          {
+            \exp_not:N \counterwithin * { \l__paideia_item_counter_tl }
+              { \prop_item:Ne \g__paideia_item_prop { \l__paideia_item_parent_tl / counter } }
+          }
+      }
+    \tl_if_blank:eF { \prop_item:Nn \l__paideia_item_keys_prop { numbering } }
+      {
+        \cs_gset:cpe { the \l__paideia_item_counter_tl }
+          {
+            \exp_not:c { \prop_item:Nn \l__paideia_item_keys_prop { numbering } }
+              { \l__paideia_item_counter_tl }
+          }
+      }
+    \use:e
+      {
+        \exp_not:N \scholiaDeclareComponent { paideia } { \l__paideia_item_tl }
+          { name = \l__paideia_item_tl , statement }
+        \exp_not:N \scholiaDeclareName { paideia } { \l__paideia_item_tl / name }
+          { environment } { item~' \l__paideia_item_tl ' }
+          { \exp_not:N \__paideia_item_define:nn { \l__paideia_item_tl } }
+      }
+  }
+\cs_generate_variant:Nn \msg_error:nnnn { nnVn , nnVe }
+\cs_generate_variant:Nn \str_case:nnF { e }
+
+% ---------------------------------------------------------------------------
+% Instances
+% ---------------------------------------------------------------------------
+% Applies the keys of the instance and steps the counter, then calls the skin:
+% the begin code of an environment, or the begin code alone for a bare
+% command. The environment hook sets the boolean, and the first item of the
+% environment clears it, so that an item called bare within it opens alone.
+% The spaces between the opening of an item and its text are ignored. The test
+% of the mark precedes the step of the counter, because hyperref places an
+% anchor there, which would hide the mark.
+\cs_new_protected:Npn \__paideia_item_begin:nn #1#2
+  {
+    \__paideia_item_test_joined:n {#1}
+    \scholiaSetKeys { paideia } {#1} {#2}
+    \tl_set:Ne \l__paideia_item_counter_tl { \prop_item:Nn \g__paideia_item_prop { #1 / counter } }
+    \exp_args:NV \refstepcounter \l__paideia_item_counter_tl
+    \bool_if:NTF \l__paideia_item_environment_bool
+      {
+        \bool_set_false:N \l__paideia_item_environment_bool
+        \__paideia_item_skin:Nn \scholiaSkinBegin {#1}
+      }
+      { \__paideia_item_skin:Nn \scholiaSkinOpen {#1} }
+    \__paideia_item_mark:n {#1}
+    \ignorespaces
+  }
+
+% Both take the item as #1. A statement ends its paragraph, so that no mark
+% follows it.
+\cs_new_protected:Npn \__paideia_item_mark:n #1
+  {
+    \mode_if_horizontal:T
+      {
+        \tl_if_blank:eTF { \prop_item:Nn \g__paideia_item_prop { #1 / parent } }
+          { \penalty \c__paideia_item_mark_int }
+          { \penalty \c__paideia_item_nested_mark_int }
+      }
+  }
+\cs_new_protected:Npn \__paideia_item_test_joined:n #1
+  {
+    \bool_set_false:N \l__paideia_item_joined_bool
+    \tl_if_blank:eF { \prop_item:Nn \g__paideia_item_prop { #1 / parent } }
+      {
+        \mode_if_horizontal:T
+          {
+            \int_compare:nNnT { \lastpenalty } = { \c__paideia_item_mark_int }
+              { \bool_set_true:N \l__paideia_item_joined_bool }
+          }
+      }
+  }
+
+% A \label directly after the opening hides the mark behind its own node. The
+% hook label of the kernel runs inside the group of the command, before that
+% node. After the group, the function takes the last token of the command,
+% runs it, sets the mark again and ignores the spaces after the label.
+\hook_gput_code:nnn { label } { paideia-numbering }
+  {
+    \mode_if_horizontal:T
+      {
+        \int_set:Nn \l_tmpa_int { \lastpenalty }
+        \bool_lazy_or:nnT
+          { \int_compare_p:nNn { \l_tmpa_int } = { \c__paideia_item_mark_int } }
+          { \int_compare_p:nNn { \l_tmpa_int } = { \c__paideia_item_nested_mark_int } }
+          {
+            \int_gset_eq:NN \g__paideia_item_mark_int \l_tmpa_int
+            \group_insert_after:N \__paideia_item_mark_again:N
+          }
+      }
+  }
+\cs_new_protected:Npn \__paideia_item_mark_again:N #1
+  { #1 \penalty \g__paideia_item_mark_int \ignorespaces }
+
+% #1 the call of the core, #2 the item.
+\cs_new_protected:Npn \__paideia_item_skin:Nn #1#2
+  {
+    \use:e
+      {
+        \exp_not:N #1 { item }
+          {
+            number = { \exp_not:V \@currentlabel } ,
+            marker = { \prop_item:Nn \g__paideia_item_prop { #2 / marker } } ,
+            parent~marker = { \prop_item:Nn \g__paideia_item_prop { #2 / parent~marker } } ,
+            joined = { \bool_if:NTF \l__paideia_item_joined_bool { true } { false } } ,
+            statement = { \scholiaKeyValue { statement } }
+          }
+      }
+  }
+
+% #1 the item, #2 the name. The core calls this function at the end of the
+% preamble. The kernel defines the environment globally.
+\cs_new_protected:Npn \__paideia_item_define:nn #1#2
+  {
+    \NewDocumentEnvironment {#2} { O { } }
+      { \__paideia_item_begin:nn {#1} {##1} }
+      { \scholiaSkinEnd { item } }
+    \hook_gput_code:nnn { env / #2 / begin } { paideia-numbering }
+      { \bool_set_true:N \l__paideia_item_environment_bool }
+  }
+
+% ---------------------------------------------------------------------------
+% Public command
+% ---------------------------------------------------------------------------
+\NewDocumentCommand \paideiaDeclareItem { m m } { \__paideia_item_declare:nn {#1} {#2} }
+\@onlypreamble \paideiaDeclareItem
+
+% ---------------------------------------------------------------------------
+% Questions
+% ---------------------------------------------------------------------------
+\newcounter { paideia-question }
+\counterwithin* { paideia-question } { paideia-exercise }
+\newcounter { paideia-subquestion }
+\paideiaDeclareItem { question } { counter = paideia-question , marker = circled }
+\paideiaDeclareItem { subquestion }
+  { counter = paideia-subquestion , marker = circled , parent = question , numbering = alph }
+\counterwithin* { paideia-approach } { paideia-subquestion }

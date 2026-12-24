@@ -128,9 +128,9 @@ These names move to `semeia`, which a document loads without Scholia. The [sourc
 | `/scholia/icon`: `height` | `base/scholia-graphics.sty:61-67` | the key `height` of `\semeiaicon`, whose default `\semeiasetup` sets | `rewrite` (8) |
 | `/scholia/icon`: `color` | `base/scholia-graphics.sty:58`, defaults at `:76-95` | the key `color` of `\semeiaicon`; a role icon takes the colour that the title of its role sets, and a table keeps the colours of two icons of no role, the star and the outlined down arrow | `rewrite` |
 | `\scholiaArrow` | `base/scholia-graphics.sty:176` | `\semeiaarrow`, the inline arrow; the tapered arrow is a separate TikZ `pic` | `rewrite` (4) |
-| `/scholia/arrow`: `direction`, `length`, `width`, `shaft`, `head`, `opacity`, `border`, `border width` | `semeia/semeia-shapes.sty:47-58`, the keys of `\semeiaarrow`, which `\scholiaArrow` passes on | keys of `\semeiaarrow` | `rewrite` |
+| `/scholia/arrow`: `direction`, `length`, `width`, `shaft`, `head`, `opacity`, `border`, `border width` | `semeia/src/semeia-shapes.sty:47-58`, the keys of `\semeiaarrow`, which `\scholiaArrow` passes on | keys of `\semeiaarrow` | `rewrite` |
 | `\fadedoval` | `beamer/scholia-utilities.sty:45` | `\semeiahalo` | `rewrite` (13) |
-| `/scholia/fadedoval`: `color`, `horizontal radius`, `vertical radius`, `text width`, `inner tint`, `outer tint`, `baseline skip` | `semeia/semeia-shapes.sty:211-220`, the keys of `\semeiahalo`, which `\fadedoval` passes on | keys of `\semeiahalo` | `rewrite` |
+| `/scholia/fadedoval`: `color`, `horizontal radius`, `vertical radius`, `text width`, `inner tint`, `outer tint`, `baseline skip` | `semeia/src/semeia-shapes.sty:211-220`, the keys of `\semeiahalo`, which `\fadedoval` passes on | keys of `\semeiahalo` | `rewrite` |
 
 ## Interfaces that leave `scholia`
 

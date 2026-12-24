@@ -1,24 +1,24 @@
-# Generated LaTeX layers of the classic look; scripts/palette runs Chromata on this manifest.
-# Every path is relative to this folder. scholia-classic-colors.tex loads the layers.
+# Generated LaTeX layers of the classic look; scholia-classic/scripts/palette runs Chromata on this manifest.
+# Every path is relative to this folder. src/scholia-classic-colors.tex loads the layers.
 _schema: chromata:build-manifest@1
 palettes:
   - spec: palette/hues.palette.yml
-    values_output: scholia-classic-color-values.tex
+    values_output: src/scholia-classic-color-values.tex
     values_prefix: scholia-classic-hue-
   - spec: palette/scholia.palette.yml
-    roles_output: scholia-classic-color-scholia.tex
+    roles_output: src/scholia-classic-color-scholia.tex
     values_prefix: scholia-classic-hue-
     roles_prefix: scholia-
   - spec: palette/paideia.palette.yml
-    roles_output: scholia-classic-color-paideia.tex
+    roles_output: src/scholia-classic-color-paideia.tex
     values_prefix: scholia-classic-hue-
     roles_prefix: paideia-
   - spec: palette/resources.palette.yml
-    roles_output: scholia-classic-color-resources.tex
+    roles_output: src/scholia-classic-color-resources.tex
     values_prefix: scholia-classic-hue-
     roles_prefix: paideia-resource-
   - spec: palette/marks.palette.yml
-    roles_output: scholia-classic-color-marks.tex
+    roles_output: src/scholia-classic-color-marks.tex
     values_prefix: scholia-classic-hue-
     roles_prefix: scholia-classic-
     tex_names:

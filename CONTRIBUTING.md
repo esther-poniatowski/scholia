@@ -12,16 +12,30 @@ Read the [source boundary](docs/internals/source-boundary.md) before changing a 
 
 Each change must serve one stated outcome. Preserve every public interface outside the authorized change. The [public-surface inventory](docs/internals/public-surface-inventory.md) states which interfaces the package split replaces or deletes.
 
-A focused fixture must exercise the changed behavior. Add each new regression fixture to `regression_test_files` in [the build configuration](build.lua). A document case compiles a small document and reads its log or its printed text. Add each new case to the case file of its package in [`tests/cases/`](tests/cases/). A case that loads `scholia-classic` belongs to the case file of `scholia-classic`. A rendering change covered by an existing baseline record must also follow the [visual-baseline protocol](docs/internals/visual-baselines.md).
+A focused fixture must exercise the changed behavior. Add each new regression fixture to the list `fixtures` in the build file of its package, such as [the build file of `scholia`](scholia/build.lua). A document case compiles a small document and reads its log or its printed text. Add each new case to the case file `tests/cases.lua` of its package. A fixture or a case that loads several packages belongs to the folder `tests/` of the package among them that requires the others. The check of a package compiles against that package and its requirements alone. A case that loads `scholia-classic` belongs to [the case file of `scholia-classic`](scholia-classic/tests/cases.lua). A rendering change covered by an existing baseline record must also follow the [visual-baseline protocol](docs/internals/visual-baselines.md).
 
-Update the applicable user guide when public behavior changes. Record a user-visible change in [the change log](CHANGES.md). When the set of delivered files changes, update the lists in [the build configuration](build.lua) and regenerate [the package manifest](MANIFEST.md).
+Update the applicable user guide when public behavior changes. Record a user-visible change in [the change log](CHANGES.md). When the set of files of a package changes, regenerate the manifest of each package with `l3build manifest`.
 
 ## Verification
 
-The standard package gate scans the production files for the syntax that their layer rejects, compares the colour layers of `scholia-classic` with their palette records, compiles every regression fixture, audits runtime assets, tests an installed package tree and checks every visual baseline:
+The standard gate runs from [the build file of the repository](build.lua). The build file checks each package from a clean build, against a tree that holds the package and its requirements alone. The check of a package runs these gates:
+
+- the palette gate of `scholia-classic`;
+- the regression fixtures and the document cases;
+- the audits of the icons and of the string tables;
+- the visual baselines.
+
+Then, the build file scans the production files for the syntax that their layer rejects, audits the coverage of the baselines, and compiles the examples of the manual against the four installed packages. The following command runs the whole gate:
 
 ```sh
 conda run -n scholia-tools l3build check
+```
+
+The command `l3build check` in a package folder checks that package alone. The target `clean` first empties the folder `build/`, shared by the four packages:
+
+```sh
+conda run -n scholia-tools --cwd paideia l3build clean
+conda run -n scholia-tools --cwd paideia l3build check
 ```
 
 The environment `scholia-tools` provides Chromata, which compiles the palette records. The [installation guide](docs/guide/installation.md#requirements) states how to create it.
@@ -29,16 +43,16 @@ The environment `scholia-tools` provides Chromata, which compiles the palette re
 To change a colour of `scholia-classic`, edit its record in `scholia-classic/palette/`, then refresh the generated layers:
 
 ```sh
-conda run -n scholia-tools scripts/palette write
+conda run -n scholia-tools scholia-classic/scripts/palette write
 ```
 
-Changes to the implementation of the static gate, of the palette gate, of the visual-baseline gate or of the record readers that they share (`scripts/scholia_records.rb`) must also pass the Ruby tests of the changed unit:
+Changes to the implementation of the static gate, of the palette gate, of the visual-baseline gate or of the record readers that they share (`support/scholia_records.rb`) must also pass the Ruby tests of the changed unit:
 
 ```sh
-ruby tests/test_scholia_records.rb
-ruby tests/test_static_boundary.rb
-ruby tests/test_visual_baseline.rb
-conda run -n scholia-tools ruby tests/test_palette_gate.rb
+ruby support/tests/test_scholia_records.rb
+ruby support/tests/test_static_boundary.rb
+ruby support/tests/test_visual_baseline.rb
+conda run -n scholia-tools ruby scholia-classic/tests/test_palette_gate.rb
 ```
 
 When a baseline record covers changed output, capture every affected page. Inspect each page before promoting a new baseline. The [visual-baseline protocol](docs/internals/visual-baselines.md) defines the commands and the acceptance criteria. When no baseline covers the changed output, compile and inspect every affected regression fixture.

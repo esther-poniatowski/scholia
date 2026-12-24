@@ -30,19 +30,5 @@ doc/.latexmk_build/
 build/
 *.zip
 
-## Test auxiliary files
-tests/*.aux
-tests/*.fdb_latexmk
-tests/*.fls
-tests/*.log
-tests/*.nav
-tests/*.out
-tests/*.snm
-tests/*.synctex.gz
-tests/*.toc
-
-test-*.fls
-test-*.log
-
 ## Claude Code skill-generated backups
 .claude/*.bak.*

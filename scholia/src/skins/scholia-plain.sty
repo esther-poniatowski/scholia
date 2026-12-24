@@ -1,0 +1,69 @@
+%% scholia/src/skins/scholia-plain.sty
+%% Copyright 2025-2026 Esther Poniatowski <esther.poniatowski@ens.psl.eu>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Esther Poniatowski.
+%
+% Plain skins of scholia: the skin scholia-plain draws the forms block, mark,
+% tag and badge without a box engine, TikZ, a colour or an icon. Each form
+% prints the sign of the role, so that the role stays legible without a look:
+%   - the label of the role and the number, in bold;
+%   - the mark of provisional content, in italics, when the key provisional
+%     holds.
+% The block, the mark and the tag add the title, in parentheses, when the key
+% title is not empty, then the extras that a role gives, such as the level of
+% an exercise; the sign, the title and the extras form the heading. The block
+% sets the heading as the first words of the paragraph of a list item, so the
+% body follows it, a long heading breaks across lines, and a mark that opens
+% the body ends that paragraph; the key title row=false omits the heading. The mark sets the heading as the only
+% item of a list, so that it takes the vertical space of a block, and the tag
+% sets it in brackets, inline. The badge sets the sign alone, inline, as the
+% badge of a look draws the icon of the role alone.
+% The plain skins draw no box, so they read neither the keys width, breakable
+% and title align nor the groups of an engine.
+\NeedsTeXFormat{LaTeX2e}[2023-11-01]
+\ProvidesExplPackage{scholia-plain}{2026-12-10}{0.2.0}{Plain skins of scholia}
+\RequirePackage{scholia-core}
+
+% The sign of the role: its label and number, and the provisional mark.
+\cs_new_protected:Npn \__scholia_plain_sign:
+  {
+    \textbf
+      {
+        \scholiaField { label }
+        \tl_if_blank:eF { \scholiaField { number } } { ~ \scholiaField { number } }
+      }
+    \str_if_eq:eeT { \scholiaField { provisional } } { true }
+      { ~ \textit { \scholiaString { scholia } { provisional } } }
+  }
+
+% The heading: the sign, then the title in parentheses, then the extras.
+\cs_new_protected:Npn \__scholia_plain_heading:
+  {
+    \__scholia_plain_sign:
+    \tl_if_blank:eF { \scholiaField { title } } { ~ ( \scholiaField { title } ) }
+    \tl_if_blank:eF { \scholiaField { extras } } { ~ \scholiaField { extras } }
+  }
+
+\cs_new_protected:Npn \__scholia_plain_block_begin:
+  {
+    \trivlist
+    \item \scan_stop:
+    \str_if_eq:eeF { \scholiaField { title~row } } { false }
+      { \__scholia_plain_heading: . \hskip \labelsep }
+    \ignorespaces
+  }
+
+\scholiaDeclareSkin { scholia-plain } { }
+\scholiaDeclareSkinForm { scholia-plain } { block }
+  { begin = { \__scholia_plain_block_begin: } , end = { \endtrivlist } }
+\scholiaDeclareSkinForm { scholia-plain } { mark }
+  { code = { \trivlist \item \scan_stop: \__scholia_plain_heading: \endtrivlist } }
+\scholiaDeclareSkinForm { scholia-plain } { tag }
+  { code = { [ \__scholia_plain_heading: ] } }
+\scholiaDeclareSkinForm { scholia-plain } { badge }
+  { code = { \__scholia_plain_sign: } }

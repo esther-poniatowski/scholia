@@ -2,37 +2,37 @@ schema: 1
 targets:
   - id: semeia-base
     gate: behavior
-    evidence: the assertions of tests/test-semeia.tex and the error check of an unknown key in build.lua
+    evidence: the assertions of semeia/tests/test-semeia.tex and the error case of an unknown key in semeia/tests/cases.lua
     reason: The setup command stores the defaults that both modules read and draws nothing.
   - id: semeia-icons
     gate: delivery
-    evidence: tests/test-semeia.tex, the icon audit of build.lua, the installed-use smoke test and the error check of a file name
+    evidence: semeia/tests/test-semeia.tex, the icon audits of semeia/build.lua, the check of semeia against a tree that holds semeia alone, the error case of a file name in semeia/tests/cases.lua, and the examples check of build.lua, which reads the icons of the installed semeia
     reason: The delivery gate checks that every registered name resolves to a shipped file; skin baselines sample the icons.
   - id: semeia-shapes
     gate: visual
   - id: scholia-entry
     gate: delivery
-    evidence: the fixtures that load scholia or paideia, the entry cases of build.lua, and the installed-use smoke test, which compiles the example documents of the manual
+    evidence: the fixtures that load scholia or paideia, the entry cases of scholia/tests/cases.lua, and the examples check of build.lua, which compiles the example documents of the manual against the installed packages
     reason: The entry point loads modules without defining a rendered form.
   - id: core-registry
     gate: behavior
-    evidence: tests/test-core.tex and the core checks of build.lua, which cover each error and the adapters of beamer and of the fallback classes
+    evidence: scholia/tests/test-core.tex and the core cases of scholia/tests/cases.lua, which cover each error and the adapters of beamer and of the fallback classes
     reason: Registry mechanics have no rendered state.
   - id: core-keys
     gate: behavior
-    evidence: tests/test-core.tex and the core checks of build.lua, which cover each key error and the warning on inactive engines
+    evidence: scholia/tests/test-core.tex and the core cases of scholia/tests/cases.lua, which cover each key error and the warning on inactive engines
     reason: Key resolution, engine groups and unknown-key errors have no rendered state.
   - id: core-strings
     gate: behavior
-    evidence: the string cases of build.lua, which select each table through babel, the key strings/language and an override, and the check of the aliases against the installed language files
+    evidence: the string cases of scholia/tests/cases.lua, which select each table through babel, the key strings/language and an override, and the check of the aliases of scholia/build.lua against the installed language files
     reason: String lookup and language detection produce text that the skins render.
   - id: core-skin-interface
     gate: behavior
-    evidence: the skin cases of build.lua, which resolve the skin of each instance through the key skin, the themes, the key skins/theme and the plain skin, with the test skins of tests/support/skinprobe.sty
+    evidence: the skin cases of scholia/tests/cases.lua, which resolve the skin of each instance through the key skin, the themes, the key skins/theme and the plain skin, with the test skins of scholia/tests/support/skinprobe.sty
     reason: The interface passes a resolved record to a skin without drawing.
   - id: blocks-grammar
     gate: behavior
-    evidence: the block cases of build.lua, which cover the names, the renaming keys, a taken name in either load order, the hooks of a body, the counter and the key number, and the errors of the declaration command, and the display case of the skin cases
+    evidence: the block cases of scholia/tests/cases.lua, which cover the names, the renaming keys, a taken name in either load order, the hooks of a body, the counter and the key number, and the errors of the declaration command, and the display case of the skin cases
     reason: The grammar resolves roles, keys and forms; the skins own the rendered form.
   - id: blocks-roles
     gate: visual
@@ -42,11 +42,11 @@ targets:
     gate: visual
   - id: scholia-strings
     gate: locale-parity
-    evidence: the string parity check of build.lua, which compares each table of a package with its English table
+    evidence: the string parity checks of scholia/build.lua and paideia/build.lua, which compare each table of the package with its English table
     reason: String tables hold text; parity checks that every locale defines every key.
   - id: sequence-model
     gate: behavior
-    evidence: the sequence cases of build.lua, which cover the declarations, the per-sequence defaults, a redeclared stage, the readers and the states through a test skin, and the errors of each command
+    evidence: the sequence cases of scholia/tests/cases.lua, which cover the declarations, the per-sequence defaults, a redeclared stage, the readers and the states through a test skin, and the errors of each command
     reason: The model holds stages and their states; the layouts own the rendered form.
   - id: sequence-plain
     gate: visual
@@ -90,11 +90,11 @@ targets:
     gate: visual
   - id: paideia-entry
     gate: delivery
-    evidence: tests/test-resources-plain.tex, tests/test-resources-classic.tex, the resource cases of build.lua, which cover the load key defaults, and the installed-use smoke test
+    evidence: paideia/tests/test-resources-plain.tex, scholia-classic/tests/test-resources-classic.tex, the resource cases of paideia/tests/cases.lua, which cover the load key defaults, and the examples check of build.lua, which compiles the worksheet of the manual against the installed packages
     reason: The entry point loads packages without defining a rendered form.
   - id: paideia-resources
     gate: behavior
-    evidence: the resource cases of build.lua, which cover the keys of a reference and their setup defaults, a label string by setup and in French, a redeclared type with its place in the order, a type of the document, and the errors of both commands, and the classic resource cases, which cover the theme in either load order; the resource-index cases of build.lua, which cover the label of the type as the title of an index, a title by key, the renaming of the environment and the errors of a taken name and of an undeclared type; the second pages of tests/test-resources-plain.tex and tests/test-resources-classic.tex, whose indexes take the plain skin and the skin classic-tables
+    evidence: the resource cases of paideia/tests/cases.lua, which cover the keys of a reference and their setup defaults, a label string by setup and in French, a redeclared type with its place in the order, a type of the document, and the errors of both commands, and the classic resource cases, which cover the theme in either load order; the resource-index cases of paideia/tests/cases.lua, which cover the label of the type as the title of an index, a title by key, the renaming of the environment and the errors of a taken name and of an undeclared type; the second pages of paideia/tests/test-resources-plain.tex and scholia-classic/tests/test-resources-classic.tex, whose indexes take the plain skin and the skin classic-tables
     reason: The resource-type registry holds data, and the index collects the rows of its table; the skins own the rendered forms.
   - id: paideia-defaults
     gate: visual
@@ -104,37 +104,37 @@ targets:
     reason: String tables hold text; parity checks that every locale defines every key.
   - id: paideia-pages
     gate: behavior
-    evidence: the page cases of build.lua, which cover the header, the footer and the relative page numbers, the key headings, one value of the metadata, the French strings and the errors of the environment, and the classic page cases, which cover the theme in either load order
+    evidence: the page cases of paideia/tests/cases.lua, which cover the header, the footer and the relative page numbers, the key headings, one value of the metadata, the French strings and the errors of the environment, and the classic page cases, which cover the theme in either load order
     reason: Typed pages declare content and metadata; the page skin owns the rendered form, and the article adapter owns the page style.
   - id: paideia-exercises
     gate: behavior
-    evidence: the exercise cases of build.lua, which cover the four kinds, the level, the numbering of solutions, a kind of the document, the column layout and its renaming, the French labels, the restart of the approaches at each solution, also one numbered by key, the hint, the errors of the keys kind and level, and the clash with xsim in either load order, and the classic exercise cases, which cover the theme in either load order
+    evidence: the exercise cases of paideia/tests/cases.lua, which cover the four kinds, the level, the numbering of solutions, a kind of the document, the column layout and its renaming, the French labels, the restart of the approaches at each solution, also one numbered by key, the hint, the errors of the keys kind and level, and the clash with xsim in either load order, and the classic exercise cases, which cover the theme in either load order
     reason: The exercise roles resolve keys and numbers; the skins own the rendered form.
   - id: paideia-numbering
     gate: behavior
-    evidence: the item cases of build.lua, which cover the restart of the questions at each exercise and each solution, the lettered subquestions, the restart of the approaches at each question and subquestion, the key statement, bare questions within an exercise, items that a document declares with a parent and a numbering, the renaming of a taken name, and the errors of a declaration and of a taken name
+    evidence: the item cases of paideia/tests/cases.lua, which cover the restart of the questions at each exercise and each solution, the lettered subquestions, the restart of the approaches at each question and subquestion, the key statement, bare questions within an exercise, items that a document declares with a parent and a numbering, the renaming of a taken name, and the errors of a declaration and of a taken name
     reason: The item mechanism counts and declares items; the numbering skin owns the markers.
   - id: paideia-grading
     gate: behavior
-    evidence: the grading cases of build.lua, which cover the lines of a scale with their total, the points of a question, the rubric with its header strings in English and in French, the renaming of the rubric and the error of a taken name, and the classic exercise cases, whose grade box, points and rubric take the classic skins
+    evidence: the grading cases of paideia/tests/cases.lua, which cover the lines of a scale with their total, the points of a question, the rubric with its header strings in English and in French, the renaming of the rubric and the error of a taken name, and the classic exercise cases, whose grade box, points and rubric take the classic skins
     reason: The grading feature collects the rows of its tables and places the points; the skins classic-grading and classic-tables own the rendered forms.
   - id: paideia-competencies
     gate: behavior
-    evidence: the competency cases of build.lua, which cover the header, the group rows and the competency rows, the renaming of the environment, the header strings in French and the error of a taken name; tests/test-competencies-plain.tex and tests/test-competencies-classic.tex, whose grids take the plain skin and the skin classic-tables
+    evidence: the competency cases of paideia/tests/cases.lua, which cover the header, the group rows and the competency rows, the renaming of the environment, the header strings in French and the error of a taken name; paideia/tests/test-competencies-plain.tex and scholia-classic/tests/test-competencies-classic.tex, whose grids take the plain skin and the skin classic-tables
     reason: The competency grid collects the rows of its table; the skins own the rendered form.
   - id: paideia-disclosure
     gate: behavior
-    evidence: the disclosure cases of build.lua, which cover the placeholder under the default policy blank, the answer under the policy shown of the setup and under \ForceSolutions, the key policy of an instance over \ForceSolutions, the renaming of the command, the default width of the line in both skins, and the errors of a taken name, of a policy and of a placeholder; tests/test-disclosure-plain.tex and tests/test-disclosure-classic.tex, whose placeholders take the plain skin and the skin classic-disclosure
+    evidence: the disclosure cases of paideia/tests/cases.lua, which cover the placeholder under the default policy blank, the answer under the policy shown of the setup and under \ForceSolutions, the key policy of an instance over \ForceSolutions, the renaming of the command, the default width of the line in both skins, and the errors of a taken name, of a policy and of a placeholder; paideia/tests/test-disclosure-plain.tex and scholia-classic/tests/test-disclosure-classic.tex, whose placeholders take the plain skin and the skin classic-disclosure
     reason: The disclosure policy decides whether an answer prints; the skins own the placeholders and the default length of the line.
   - id: paideia-plain
     gate: visual
   - id: paideia-tables
     gate: behavior
-    evidence: the cases table-foot.tex, table-columns.tex, classic-table-foot.tex, classic-group-foot.tex, classic-table-columns.tex, table-narrow.tex and classic-table-narrow.tex of build.lua, which cover the rows kept together at the foot of a page, the tables in two columns, in incolumns and in multicols, and the header of a rubric on a narrow line
+    evidence: the cases table-foot.tex, table-columns.tex, classic-table-foot.tex, classic-group-foot.tex, classic-table-columns.tex, table-narrow.tex and classic-table-narrow.tex of paideia/tests/cases.lua and scholia-classic/tests/cases.lua, which cover the rows kept together at the foot of a page, the tables in two columns, in incolumns and in multicols, and the header of a rubric on a narrow line
     reason: The tools decide where a table breaks and how wide its label column is; the skins that call them own the rendered form.
   - id: paideia-article
     gate: visual
   - id: paideia-exam
     gate: behavior
-    evidence: the exam cases of build.lua, which cover the name that the adapter gives to the block of solutions, beside the environment solutionbox of the class in both looks, the name that a document sets, and the error when a document sets the name of the class
+    evidence: the exam cases of paideia/tests/cases.lua and scholia-classic/tests/cases.lua, which cover the name that the adapter gives to the block of solutions, beside the environment solutionbox of the class in both looks, the name that a document sets, and the error when a document sets the name of the class
     reason: The adapter sets one name and draws no form.

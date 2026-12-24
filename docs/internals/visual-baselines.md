@@ -20,7 +20,7 @@ One rendered page may cover two or more visual identifiers. One identifier may a
 
 ## Files
 
-The coverage registry at `tests/visual-baselines/coverage.yaml` is authoritative. Baseline records use the path pattern `tests/visual-baselines/<family>/<adapter>/baseline.yaml`. Committed images remain beside their record. Candidate images and visual diffs stay in the ignored directory `build/visual-baselines/`.
+The coverage registry at `tests/visual-baselines/coverage.yaml` is authoritative. Baseline records use the path pattern `<package>/tests/visual-baselines/<family>/<adapter>/baseline.yaml`. Committed images remain beside their record. Candidate images and visual diffs stay in the ignored directory `build/visual-baselines/`.
 
 A complete baseline record contains these units:
 
@@ -31,7 +31,7 @@ A complete baseline record contains these units:
 | resolution | fixes rasterization at 144 dots per inch |
 | images | assigns selected pages, image paths and hashes to visual target identifiers |
 
-The packages set no document font. Therefore, the preamble of each `article` fixture sets the sans-serif family, the font of the maintained documents. The case `classic-heading-family.tex` of `tests/cases/scholia-classic.lua` keeps the serif default instead. That case checks that the headings of `scholia-classic` stay in sans serif.
+The packages set no document font. Therefore, the preamble of each `article` fixture sets the sans-serif family, the font of the maintained documents. The case `classic-heading-family.tex` of `scholia-classic/tests/cases.lua` keeps the serif default instead. That case checks that the headings of `scholia-classic` stay in sans serif.
 
 The toolchain block records:
 
@@ -52,11 +52,11 @@ When a move rewrites a fixture, the fixture can read another set of external fil
 
 ## Commands
 
-The capture form `scripts/visual-baseline capture <record>` builds the fixture in a clean build directory. Candidate images and a candidate record go to the ignored build tree. A maintainer inspects every candidate image before running the promote form.
+The capture form `support/visual-baseline capture <record>` builds the fixture in a clean build directory. Candidate images and a candidate record go to the ignored build tree. A maintainer inspects every candidate image before running the promote form.
 
-The promote form `scripts/visual-baseline promote <record>` replaces the declared record with its last captured candidate. First, it builds the fixture from the current sources and renders each declared page again. Each candidate image must equal its page as rendered now. The recorded digest covers only the external TeX inputs. Therefore, a change to a repository source leaves every recorded check of a prior candidate intact. Only the pages rendered now reveal a stale candidate. A stale candidate fails. Then, the command lists each differing page with its count of unequal pixels. The command writes one diff image per page under `build/visual-baselines/promotions/`. A temporary copy and a backup make an interrupted replacement recoverable. Maintainers run this form only after visual review.
+The promote form `support/visual-baseline promote <record>` replaces the declared record with its last captured candidate. First, it builds the fixture from the current sources and renders each declared page again. Each candidate image must equal its page as rendered now. The recorded digest covers only the external TeX inputs. Therefore, a change to a repository source leaves every recorded check of a prior candidate intact. Only the pages rendered now reveal a stale candidate. A stale candidate fails. Then, the command lists each differing page with its count of unequal pixels. The command writes one diff image per page under `build/visual-baselines/promotions/`. A temporary copy and a backup make an interrupted replacement recoverable. Maintainers run this form only after visual review.
 
-The check form `scripts/visual-baseline check <record>` reads without writing. The command follows four steps:
+The check form `support/visual-baseline check <record>` reads without writing. The command follows four steps:
 
 1. rebuild the fixture with the recorded toolchain;
 2. rasterize the selected pages;
@@ -65,7 +65,7 @@ The check form `scripts/visual-baseline check <record>` reads without writing. T
 
 One unequal pixel fails the check. The report gives both image hashes, the unequal-pixel count and the diff path.
 
-The audit form `scripts/visual-baseline audit` compares the source inventory, coverage registry and committed image records. The audit succeeds after each target has one gate and each visual target has an image or an open pending task. The report lists each pending identifier with its task.
+The audit form `support/visual-baseline audit` compares the source inventory, coverage registry and committed image records. The audit succeeds after each target has one gate and each visual target has an image or an open pending task. The report lists each pending identifier with its task.
 
 The command admits only the engine `pdflatex` and owns its fixed invocation templates. Records name each tool and its release. Records never store shell commands. Every path remains relative to its declared repository area. The parser rejects these inputs:
 
@@ -83,6 +83,6 @@ A toolchain upgrade also uses a separate change. That change updates all affecte
 
 ## Build gate
 
-The file `build.lua` registers every focused fixture under `regression_test_files`. Therefore, `l3build` compiles each fixture independently of the visual command. The two interaction fixtures use a fixed document date before entering the baseline set.
+The build file of each package registers its focused fixtures under `fixtures`. Therefore, `l3build` compiles each fixture independently of the visual command. The two interaction fixtures use a fixed document date before entering the baseline set.
 
-After compiling the fixtures, `l3build check` runs the check form without a record. That form first runs the audit and then checks every committed record. Therefore, a failed audit or one unequal pixel fails the build. The check also fails when the toolchain of the machine differs from the recorded toolchain. Therefore, a toolchain upgrade must update the records first, in a [separate change](#baseline-changes).
+After compiling the fixtures, the check of a package runs the check form without a record, with the options `--package` and `--tree`. The form then checks every committed record of that package. The given tree holds the package and its requirements, and each build of a fixture reads that tree alone. Without the option `--tree`, a build reads the sources of the four packages. The coverage registry spans the four packages. Therefore, the check of a package skips the audit, and the build file of the repository runs the audit after the checks of the packages. In both runs, a failed audit or one unequal pixel fails the build. The check also fails when the toolchain of the machine differs from the recorded toolchain. Therefore, a toolchain upgrade must update the records first, in a [separate change](#baseline-changes).

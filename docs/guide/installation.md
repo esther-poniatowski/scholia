@@ -39,7 +39,7 @@ The standard target installs the four packages into the specified texmf root, ra
 l3build install --texmfhome ~/texmf
 ```
 
-The command installs only the complete runtime tree under `~/texmf/tex/latex/scholia/`. The checkout retains these non-runtime contents:
+The command installs each package into a folder of its own: `~/texmf/tex/latex/semeia/`, `~/texmf/tex/latex/scholia/`, `~/texmf/tex/latex/paideia/` and `~/texmf/tex/latex/scholia-classic/`. The checkout retains these non-runtime contents:
 
 - documentation;
 - regression fixtures;
@@ -65,13 +65,13 @@ The following targets keep the maintainer steps separate:
 
 Release targets follow the TeX Directory Structure (TDS) and Comprehensive TeX Archive Network (CTAN) conventions.
 
-- `l3build doc` typesets the manual.
-- `l3build check` compiles the regression fixtures, audits runtime assets, and verifies an installed-use build staged by the standard `l3build` installer. The runtime-only target described earlier uses Scholia's own installer.
-- `l3build manifest` regenerates the repository, TDS, and CTAN inventories.
-- `l3build ctan` validates the package and assembles the CTAN and TDS archives.
+- `l3build doc` installs the four packages into a scratch folder of `build/`, then typesets the manual against them.
+- `l3build check` checks each package against its requirements alone: its regression fixtures, its document cases, its audits and its visual baselines. Then, the target compiles the examples of the manual against the four installed packages.
+- `l3build manifest` regenerates the file `MANIFEST.md` of each package.
+- `l3build ctan` checks each package and assembles its CTAN and TDS archives.
 
 Maintainer targets also require `latexmk`.
 
-The archive includes the manual and regression examples. The Markdown guides and contribution instructions are available in the source checkout.
+The archive of each package holds the files that TeX reads, the README and the license. The source checkout holds the manual, the regression fixtures, the Markdown guides and the contribution instructions.
 
 The [visual-baseline protocol](../internals/visual-baselines.md) documents each command and its review gate.

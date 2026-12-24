@@ -210,7 +210,7 @@ The form `table` is a display form with four fields:
 
 A feature writes each row as `\paideia_table_row:nn {<kind>}{<cells>}`, with the kind `entry`, `group` or `total`. A group row holds one cell, and that cell spans the columns. A skin reads the rows through `\paideia_table_map_rows:n`. That command applies the code of the skin to the kind and the cells of each row. The feature collects the rows before it calls the skin, and the skin builds the whole table at once. In an alignment, `\hline` and `\rowcolor` must open a row before any assignment. A document command sets its keys before it draws, so a skin cannot draw each row when the document gives it. No page breaks after a title, a header or a group row. A skin ends such a row with `\\*`, and draws the rule below it with `\paideia_table_unbroken_rule:`. The command `\hline` of `longtable` would allow a page break inside that rule.
 
-A skin draws a long table with `\paideia_table_longtable:nn {<columns>}{<rows>}`. In one column, that function calls `longtable`. In two-column text and in `multicols`, `longtable` raises an error, because its output routine repeats the header in one column only. There, the function sets the table in a box and releases the rows into the column. The column then breaks between the rows as a page does, and the header stands once. Both tools live in `paideia/skins/paideia-tables.tex`, which the table skins share.
+A skin draws a long table with `\paideia_table_longtable:nn {<columns>}{<rows>}`. In one column, that function calls `longtable`. In two-column text and in `multicols`, `longtable` raises an error, because its output routine repeats the header in one column only. There, the function sets the table in a box and releases the rows into the column. The column then breaks between the rows as a page does, and the header stands once. Both tools live in `paideia/src/skins/paideia-tables.tex`, which the table skins share.
 
 The grade box is `gradebox`, the block of the role `grade`. Inside it, `\gradeitem{<label>}{<points>}` draws one line of a grading scale, and `\gradetotal{<points>}` its total. Each line is a table `scale` of one row, so the lines of a scale need no environment of their own. The environment `rubric` replaces `graderubric`, and `\criterion{<label>}{<criteria>}{<points>}` adds one of its rows. The rubric is a table `rubric` with the columns `label`, `text` and `score`, under a header of three strings. The key `rubric/name` of `\paideiasetup` renames the environment. The skin sets the widths of the columns, so the rubric drops the positional widths of `graderubric`.
 
@@ -627,7 +627,7 @@ Code that builds a control-sequence name at runtime requires an explicit allowli
 
 Outside an allowlisted interface, each of these commands fails the check in core and feature files. For each table row and bypass case, a test must plant matching source and confirm the expected result.
 
-The command `scripts/static-boundary check` runs this gate. It reads the layers from the target units of the [source inventory](source-inventory.md), and it rejects each production file that this table does not assign. The record `tests/static-boundary/gate.yaml` holds the folders outside the production files, the core targets that may declare key names or call class tests, and the allowlist of interfaces that build control-sequence names.
+The command `support/static-boundary check` runs this gate. It reads the layers from the target units of the [source inventory](source-inventory.md), and it rejects each production file that this table does not assign. The record `tests/static-boundary/gate.yaml` holds the folders outside the production files, the core targets that may declare key names or call class tests, and the allowlist of interfaces that build control-sequence names.
 
 Amended on 2026-12-10: the table of adapter files, and the commands that build a name from text.
 
@@ -645,7 +645,7 @@ The colours of `scholia-classic` have one source, the records of the folder `sch
 
 A record holds the names of one prefix, because Chromata writes one layer per record with one prefix. A skin mixes its tints itself. A layer that held a tint would copy it when the look loads, so the tint would ignore a colour that the document redefines.
 
-The command `scripts/palette check` runs this gate, and `scripts/palette write` refreshes the layers after an edit of a record. The gate rejects three states. The last two concern the colours darkened by the share that the manual recommends for the key `color/darken`:
+The command `scholia-classic/scripts/palette check` runs this gate, and `scholia-classic/scripts/palette write` refreshes the layers after an edit of a record. The gate rejects three states. The last two concern the colours darkened by the share that the manual recommends for the key `color/darken`:
 
 - a layer that differs from its record;
 - an icon of a role whose contrast on its badge is below 3, the minimum of WCAG 2.1 for a graphic that carries information (criterion 1.4.11);
@@ -661,7 +661,7 @@ The gate fails when Chromata is absent, as the other gates do for their tools.
 
 The examples must compile through the public entry points. Article and Beamer fixtures must pass with `scholia-classic`, and with the plain skins alone. `scholia-classic` reproduces the current rendering of each role and form, so a slice that moves a role shows no visual change. A change that alters the rendering on purpose is a separate reviewed change.
 
-Visual baseline files live below `tests/visual-baselines/<family>/<adapter>/`. The [visual-baseline protocol](visual-baselines.md) defines their capture, comparison and upgrade workflow. Each family records these fields in `baseline.yaml`:
+Visual baseline files live below `<package>/tests/visual-baselines/<family>/<adapter>/`. The [visual-baseline protocol](visual-baselines.md) defines their capture, comparison and upgrade workflow. Each family records these fields in `baseline.yaml`:
 
 | Field | Recorded value |
 | --- | --- |
@@ -678,7 +678,7 @@ Reviewers inspect every committed page for its pedagogical role and visual layou
 
 ### Delivery gate
 
-Each package is a standalone l3build module with its own `ctanpkg`. Until the package split, a driver script at the repository root installs the four packages for build tools. From the split onward, each repository builds, checks and releases its own package. Before its checks, the repository installs the packages that its package requires. The repository of `scholia-classic` checks the skins for the forms of `paideia` with `paideia` installed as a test dependency, so `paideia` never depends on `scholia-classic`. A release runs `l3build ctan` in each repository. The modules of `scholia` install as one CTAN package. Each slice must update `sourcefiles` and `tdsdirs` in the `build.lua` of its package, together with the TeX directory layout. Then, `l3build check` must pass its installed-use smoke test against the staged package rather than the source tree. A slice that closes before the package split updates the current `build.lua` instead, and the gate applies in full from the split onward. Each package finds its strings in its own installed folder, and `semeia` finds its icons in its own. Each module loads its dependencies by bare package name, so that package hooks such as `package/scholia-core/after` match. After the final slice, `l3build manifest` regenerates the [package manifest](../../MANIFEST.md) in the same change.
+Each package is a standalone l3build module with its own `ctanpkg` and its own build file in its folder. The build file at the repository root runs each target in the four packages. Before its checks, each package installs the packages that it requires into its check tree, and its fixtures, cases and baselines compile against that tree alone. The package `scholia-classic` checks the skins for the forms of `paideia` with `paideia` installed as a test dependency, so `paideia` never depends on `scholia-classic`. A release runs `l3build ctan` in each package. The modules of `scholia` install as one CTAN package, into one folder. Each package finds its strings in its own installed folder, and `semeia` finds its icons in its own. Each module loads its dependencies by bare package name, so that package hooks such as `package/scholia-core/after` match. The build file at the root also compiles the examples of the manual against the four installed packages, and `l3build manifest` regenerates the manifest of each package.
 
 ^delivery-gate
 

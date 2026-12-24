@@ -33,7 +33,7 @@ Each icon with a drawing source in `semeia/svg/` is a Lucide icon. The shipped P
 ### Distribution Format
 
 Icons are organized by format:
-- **`semeia/icons/`**: the PDF files of the icon set of `semeia`, which `\semeiaicon` draws by name
+- **`semeia/src/icons/`**: the PDF files of the icon set of `semeia`, which `\semeiaicon` draws by name
 - **`semeia/svg/`**: the SVG drawing sources of these icons, for regenerating them in other formats or colors
 
 The package uses PDF icons by default for crisp vector rendering at any size.

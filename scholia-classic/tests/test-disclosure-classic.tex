@@ -1,0 +1,42 @@
+% FILE: scholia-classic/tests/test-disclosure-classic.tex
+% ==================================================================================================
+% Visual fixture of the disclosure skin of scholia-classic: the placeholders of \answer, dots and a
+% dotted line, then answers under the default policy blank and under the policy shown that the
+% setup of paideia sets in the body. The preamble sets the page geometry, the font family and the
+% spacing that the former scholia set, so that the page reproduces the former blanks.
+% The baseline record tests/visual-baselines/disclosure-classic/article/baseline.yaml lists the
+% target units of its page.
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper, margin=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{paideia}
+\usepackage{scholia-classic}
+\renewcommand{\familydefault}{\sfdefault}
+\setstretch{1.2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\begin{document}
+
+\section*{Placeholders}
+
+Dots: \answer[placeholder=dots, count=3, policy=blank]{}
+
+Dotted line: \answer[width=4cm, policy=blank]{}
+
+\section*{Solutions hidden}
+
+The capital of France is \answer[width=3cm]{Paris}.
+
+The answer is \answer[placeholder=dots, count=4]{42}.
+
+\section*{Solutions shown}
+
+\paideiasetup{disclosure/policy=shown}
+The capital of France is \answer[width=3cm]{Paris}.
+
+The answer is \answer[placeholder=dots, count=4]{42}.
+
+\end{document}
