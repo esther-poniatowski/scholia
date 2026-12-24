@@ -540,7 +540,9 @@ An interface persists only for one of three reasons:
 
 The split deletes every interface without such a reason, including commands with no known use, unread strings, icons with no registered name and duplicate definitions. Internal module paths remain private.
 
-The supported adapters are `article` and `beamer`, because both have regression fixtures. Fallback code for other paged classes does not add those classes to the supported set.
+The supported classes are `article`, `beamer` and `exam`. The classes `article` and `beamer` have regression fixtures, and the class `exam`, for which `paideia` declares the adapter `paideia-exam`, has the document cases of the group `exam` of `paideia` and of the group `classic-exam` of `scholia-classic`. Fallback code for other paged classes does not add those classes to the supported set.
+
+Amended on 2026-12-24: the class `exam` among the supported classes.
 
 Until the task `repository-split`, the repository holds the four packages as four l3build modules, so that a change to a shared interface lands in one commit. That task moves `semeia`, `scholia-classic` and `paideia`, each with its history, to their repositories. SlateFlow moves to a repository of its own, without a bridge to `scholia`. No package of this repository requires Diakosmos, SlateFlow or a private build tool.
 
