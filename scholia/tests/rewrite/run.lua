@@ -225,9 +225,11 @@ for _, case in ipairs(cases) do
   end
 end
 
--- Each name that a rule of step 3 rewrites has a case.
+-- Each name that a rule rewrites has a case.
 local required = {"form-block", "form-mark", "semeiaDeclareIcon", "centered", "box icon", "raw tcolorbox keys",
-  "card title", "icon height", "icon color", "arrow keys", "halo keys"}
+  "card title", "icon height", "icon color", "arrow keys", "halo keys", "type notion", "type autocheck",
+  "outline keys", "outline frame title", "beamer keys", "typed page depth", "optional braces",
+  "nested calls"}
 for _, spec in ipairs(data.inventory) do
   for _, row in ipairs(spec.rows) do
     for _, template in ipairs(row.rewrite or {}) do

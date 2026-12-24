@@ -87,6 +87,18 @@ return {
           target = [[`\paideiaresource{<type>}`, the tag form of the resource type of the same name, such as `\paideiaresource{knowledge}` for `\notionlabel` and `\paideiaresource{selfcheck}` for `\autochecklabel`; a starred form becomes the key `arrow`]],
           reason = [[`rewrite` (43, in five of the ten names)]],
           rule = [[arguments]],
+          rewrite = {
+            {command = "notionlabel", spec = "s m", handler = "label", type = "knowledge"},
+            {command = "exerciselabel", spec = "s m", handler = "label", type = "exercise"},
+            {command = "solutionlabel", spec = "s m", handler = "label", type = "solution"},
+            {command = "methodlabel", spec = "s m", handler = "label", type = "method"},
+            {command = "assessmentlabel", spec = "s m", handler = "label", type = "assessment"},
+            {command = "autochecklabel", spec = "s m", handler = "label", type = "selfcheck"},
+            {command = "keypointlabel", spec = "s m", handler = "label", type = "keypoint"},
+            {command = "researchlabel", spec = "s m", handler = "label", type = "research"},
+            {command = "summarylabel", spec = "s m", handler = "label", type = "summary"},
+            {command = "diagnosticlabel", spec = "s m", handler = "label", type = "diagnostic"},
+          },
         },
         {
           former = [[the type key `notion`, as an argument of `\newTypedPage`, `indexTypeTable` and `\summaryRef`]],
@@ -108,6 +120,9 @@ return {
           target = [[`\paideiaresource{<type>}` with the keys `number` and `title`]],
           reason = [[`rewrite` (23)]],
           rule = [[arguments]],
+          rewrite = {
+            {command = "summaryRef", spec = "m m o", output = "\\paideiaresource#keys{#1}", keys = {"number=#2", "title={#3}"}, arg_values = {[1] = "types"}},
+          },
         },
       },
     },
@@ -121,6 +136,9 @@ return {
           target = [[`paideia`: the environment `typedpage` with the keys `type`, `reference`, `chapter` and `title`; the rewrite closes each page before the next page or the end of the document]],
           reason = [[`rewrite` (179)]],
           rule = [[region]],
+          rewrite = {
+            {command = "newTypedPage", spec = "m m m m", handler = "typed-page"},
+          },
         },
         {
           former = [[`summarypage`, `keypointpage`]],
@@ -128,6 +146,10 @@ return {
           target = [[`paideia`: the environment `typedpage` with the keys `type` and `frame`; `summarypage` also sets `headings=false` to omit its header and footer, and `keypointpage` sets `rules=false` to keep its header and footer without rules]],
           reason = [[`rewrite` (39, 30)]],
           rule = [[region]],
+          rewrite = {
+            {environment = "summarypage", spec = "m m m", to = "typedpage", keys = {"type=summary", "reference=#1", "chapter={#2}", "title={#3}", "frame", "headings=false"}},
+            {environment = "keypointpage", spec = "m m m", to = "typedpage", keys = {"type=keypoint", "reference=#1", "chapter={#2}", "title={#3}", "frame", "rules=false"}},
+          },
         },
         {
           former = [[`\Author`, `\Year`]],
@@ -135,6 +157,9 @@ return {
           target = [[`paideia`: the keys `typedpage/author` and `typedpage/year` of `\paideiasetup`, which the footer reads]],
           reason = [[`rewrite` (261, 258)]],
           rule = [[setup]],
+          rewrite = {
+            {command = "renewcommand", spec = "s m o o m", handler = "definition", names = {Author = "typedpage/author", Year = "typedpage/year"}},
+          },
         },
       },
     },
@@ -148,6 +173,9 @@ return {
           target = [[`exercisebox`, the block of the `paideia` role `exercise`; the default kind is `autonomous`, and the second optional argument becomes the key `level`]],
           reason = [[`rewrite` (442)]],
           rule = [[arguments]],
+          rewrite = {
+            {environment = "exauto", spec = "o o", to = "exercisebox", keys = {"title={#1}", "level=#2"}},
+          },
         },
         {
           former = [[`exguided`, `exsemiguided`, `exmodel`]],
@@ -167,6 +195,9 @@ return {
           target = [[`solutionbox`, the block of the `paideia` role `solution`, which takes the label and the counter of the exercise; the title argument becomes the key `title`, and the optional number the key `number`]],
           reason = [[`rewrite` (74)]],
           rule = [[arguments]],
+          rewrite = {
+            {environment = "excorrection", spec = "o m", to = "solutionbox", keys = {"number=#1", "title={#2}"}},
+          },
         },
         {
           former = [[`extwocol`]],
@@ -174,6 +205,9 @@ return {
           target = [[`paideia`: the column layout `incolumns`, which sets any content in columns, with the keys `columns`, 2 by default, and `rule`; the argument `[separator]` becomes the key `rule`]],
           reason = [[`rewrite` (66)]],
           rule = [[arguments]],
+          rewrite = {
+            {environment = "extwocol", spec = "o", to = "incolumns", keys = {"rule@if#1"}},
+          },
         },
         {
           former = [[`\methodHint`, `\approachHint`]],
@@ -181,6 +215,10 @@ return {
           target = [[the mark form with the skin `classic-run-in` of `scholia-classic`, which draws a labelled tag followed by text in the role colour; `\methodHint{<text>}` becomes `\methodmark[skin=classic-run-in, title={<text>}]`; `\approachHint{<text>}` and its starred form become `\approachmark[title={<text>}]` of the `paideia` role `approach`, to which `scholia-classic` assigns the skin `classic-run-in`, numbered by the counter `paideia-approach`, which restarts at each exercise, each solution and each question item]],
           reason = [[`rewrite` (131, 10)]],
           rule = [[arguments]],
+          rewrite = {
+            {command = "methodHint", spec = "m", output = "\\methodmark#keys", keys = {"skin=classic-run-in", "title={#1}"}},
+            {command = "approachHint", spec = "s m", output = "\\approachmark#keys", keys = {"title={#2}"}},
+          },
         },
         {
           former = [[`\qstatement`]],
@@ -188,6 +226,9 @@ return {
           target = [[`paideia`: the key `statement` of the item `question`]],
           reason = [[`rewrite` (225)]],
           rule = [[content]],
+          rewrite = {
+            {command = "qstatement", spec = "m", output = "\\question#keys", keys = {"statement={#1}"}},
+          },
         },
         {
           former = [[`hint`]],
@@ -269,6 +310,11 @@ return {
           target = [[`paideia`: the environment `rubric`, a table `rubric` whose rows are `\criterion{<label>}{<criteria>}{<points>}`; the positional widths are dropped]],
           reason = [[`rewrite` (1)]],
           rule = [[arguments]],
+          rewrite = {
+            {environment = "graderubric", spec = "o o", to = "rubric", lossy = {{arg = 1, message = "the column widths of graderubric have no replacement"}, {arg = 2, message = "the column widths of graderubric have no replacement"}}},
+            {command = "gradedetailedrow", spec = "m m m", output = "\\criterion{#1}{#2}{#3}"},
+            {command = "gradedetailedrowlist", spec = "m m m", output = "\\criterion{#1}{#2}{#3}"},
+          },
         },
       },
     },
@@ -282,6 +328,10 @@ return {
           target = [[`\answer`, the disclosure command of `paideia`: `\answer[width=<width>]{<answer>}` and `\answer[placeholder=dots, count=<n>]{<answer>}`]],
           reason = [[`rewrite` (477, 256)]],
           rule = [[arguments]],
+          rewrite = {
+            {command = "solutionBlank", spec = "m m", output = "\\answer#keys{#2}", keys = {"width=#1"}},
+            {command = "solutionDotsBlank", spec = "m m", output = "\\answer#keys{#2}", keys = {"placeholder=dots", "count=#1"}},
+          },
         },
         {
           former = [[`\dotsBlank`]],
@@ -289,6 +339,9 @@ return {
           target = [[`paideia`: `\answer[placeholder=dots, count=<n>, policy=blank]{}`, so that the dots remain when the document default is `shown`]],
           reason = [[`rewrite` (32)]],
           rule = [[arguments]],
+          rewrite = {
+            {command = "dotsBlank", spec = "m", output = "\\answer#keys{}", keys = {"placeholder=dots", "count=#1", "policy=blank"}},
+          },
         },
         {
           former = [[`\ForceSolutions`]],
@@ -302,6 +355,9 @@ return {
           target = [[`\paideiasetup{disclosure/policy=shown}`]],
           reason = [[`rewrite` (6)]],
           rule = [[setup]],
+          rewrite = {
+            {command = "solutionstrue", spec = "", output = "\\paideiasetup{disclosure/policy=shown}"},
+          },
         },
       },
     },
@@ -315,6 +371,11 @@ return {
           target = [[`paideia-competencies`: the environment `competencies` on the table form; `\summarySection` becomes the group row `\competencygroup{<title>}`, and `\summaryCompetenceStar*` the row `\competency{<statement>}{<resources>}`, and every row draws the empty square; the unstarred form is dropped, since no document calls it]],
           reason = [[`rewrite` (20, 56, 237)]],
           rule = [[arguments]],
+          rewrite = {
+            {environment = "summaryTable", spec = "", to = "competencies"},
+            {command = "summarySection", spec = "m", output = "\\competencygroup{#1}"},
+            {command = "summaryCompetenceStar", spec = "s m m", output = "\\competency{#2}{#3}", star = "the unstarred \\summaryCompetenceStar has no replacement; the call stays"},
+          },
         },
         {
           former = [[`indexTypeTable`, `\indexEntry`]],
@@ -322,6 +383,10 @@ return {
           target = [[`paideia-resources`: the environment `resourceindex{<type>}` on the table form; `\indexEntry` becomes the row `\resource{<number>}{<title>}`; the header row of the starred form is dropped, since no document draws it]],
           reason = [[`rewrite` (63, 184)]],
           rule = [[arguments]],
+          rewrite = {
+            {environment = "indexTypeTable", spec = "s m", to = "resourceindex", args = "{#2}", arg_values = {[2] = "types"}, lossy = {{arg = 1, message = "the header row of the starred indexTypeTable has no replacement"}}},
+            {command = "indexEntry", spec = "m m", output = "\\resource{#1}{#2}"},
+          },
         },
       },
     },
@@ -335,6 +400,10 @@ return {
           target = [[`scholia-sequence`: the sequence `course`, declared by the deck with `\scholiaDeclareSequence{course}{form=list}`; `\sessionItem{<n>}{<title>}` becomes `\scholiaDeclareStage{course}{<n>}{title={<title>}}`, and `sessionList` with the current session `<n>` becomes `\scholiasequence[current=<n>]{course}`, with an empty `current` for `0`, which the classic list draws in black where the former list drew every session in grey; the spacing argument becomes the key `sequence/stage skip` of `\scholiaclassicsetup`]],
           reason = [[`rewrite` (37, 22)]],
           rule = [[declarations]],
+          rewrite = {
+            {environment = "sessionList", spec = "o m", handler = "session-list"},
+            {command = "sessionItem", spec = "m m", handler = "session-stage"},
+          },
         },
         {
           former = [[`\outlineStep`, `\outlineArrow`]],
@@ -342,6 +411,10 @@ return {
           target = [[`scholia-sequence`: `\scholiaDeclareStage` and `\scholiaDeclareLink`, each naming a sequence declared by `\scholiaDeclareSequence`; the position of a stage and the path of a link move into the group `engine/tikz`, which the diagram skin of `scholia-classic` reads to draw each link as an arrow]],
           reason = [[`rewrite` (28, 23)]],
           rule = [[declarations]],
+          rewrite = {
+            {command = "outlineStep", spec = "m m m m m m", handler = "outline-step"},
+            {command = "outlineArrow", spec = "m m m", handler = "outline-link"},
+          },
         },
         {
           former = [[`\outlineRender`]],
@@ -349,6 +422,9 @@ return {
           target = [[`scholia-sequence`: `\scholiasequence`, the class-independent command that draws a declared sequence from its name]],
           reason = [[`rewrite` (5)]],
           rule = [[declarations]],
+          rewrite = {
+            {command = "outlineRender", spec = "m", handler = "outline-render"},
+          },
         },
         {
           former = [[`\outlineFrame`]],
@@ -356,6 +432,9 @@ return {
           target = [[a Beamer frame that holds `\scholiasequence`; the rewrite writes the current frame title into the frame]],
           reason = [[`rewrite` (13)]],
           rule = [[region]],
+          rewrite = {
+            {command = "outlineFrame", spec = "m", handler = "outline-frame"},
+          },
         },
         {
           former = [[`\outlineSet`]],
@@ -363,6 +442,9 @@ return {
           target = [[`\scholiaclassicsetup`, the setup command of `scholia-classic`, with the `sequence` subtree]],
           reason = [[`rewrite` (3)]],
           rule = [[setup]],
+          rewrite = {
+            {command = "outlineSet", spec = "m", handler = "outline-setup"},
+          },
         },
       },
     },
@@ -450,6 +532,9 @@ return {
           target = [[`\SetKeys[slateflow]{layout=<layout>}`, which selects a layout of the outer theme of SlateFlow, and `\setbeamercolor`]],
           reason = [[`rewrite` (9)]],
           rule = [[setup]],
+          rewrite = {
+            {command = "scholiaBeamerSetup", spec = "m", handler = "beamer-setup"},
+          },
         },
         {
           former = [[`\titlebackground`]],
@@ -637,6 +722,8 @@ return {
       ["star"] = "rgb,255:red,250;green,190;blue,25",
     },
   },
+  -- The former types of resource whose name changed, wherever a type is an argument.
+  types = {notion = "knowledge", autocheck = "selfcheck"},
   -- The rename tables of step 2 of the migration guide, in the order of the guide.
   guide = {
     {

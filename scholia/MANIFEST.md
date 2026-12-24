@@ -56,6 +56,8 @@ folders, with the README and the license.
 
 * edits.lua 
 * files.lua 
+* handlers.lua 
+* keys.lua 
 * rules.lua 
 * scanner.lua 
 
