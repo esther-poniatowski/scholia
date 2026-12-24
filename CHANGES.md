@@ -11,276 +11,73 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Added
 
 - The package `semeia`, which provides graphic primitives without meaning or house values. A document loads it without Scholia:
-  - `semeia-icons` registers the icon set. `\semeiaicon[height=..., color=...]{<name>}` draws an icon by its name, the stem of its file, in the colour of its key `color`, by default the colour in force. No icon file sets a colour, and the script `scripts/semeia-strip-colors` removes the colours of a new icon. `\semeiaDeclareIcon{<name>}{<file>}` registers or overrides a name. A file name raises an error that names `\semeiaDeclareIcon`
+  - `semeia-icons` registers the icon set. `\semeiaicon[height=..., color=...]{<name>}` draws an icon by its name, the stem of its file, in the colour of its key `color`, by default the colour in force. No icon file sets a colour, and the script `semeia/scripts/semeia-strip-colors` removes the colours of a new icon. `\semeiaDeclareIcon{<name>}{<file>}` registers or overrides a name. A file name raises an error that names `\semeiaDeclareIcon`
   - `semeia-shapes` draws the inline arrow `\semeiaarrow`, the tapered arrow `\pic {semeia taper arrow={...}}`, the halo `\semeiahalo`, the icon badge (`\semeiabadge`, whose key `icon color` colours its icon, and the TikZ style `semeia badge`) and the circled number (`\semeiacircled` and the TikZ style `semeia circled number`)
   - `\semeiasetup{<component>/<key>=<value>}` sets the defaults of both modules
-- A manual of the four packages, with one chapter per package. Each example
-  prints its source, then its drawing with `scholia-classic`, and without a look
-  where the two drawings differ
-- The module `scholia-core`, written in expl3, which loads without the other
-  modules of Scholia:
-  - `\scholiaDeclareRegistry{<registry>}{required={...}, optional={...}}`
-    declares a registry and the properties of its entries, and
-    `\scholiaDeclareEntry{<registry>}{<entry>}{<property>=<value>, ...}`
-    declares or replaces an entry. A missing required property, an unknown
-    property or an unknown registry raises an error
-  - `\scholiaEntryProperty`, `\scholiaIfEntryTF` and `\scholiaMapEntries` read
-    the entries, the last one in declaration order
-  - `\scholiaDeclareAdapter{<class>}{<module>}` declares an adapter module of
-    a package, which the core loads at the end of that package for the loaded
-    class. The class `*` declares the fallback for a class without a module
-  - `\scholiaDeclareSetup{<command>}{<package>}` declares the setup command of
-    a package, and `\scholiaDeclareComponent{<package>}{<component>}{<key>=<default>, ...}`
-    declares a component with its keys. Every component also accepts the
-    eight portable keys of the core, such as `skin`, `color` and `breakable`.
-    The core declares `\scholiasetup`
-  - A setup command takes `<component>/<key>=<value>` and
-    `<component>/engine/<engine>={...}`. `\scholiaSetKeys{<package>}{<component>}{<keys>}`
-    applies the keys of one instance, and `\scholiaKeyValue{<key>}` and
-    `\scholiaEngineGroup{<engine>}` read them.
-    `\scholiaSetupValue{<package>}{<component>}{<key>}` reads a default. Any
-    other key raises an error that names the faulty part, and at the end of the
-    document one warning lists the engines that received a group but have no
-    skin.
-    `\scholiaNoteEngineGroup{<engine>}` adds to this warning the engine of a
-    group that a package stores outside a component
-  - `\scholiaDeclareStrings{<package>}{<code>}{<string>=<text>, ...}` declares
-    the strings of a package in one language, and
-    `\scholiaDeclareStringFiles{<package>}{<prefix>}` names the prefix of its
-    table files. At `\begin{document}`, the core takes the language from the
-    key `strings/language` of `\scholiasetup`, or else from `\languagename`.
-    Aliases map the language name to a table, and `\scholiaDeclareLanguage`
-    adds aliases.
-    `\scholiaString{<package>}{<string>}` reads a string, and the key
-    `strings/<string>` of a setup command overrides it. A missing language or
-    string falls back to English with one information message
-  - `\scholiaDeclareForm{<form>}{kind=<kind>, fields={...}, plain=<skin>}`
-    declares a form, `\scholiaDeclareSkin{<skin>}{<engine>}` registers a skin
-    and activates its engine, and `\scholiaDeclareSkinForm{<skin>}{<form>}{...}`
-    gives the code of a skin for one form.
-    `\scholiaDeclareTheme{<theme>}{form/<form>=<skin>, role/<role>=<skin>}`
-    assigns skins to forms and roles, and the key `skins/theme` of
-    `\scholiasetup` orders several themes. Without it, several themes raise
-    an error at `\begin{document}`. `\scholiaExtendTheme{<theme>}{...}` adds
-    assignments to a declared theme, with the same keys
-  - `\scholiaSkinBegin{<form>}{<fields>}` and `\scholiaSkinEnd{<form>}` draw an
-    environment form, and `\scholiaSkinUse{<form>}{<fields>}` draws a command
-    form or a display form, which stands in a paragraph of its own. The skin
-    of an instance is its key `skin`, else the skin that the first theme
-    assigns to its role or its form, else the plain skin of the form. A skin
-    reads the record of the instance with `\scholiaField{<field>}`.
-    `\scholiaSkinOpen{<form>}{<fields>}` draws the opening of an environment
-    form that no `\scholiaSkinEnd` closes, and keeps the record of the
-    enclosing instance. A command form declared with `box=false` runs the code
-    of its skin on the line in progress, without a box, so that the skin
-    places its output on the line
-  - A declared key whose default is `true` or `false` takes only these values,
-    and alone it means `true`
-- The module `scholia-blocks`, the block grammar, with the eleven neutral roles
-  `error`, `example`, `idea`, `instruction`, `method`, `objective`, `question`,
-  `remark`, `summary`, `tip` and `warning`:
-  - each role has four forms: a block `\begin{<role>box}[<keys>]`, a mark
-    `\<role>mark[<keys>]`, which stands in a paragraph of its own, an inline
-    tag `\<role>tag[<keys>]`, and an inline badge `\<role>badge[<keys>]`, the
-    sign of the role. Each form takes the portable keys, such as
-    `title`, and the keys `provisional` and `number`
-  - `\scholiaDeclareRole{<package>}{<role>}{icon=..., label=..., counter=...}`
-    declares a role. A role with a counter numbers its instances, and the key
-    `number` gives the number of one instance without stepping the counter.
-    That instance still resets the counters placed within the counter
-  - the keys `block name`, `mark name`, `tag name` and `badge name` of a role
-    rename its forms, as in `\scholiasetup{tip/block name=astuce}`. The names
-    are defined at the end of the preamble, and a taken name raises an error
-    that names its renaming key
-  - the key `keys` of a role declares further keys of its component, and the
-    key `prepare` names a command that runs at each instance, after the keys
-    and the counter. The command gives fields of the record, such as the
-    icon or the extras, with `\scholiaBlockFields{<fields>}`
-- The module `scholia-plain`, whose skins draw the block, mark, tag and badge
-  forms without a box engine, TikZ, a colour or an icon. Each prints the
-  label of the role and the provisional mark, from the English and French
-  string tables of `scholia`, and the number. Every form but the badge also
-  prints the title and the extras
-- The module `scholia-math`, with the roles of mathematical exposition
-  `definition`, `notation`, `proof` and `theorem`. Their labels enter the
-  English and French string tables of `scholia`
-- The module `scholia-sequence`, with named sequences of declared stages and
-  links:
-  - `\scholiaDeclareSequence`, `\scholiaDeclareStage` and `\scholiaDeclareLink`
-    declare a sequence, its stages and its links
-  - `\scholiasequence` draws a sequence as a list or as a diagram, with an
-    optional current stage
-  - the readers `\scholiaMapStages`, `\scholiaStageProperty`,
-    `\scholiaStageState`, `\scholiaMapLinks` and `\scholiaLinkProperty` give a
-    skin the stages, the links and the state of each stage
-  - the plain skin draws both forms as a numbered list and sets the current
-    stage in bold
-- The package `scholia-classic`, the current look on the block grammar, and
-  its theme `classic`:
-  - `classic-titlebar` draws the block with a title bar and the mark as a
-    title-only bar, as the current boxes and marks of the roles
-  - `classic-attached` draws the block with a title attached to a dotted
-    frame and the mark as a dotted bar, as the current proof box and mark
-  - `classic-card` draws the block with a floating label and an icon badge,
-    as the current idea card
-  - `classic-outlined` draws the block and the mark of `classic-titlebar`
-    outlined in a darker tint, with a black heading, as the current summary
-    box and mark
-  - `classic-caption` draws the block of `classic-attached` in a thinner
-    frame, with the label of the role as a small italic caption, as the
-    current example illustration
-  - `classic-tag` draws the tag as an inline frame that holds the label and
-    the number, followed by the title. Once `paideia` has loaded, in either
-    order, the skin also draws the resource tag, and the theme assigns the
-    skin to that form. An arrow precedes the frame when the key `arrow` is
-    `true`
-  - `classic-badge` draws the badge as `\semeiabadge` in the colour of the
-    role, sized for a line of text
-  - `classic-page` draws the banner of a typed page of `paideia` and its
-    full-page frame. The banner holds the icon badge and the label of the
-    type, then a box for the chapter and the title. Once `paideia` has
-    loaded, in either order, the theme takes the skin for both forms
-  - `classic-exercise` draws the exercises and the solutions of `paideia`
-    in a thin grey frame, with the heading attached to its top left. It draws
-    the level of an exercise as stars. `classic-columns` draws the column
-    layout of `paideia` with a gap of 18pt and a dotted rule
-  - `classic-run-in` draws a mark as an inline frame followed by its title in
-    the colour of the role, and a block as a bold heading run into an italic
-    body. The theme takes it for the roles `approach` and `hint` of `paideia`,
-    and any role takes it through the key `skin`, as in
-    `\methodmark[skin=classic-run-in, title=...]`
-  - `classic-numbering` draws the numbered items of `paideia` with their
-    current markers and hanging indents: a circled, squared or parenthesized
-    number, and a statement in a grey box. The theme takes it for the form
-    `item`
-  - `classic-grading` draws the grade box of `paideia` as the former grade
-    box. It also draws the points of a question in brackets at the right
-    margin, in the colour of the role `grade`. `classic-tables` draws the tables of
-    `paideia`: a grading scale as lines, the rubric as a bordered table
-    with a tinted header, and the competency grid and the resource index as
-    the former `summaryTable` and `indexTypeTable`
-  - `classic-disclosure` draws the placeholders of the answers of `paideia`
-    as the former blanks: a dotted underline, drawn by `ulem`, and ellipses
-  - `classic-sequence-list` draws a sequence as the current session list,
-    with a circled number per stage, and `classic-sequence-diagram` draws it
-    as the current outline, with a box per stage and an arrow per link. Once
-    `scholia-sequence` has loaded, in either order, the theme takes both skins
-  - `\scholiaclassicsetup` sets the keys of the look. Its keys
-    `sequence/stage width`, `stage height`, `stage font` and `scale` size the
-    diagram, and `sequence/stage skip` spaces the list. Its key `color/darken`
-    mixes the titles, their icons, the icons of the badges and the grey texts
-    with a percentage of black, 0 by default. With 50, each text reaches a
-    contrast of 4.5
-  - a heading shows the icon and the title, the label and the number before
-    the title when the instance has a number, and the provisional mark
-  - the theme assigns `classic-card` to the role `idea`, `classic-attached`
-    to `proof`, `classic-outlined` to `summary` and `classic-caption` to
-    `example`
-  - the colour values of the neutral roles and of the roles of
-    `scholia-math`, under the names `scholia-<role>`. The colour of the role
-    `summary` takes the value of the former `scholia-summary-light`
-  - the colour values of the resource types of `paideia`, under the names
-    `paideia-resource-<type>`, with the values of the former type colours,
-    and the gold of the star icon of the banner, under the name
-    `scholia-classic-icon-star`
-  - the palette records of `scholia-classic/palette/`, which hold every colour
-    of the look. Chromata compiles them into the committed layers
-    `scholia-classic-color-*.tex`, so a document needs no additional tool. The
-    colours and their public names are unchanged
-- The package `paideia`, the teaching concepts and mechanisms on the block
-  grammar:
-  - `\paideiaDeclareResourceType{<type>}{icon=<name>, label=<string>}`
-    declares or replaces a resource type, with the colour name
-    `paideia-resource-<type>` and the label string `resource <type>`
-  - `\paideiaresource[<keys>]{<type>}` draws a reference to a resource of the
-    type, in the form `resource tag`, and replaces the ten label commands,
-    such as `\notionlabel`, and `\summaryRef`. The keys `number`, `title` and
-    `arrow` give its number, its title and an arrow that points to the resource. The
-    plain skin prints the label and the number in bold, the title in
-    parentheses, in brackets
-  - the module `paideia-defaults` declares the eleven resource types, with
-    `knowledge` in place of `notion` and `selfcheck` in place of `autocheck`.
-    `\usepackage[defaults=false]{paideia}` omits the module
-  - `\paideiasetup{<component>/<key>=<value>}` sets the defaults of the
-    components of `paideia`
-  - the environment `typedpage` opens a resource on a new page, with a banner
-    that shows its type, its chapter and its title, and replaces
-    `\newTypedPage`, `summarypage`, `keypointpage` and `typedpagefull`. The
-    keys `type`, `reference`, `chapter` and `title` describe the resource;
-    `frame` surrounds its pages with a frame, `rules=false` removes the rules
-    of the header and the footer, and `headings=false` removes both.
-    `heading color` gives the colour of their texts. The keys
-    `typedpage/author` and `typedpage/year` of `\paideiasetup` replace
-    `\Author` and `\Year`
-  - the environment `exercisebox` replaces `exauto`, `exguided`, `exsemiguided`
-    and `exmodel`. Its key `kind` takes `guided`, `semiguided`, `autonomous`,
-    the default, or `modeling`, and gives the icon of the exercise; its key
-    `level` gives the difficulty. The environment `solutionbox` replaces
-    `excorrection`, with the label and the counter of the exercises. Both
-    names follow the rule `<role>box` of the blocks, so they leave the names
-    `exercise` and `solution` to `xsim` and the class `beamer`
-  - the environment `incolumns` replaces `extwocol`, and sets any content in
-    columns, with the keys `columns` and `rule`
-  - `\approachmark[title=...]` replaces `\approachHint` and its starred form,
-    and numbers the approaches. The numbers restart at each exercise and each
-    solution. The environment `hintbox`, the block of the role `hint`,
-    replaces the environment `hint`
-  - `\paideiaDeclareItem{<item>}{counter=..., marker=..., parent=..., numbering=...}`
-    declares a numbered item, as an environment and as a bare command that
-    runs until the next item. The key `marker` names the marker that a skin
-    draws, `parent` numbers the item within a declared item, and `numbering`
-    sets the style of its number. The key `statement` of an item sets its
-    statement apart from its answer. `paideia` declares `question`, numbered
-    within the exercise, and `subquestion`, lettered within the question.
-    Both items restart the numbers of the approaches, and replace the
-    environments `question` and `subquestion` of `scholia`. The key
-    `<item>/name` of `\paideiasetup` renames an item
-  - the display form `table`: a skin draws a table from its name, the kinds
-    of its columns, a header and the rows that a feature collects
-  - `\gradepoints{<points>}` prints the points of a question and replaces
-    `\gradeq` and `\gradesubq`. The points are free text, such as `1,5 pt`.
-    `\gradeitem` and `\gradetotal` draw the lines of a grading scale inside
-    `gradebox`, whose title becomes the key `title`. The environment `rubric`
-    replaces `graderubric`, with one row per `\criterion{<label>}{<criteria>}{<points>}`,
-    and the key `rubric/name` of `\paideiasetup` renames it. The positional
-    widths of `graderubric` are dropped
-  - `\answer[<keys>]{<answer>}` prints an answer, or a placeholder in its
-    place, and replaces `\solutionBlank`, `\solutionDotsBlank` and
-    `\dotsBlank`. The key `policy` prints the placeholder, `blank`, or the
-    answer, `shown`. The key `placeholder` selects a line or dots, whose
-    sizes the keys `width` and `count` give. A build that defines `\ForceSolutions` prints the
-    answers over the key `disclosure/policy` of `\paideiasetup`, and the key
-    `policy` of an answer overrides both. The key `disclosure/name` renames
-    the command
-  - the environment `competencies` of the module `paideia-competencies`
-    replaces `summaryTable`. `\competencygroup{<title>}` replaces
-    `\summarySection`, and `\competency{<statement>}{<resources>}` replaces
-    `\summaryCompetenceStar*` and always draws the empty square. The key
-    `competencies/name` of `\paideiasetup` renames the environment
-  - the environment `resourceindex{<type>}` replaces `indexTypeTable`, and
-    `\resource{<number>}{<title>}` replaces `\indexEntry`. The index takes the
-    label, the colour and the icon of its type, and the keys `title`, `color`
-    and `icon` replace them. The key `resource index/name` renames the
-    environment. The header row of the starred `indexTypeTable`
-    is dropped
-  - the article adapter `paideia-article` sets the page style of each typed
-    page. The header holds the reference and the chapter, and the footer the
-    metadata and the number of the page within the typed page. The core loads
-    the adapter for the class `article` and for any class without an adapter
-    of its own
-- The keys `typedpage/name`, `points/name`, `scale/item name` and
-  `scale/total name` of `\paideiasetup`, which rename `typedpage`,
-  `\gradepoints`, `\gradeitem` and `\gradetotal`. A taken name raises an error
-  that names the key
-- The command `\scholiaIfStringTF{<package>}{<string>}{<true>}{<false>}`, which
-  tests whether a string has a text
-- The command
-  `\scholiaDeclareName{<package>}{<component>/<key>}{<kind>}{<construct>}{<code>}`,
-  which declares a key that holds the name of an environment or of a command.
-  The core defines the name at the end of the preamble, and raises an error for
-  a taken name or an empty one
-- The starred form `\scholiaDeclareComponent*`, which declares a group of
-  settings without the keys common to every construct
+- A manual of the four packages, with one chapter per package. Each example prints its source, then its drawing with `scholia-classic`, and without a look where the two drawings differ
+- The module `scholia-core`, written in expl3, which loads without the other modules of Scholia:
+  - `\scholiaDeclareRegistry{<registry>}{required={...}, optional={...}}` declares a registry and the properties of its entries, and `\scholiaDeclareEntry{<registry>}{<entry>}{<property>=<value>, ...}` declares or replaces an entry. A missing required property, an unknown property or an unknown registry raises an error
+  - `\scholiaEntryProperty`, `\scholiaIfEntryTF` and `\scholiaMapEntries` read the entries, the last one in declaration order
+  - `\scholiaDeclareAdapter{<class>}{<module>}` declares an adapter module of a package, which the core loads at the end of that package for the loaded class. The class `*` declares the fallback for a class without a module
+  - `\scholiaDeclareSetup{<command>}{<package>}` declares the setup command of a package, and `\scholiaDeclareComponent{<package>}{<component>}{<key>=<default>, ...}` declares a component with its keys. Every component also accepts the eight portable keys of the core, such as `skin`, `color` and `breakable`. The core declares `\scholiasetup`
+  - A setup command takes `<component>/<key>=<value>` and `<component>/engine/<engine>={...}`. `\scholiaSetKeys{<package>}{<component>}{<keys>}` applies the keys of one instance, and `\scholiaKeyValue{<key>}` and `\scholiaEngineGroup{<engine>}` read them. `\scholiaSetupValue{<package>}{<component>}{<key>}` reads a default. Any other key raises an error that names the faulty part, and at the end of the document one warning lists the engines that received a group but have no skin. `\scholiaNoteEngineGroup{<engine>}` adds to this warning the engine of a group that a package stores outside a component
+  - `\scholiaDeclareStrings{<package>}{<code>}{<string>=<text>, ...}` declares the strings of a package in one language, and `\scholiaDeclareStringFiles{<package>}{<prefix>}` names the prefix of its table files. At `\begin{document}`, the core takes the language from the key `strings/language` of `\scholiasetup`, or else from `\languagename`. Aliases map the language name to a table, and `\scholiaDeclareLanguage` adds aliases. `\scholiaString{<package>}{<string>}` reads a string, and the key `strings/<string>` of a setup command overrides it. A missing language or string falls back to English with one information message
+  - `\scholiaDeclareForm{<form>}{kind=<kind>, fields={...}, plain=<skin>}` declares a form, `\scholiaDeclareSkin{<skin>}{<engine>}` registers a skin and activates its engine, and `\scholiaDeclareSkinForm{<skin>}{<form>}{...}` gives the code of a skin for one form. `\scholiaDeclareTheme{<theme>}{form/<form>=<skin>, role/<role>=<skin>}` assigns skins to forms and roles, and the key `skins/theme` of `\scholiasetup` orders several themes. Without it, several themes raise an error at `\begin{document}`. `\scholiaExtendTheme{<theme>}{...}` adds assignments to a declared theme, with the same keys
+  - `\scholiaSkinBegin{<form>}{<fields>}` and `\scholiaSkinEnd{<form>}` draw an environment form, and `\scholiaSkinUse{<form>}{<fields>}` draws a command form or a display form, which stands in a paragraph of its own. The skin of an instance is its key `skin`, else the skin that the first theme assigns to its role or its form, else the plain skin of the form. A skin reads the record of the instance with `\scholiaField{<field>}`. `\scholiaSkinOpen{<form>}{<fields>}` draws the opening of an environment form that no `\scholiaSkinEnd` closes, and keeps the record of the enclosing instance. A command form declared with `box=false` runs the code of its skin on the line in progress, without a box, so that the skin places its output on the line
+  - A declared key whose default is `true` or `false` takes only these values, and alone it means `true`
+- The module `scholia-blocks`, the block grammar, with the eleven neutral roles `error`, `example`, `idea`, `instruction`, `method`, `objective`, `question`, `remark`, `summary`, `tip` and `warning`:
+  - each role has four forms: a block `\begin{<role>box}[<keys>]`, a mark `\<role>mark[<keys>]`, which stands in a paragraph of its own, an inline tag `\<role>tag[<keys>]`, and an inline badge `\<role>badge[<keys>]`, the sign of the role. Each form takes the portable keys, such as `title`, and the keys `provisional` and `number`
+  - `\scholiaDeclareRole{<package>}{<role>}{icon=..., label=..., counter=...}` declares a role. A role with a counter numbers its instances, and the key `number` gives the number of one instance without stepping the counter. That instance still resets the counters placed within the counter
+  - the keys `block name`, `mark name`, `tag name` and `badge name` of a role rename its forms, as in `\scholiasetup{tip/block name=astuce}`. The names are defined at the end of the preamble, and a taken name raises an error that names its renaming key
+  - the key `keys` of a role declares further keys of its component, and the key `prepare` names a command that runs at each instance, after the keys and the counter. The command gives fields of the record, such as the icon or the extras, with `\scholiaBlockFields{<fields>}`
+- The module `scholia-plain`, whose skins draw the block, mark, tag and badge forms without a box engine, TikZ, a colour or an icon. Each prints the label of the role and the provisional mark, from the English and French string tables of `scholia`, and the number. Every form but the badge also prints the title and the extras
+- The module `scholia-math`, with the roles of mathematical exposition `definition`, `notation`, `proof` and `theorem`. Their labels enter the English and French string tables of `scholia`
+- The module `scholia-sequence`, with named sequences of declared stages and links:
+  - `\scholiaDeclareSequence`, `\scholiaDeclareStage` and `\scholiaDeclareLink` declare a sequence, its stages and its links
+  - `\scholiasequence` draws a sequence as a list or as a diagram, with an optional current stage
+  - the readers `\scholiaMapStages`, `\scholiaStageProperty`, `\scholiaStageState`, `\scholiaMapLinks` and `\scholiaLinkProperty` give a skin the stages, the links and the state of each stage
+  - the plain skin draws both forms as a numbered list and sets the current stage in bold
+- The package `scholia-classic`, the current look on the block grammar, and its theme `classic`:
+  - `classic-titlebar` draws the block with a title bar and the mark as a title-only bar, as the current boxes and marks of the roles
+  - `classic-attached` draws the block with a title attached to a dotted frame and the mark as a dotted bar, as the current proof box and mark
+  - `classic-card` draws the block with a floating label and an icon badge, as the current idea card
+  - `classic-outlined` draws the block and the mark of `classic-titlebar` outlined in a darker tint, with a black heading, as the current summary box and mark
+  - `classic-caption` draws the block of `classic-attached` in a thinner frame, with the label of the role as a small italic caption, as the current example illustration
+  - `classic-tag` draws the tag as an inline frame that holds the label and the number, followed by the title. Once `paideia` has loaded, in either order, the skin also draws the resource tag, and the theme assigns the skin to that form. An arrow precedes the frame when the key `arrow` is `true`
+  - `classic-badge` draws the badge as `\semeiabadge` in the colour of the role, sized for a line of text
+  - `classic-page` draws the banner of a typed page of `paideia` and its full-page frame. The banner holds the icon badge and the label of the type, then a box for the chapter and the title. Once `paideia` has loaded, in either order, the theme takes the skin for both forms
+  - `classic-exercise` draws the exercises and the solutions of `paideia` in a thin grey frame, with the heading attached to its top left. It draws the level of an exercise as stars. `classic-columns` draws the column layout of `paideia` with a gap of 18pt and a dotted rule
+  - `classic-run-in` draws a mark as an inline frame followed by its title in the colour of the role, and a block as a bold heading run into an italic body. The theme takes it for the roles `approach` and `hint` of `paideia`, and any role takes it through the key `skin`, as in `\methodmark[skin=classic-run-in, title=...]`
+  - `classic-numbering` draws the numbered items of `paideia` with their current markers and hanging indents: a circled, squared or parenthesized number, and a statement in a grey box. The theme takes it for the form `item`
+  - `classic-grading` draws the grade box of `paideia` as the former grade box. It also draws the points of a question in brackets at the right margin, in the colour of the role `grade`. `classic-tables` draws the tables of `paideia`: a grading scale as lines, the rubric as a bordered table with a tinted header, and the competency grid and the resource index as the former `summaryTable` and `indexTypeTable`
+  - `classic-disclosure` draws the placeholders of the answers of `paideia` as the former blanks: a dotted underline, drawn by `ulem`, and ellipses
+  - `classic-sequence-list` draws a sequence as the current session list, with a circled number per stage, and `classic-sequence-diagram` draws it as the current outline, with a box per stage and an arrow per link. Once `scholia-sequence` has loaded, in either order, the theme takes both skins
+  - `\scholiaclassicsetup` sets the keys of the look. Its keys `sequence/stage width`, `stage height`, `stage font` and `scale` size the diagram, and `sequence/stage skip` spaces the list. Its key `color/darken` mixes the titles, their icons, the icons of the badges and the grey texts with a percentage of black, 0 by default. With 50, each text reaches a contrast of 4.5
+  - a heading shows the icon and the title, the label and the number before the title when the instance has a number, and the provisional mark
+  - the theme assigns `classic-card` to the role `idea`, `classic-attached` to `proof`, `classic-outlined` to `summary` and `classic-caption` to `example`
+  - the colour values of the neutral roles and of the roles of `scholia-math`, under the names `scholia-<role>`. The colour of the role `summary` takes the value of the former `scholia-summary-light`
+  - the colour values of the resource types of `paideia`, under the names `paideia-resource-<type>`, with the values of the former type colours, and the gold of the star icon of the banner, under the name `scholia-classic-icon-star`
+  - the palette records of `scholia-classic/palette/`, which hold every colour of the look. Chromata compiles them into the committed layers `scholia-classic-color-*.tex`, so a document needs no additional tool. The colours and their public names are unchanged
+- The package `paideia`, the teaching concepts and mechanisms on the block grammar:
+  - `\paideiaDeclareResourceType{<type>}{icon=<name>, label=<string>}` declares or replaces a resource type, with the colour name `paideia-resource-<type>` and the label string `resource <type>`
+  - `\paideiaresource[<keys>]{<type>}` draws a reference to a resource of the type, in the form `resource tag`, and replaces the ten label commands, such as `\notionlabel`, and `\summaryRef`. The keys `number`, `title` and `arrow` give its number, its title and an arrow that points to the resource. The plain skin prints the label and the number in bold, the title in parentheses, in brackets
+  - the module `paideia-defaults` declares the eleven resource types, with `knowledge` in place of `notion` and `selfcheck` in place of `autocheck`. `\usepackage[defaults=false]{paideia}` omits the module
+  - `\paideiasetup{<component>/<key>=<value>}` sets the defaults of the components of `paideia`
+  - the environment `typedpage` opens a resource on a new page, with a banner that shows its type, its chapter and its title, and replaces `\newTypedPage`, `summarypage`, `keypointpage` and `typedpagefull`. The keys `type`, `reference`, `chapter` and `title` describe the resource; `frame` surrounds its pages with a frame, `rules=false` removes the rules of the header and the footer, and `headings=false` removes both. `heading color` gives the colour of their texts. The keys `typedpage/author` and `typedpage/year` of `\paideiasetup` replace `\Author` and `\Year`
+  - the environment `exercisebox` replaces `exauto`, `exguided`, `exsemiguided` and `exmodel`. Its key `kind` takes `guided`, `semiguided`, `autonomous`, the default, or `modeling`, and gives the icon of the exercise; its key `level` gives the difficulty. The environment `solutionbox` replaces `excorrection`, with the label and the counter of the exercises. Both names follow the rule `<role>box` of the blocks, so they leave the names `exercise` and `solution` to `xsim` and the class `beamer`
+  - the environment `incolumns` replaces `extwocol`, and sets any content in columns, with the keys `columns` and `rule`
+  - `\approachmark[title=...]` replaces `\approachHint` and its starred form, and numbers the approaches. The numbers restart at each exercise and each solution. The environment `hintbox`, the block of the role `hint`, replaces the environment `hint`
+  - `\paideiaDeclareItem{<item>}{counter=..., marker=..., parent=..., numbering=...}` declares a numbered item, as an environment and as a bare command that runs until the next item. The key `marker` names the marker that a skin draws, `parent` numbers the item within a declared item, and `numbering` sets the style of its number. The key `statement` of an item sets its statement apart from its answer. `paideia` declares `question`, numbered within the exercise, and `subquestion`, lettered within the question. Both items restart the numbers of the approaches, and replace the environments `question` and `subquestion` of `scholia`. The key `<item>/name` of `\paideiasetup` renames an item
+  - the display form `table`: a skin draws a table from its name, the kinds of its columns, a header and the rows that a feature collects
+  - `\gradepoints{<points>}` prints the points of a question and replaces `\gradeq` and `\gradesubq`. The points are free text, such as `1,5 pt`. `\gradeitem` and `\gradetotal` draw the lines of a grading scale inside `gradebox`, whose title becomes the key `title`. The environment `rubric` replaces `graderubric`, with one row per `\criterion{<label>}{<criteria>}{<points>}`, and the key `rubric/name` of `\paideiasetup` renames it. The positional widths of `graderubric` are dropped
+  - `\answer[<keys>]{<answer>}` prints an answer, or a placeholder in its place, and replaces `\solutionBlank`, `\solutionDotsBlank` and `\dotsBlank`. The key `policy` prints the placeholder, `blank`, or the answer, `shown`. The key `placeholder` selects a line or dots, whose sizes the keys `width` and `count` give. A build that defines `\ForceSolutions` prints the answers over the key `disclosure/policy` of `\paideiasetup`, and the key `policy` of an answer overrides both. The key `disclosure/name` renames the command
+  - the environment `competencies` of the module `paideia-competencies` replaces `summaryTable`. `\competencygroup{<title>}` replaces `\summarySection`, and `\competency{<statement>}{<resources>}` replaces `\summaryCompetenceStar*` and always draws the empty square. The key `competencies/name` of `\paideiasetup` renames the environment
+  - the environment `resourceindex{<type>}` replaces `indexTypeTable`, and `\resource{<number>}{<title>}` replaces `\indexEntry`. The index takes the label, the colour and the icon of its type, and the keys `title`, `color` and `icon` replace them. The key `resource index/name` renames the environment. The header row of the starred `indexTypeTable` is dropped
+  - the article adapter `paideia-article` sets the page style of each typed page. The header holds the reference and the chapter, and the footer the metadata and the number of the page within the typed page. The core loads the adapter for the class `article` and for any class without an adapter of its own
+- The keys `typedpage/name`, `points/name`, `scale/item name` and `scale/total name` of `\paideiasetup`, which rename `typedpage`, `\gradepoints`, `\gradeitem` and `\gradetotal`. A taken name raises an error that names the key
+- The command `\scholiaIfStringTF{<package>}{<string>}{<true>}{<false>}`, which tests whether a string has a text
+- The command `\scholiaDeclareName{<package>}{<component>/<key>}{<kind>}{<construct>}{<code>}`, which declares a key that holds the name of an environment or of a command. The core defines the name at the end of the preamble, and raises an error for a taken name or an empty one
+- The starred form `\scholiaDeclareComponent*`, which declares a group of settings without the keys common to every construct
 
 ### Removed
 
