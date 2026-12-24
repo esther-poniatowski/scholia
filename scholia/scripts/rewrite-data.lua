@@ -1,7 +1,10 @@
 -- scholia/scripts/rewrite-data.lua
 -- The data file of the rewrite script: each former interface of the single
 -- package scholia of commit 8128c09, with its target, its reason and, for a
--- row coded rewrite, the kind of its rule. The generator rewrite-tables writes
+-- row coded rewrite, the kind of its rule and, once written, the templates of
+-- its rewrite in the field rewrite, which rewrite/rules.lua describes. The
+-- sections forms and icons hold the former roles and icon files that the rules
+-- read. The generator rewrite-tables writes
 -- from this file the tables of docs/internals/public-surface-inventory.md and
 -- the rename tables of step 2 of docs/guide/migration.md; edit this file, not
 -- those tables. Each text is Markdown, as the documents print it.
@@ -48,6 +51,9 @@ return {
           target = [[`examplebox` of a role `example`, to which `scholia-classic` assigns the caption skin]],
           reason = [[`rewrite` (25)]],
           rule = [[rename]],
+          rewrite = {
+            {environment = "exampleillustration", spec = "o", to = "examplebox", keys = {"@tcolorbox:#1"}},
+          },
         },
         {
           former = [[`methodconcise`]],
@@ -55,6 +61,9 @@ return {
           target = [[`methodbox` with the portable key `title row=false`, which omits the title row]],
           reason = [[`rewrite` (45)]],
           rule = [[rename-keys]],
+          rewrite = {
+            {environment = "methodconcise", spec = "o", to = "methodbox", keys = {"title row=false", "@tcolorbox:#1"}},
+          },
         },
         {
           former = [[`ideacard`]],
@@ -62,6 +71,9 @@ return {
           target = [[`ideabox` of a role `idea`, to which `scholia-classic` assigns the card skin]],
           reason = [[`rewrite` (11)]],
           rule = [[rename]],
+          rewrite = {
+            {environment = "ideacard", spec = "o", to = "ideabox", keys = {"@card:#1"}},
+          },
         },
       },
     },
@@ -143,6 +155,11 @@ return {
           target = [[`exercisebox` with `kind=guided`, `kind=semiguided` or `kind=modeling`]],
           reason = [[`rewrite` (10, 2, 8)]],
           rule = [[rename-keys]],
+          rewrite = {
+            {environment = "exguided", spec = "o", to = "exercisebox", keys = {"title={#1}", "kind=guided"}},
+            {environment = "exsemiguided", spec = "o", to = "exercisebox", keys = {"title={#1}", "kind=semiguided"}},
+            {environment = "exmodel", spec = "o", to = "exercisebox", keys = {"title={#1}", "kind=modeling"}},
+          },
         },
         {
           former = [[`excorrection`]],
@@ -178,6 +195,9 @@ return {
           target = [[`hintbox`, the block of the `paideia` role `hint`; `scholia-classic` assigns the role the skin `classic-run-in`, whose block draws the bold label run into the italic body]],
           reason = [[`rewrite` (4)]],
           rule = [[rename]],
+          rewrite = {
+            {environment = "hint", spec = "", to = "hintbox"},
+          },
         },
       },
     },
@@ -233,6 +253,9 @@ return {
           target = [[`paideia`: `\gradepoints{<points>}`, the command form `points` of the role `grade`; the skin places the points on the line]],
           reason = [[`rewrite` (203)]],
           rule = [[rename]],
+          rewrite = {
+            {command = "gradeq", spec = "m", output = "\\gradepoints{#1}"},
+          },
         },
         {
           former = [[`\gradeitem`, `\gradetotal`]],
@@ -325,7 +348,7 @@ return {
           definition = [[`progression/scholia-outline.sty:272-281`]],
           target = [[`scholia-sequence`: `\scholiasequence`, the class-independent command that draws a declared sequence from its name]],
           reason = [[`rewrite` (5)]],
-          rule = [[rename]],
+          rule = [[declarations]],
         },
         {
           former = [[`\outlineFrame`]],
@@ -353,6 +376,9 @@ return {
           target = [[`\semeiaicon`, with a registered name; a file name raises an error that names `\semeiaDeclareIcon`, and the rewrite replaces each file name of the registered set with its name]],
           reason = [[`rewrite` (32)]],
           rule = [[icon-files]],
+          rewrite = {
+            {command = "scholiaicon", spec = "o m", handler = "icon"},
+          },
         },
         {
           former = [[`/scholia/icon`: `height`]],
@@ -371,9 +397,15 @@ return {
         {
           former = [[`\scholiaArrow`]],
           definition = [[`base/scholia-graphics.sty:176`]],
-          target = [[`\semeiaarrow`, the inline arrow; the tapered arrow is a separate TikZ `pic`]],
+          target = [[`\semeiaarrow`, the inline arrow, with the values `left` and `right` of the key `direction` exchanged, because the former arrow drew right for `left` and left for `right`; the tapered arrow is a separate TikZ `pic`]],
           reason = [[`rewrite` (4)]],
           rule = [[rename]],
+          rewrite = {
+            {command = "scholiaArrow", spec = "o m", output = "\\semeiaarrow#keys", keys = {"color={#2}", "#1"},
+              -- The former arrow drew right for left, and left for right; the new
+              -- value names the direction that the release drew.
+              values = {direction = {left = "right", right = "left"}}},
+          },
         },
         {
           former = [[`/scholia/arrow`: `direction`, `length`, `width`, `shaft`, `head`, `opacity`, `border`, `border width`]],
@@ -388,6 +420,9 @@ return {
           target = [[`\semeiahalo`]],
           reason = [[`rewrite` (13)]],
           rule = [[rename]],
+          rewrite = {
+            {command = "fadedoval", spec = "o m", output = "\\semeiahalo#keys{#2}", keys = {"#1"}},
+          },
         },
         {
           former = [[`/scholia/fadedoval`: `color`, `horizontal radius`, `vertical radius`, `text width`, `inner tint`, `outer tint`, `baseline skip`]],
@@ -578,6 +613,30 @@ return {
       {name = [[\gradecompetency]], replacement = [[\gradedetailedrow]]},
     },
   },
+  -- The forms of the former roles, whose title syntax the script rewrites: a block
+  -- took [<title>][<tcolorbox options>], and a mark [<tcolorbox options>]{<title>}.
+  -- A call whose optional argument holds only keys of this list is already migrated.
+  forms = {
+    roles = {"warning", "definition", "tip", "method", "notation", "objective", "theorem", "remark",
+      "error", "instruction", "question", "summary", "proof"},
+    keys = {"title", "number", "provisional", "color", "icon", "skin", "title align", "title row",
+      "width", "breakable"},
+  },
+  -- The former icon files: a file of the registered set keeps its stem as its name;
+  -- three files changed their name; two icons drew a colour of their own, which
+  -- the rewrite passes to the key color.
+  icons = {
+    registered = {["ban"] = true, ["book-marked"] = true, ["clipboard-check"] = true, ["cog"] = true, ["compass"] = true, ["component"] = true, ["file-stack"] = true, ["flag"] = true, ["goal"] = true, ["library-big"] = true, ["lightbulb"] = true, ["list-checks"] = true, ["loader"] = true, ["map-pin-check"] = true, ["map-pin-pen"] = true, ["map-pin-plus"] = true, ["megaphone"] = true, ["message-circle-question-mark"] = true, ["minimalist-bi-arrow-horizontal"] = true, ["minimalist-down-arrow"] = true, ["minimalist-down-arrow-outline"] = true, ["minimalist-light-bulb"] = true, ["minimalist-observation"] = true, ["minimalist-paper-1"] = true, ["minimalist-right-curve-arrow"] = true, ["pencil"] = true, ["pencil-line"] = true, ["pin"] = true, ["puzzle"] = true, ["search"] = true, ["search-check"] = true, ["star"] = true, ["telescope"] = true, ["triangle-alert"] = true},
+    renamed = {
+      ["minimalist-down-arrow-black"] = {name = "minimalist-down-arrow"},
+      ["minimalist-down-arrow-white"] = {name = "minimalist-down-arrow-outline"},
+      ["message-circle-question-mark-black"] = {name = "message-circle-question-mark", color = "black"},
+    },
+    colors = {
+      ["minimalist-down-arrow-outline"] = "rgb,255:red,159;green,159;blue,159",
+      ["star"] = "rgb,255:red,250;green,190;blue,25",
+    },
+  },
   -- The rename tables of step 2 of the migration guide, in the order of the guide.
   guide = {
     {
@@ -641,7 +700,7 @@ return {
         {former = [[`sessionList` with the current session `<n>`]], replacement = [[`\scholiasequence[current=<n>]{course}`; the session `0` becomes an empty `current`. The former list drew every session in grey for `0`, whereas `scholia-classic` draws a list without a current stage in black]]},
         {former = [[`\outlineStep`, `\outlineArrow`]], replacement = [[`\scholiaDeclareStage`, `\scholiaDeclareLink`; the position and the path move into `engine/tikz={…}`]]},
         {former = [[`\outlineRender`]], replacement = [[`\scholiasequence`]]},
-        {former = [[`\outlineFrame`]], replacement = [[a frame that holds `\scholiasequence`, with the former frame title]]},
+        {former = [[`\outlineFrame`, key `frame title`]], replacement = [[a frame that holds `\scholiasequence`, with the former frame title]]},
         {former = [[`\outlineSet`, keys `box width`, `box height`, `box font`, `scale`]], replacement = [[`\scholiaclassicsetup`, subtree `sequence`, keys `stage width`, `stage height`, `stage font`, `scale`]]},
       },
     },
@@ -651,7 +710,7 @@ return {
       rows = {
         {former = [[`\scholiaicon{<file>}`]], replacement = [[`\semeiaicon{<icon name>}`, for each file of the former icon set]]},
         {former = [[key `height` of `/scholia/icon`]], replacement = [[key `height` of `\semeiaicon`]]},
-        {former = [[`\scholiaArrow`]], replacement = [[`\semeiaarrow`]]},
+        {former = [[`\scholiaArrow`]], replacement = [[`\semeiaarrow`, with `direction=left` and `direction=right` exchanged, so that each value names the direction that the former arrow drew]]},
         {former = [[keys of `/scholia/arrow`]], replacement = [[the keys of the same names of `\semeiaarrow`]]},
         {former = [[`\fadedoval`]], replacement = [[`\semeiahalo`]]},
         {former = [[keys of `/scholia/fadedoval`]], replacement = [[the keys of the same names of `\semeiahalo`]]},

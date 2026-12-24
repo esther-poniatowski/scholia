@@ -11,7 +11,8 @@
 -- Usage: texlua rewrite-tables write|check [ROOT]
 --   write  rewrites each table of the documents from the data file
 --   check  writes nothing, and fails when a table differs from the data file
---          or when a row coded rewrite names no known kind of rule
+--          when a row coded rewrite names no known kind of rule, or when
+--          the rename tables of the guide list no former name of that row
 -- ROOT is the root of the repository, by default the parent of the folder that
 -- holds the folder of this script.
 
@@ -70,6 +71,44 @@ for _, spec in ipairs(data.inventory) do
     end
   end
   generated.inventory["inventory/" .. spec.id] = markdown_table(spec.header, rows)
+end
+
+-- Each row coded rewrite names one of its former names in a row of the rename
+-- tables of the guide: a name in a code span, followed by no letter.
+local guide_cells = {}
+for _, spec in ipairs(data.guide) do
+  for _, row in ipairs(spec.rows) do
+    guide_cells[#guide_cells + 1] = row.former
+  end
+end
+local function in_guide(name)
+  for _, cell in ipairs(guide_cells) do
+    local start = 1
+    while true do
+      local at = cell:find("`" .. name, start, true)
+      if not at then
+        break
+      end
+      if not cell:sub(at + #name + 1, at + #name + 1):match("%a") then
+        return true
+      end
+      start = at + 1
+    end
+  end
+  return false
+end
+for _, spec in ipairs(data.inventory) do
+  for _, row in ipairs(spec.rows) do
+    if row.rule then
+      local listed = false
+      for name in row.former:gmatch("`([^`]+)`") do
+        listed = listed or in_guide(name)
+      end
+      if not listed then
+        problems[#problems + 1] = "the guide lists no former name of the row " .. row.former
+      end
+    end
+  end
 end
 
 local registry = {"```yaml", "no_known_use:"}

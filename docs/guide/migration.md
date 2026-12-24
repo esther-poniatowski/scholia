@@ -145,7 +145,7 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | `sessionList` with the current session `<n>` | `\scholiasequence[current=<n>]{course}`; the session `0` becomes an empty `current`. The former list drew every session in grey for `0`, whereas `scholia-classic` draws a list without a current stage in black |
 | `\outlineStep`, `\outlineArrow` | `\scholiaDeclareStage`, `\scholiaDeclareLink`; the position and the path move into `engine/tikz={…}` |
 | `\outlineRender` | `\scholiasequence` |
-| `\outlineFrame` | a frame that holds `\scholiasequence`, with the former frame title |
+| `\outlineFrame`, key `frame title` | a frame that holds `\scholiasequence`, with the former frame title |
 | `\outlineSet`, keys `box width`, `box height`, `box font`, `scale` | `\scholiaclassicsetup`, subtree `sequence`, keys `stage width`, `stage height`, `stage font`, `scale` |
 <!-- /rewrite-tables -->
 
@@ -156,7 +156,7 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | --- | --- |
 | `\scholiaicon{<file>}` | `\semeiaicon{<icon name>}`, for each file of the former icon set |
 | key `height` of `/scholia/icon` | key `height` of `\semeiaicon` |
-| `\scholiaArrow` | `\semeiaarrow` |
+| `\scholiaArrow` | `\semeiaarrow`, with `direction=left` and `direction=right` exchanged, so that each value names the direction that the former arrow drew |
 | keys of `/scholia/arrow` | the keys of the same names of `\semeiaarrow` |
 | `\fadedoval` | `\semeiahalo` |
 | keys of `/scholia/fadedoval` | the keys of the same names of `\semeiahalo` |

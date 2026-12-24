@@ -9,6 +9,8 @@ package.path = here .. "/../../scripts/?.lua;" .. package.path
 local scanner = require("rewrite.scanner")
 local edits = require("rewrite.edits")
 local files = require("rewrite.files")
+local rules = require("rewrite.rules")
+local data = dofile(here .. "/../../scripts/rewrite-data.lua")
 local cases = dofile(here .. "/cases.lua")
 
 local function show(value)
@@ -98,6 +100,7 @@ local function patch(old, diff)
 end
 
 local failures = 0
+local covered = {}
 local function fail(case, message)
   failures = failures + 1
   print("FAIL " .. case.name .. ": " .. message)
@@ -179,8 +182,66 @@ for _, case in ipairs(cases) do
     if show(unresolved) ~= show(case.expected.unresolved) then
       fail(case, "unresolved " .. show(unresolved) .. " instead of " .. show(case.expected.unresolved))
     end
+  elseif case.kind == "rewrite" then
+    local result = rules.rewrite(case.input, data)
+    if result.text ~= case.expected then
+      fail(case, "text " .. show(result.text) .. " instead of " .. show(case.expected))
+    end
+    for _, fragment in ipairs(case.notes or {}) do
+      local found = false
+      for _, note in ipairs(result.notes) do
+        found = found or note.message:find(fragment, 1, true) ~= nil
+      end
+      if not found then
+        fail(case, "no note holds " .. show(fragment))
+      end
+    end
+    if not case.notes and #result.notes > 0 then
+      fail(case, "unexpected note " .. show(result.notes[1].message))
+    end
+    local again = rules.rewrite(result.text, data)
+    if #again.edits > 0 then
+      fail(case, "a second run changes the text into " .. show(again.text))
+    end
+    for _, name in ipairs(case.covers or {}) do
+      covered[name] = true
+    end
+  elseif case.kind == "icons" then
+    local registry = io.open(here .. "/" .. case.registry, "rb"):read("a")
+    local names = {}
+    for name in registry:gmatch("\\semeiaDeclareIcon{([%w%-]+)}{semeia%-icon%-") do
+      names[name] = true
+      if not data.icons.registered[name] then
+        fail(case, "the registry holds " .. name .. ", which the data file lacks")
+      end
+    end
+    for name in pairs(data.icons.registered) do
+      if not names[name] then
+        fail(case, "the data file holds " .. name .. ", which the registry lacks")
+      end
+    end
   else
     fail(case, "unknown kind " .. tostring(case.kind))
+  end
+end
+
+-- Each name that a rule of step 3 rewrites has a case.
+local required = {"form-block", "form-mark", "semeiaDeclareIcon", "centered", "box icon", "raw tcolorbox keys",
+  "card title", "icon height", "icon color", "arrow keys", "halo keys"}
+for _, spec in ipairs(data.inventory) do
+  for _, row in ipairs(spec.rows) do
+    for _, template in ipairs(row.rewrite or {}) do
+      required[#required + 1] = template.environment or template.command
+    end
+  end
+end
+for _, duplicate in ipairs(data.deleted.duplicate_of) do
+  required[#required + 1] = (duplicate.name:gsub("^\\", ""))
+end
+for _, name in ipairs(required) do
+  if not covered[name] then
+    failures = failures + 1
+    print("FAIL no case covers " .. name)
   end
 end
 
