@@ -173,7 +173,7 @@ scale-3d scan-eye settings shapes sparkle spotlight square-mouse-pointer
 trending-up trophy zap
 ```
 
-The SVG files are drawing sources, and `build.lua` excludes them from distribution. Each SVG file follows its PDF file. The 28 sources of retained icons sit in `semeia/svg/`, outside the folder of the PDF files, because `tdsdirs` installs a folder with all its subfolders. The 39 sources of `icons/svg/` left with the former source tree. Seven retained PDF files, all named `minimalist-*`, have no SVG source.
+The SVG files are drawing sources, and `build.lua` excludes them from distribution. Each SVG file takes the name of its icon, without the prefix `semeia-icon-` of the PDF file. The 28 sources of retained icons sit in `semeia/svg/`, outside the folder of the PDF files, because `tdsdirs` installs a folder with all its subfolders. The 39 sources of `icons/svg/` left with the former source tree. Seven retained PDF files, all named `minimalist-*`, have no SVG source.
 
 ## Strings
 

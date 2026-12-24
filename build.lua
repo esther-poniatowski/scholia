@@ -503,28 +503,33 @@ local function pdf_has_page_group(texts)
 end
 
 -- semeia-icons registers each file of its icon set with \semeiaDeclareIcon.
--- The audit checks that each registered file is shipped, that each shipped
--- icon is registered, that each icon file named by a module of Scholia has a
--- registered name, that no module names a PNG icon, that no icon sets a
--- colour, and that no icon declares a page transparency group that its drawing
--- does not use: pdfTeX warns when one page includes several files with a page
--- group.
+-- The audit checks that each registered file is shipped under the name
+-- semeia-icon-<name>.pdf, that each shipped icon is registered, that each icon
+-- file named by a module of Scholia has a registered name, that no module
+-- names a PNG icon, that no icon sets a colour, and that no icon declares a
+-- page transparency group that its drawing does not use: pdfTeX warns when one
+-- page includes several files with a page group.
 local function audit_runtime_icons()
   local registry = "semeia/semeia-icons.sty"
   local registered_names = {}
   local registered_files = {}
-  -- Each declaration of the icon set stands alone on its line.
-  for line in read_file(registry):gmatch("[^\n]+") do
-    local name, file = line:match("^\\semeiaDeclareIcon{([^}]*)}{([^}]*)}%s*$")
-    if name then
-      registered_names[name] = true
-      registered_files[file] = true
-    end
-  end
 
   local problems = {}
   local function report(message)
     problems[#problems + 1] = message
+  end
+
+  -- Each declaration of the icon set stands alone on its line, and names its
+  -- file by its name alone, which TeX finds in any installed layout.
+  for line in read_file(registry):gmatch("[^\n]+") do
+    local name, file = line:match("^\\semeiaDeclareIcon{([^}]*)}{([^}]*)}%s*$")
+    if name then
+      registered_names[name] = true
+      registered_files["semeia/icons/" .. file] = true
+      if file ~= "semeia-icon-" .. name .. ".pdf" then
+        report("icon " .. name .. " is not registered as semeia-icon-" .. name .. ".pdf: " .. file)
+      end
+    end
   end
 
   for file in pairs(registered_files) do
@@ -580,7 +585,8 @@ local function audit_runtime_icons()
 end
 
 -- A document without a look reads no icon. The recorder files of the plain
--- fixtures list every file that their compilation read.
+-- fixtures list every file that their compilation read, and each icon file
+-- carries the prefix semeia-icon- in any folder from which TeX reads it.
 local function audit_plain_recorders()
   local audited = 0
   for _, filename in ipairs(regression_test_files) do
@@ -590,7 +596,7 @@ local function audit_plain_recorders()
         print("Missing recorder file: " .. path)
         return 1
       end
-      if file_contains(path, "semeia/icons/") then
+      if file_contains(path, "semeia-icon-") then
         print("A plain fixture reads an icon: " .. path)
         return 1
       end
@@ -802,7 +808,7 @@ local function run_installed_smoke_check()
     print("Installed smoke of semeia loaded Scholia.")
     return 1
   end
-  if not file_contains(semeia_fls, "tds/tex/latex/scholia/semeia/icons/goal.pdf") then
+  if not file_contains(semeia_fls, "tds/tex/latex/scholia/semeia/icons/semeia-icon-goal.pdf") then
     print("Installed smoke of semeia did not load its icon from the generated TDS tree.")
     return 1
   end
@@ -903,7 +909,7 @@ local function run_installed_smoke_check()
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-sequence-list.tex",
     "tds/tex/latex/scholia/scholia-classic/skins/scholia-classic-sequence-diagram.tex",
     "tds/tex/latex/scholia/scholia/math/scholia-math.sty",
-    "tds/tex/latex/scholia/semeia/icons/lightbulb.pdf",
+    "tds/tex/latex/scholia/semeia/icons/semeia-icon-lightbulb.pdf",
   }) do
     if not file_contains(classic_fls, path) then
       print("Installed smoke of the classic look did not load " .. path .. " from the generated TDS tree.")
@@ -1047,7 +1053,9 @@ local function run_document_cases(group)
   return 0
 end
 
--- semeia rejects a file name as an icon name, and an unknown setup key.
+-- semeia rejects a file name as an icon name, and an unknown setup key. Its
+-- icon files carry the prefix semeia-icon-, so a figure of a document that
+-- shares the name of an icon is not replaced by that icon.
 local function semeia_cases()
   return {
     name = "semeia-errors",
@@ -1065,6 +1073,12 @@ local function semeia_cases()
         outcome = "error",
         body = [[\semeiasetup{icon/size=2em}]],
         expected = "/semeia/icon/size",
+      },
+      {
+        file = "semeia-error-figure-name.tex",
+        outcome = "error",
+        body = [[\includegraphics{star}]],
+        expected = "File `star' not found",
       },
     },
   }
@@ -2096,10 +2110,8 @@ local function classic_pages_cases()
   return {
     name = "classic-pages",
     head = "\\documentclass{article}\n",
-    -- The banner draws an icon, whose file semeia registers under the path
-    -- semeia/icons/, so the search path holds the root without its subfolders.
     texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/scholia-classic//:"
-      .. abspath(".") .. "/semeia//:" .. abspath(".") .. "/paideia//:" .. abspath(".") .. ":",
+      .. abspath(".") .. "/semeia//:" .. abspath(".") .. "/paideia//:",
     cases = {
       classic_pages_case("classic-pages-after.tex",
         classic_blocks .. "\\usepackage{scholia-classic}\n\\usepackage{paideia}\n"),
@@ -2544,10 +2556,8 @@ local function classic_exercises_cases()
   return {
     name = "classic-exercises",
     head = "\\documentclass{article}\n",
-    -- The heading draws an icon, whose file semeia registers under the path
-    -- semeia/icons/, so the search path holds the root without its subfolders.
     texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/scholia-classic//:"
-      .. abspath(".") .. "/semeia//:" .. abspath(".") .. "/paideia//:" .. abspath(".") .. ":",
+      .. abspath(".") .. "/semeia//:" .. abspath(".") .. "/paideia//:",
     cases = {
       classic_exercises_case("classic-exercises-after.tex",
         classic_blocks .. "\\usepackage{scholia-classic}\n\\usepackage{paideia}\n"),
@@ -2724,10 +2734,8 @@ local function paideia_beamer_cases()
   return {
     name = "paideia-beamer",
     head = "\\documentclass{beamer}\n",
-    -- The headings draw icons, whose files semeia registers under the path
-    -- semeia/icons/, so the search path holds the root without its subfolders.
     texinputs = abspath(".") .. "/scholia//:" .. abspath(".") .. "/scholia-classic//:"
-      .. abspath(".") .. "/semeia//:" .. abspath(".") .. "/paideia//:" .. abspath(".") .. ":",
+      .. abspath(".") .. "/semeia//:" .. abspath(".") .. "/paideia//:",
     cases = {
       -- The plain skins print brackets and parentheses, and no dash.
       {file = "paideia-beamer-plain.tex", outcome = "success",

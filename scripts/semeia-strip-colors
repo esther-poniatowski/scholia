@@ -5,7 +5,7 @@
 # colour operators, so that the icon takes the colour in force where
 # \semeiaicon draws it.
 #
-#   scripts/semeia-strip-colors semeia/icons/<name>.pdf ...
+#   scripts/semeia-strip-colors semeia/icons/semeia-icon-<name>.pdf ...
 #
 # The rewrite keeps the media box, the resources, the transparency group and
 # the drawing of the page. It removes the operators that set a colour or a

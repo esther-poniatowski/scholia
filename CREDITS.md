@@ -40,7 +40,7 @@ The package uses PDF icons by default for crisp vector rendering at any size.
 
 ## Minimalist Theme Icons
 
-The icons with the file-name prefix `minimalist-` were imported from the standalone "minimalist" beamer theme (original work by Esther Poniatowski). Unlike the Lucide icons, these icons have no drawing source in `semeia/svg/`.
+The icons whose names begin with `minimalist-` were imported from the standalone "minimalist" beamer theme (original work by Esther Poniatowski). Unlike the Lucide icons, these icons have no drawing source in `semeia/svg/`.
 
 ## Beamer Theme
 
