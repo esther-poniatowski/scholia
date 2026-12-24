@@ -581,8 +581,34 @@ local function paideia_beamer_cases()
   }
 end
 
+-- A planted module of the date 2020-01-01, which the preamble of a case writes
+-- into the folder of its group; with "." first on the search path, the module
+-- replaces the installed one in every later case of that group, so each
+-- planted module has a group of its own. The expected message names
+-- the minimum date of the table requirements of the build file.
+local function older_module(name)
+  return "\\begin{filecontents*}[overwrite]{" .. name .. ".sty}\n"
+    .. "\\ProvidesPackage{" .. name .. "}[2020/01/01 v0.0.0 planted older module]\n"
+    .. "\\end{filecontents*}\n"
+end
+
+-- A module of paideia loaded alone stops at its requirement of an older scholia.
+local function requirement_cases()
+  return {
+    name = "requirements",
+    head = "\\documentclass{article}\n",
+    texinputs = ".:" .. TREE,
+    cases = {
+      {file = "older-scholia.tex", outcome = "error",
+        preamble = older_module("scholia-blocks") .. "\\usepackage{paideia-grading}\n",
+        expected = "paideia requires scholia of " .. requirements.scholia},
+    },
+  }
+end
+
 return {
-  groups = {resources_cases(), pages_cases(), exam_cases(), exercises_cases(), paideia_beamer_cases()},
+  groups = {resources_cases(), pages_cases(), exam_cases(), exercises_cases(), paideia_beamer_cases(),
+    requirement_cases()},
   exam_case = exam_case,
   paideia_beamer_body = paideia_beamer_body,
 }

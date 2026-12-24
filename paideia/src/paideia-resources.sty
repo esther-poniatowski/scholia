@@ -54,8 +54,10 @@
 % name resourceindex is checked at the end of the preamble; a taken name
 % raises an error that names the key resource index/name.
 \NeedsTeXFormat{LaTeX2e}[2023-11-01]
-\ProvidesExplPackage{paideia-resources}{2026-12-11}{0.1.0}{Resource types of paideia}
+\ProvidesExplPackage{paideia-resources}{2026-12-24}{0.1.0}{Resource types of paideia}
 \RequirePackage{scholia-core}
+\IfPackageAtLeastTF { scholia-core } { 2026-12-24 } { }
+  { \PackageError { paideia-resources } { paideia~requires~scholia~of~2026-12-24~or~later } { } }
 
 % ---------------------------------------------------------------------------
 % Storage

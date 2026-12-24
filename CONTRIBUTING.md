@@ -16,6 +16,8 @@ A focused fixture must exercise the changed behavior. Add each new regression fi
 
 Update the applicable user guide when public behavior changes. Record a user-visible change in [the change log](CHANGES.md). When the set of files of a package changes, regenerate the manifest of each package with `l3build manifest`.
 
+The build file of each package holds its version and the table `requirements`. The table gives the minimum date of each package that the package requires. When a package starts to use an interface of a newer release of a required package, raise the date of that package in the table. After that change, `l3build tag --date <date>` writes the dates into the date tests. The check of a package fails while a date test differs from its table, or while a `\RequirePackage` of a module of another package has no date test after it.
+
 ## Verification
 
 The standard gate runs from [the build file of the repository](build.lua). The build file checks each package from a clean build, against a tree that holds the package and its requirements alone. The check of a package runs these gates:

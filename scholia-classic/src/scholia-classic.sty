@@ -93,14 +93,18 @@
 % title row=false onto a box without a title. The group engine/tcolorbox
 % follows these keys, so the keys of the document come last.
 \NeedsTeXFormat{LaTeX2e}[2023-11-01]
-\ProvidesExplPackage{scholia-classic}{2026-12-10}{0.1.0}{The classic look of scholia}
+\ProvidesExplPackage{scholia-classic}{2026-12-24}{0.1.0}{The classic look of scholia}
 % The skins draw the forms that scholia-blocks declares; the core rejects a
 % skin of a form that no package declares.
 \RequirePackage{scholia-blocks}
+\IfPackageAtLeastTF { scholia-blocks } { 2026-12-24 } { }
+  { \PackageError { scholia-classic } { scholia-classic~requires~scholia~of~2026-12-24~or~later } { } }
 \RequirePackage{tcolorbox}
 \tcbuselibrary{skins,breakable}
 \RequirePackage{semeia-icons}
 \RequirePackage{semeia-shapes}
+\IfPackageAtLeastTF { semeia-shapes } { 2026-12-24 } { }
+  { \PackageError { scholia-classic } { scholia-classic~requires~semeia~of~2026-12-24~or~later } { } }
 
 % ---------------------------------------------------------------------------
 % Setup
@@ -383,6 +387,8 @@
 % package; the form resource tag exists from then on.
 \hook_gput_code:nnn { package/paideia/after } { scholia-classic }
   {
+    \IfPackageAtLeastTF { paideia } { 2026-12-24 } { }
+      { \PackageError { scholia-classic } { scholia-classic~requires~paideia~of~2026-12-24~or~later } { } }
     \scholiaDeclareSkinForm { classic-tag } { resource~tag }
       { code = { \__scholia_classic_resource_tag: } }
     \file_input:n { scholia-classic-page.tex }

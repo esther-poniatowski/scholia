@@ -374,7 +374,35 @@ local function classic_beamer_cases()
   }
 end
 
+-- A planted module of the date 2020-01-01, which the preamble of a case writes
+-- into the folder of its group; with "." first on the search path, the module
+-- replaces the installed one in every later case of that group, so each
+-- planted module has a group of its own. The expected message names
+-- the minimum date of the table requirements of the build file.
+local function older_module(name)
+  return "\\begin{filecontents*}[overwrite]{" .. name .. ".sty}\n"
+    .. "\\ProvidesPackage{" .. name .. "}[2020/01/01 v0.0.0 planted older module]\n"
+    .. "\\end{filecontents*}\n"
+end
+
+-- The look stops at each required package that is older than its minimum
+-- date; it tests paideia when paideia loads.
+local function classic_requirement_group(required, planted, load)
+  return {
+    name = "classic-requirements-" .. required,
+    head = "\\documentclass{article}\n",
+    texinputs = ".:" .. TREE,
+    cases = {
+      {file = "older-" .. required .. ".tex", outcome = "error", preamble = older_module(planted) .. load,
+        expected = "scholia-classic requires " .. required .. " of " .. requirements[required]},
+    },
+  }
+end
+
 return {
   groups = {classic_sequence_cases(), classic_resources_cases(), classic_pages_cases(), classic_exam_cases(),
-    classic_exercises_cases(), classic_beamer_cases(), classic_entry_cases()},
+    classic_exercises_cases(), classic_beamer_cases(), classic_entry_cases(),
+    classic_requirement_group("semeia", "semeia-shapes", "\\usepackage{scholia-classic}\n"),
+    classic_requirement_group("scholia", "scholia-blocks", "\\usepackage{scholia-classic}\n"),
+    classic_requirement_group("paideia", "paideia", "\\usepackage{scholia-classic}\n\\usepackage{paideia}\n")},
 }

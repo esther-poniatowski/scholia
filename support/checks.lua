@@ -431,6 +431,79 @@ function checks.static_boundary()
   end
 end
 
+-- Checks the date tests of the package against the table requirements of its
+-- build file, which names the minimum date of each package of checkdeps. Each
+-- test names a module of a required package, the package of the build file
+-- and the date of the table, twice; each \RequirePackage of a module of a
+-- required package precedes a test of that package in its file; and each
+-- required package has a test. support/tags.lua defines the form of a test.
+function checks.requirement_dates(requirements)
+  return function()
+    local tags = dofile(maindir .. "/support/tags.lua")
+    local problems = {}
+    local owner = {}
+    local declared = {}
+    for _, dependency in ipairs(checkdeps) do
+      local package = basename(dependency)
+      declared[package] = true
+      for _, p in ipairs(tree(dependency .. "/src", "**/*.sty")) do
+        owner[(string.gsub(basename(p.src), "%.sty$", ""))] = package
+      end
+      if not requirements[package] then
+        problems[#problems + 1] = "checkdeps names " .. package .. ", which the table requirements does not date"
+      end
+    end
+    for package in pairs(requirements) do
+      if not declared[package] then
+        problems[#problems + 1] = "the table requirements dates " .. package .. ", which checkdeps does not name"
+      end
+    end
+    local tested = {}
+    for _, glob in ipairs({"**/*.sty", "**/*.tex"}) do
+      for _, p in ipairs(tree("src", glob)) do
+        local file = "src/" .. string.gsub(p.src, "^%./", "")
+        local content = read_file(file)
+        local tests = tags.date_tests(content)
+        for _, test in ipairs(tests) do
+          local minimum = requirements[test.required]
+          if owner[test.module] ~= test.required then
+            problems[#problems + 1] = file .. " tests " .. test.module .. ", which is no module of " .. test.required
+          end
+          if test.package ~= module then
+            problems[#problems + 1] = file .. " names the requiring package " .. test.package .. " instead of " .. module
+          end
+          if minimum and (test.date ~= minimum or test.message_date ~= minimum) then
+            problems[#problems + 1] = file .. " tests " .. test.required .. " against " .. test.date .. " and "
+              .. test.message_date .. " instead of the date " .. minimum .. " of the build file"
+          end
+          tested[test.required] = true
+        end
+        for position, name in string.gmatch(content, "()\\RequirePackage%s*{%s*([%w%-]+)%s*}") do
+          local package = owner[name]
+          if package then
+            local found = false
+            for _, test in ipairs(tests) do
+              if test.first > position and test.required == package then
+                found = true
+              end
+            end
+            if not found then
+              problems[#problems + 1] = file .. " requires " .. name .. " of " .. package .. " without a later date test"
+            end
+          end
+        end
+      end
+    end
+    for package in pairs(requirements) do
+      if not tested[package] then
+        problems[#problems + 1] = "no module tests the date of " .. package
+      end
+    end
+    table.sort(problems)
+    return report_problems("Requirement date audit failed:", problems)
+  end
+end
+
 -- Rebuilds each baseline fixture of the package against the check tree and
 -- compares its pages with the committed images.
 function checks.visual(package)

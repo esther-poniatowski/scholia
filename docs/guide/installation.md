@@ -53,6 +53,8 @@ Afterward, a document loads each package by its bare name, without a path. The f
 \usepackage{scholia-classic}
 ```
 
+Each package tests the date of every package that it requires. An older required package stops the document with an error that names the package and its minimum date, such as `paideia requires scholia of 2026-12-24 or later`. The four packages of one release satisfy each other.
+
 The TeX variable `TEXMFHOME` selects this texmf root when a build must use the isolated package tree:
 
 ```sh
@@ -68,6 +70,7 @@ Release targets follow the TeX Directory Structure (TDS) and Comprehensive TeX A
 - `l3build doc` installs the four packages into a scratch folder of `build/`, then typesets the manual against them.
 - `l3build check` checks each package against its requirements alone: its regression fixtures, its document cases, its audits and its visual baselines. Then, the target compiles the examples of the manual against the four installed packages.
 - `l3build manifest` regenerates the file `MANIFEST.md` of each package.
+- `l3build tag --date <date>` writes the version of each package and the date into its modules, and the minimum dates of its requirements into its date tests.
 - `l3build ctan` checks each package and assembles its CTAN and TDS archives.
 
 Maintainer targets also require `latexmk`.

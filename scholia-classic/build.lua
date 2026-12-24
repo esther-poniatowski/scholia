@@ -6,8 +6,8 @@
 maindir        = ".."
 module         = "scholia-classic"
 ctanpkg        = "scholia-classic"
-packageversion = "0.2.0"
-packagedate    = "2026-03-20"
+packageversion = "0.1.0"
+packagedate    = "2026-12-24"
 
 -- The files that TeX reads stand in src/ and its folders; they install into
 -- one folder, where TeX finds each by its name. The palette records in
@@ -37,6 +37,14 @@ function manifest_setup()
   return dofile(maindir .. "/support/manifest.lua")()
 end
 
+-- The minimum date of each package of checkdeps. The date tests of src/ name
+-- these dates: l3build tag writes them, and the check compares them.
+requirements   = {semeia = "2026-12-24", scholia = "2026-12-24", paideia = "2026-12-24"}
+
+-- l3build tag writes the version and the tag date into each module of src/.
+tagfiles       = {"src/**/*.sty", "src/**/*.tex"}
+update_tag     = dofile(maindir .. "/support/tags.lua").update_tag(packageversion, requirements)
+
 local checks = dofile(maindir .. "/support/checks.lua")
 local fixtures = {
   "test-blocks-classic.tex",
@@ -60,6 +68,7 @@ function checkinit_hook()
   return checks.run({
     checks.command("ruby scripts/palette check"),
     checks.static_boundary(),
+    checks.requirement_dates(requirements),
     checks.fixtures(fixtures),
     checks.icon_references(testdir .. "/semeia-icons.sty"),
     checks.cases("tests/cases.lua", checks.load_cases(maindir .. "/paideia/tests/cases.lua")),
