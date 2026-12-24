@@ -12,7 +12,7 @@ Read the [source boundary](docs/internals/source-boundary.md) before changing a 
 
 Each change must serve one stated outcome. Preserve every public interface outside the authorized change. The [public-surface inventory](docs/internals/public-surface-inventory.md) states which interfaces the package split replaces or deletes.
 
-A focused fixture must exercise the changed behavior. Add each new regression fixture to `regression_test_files` in [the build configuration](build.lua). A rendering change covered by an existing baseline record must also follow the [visual-baseline protocol](docs/internals/visual-baselines.md).
+A focused fixture must exercise the changed behavior. Add each new regression fixture to `regression_test_files` in [the build configuration](build.lua). A document case compiles a small document and reads its log or its printed text. Add each new case to the case file of its package in [`tests/cases/`](tests/cases/). A case that loads `scholia-classic` belongs to the case file of `scholia-classic`. A rendering change covered by an existing baseline record must also follow the [visual-baseline protocol](docs/internals/visual-baselines.md).
 
 Update the applicable user guide when public behavior changes. Record a user-visible change in [the change log](CHANGES.md). When the set of delivered files changes, update the lists in [the build configuration](build.lua) and regenerate [the package manifest](MANIFEST.md).
 

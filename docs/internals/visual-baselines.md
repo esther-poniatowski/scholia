@@ -31,7 +31,7 @@ A complete baseline record contains these units:
 | resolution | fixes rasterization at 144 dots per inch |
 | images | assigns selected pages, image paths and hashes to visual target identifiers |
 
-The packages set no document font. Therefore, the preamble of each `article` fixture sets the sans-serif family, the font of the maintained documents. The case `classic-heading-family.tex` of `build.lua` keeps the serif default instead. That case checks that the headings of `scholia-classic` stay in sans serif.
+The packages set no document font. Therefore, the preamble of each `article` fixture sets the sans-serif family, the font of the maintained documents. The case `classic-heading-family.tex` of `tests/cases/scholia-classic.lua` keeps the serif default instead. That case checks that the headings of `scholia-classic` stay in sans serif.
 
 The toolchain block records:
 
