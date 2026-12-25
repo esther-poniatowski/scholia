@@ -704,9 +704,11 @@ return {
   -- The forms of the former roles, whose title syntax the script rewrites: a block
   -- took [<title>][<tcolorbox options>], and a mark [<tcolorbox options>]{<title>}.
   -- A call whose optional argument holds only keys of this list is already migrated.
+  -- The roles of title_blocks had a block alone, which took only [<title>].
   forms = {
     roles = {"warning", "definition", "tip", "method", "notation", "objective", "theorem", "remark",
       "error", "instruction", "question", "summary", "proof"},
+    title_blocks = {"grade"},
     keys = {"title", "number", "provisional", "color", "icon", "skin", "title align", "title row",
       "width", "breakable"},
   },

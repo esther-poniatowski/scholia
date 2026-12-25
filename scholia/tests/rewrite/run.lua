@@ -311,7 +311,7 @@ for _, case in ipairs(cases) do
 end
 
 -- Each name that a rule rewrites has a case.
-local required = {"form-block", "form-mark", "semeiaDeclareIcon", "centered", "box icon", "raw tcolorbox keys",
+local required = {"form-block", "title-block", "form-mark", "semeiaDeclareIcon", "centered", "box icon", "raw tcolorbox keys",
   "card title", "icon height", "icon color", "arrow keys", "halo keys", "type notion", "type autocheck",
   "outline keys", "outline frame title", "beamer keys", "typed page depth", "optional braces",
   "nested calls", "fancyhdr report", "loading report", "defined former name", "shared file",

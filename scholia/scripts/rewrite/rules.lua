@@ -27,6 +27,7 @@
 --   keep_if_keys            n: a call whose argument n already holds a list of
 --                           new keys stays unchanged, so a second run changes nothing
 --   requires                n: a call without argument n stays, with a note
+--   groups                  true: a mandatory argument counts only in braces
 --   star                    a note for a call without its star, which stays
 --   lossy                   notes for a call whose argument n is not empty: {{arg, message}}
 --   handler                 the name of a transformation of rewrite/handlers.lua
@@ -183,14 +184,19 @@ local function expand(template_text, values)
 end
 
 -- The templates of the forms of the former roles: a block took [<title>][<options>],
--- and a mark [<options>]{<title>}; both take one key list now.
+-- and a mark [<options>]{<title>}; a block of title_blocks took [<title>] alone;
+-- each takes one key list now.
 local function form_templates(data)
   local templates = {}
   for _, role in ipairs(data.forms.roles) do
     templates[#templates + 1] = {environment = role .. "box", spec = "o o", to = role .. "box",
       keys = {"title={#1}", "@tcolorbox:#2"}, keep_if_keys = 1}
     templates[#templates + 1] = {command = role .. "mark", spec = "o m", output = "\\" .. role .. "mark#keys",
-      keys = {"@tcolorbox:#1", "title={#2}"}, keep_if_keys = 1, requires = 2}
+      keys = {"@tcolorbox:#1", "title={#2}"}, keep_if_keys = 1, requires = 2, groups = true}
+  end
+  for _, role in ipairs(data.forms.title_blocks) do
+    templates[#templates + 1] = {environment = role .. "box", spec = "o", to = role .. "box",
+      keys = {"title={#1}"}, keep_if_keys = 1}
   end
   return templates
 end
@@ -279,6 +285,16 @@ local function apply(state, k, template, environment_name)
     end
   end
   local name = environment_name and ("\\begin{" .. environment_name .. "}") or ("\\" .. template.command)
+  -- A template with groups reads a mandatory argument only in braces: a former
+  -- mark gave its title in braces, whereas a mark of the new interface may stand
+  -- before its text without any argument.
+  if template.groups then
+    for n, arg in ipairs(args) do
+      if arg.kind == "m" and arg.present and text:sub(arg.first, arg.first) ~= "{" then
+        values[n] = nil
+      end
+    end
+  end
   if template.requires and not values[template.requires] then
     note(name .. " has no argument " .. template.requires .. "; the call stays")
     return nil
