@@ -50,10 +50,12 @@ folders, with the README and the license.
 
 * rewrite-data.lua 
 * rewrite-tables 
+* scholia-rewrite 
 
 ### `scripts/rewrite/`
 
 
+* cli.lua 
 * edits.lua 
 * files.lua 
 * handlers.lua 
@@ -119,6 +121,18 @@ folders, with the README and the license.
 
 * cases.lua 
 * run.lua 
+
+### `tests/rewrite/cli/`
+
+
+* broken.tex 
+* common-preamble.tex 
+* deck.tex 
+* grade-note.tex 
+* math-note.tex 
+* preamble.tex 
+* shared.tex 
+* sheet.tex 
 
 ### `tests/rewrite/files/common/preambles/`
 

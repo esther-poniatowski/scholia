@@ -10,6 +10,7 @@ local scanner = require("rewrite.scanner")
 local edits = require("rewrite.edits")
 local files = require("rewrite.files")
 local rules = require("rewrite.rules")
+local cli = require("rewrite.cli")
 local data = dofile(here .. "/../../scripts/rewrite-data.lua")
 local cases = dofile(here .. "/cases.lua")
 
@@ -183,7 +184,7 @@ for _, case in ipairs(cases) do
       fail(case, "unresolved " .. show(unresolved) .. " instead of " .. show(case.expected.unresolved))
     end
   elseif case.kind == "rewrite" then
-    local result = rules.rewrite(case.input, data)
+    local result = rules.rewrite(case.input, data, {keep = case.keep})
     if result.text ~= case.expected then
       fail(case, "text " .. show(result.text) .. " instead of " .. show(case.expected))
     end
@@ -199,9 +200,93 @@ for _, case in ipairs(cases) do
     if not case.notes and #result.notes > 0 then
       fail(case, "unexpected note " .. show(result.notes[1].message))
     end
-    local again = rules.rewrite(result.text, data)
+    local again = rules.rewrite(result.text, data, {keep = case.keep})
     if #again.edits > 0 then
       fail(case, "a second run changes the text into " .. show(again.text))
+    end
+    for _, name in ipairs(case.covers or {}) do
+      covered[name] = true
+    end
+  elseif case.kind == "cli" then
+    -- A copy of the tree cli/ in the folder build/rewrite-cli of the repository,
+    -- where the command runs.
+    local scratch = here .. "/../../../build/rewrite-cli"
+    lfs.mkdir(here .. "/../../../build")
+    lfs.mkdir(scratch)
+    for name in lfs.dir(scratch) do
+      if name ~= "." and name ~= ".." then
+        os.remove(scratch .. "/" .. name)
+      end
+    end
+    for name in lfs.dir(here .. "/cli") do
+      if name:match("%.tex$") then
+        local source = io.open(here .. "/cli/" .. name, "rb")
+        local copy = io.open(scratch .. "/" .. name, "wb")
+        copy:write(source:read("a"))
+        source:close()
+        copy:close()
+      end
+    end
+    local previous = lfs.currentdir()
+    lfs.chdir(scratch)
+    local function capture()
+      local chunks = {}
+      return {write = function(_, text) chunks[#chunks + 1] = text end,
+        text = function() return table.concat(chunks) end}
+    end
+    local out, err = capture(), capture()
+    local code = cli.run(case.args, out, err, data)
+    local second
+    if case.files then
+      local out2, err2 = capture(), capture()
+      second = {code = cli.run({table.unpack(case.args, 2)}, out2, err2, data), out = out2.text()}
+    end
+    local written = {}
+    for name in pairs(case.files or {}) do
+      local file = io.open(name, "rb")
+      written[name] = file and file:read("a")
+      if file then
+        file:close()
+      end
+    end
+    lfs.chdir(previous)
+    for name in lfs.dir(scratch) do
+      if name ~= "." and name ~= ".." then
+        os.remove(scratch .. "/" .. name)
+      end
+    end
+    lfs.rmdir(scratch)
+    if code ~= case.code then
+      fail(case, "exit code " .. code .. " instead of " .. case.code .. "; " .. show(err.text()))
+    end
+    for _, fragment in ipairs(case.out or {}) do
+      if not out.text():find(fragment, 1, true) then
+        fail(case, "the output lacks " .. show(fragment))
+      end
+    end
+    for _, fragment in ipairs(case.absent_out or {}) do
+      if out.text():find(fragment, 1, true) then
+        fail(case, "the output holds " .. show(fragment))
+      end
+    end
+    for _, fragment in ipairs(case.err or {}) do
+      if not err.text():find(fragment, 1, true) then
+        fail(case, "the report lacks " .. show(fragment) .. "; it holds " .. show(err.text()))
+      end
+    end
+    for fragment, expected in pairs(case.err_count or {}) do
+      local _, count = err.text():gsub(fragment:gsub("%p", "%%%0"), "")
+      if count ~= expected then
+        fail(case, "the report holds " .. show(fragment) .. " " .. count .. " times instead of " .. expected)
+      end
+    end
+    for name, expected in pairs(case.files or {}) do
+      if written[name] ~= expected then
+        fail(case, "the file " .. name .. " holds " .. show(written[name]))
+      end
+    end
+    if second and (second.code ~= 0 or second.out ~= "") then
+      fail(case, "a second run exits with " .. second.code .. " and prints " .. show(second.out))
     end
     for _, name in ipairs(case.covers or {}) do
       covered[name] = true
@@ -229,7 +314,8 @@ end
 local required = {"form-block", "form-mark", "semeiaDeclareIcon", "centered", "box icon", "raw tcolorbox keys",
   "card title", "icon height", "icon color", "arrow keys", "halo keys", "type notion", "type autocheck",
   "outline keys", "outline frame title", "beamer keys", "typed page depth", "optional braces",
-  "nested calls"}
+  "nested calls", "fancyhdr report", "loading report", "defined former name", "shared file",
+  "keep option", "write option", "usage error"}
 for _, spec in ipairs(data.inventory) do
   for _, row in ipairs(spec.rows) do
     for _, template in ipairs(row.rewrite or {}) do

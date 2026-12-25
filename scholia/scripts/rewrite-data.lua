@@ -525,6 +525,9 @@ return {
           target = [[`\SlateFlowBannerStatement` of SlateFlow. The rewrite skips a document that loads a package or a preamble file listed in an option of the script. The migration of the first consumer lists its preamble file, which defines `\setobjective` on that command.]],
           reason = [[`rewrite` (59)]],
           rule = [[conditional]],
+          rewrite = {
+            {command = "setobjective", spec = "m", output = "\\SlateFlowBannerStatement{#1}"},
+          },
         },
         {
           former = [[`\scholiaBeamerSetup`]],
@@ -724,6 +727,25 @@ return {
   },
   -- The former types of resource whose name changed, wherever a type is an argument.
   types = {notion = "knowledge", autocheck = "selfcheck"},
+  -- The reports of the script. fancyhdr lists the commands of fancyhdr, which the
+  -- former package loaded and the new packages do not; page_style lists those that
+  -- the class exam defines itself. loading maps each package of the release to
+  -- the names whose use in a document calls for it, in the order of the loading
+  -- lines that the report proposes for a line of the former package.
+  reports = {
+    fancyhdr = {"fancyhead", "fancyfoot", "fancyhf", "fancypagestyle", "fancyheadoffset", "fancyfootoffset"},
+    page_style = {"lhead", "chead", "rhead", "lfoot", "cfoot", "rfoot"},
+    loading = {
+      {package = "paideia", names = {"exercisebox", "solutionbox", "hintbox", "gradebox", "approachmark", "incolumns",
+        "question", "subquestion", "answer", "gradepoints", "rubric", "criterion", "competencies", "competency",
+        "resourceindex", "resource", "paideiaresource", "typedpage", "paideiasetup"}},
+      {package = "scholia-math", names = {"definitionbox", "theorembox", "notationbox", "proofbox", "definitionmark",
+        "theoremmark", "notationmark", "proofmark"}},
+      {package = "scholia-sequence", names = {"scholiasequence", "scholiaDeclareSequence"}},
+      {package = "semeia-icons", names = {"semeiaicon"}},
+      {package = "semeia-shapes", names = {"semeiaarrow", "semeiahalo"}},
+    },
+  },
   -- The rename tables of step 2 of the migration guide, in the order of the guide.
   guide = {
     {

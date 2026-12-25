@@ -258,7 +258,7 @@ local function apply(state, k, template, environment_name)
   for n, arg in ipairs(args) do
     if values[n] then
       local nested = rules.rewrite(values[n], data, {verbatim = state.verbatim, context = state.context,
-        inside_optional = arg.kind == "o"})
+        keep = state.keep, inside_optional = arg.kind == "o"})
       for _, inner in ipairs(nested.notes) do
         inner.position = inner.position + (arg.inner_first or arg.first) - 1
         state.notes[#state.notes + 1] = inner
@@ -339,14 +339,15 @@ end
 -- Rewrites a text by the rules of the data file. The options hold verbatim, a
 -- list of further verbatim environments; context, a table that the files of
 -- one document share in their order; and inside_optional, true when the text is
--- the content of an optional argument. The result holds text, the rewritten text,
+-- the content of an optional argument; and keep, a set of former command names
+-- whose calls stay unchanged. The result holds text, the rewritten text,
 -- edits, the list of edits, and notes, the calls that the rules leave or change
 -- with a loss, with their reason.
 function rules.rewrite(text, data, options)
   options = options or {}
   local tokens, scan_notes = scanner.tokenize(text, {verbatim = options.verbatim})
   local state = {data = data, text = text, tokens = tokens, index = rules.index(data),
-    notes = {}, context = options.context or {}, file = {}, verbatim = options.verbatim}
+    notes = {}, context = options.context or {}, file = {}, verbatim = options.verbatim, keep = options.keep or {}}
   for _, note in ipairs(scan_notes) do
     state.notes[#state.notes + 1] = note
   end
@@ -404,7 +405,7 @@ function rules.rewrite(text, data, options)
           end
         end
       end
-    elseif token.kind == "cs" and state.index.commands[token.name] then
+    elseif token.kind == "cs" and state.index.commands[token.name] and not state.keep[token.name] then
       local template = state.index.commands[token.name]
       local edit, after, call = apply(state, k, template)
       if edit then
