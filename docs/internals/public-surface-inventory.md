@@ -97,7 +97,7 @@ The base names `squareditem`, `circleditem` and their marks have no known use. O
 | `gradebox` | `grading/scholia-grading.sty:55-65` | the same name, produced as `<role>box` for the `paideia` role `grade` | `generated` |
 | `\gradeq` | `grading/scholia-grading.sty:144-146` | `paideia`: `\gradepoints{<points>}`, the command form `points` of the role `grade`; the skin places the points on the line | `rewrite` (203) |
 | `\gradeitem`, `\gradetotal` | `grading/scholia-grading.sty:68-78` | `paideia`: the same names, each drawing a table `scale` of one row inside the grade box | `moved` |
-| `graderubric` | `grading/scholia-grading.sty:209-236` | `paideia`: the environment `rubric`, a table `rubric` whose rows are `\criterion{<label>}{<criteria>}{<points>}`; the positional widths are dropped | `rewrite` (1) |
+| `graderubric`, `\gradedetailedrow`, `\gradedetailedrowlist` | `grading/scholia-grading.sty:209-236`, `:238-256` | `paideia`: the environment `rubric`, a table `rubric` whose rows are `\criterion{<label>}{<criteria>}{<points>}`; the positional widths are dropped | `rewrite` (1) |
 <!-- /rewrite-tables -->
 
 ### Disclosure
@@ -214,7 +214,7 @@ no_known_use:
   typed_pages: [typedpagefull, \typedPageLabel, \typedPageRef]
   exercises: [furtherreading, \resetexsteps]
   numbering: [squareditem, squaredsubitem, circleditem, circledsubitem, \squaremark, \squaresubmark, \circmark, \circsubmark, substep, \subs, \thestepnum]
-  grading: [gradetable, \graderow, \graderowtotal, \gradeinline, gradesummary, \gradedetailedrow, \gradedetailedrowlist, \resetgradepoints, \addgradepoints, \showgradetotal, \gradeitemtracked]
+  grading: [gradetable, \graderow, \graderowtotal, \gradeinline, gradesummary, \resetgradepoints, \addgradepoints, \showgradetotal, \gradeitemtracked]
   disclosure: [\fillBlank, \blankLine, \hide, \hideNoUnderline, \Hide, \revealAll, \hideAll, \ifsolutions, \solutionsfalse]
   summaries: [\summaryCompetence]
   slides: [\currentobjective, \ObjectiveIconPath]
@@ -240,4 +240,4 @@ duplicate_of:
 
 ^deleted-interfaces
 
-The 86 calls of `\gradesubq` migrate, like `\gradeq`, to `\gradepoints`. The surviving names `\gradeinline` and `\gradedetailedrow` have no known use, so they are deleted as well. The two names in `math` are also nonfunctional (`math/scholia-math.sty:33`). No maintained document uses `\Hide`, so its overlay behavior is deleted with it and with the option `interactive` of the [flag map](source-boundary.md#^flag-map).
+The 86 calls of `\gradesubq` migrate, like `\gradeq`, to `\gradepoints`. The surviving name `\gradeinline` has no known use, so it is deleted as well. The rewrite of `graderubric` carries `\gradedetailedrow` and `\gradedetailedrowlist` to `\criterion`, and `\gradecompetency` with them. The two names in `math` are also nonfunctional (`math/scholia-math.sty:33`). No maintained document uses `\Hide`, so its overlay behavior is deleted with it and with the option `interactive` of the [flag map](source-boundary.md#^flag-map).

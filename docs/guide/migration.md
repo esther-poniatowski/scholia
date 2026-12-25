@@ -124,7 +124,7 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | `\qstatement` | key `statement` of the item `question` |
 | `\gradeq`, `\gradesubq` | `\gradepoints{<points>}` |
 | `\gradeitem`, `\gradetotal` | the same names inside `gradebox`, whose title becomes the key `title`, as in `\begin{gradebox}[title={Exercise 1}]` |
-| `graderubric` | the environment `rubric`, whose rows are `\criterion{<label>}{<criteria>}{<points>}`; the positional widths are dropped |
+| `graderubric`, `\gradedetailedrow`, `\gradedetailedrowlist` | the environment `rubric`, whose rows are `\criterion{<label>}{<criteria>}{<points>}`; the positional widths are dropped |
 | `\solutionBlank{<width>}{<answer>}` | `\answer[width=<width>]{<answer>}` |
 | `\solutionDotsBlank{<n>}{<answer>}` | `\answer[placeholder=dots, count=<n>]{<answer>}` |
 | `\dotsBlank{<n>}` | `\answer[placeholder=dots, count=<n>, policy=blank]{}` |

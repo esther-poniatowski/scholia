@@ -11,8 +11,9 @@
 -- Usage: texlua rewrite-tables write|check [ROOT]
 --   write  rewrites each table of the documents from the data file
 --   check  writes nothing, and fails when a table differs from the data file
---          when a row coded rewrite names no known kind of rule, or when
---          the rename tables of the guide list no former name of that row
+--          when a row coded rewrite names no known kind of rule, when the
+--          rename tables of the guide list no former name of that row, or
+--          when the deletion registry lists a name that a rule rewrites
 -- ROOT is the root of the repository, by default the parent of the folder that
 -- holds the folder of this script.
 
@@ -109,6 +110,38 @@ for _, spec in ipairs(data.inventory) do
       end
     end
   end
+end
+
+-- No name of the deletion registry is the command or the environment of a
+-- rewrite template, a template of a row or of a form of data.forms: the script
+-- rewrites the calls of such a name, which is therefore not deleted.
+local rewritten = {}
+for _, spec in ipairs(data.inventory) do
+  for _, row in ipairs(spec.rows) do
+    for _, template in ipairs(row.rewrite or {}) do
+      rewritten[template.environment or ("\\" .. template.command)] = "the row " .. row.former
+    end
+  end
+end
+for _, role in ipairs(data.forms.roles) do
+  rewritten[role .. "box"] = "the forms of data.forms"
+  rewritten["\\" .. role .. "mark"] = "the forms of data.forms"
+end
+for _, role in ipairs(data.forms.title_blocks) do
+  rewritten[role .. "box"] = "the forms of data.forms"
+end
+local function check_deleted(name)
+  if rewritten[name] then
+    problems[#problems + 1] = "the deletion registry lists " .. name .. ", which " .. rewritten[name] .. " rewrites"
+  end
+end
+for _, group in ipairs(data.deleted.no_known_use) do
+  for _, name in ipairs(group.names) do
+    check_deleted(name)
+  end
+end
+for _, duplicate in ipairs(data.deleted.duplicate_of) do
+  check_deleted(duplicate.name)
 end
 
 local registry = {"```yaml", "no_known_use:"}
