@@ -1,7 +1,8 @@
 -- scholia/scripts/rewrite/cli.lua
 -- The command scholia-rewrite: it rewrites the files of each document that its
 -- arguments name, from the single package scholia of commit 8128c09 to the four
--- packages, and reports each call that it leaves or changes with a loss.
+-- packages, and reports each call that it leaves or changes with a loss, and
+-- each call of a deleted name.
 --
 --   texlua scholia-rewrite [options] DOCUMENT...
 --     --write             write the rewritten files; without it, print a diff
@@ -108,6 +109,40 @@ local function defined_former_names(text, tokens, index)
     end
   end
   return names
+end
+
+-- The commands and the environments that a file defines, as two sets of names.
+-- An item of \paideiaDeclareItem is both a command and an environment.
+local function defined_names(text, tokens)
+  local command_definers = {newcommand = true, renewcommand = true, providecommand = true, def = true,
+    NewDocumentCommand = true, RenewDocumentCommand = true, ProvideDocumentCommand = true, DeclareDocumentCommand = true}
+  local environment_definers = {newenvironment = true, renewenvironment = true, NewDocumentEnvironment = true,
+    RenewDocumentEnvironment = true, ProvideDocumentEnvironment = true, DeclareDocumentEnvironment = true,
+    newtcolorbox = true, renewtcolorbox = true, NewTColorBox = true, RenewTColorBox = true,
+    ProvideTColorBox = true, DeclareTColorBox = true}
+  local commands, environments = {}, {}
+  for k, token in ipairs(tokens) do
+    if token.kind == "cs" and command_definers[token.name] then
+      local args = scanner.arguments(tokens, k, token.name == "def" and "m" or "s m")
+      local name = (scanner.value(text, args[#args]) or ""):match("^%s*\\([%a@]+)%s*$")
+      if name then
+        commands[name] = true
+      end
+    elseif token.kind == "cs" and environment_definers[token.name] then
+      local args = scanner.arguments(tokens, k, "s o m")
+      local name = keys.trim(scanner.value(text, args[#args]) or "")
+      if name ~= "" then
+        environments[name] = true
+      end
+    elseif token.kind == "cs" and token.name == "paideiaDeclareItem" then
+      local name = keys.trim(scanner.value(text, scanner.arguments(tokens, k, "m")[1]) or "")
+      if name ~= "" then
+        commands[name] = true
+        environments[name] = true
+      end
+    end
+  end
+  return commands, environments
 end
 
 -- The packages of the loading lines that replace the former package in a document,
@@ -324,6 +359,60 @@ for _, key in ipairs(site_order) do
   add(site.path, site.text, site.position, "the former package loads here; step 1 of the migration guide replaces this line with "
     .. table.concat(lines, " "))
 end
+
+  -- The uses of the names without known use of the deletion registry: a command
+  -- by its call, an environment by its \begin. The other names of the registry,
+  -- keys, styles, colours and counters, stand in arguments as text that the
+  -- scanner cannot tell from a use. A name that a file of the document defines,
+  -- or that the option keep keeps, gets no report; a use in a file that several
+  -- documents read gets one report.
+  local deleted_commands, deleted_environments = {}, {}
+  for _, group in ipairs(data.deleted.no_known_use) do
+    for _, name in ipairs(group.names) do
+      local command = name:match("^\\([%a@]+)$")
+      if command then
+        deleted_commands[command] = true
+      else
+        deleted_environments[name] = true
+      end
+    end
+  end
+  local reported = {}
+  for _, document in ipairs(documents) do
+    local scans, commands, environments = {}, {}, {}
+    for _, path in ipairs(document.files) do
+      local text = originals[path]
+      local tokens = scanner.tokenize(text, {verbatim = options.verbatim})
+      scans[path] = tokens
+      local file_commands, file_environments = defined_names(text, tokens)
+      for name in pairs(file_commands) do
+        commands[name] = true
+      end
+      for name in pairs(file_environments) do
+        environments[name] = true
+      end
+    end
+    for _, path in ipairs(document.files) do
+      local text, tokens = originals[path], scans[path]
+      for k, token in ipairs(tokens) do
+        local message
+        if token.kind == "cs" and deleted_commands[token.name] and not commands[token.name]
+            and not (kept[path] and kept[path][token.name]) then
+          message = "\\" .. token.name .. " is deleted"
+        elseif token.kind == "cs" and token.name == "begin" then
+          local name = scanner.value(text, scanner.arguments(tokens, k, "m")[1])
+          if name and deleted_environments[name] and not environments[name] then
+            message = "the environment " .. name .. " is deleted"
+          end
+        end
+        if message and not reported[path .. "#" .. token.first] then
+          reported[path .. "#" .. token.first] = true
+          add(path, text, token.first, message .. "; no package defines it anymore, so the preamble defines a"
+            .. " replacement, as step 3 of the migration guide states")
+        end
+      end
+    end
+  end
 
   -- The diff, or the written files.
   local changed = false
