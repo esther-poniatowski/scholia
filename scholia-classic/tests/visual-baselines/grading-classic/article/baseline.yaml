@@ -15,7 +15,7 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: a61b86d596efbbf3980fc677e312cb84a3724d0154b158b826fa695699715532
+  sha256: 20e0492fc43cd2710bbb80cde90d2c239d69f854831540f7638160838b8f2809
   target-units:
   - skin-grading
   - skin-tables
@@ -39,7 +39,7 @@ images:
   - classic-entry
 - page: 4
   path: page-004.png
-  sha256: 7b34025f0c923827619715cb3e65e24c365aa2b92c0a8d770e0edb1cf465a0e8
+  sha256: 6b818dbcad58edfbf99d170885d785275d74ce0c6ea0b80e5a93864cf46705c6
   target-units:
   - skin-grading
   - skin-tables

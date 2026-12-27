@@ -90,7 +90,10 @@
 % KEYS
 % A box skin maps the portable keys onto tcolorbox: width onto width,
 % breakable onto breakable, title align onto the place of the title, and
-% title row=false onto a box without a title. The group engine/tcolorbox
+% title row=false onto a box without a title. The blocks of classic-exercise
+% and classic-grading break across pages unless breakable is false, as the
+% former boxes of exercises and grade scales did; the other blocks break only
+% when breakable is true. The group engine/tcolorbox
 % follows these keys, so the keys of the document come last.
 \NeedsTeXFormat{LaTeX2e}[2023-11-01]
 \ProvidesExplPackage{scholia-classic}{2026-12-24}{0.1.0}{The classic look of scholia}
@@ -265,14 +268,26 @@
 \cs_new_protected:Npn \__scholia_classic_options:n #1
   { \tl_set:Ne \l__scholia_classic_options_tl { #1 = \scholiaField { color } } }
 
-% Appends the key width, and the key breakable when #1 is true: a block breaks
-% across pages, whereas a mark is one line.
+% Appends the key width, and the key breakable by the mode #1: none for a mark,
+% which is one line; asked for a block that breaks across pages when the key
+% breakable is true; default for a block that breaks unless the key is false.
 \cs_new_protected:Npn \__scholia_classic_size_keys:n #1
   {
     \tl_if_blank:eF { \scholiaField { width } }
       { \tl_put_right:Ne \l__scholia_classic_options_tl { , width = \scholiaField { width } } }
-    \bool_lazy_and:nnT {#1} { \str_if_eq_p:ee { \scholiaField { breakable } } { true } }
-      { \tl_put_right:Nn \l__scholia_classic_options_tl { , breakable } }
+    \str_case:nn {#1}
+      {
+        { asked }
+          {
+            \str_if_eq:eeT { \scholiaField { breakable } } { true }
+              { \tl_put_right:Nn \l__scholia_classic_options_tl { , breakable } }
+          }
+        { default }
+          {
+            \str_if_eq:eeF { \scholiaField { breakable } } { false }
+              { \tl_put_right:Nn \l__scholia_classic_options_tl { , breakable } }
+          }
+      }
   }
 
 % Appends the alignment of a title that the box sets in its title bar.
