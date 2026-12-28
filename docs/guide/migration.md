@@ -41,6 +41,8 @@ Each loading line provides one group of features, so the preamble keeps only the
 | icons that the document draws itself, without blocks | `\usepackage{semeia-icons}` |
 | inline arrows and halos | `\usepackage{semeia-shapes}` |
 
+The dry run of step 2 also names these lines. For each loading line of the former package, its report lists the replacing lines, chosen from the names used in the rewritten files. The report also gives the lines that replace the options `english`, `french` and `solutions`. The dry run leaves every file unchanged, so the author may run it before this step.
+
 The script reads a loading line of `scholia` as one of the former package when the line or its document meets one of these conditions:
 
 - the line holds an option;
@@ -324,6 +326,7 @@ The package `scholia-classic` reproduces the former rendering of every block, ma
 - the subtitle of a frame appears in the layouts `title-banner` and `progress-bar`, which formerly omitted it;
 - a frame title longer than its line wraps in the layout `progress-bar`, whereas the former title ran off the page, and the content of the frame moves down;
 - a frame without a statement shows no empty banner, and its content moves up;
+- each change that the report of step 2 states, such as a dropped key or the session list 0 drawn in black, unless the author restored the former rendering by hand;
 - a defect of the former rendering that the release repairs, as its change log states.
 
 If a page differs otherwise, the difference is a defect of the release, to report to the maintainers of Scholia, or to those of SlateFlow for a headline, a frame title or a footline.
