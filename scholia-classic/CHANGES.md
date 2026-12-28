@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
-## [Unreleased]
+## [0.1.0] - 2026-12-28
 
 ### Added
 
@@ -37,7 +37,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - `\scholiaclassicsetup` raises an error for a key that no drawing reads, such as `sequence/color`. The colour of a sequence is a key of `\scholiasetup`
 - The package requires the LaTeX release of November 2023
-- The package states its version, 0.1.0. With a `semeia`, `scholia` or `paideia` older than its minimum date, it stops with an error that names the package and the date, such as `scholia-classic requires paideia of 2026-12-24 or later`
+- The package states its version, 0.1.0. With a `semeia`, `scholia` or `paideia` older than its minimum date, it stops with an error that names the package and the date, such as `scholia-classic requires paideia of 2026-12-28 or later`
 - The package installs into `tex/latex/scholia-classic/`; formerly the four packages installed into one tree under `tex/latex/scholia/`. Its CTAN archive holds the files that TeX reads, the manual, the README, the change log and the license
 
 ### Fixed

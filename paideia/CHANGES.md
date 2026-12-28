@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
-## [Unreleased]
+## [0.1.0] - 2026-12-28
 
 ### Added
 
@@ -32,7 +32,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 
 - The package requires the LaTeX release of November 2023
-- The package states its version, 0.1.0. With a `scholia` older than its minimum date, it stops with the error `paideia requires scholia of 2026-12-24 or later`
+- The package states its version, 0.1.0. With a `scholia` older than its minimum date, it stops with the error `paideia requires scholia of 2026-12-28 or later`
 - The package installs into `tex/latex/paideia/`; formerly the four packages installed into one tree under `tex/latex/scholia/`. Its CTAN archive holds the files that TeX reads, the manual, the README, the change log and the license
 
 ### Fixed

@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
-## [Unreleased]
+## [0.3.0] - 2026-12-28
 
 ### Added
 
@@ -64,7 +64,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - The key `skins/theme` and each key that holds a name, such as `tip/block name` or `rubric/name`, raise an error in the body of a document. The key of a name also raises an error on one instance. Formerly, these settings had no effect and raised no message
 - The core defines the names of the blocks under the hook label `scholia-core`, formerly `scholia-blocks`
 - The package requires the LaTeX release of November 2023
-- The package states its version, 0.2.0
+- The package states its version, 0.3.0
 - The package installs into `tex/latex/scholia/`; formerly the four packages installed into one tree under `tex/latex/scholia/`. Its CTAN archive holds the files that TeX reads, the manual, the README, the change log and the license
 - The registered icons belong to the package `semeia`, in the files `semeia-icon-<name>.pdf`, such as `semeia-icon-goal.pdf` for the icon `goal`. A document that draws an icon with `\includegraphics` names that file, and `\includegraphics{goal}` no longer draws the icon in a document without its own figure `goal`. `\scholiaicon` accepts the file name or the icon name and draws the icon through `\semeiaicon`. `\scholiaArrow` draws `\semeiaarrow`, `\fadedoval` draws `\semeiahalo`, and the cards, typed pages, summaries and course lists draw their badges and circled numbers with `semeia-shapes`. Every page renders as before
 - The icon files set no colour. `\scholiaicon` draws each icon in the colour in force, and its new key `color` overrides it. An icon in the title of a callout takes the colour of its role, and a card draws the icon of its badge in the colour of the card. The star and the outlined down arrow belong to no role and keep the colour that their files carried. Some icons change colour:

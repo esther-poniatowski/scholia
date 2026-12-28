@@ -6,8 +6,8 @@
 maindir        = ".."
 module         = "scholia"
 ctanpkg        = "scholia"
-packageversion = "0.2.0"
-packagedate    = "2026-12-24"
+packageversion = "0.3.0"
+packagedate    = "2026-12-28"
 
 -- The files that TeX reads stand in src/ and its folders; they install into
 -- one folder, where TeX finds each by its name.

@@ -27,9 +27,9 @@ These constraints keep each slice within the record:
 
 ## Open questions
 
-One check on ctan.org remains before the first release: the names `semeia`, `scholia`, `scholia-classic` and `paideia` must be free. A web search on 2026-12-06 found no CTAN package named `semeia`, `scholia` or `paideia`, and it did not cover `scholia-classic`. The TeX Live 2026 database lacks the three searched names and the file names installed by the packages. That database misses some CTAN packages, such as `scholatex`, so only a query of ctan.org settles the names.
+The names `semeia`, `scholia`, `scholia-classic` and `paideia` were free on CTAN on 2026-12-28. The package page of each name on ctan.org returned a 404, and the searches of ctan.org for `semeia`, `scholia` and `paideia` found no document. A package may take a name before the upload, so the upload repeats the query of the four package pages.
 
-The name of SlateFlow, by contrast, is free. On 2026-12-16, the package page of `slateflow` on ctan.org returned a 404, and a search for that name returned no result. On 2026-12-18, the TeX Live 2026 database held none of the file names of the theme.
+The name of SlateFlow is also free. On 2026-12-16, the package page of `slateflow` on ctan.org returned a 404, and a search for that name returned no result. On 2026-12-18, the TeX Live 2026 database held none of the file names of the theme.
 
 ## Provenance
 

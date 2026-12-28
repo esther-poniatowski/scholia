@@ -53,7 +53,7 @@ Afterward, a document loads each package by its bare name, without a path. The f
 \usepackage{scholia-classic}
 ```
 
-Each package tests the date of every package that it requires. An older required package stops the document with an error that names the package and its minimum date, such as `paideia requires scholia of 2026-12-24 or later`. The four packages of one release satisfy each other.
+Each package tests the date of every package that it requires. An older required package stops the document with an error that names the package and its minimum date, such as `paideia requires scholia of 2026-12-28 or later`. The four packages of one release satisfy each other.
 
 The TeX variable `TEXMFHOME` selects this texmf root when a build must use the isolated package tree:
 

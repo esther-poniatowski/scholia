@@ -7,7 +7,7 @@ maindir        = ".."
 module         = "semeia"
 ctanpkg        = "semeia"
 packageversion = "0.1.0"
-packagedate    = "2026-12-24"
+packagedate    = "2026-12-28"
 
 -- The files that TeX reads stand in src/; the icons stand in src/icons/. The
 -- SVG sources of the icons, in svg/, do not ship.

@@ -7,7 +7,7 @@ maindir        = ".."
 module         = "paideia"
 ctanpkg        = "paideia"
 packageversion = "0.1.0"
-packagedate    = "2026-12-24"
+packagedate    = "2026-12-28"
 
 -- The files that TeX reads stand in src/ and its folders; they install into
 -- one folder, where TeX finds each by its name.
@@ -65,7 +65,7 @@ end
 
 -- The minimum date of each package of checkdeps. The date tests of src/ name
 -- these dates: l3build tag writes them, and the check compares them.
-requirements   = {scholia = "2026-12-24"}
+requirements   = {scholia = "2026-12-28"}
 
 -- l3build tag writes the version and the tag date into each module of src/.
 tagfiles       = {"src/**/*.sty", "src/**/*.tex"}
