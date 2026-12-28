@@ -75,6 +75,12 @@ Release targets follow the TeX Directory Structure (TDS) and Comprehensive TeX A
 
 Maintainer targets also require `latexmk`.
 
-The archive of each package holds the files that TeX reads, its manual, its README, its change log and its license. The source checkout also holds the sources of the manuals, the regression fixtures, the Markdown guides and the contribution instructions.
+The archive of each package holds the files that TeX reads, its manual, its README, its change log and its license. The source checkout also holds these files:
+
+- the sources of the manuals;
+- the regression fixtures;
+- the Markdown guides;
+- the rewrite script of the migration guide;
+- the contribution instructions.
 
 The [visual-baseline protocol](../internals/visual-baselines.md) documents each command and its review gate.
