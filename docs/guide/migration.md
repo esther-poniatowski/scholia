@@ -3,7 +3,7 @@
 This guide migrates a maintained document from `\usepackage{scholia}` to the packages `semeia`, `scholia`, `scholia-classic` and `paideia`. With `scholia-classic`, the blocks, marks and sequences of the migrated document keep their rendering.
 
 > [!WARNING] Unpublished release
-> The release that introduces the four packages is not yet published. A target marked *(name open)* or *(syntax open)* receives its exact form before that release.
+> The release that introduces the four packages is not yet published.
 
 ## Prerequisites
 
@@ -76,7 +76,49 @@ Two cases require one more key:
 
 ## Step 2: run the rewrite script
 
-The rewrite script of the release *(name open)* replaces each renamed command, environment and key, in the preamble and in the body. The script also closes each typed page before the next page or the end of the document. The tables below list these replacements.
+The rewrite script `scholia-rewrite` replaces each renamed command, environment and key, in the preamble and in the body. The script also closes each typed page before the next page or the end of the document. The tables below list these replacements.
+
+The script stands in the folder `scholia/scripts/` of the Scholia repository, and runs with `texlua`, the Lua interpreter of LuaTeX. The script takes the main file of one or several documents, and follows each local file loaded with `\input`, `\include`, `\usepackage` or `\RequirePackage`. When several documents read one file, the script rewrites that file once. The author rewrites the documents in this order:
+
+1. A dry run prints the diff of the changes on the standard output and the report on the standard error, and leaves every file unchanged:
+
+   ```sh
+   texlua <repository>/scholia/scripts/scholia-rewrite sheet.tex slides.tex
+   ```
+
+2. The same command with the option `--write` writes the rewritten files and prints the report.
+3. The author resolves each line of the report, then repeats the dry run.
+
+Each line of the report names a file and a line, then a case:
+
+| Reported case | Resolution |
+| --- | --- |
+| the former package loads here | the loading lines that the report names, as step 1 states |
+| a command needs `\usepackage{fancyhdr}` | that loading line, as step 3 states |
+| a command or an environment is deleted, or a command duplicates a deleted one | a replacement that the preamble defines, as step 3 states; for a duplicate, the option `--keep` as well |
+| an icon file has no name | a name declared with `\semeiaDeclareIcon` |
+| a call stays, or a typed page has no end | an edit by hand, after the tables of this step |
+| a key or an argument has no replacement, or a session list changes colour | an edit by hand when the document needs the former rendering; step 4 replaces a key of the Beamer headline |
+| a load stays unresolved | the value of the macro in its path, given with the option `--define` |
+| the scan reads `@` as a letter, or a catcode changes | a check by hand of the text after the line, because the scan may misread it |
+| the file defines a former command | none: the script leaves the file unchanged, so the definition survives |
+
+The exit code of the dry run states what remains:
+
+- 0: the diff is empty, and no line of the report asks the author to act, so the step is complete;
+- 1: changes are pending;
+- 2: a line of the report asks the author to act;
+- 3: the command is wrong, as its message states.
+
+The line on a file that defines a former command is the only line that does not raise the code to 2. A line on `\makeatletter` or on a catcode recurs at each run, so the step is also complete when the diff is empty and the report holds such lines only.
+
+The options below adapt the run to a document, and each of them may repeat:
+
+| Option | Effect | Use |
+| --- | --- | --- |
+| `--keep NAME=FILE[,FILE]` | leaves the former command `\NAME` unchanged, and does not report it as deleted, in each document whose files include a file FILE; FILE is a path, a file name without folder, or a package name | when a preamble of the project defines `\NAME`, as for `\setobjective` in the Beamer headline |
+| `--define NAME=VALUE` | gives the macro `\NAME` the value `VALUE` in the paths of `\input`, `\include`, `\usepackage` and `\RequirePackage` | when a load stays unresolved, because its path holds a macro that no literal `\newcommand` or `\def` defines earlier |
+| `--verbatim ENV` | leaves the content of the environment `ENV` unchanged, as verbatim text | when the document defines a verbatim environment besides `verbatim`, `Verbatim`, `lstlisting`, `minted` and `comment` |
 
 The names of the blocks and marks of the roles remain unchanged, such as `warningbox` and `\tipmark`. The items `question` and `subquestion` and the command `\ForceSolutions` also remain unchanged.
 
@@ -182,7 +224,7 @@ A project may keep `\setobjective` in its documents. In that case, its shared pr
 \newcommand{\setobjective}[1]{\SlateFlowBannerStatement{#1}}
 ```
 
-An option of the script *(syntax open)* lists the packages or preamble files that define `\setobjective`. The script leaves the command unchanged in a document that loads one of them.
+The option `--keep setobjective=<file>` names that shared preamble. The script then leaves `\setobjective` unchanged in each document whose files include it.
 
 ## Step 3: define what the packages no longer provide
 
