@@ -41,6 +41,14 @@ Each loading line provides one group of features, so the preamble keeps only the
 | icons that the document draws itself, without blocks | `\usepackage{semeia-icons}` |
 | inline arrows and halos | `\usepackage{semeia-shapes}` |
 
+The script reads a loading line of `scholia` as one of the former package when the line or its document meets one of these conditions:
+
+- the line holds an option;
+- the line holds a path;
+- the document loads none of the packages absent from the former package, such as `scholia-classic` and `paideia`.
+
+Under the third condition, a migrated document keeps the report on its loading line when it loads `scholia` alone, or `scholia` and `scholia-math` alone.
+
 If a preamble loads the former package by a path, such as `\usepackage{common/scholia/scholia}`, it loads each new package by its bare name from an installed tree. The packages connect through hooks, and a hook matches a bare name only. The package `scholia-classic` may load before or after the other packages. Each setup command follows the loading line of its package.
 
 The load-time options of `scholia` disappear:
@@ -100,17 +108,18 @@ Each line of the report names a file and a line, then a case:
 | a call stays, or a typed page has no end | an edit by hand, after the tables of this step |
 | a key or an argument has no replacement, or a session list changes colour | an edit by hand when the document needs the former rendering; step 4 replaces a key of the Beamer headline |
 | a load stays unresolved | the value of the macro in its path, given with the option `--define` |
-| the scan reads `@` as a letter, or a catcode changes | a check by hand of the text after the line, because the scan may misread it |
+| the scan reads `@` as a letter, or a catcode changes | one check by hand of the text after the line, because the scan may misread that text |
+| a verbatim environment or the argument of `\verb` or `\lstinline` lacks its end, a closing brace lacks its opening brace, or a group stays open | the option `--verbatim` when the text stands in a verbatim environment that the document defines, otherwise a check by hand of the text after the line |
 | the file defines a former command | none: the script leaves the file unchanged, so the definition survives |
 
 The exit code of the dry run states what remains:
 
-- 0: the diff is empty, and no line of the report asks the author to act, so the step is complete;
+- 0: the diff is empty, and each line of the report informs only, so the step is complete;
 - 1: changes are pending;
 - 2: a line of the report asks the author to act;
 - 3: the command is wrong, as its message states.
 
-The line on a file that defines a former command is the only line that does not raise the code to 2. A line on `\makeatletter` or on a catcode recurs at each run, so the step is also complete when the diff is empty and the report holds such lines only.
+Three cases inform and do not raise the code to 2: a file that defines a former command, `\makeatletter` and a catcode. Their lines recur at each run, so the author checks the text that follows `\makeatletter` or a catcode once, at the first dry run.
 
 The options below adapt the run to a document, and each of them may repeat:
 
@@ -118,7 +127,7 @@ The options below adapt the run to a document, and each of them may repeat:
 | --- | --- | --- |
 | `--keep NAME=FILE[,FILE]` | leaves the former command `\NAME` unchanged, and does not report it as deleted, in each document whose files include a file FILE; FILE is a path, a file name without folder, or a package name | when a preamble of the project defines `\NAME`, as for `\setobjective` in the Beamer headline |
 | `--define NAME=VALUE` | gives the macro `\NAME` the value `VALUE` in the paths of `\input`, `\include`, `\usepackage` and `\RequirePackage` | when a load stays unresolved, because its path holds a macro that no literal `\newcommand` or `\def` defines earlier |
-| `--verbatim ENV` | leaves the content of the environment `ENV` unchanged, as verbatim text | when the document defines a verbatim environment besides `verbatim`, `Verbatim`, `lstlisting`, `minted` and `comment` |
+| `--verbatim ENV` | leaves the content of the environment `ENV` unchanged, as verbatim text | when the document defines a verbatim environment besides `verbatim`, `verbatim*`, `Verbatim`, `Verbatim*`, `BVerbatim`, `LVerbatim`, `lstlisting`, `minted` and `comment` |
 
 The names of the blocks and marks of the roles remain unchanged, such as `warningbox` and `\tipmark`. The items `question` and `subquestion` and the command `\ForceSolutions` also remain unchanged.
 

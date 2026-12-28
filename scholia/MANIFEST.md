@@ -128,9 +128,13 @@ folders, with the README and the license.
 * broken.tex 
 * common-preamble.tex 
 * deck.tex 
+* deleted.tex 
 * grade-note.tex 
 * math-note.tex 
+* migrated.tex 
+* option.tex 
 * preamble.tex 
+* scan.tex 
 * shared.tex 
 * sheet.tex 
 

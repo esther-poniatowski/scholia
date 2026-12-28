@@ -43,8 +43,10 @@ function scanner.tokenize(text, options)
     token.text = text:sub(token.first, token.last)
     tokens[#tokens + 1] = token
   end
-  local function note(position, message)
-    notes[#notes + 1] = {position = position, message = message}
+  -- A note asks for an action, unless informative is true: \makeatletter and a
+  -- catcode stay in a correct document, so their notes recur at each run.
+  local function note(position, message, informative)
+    notes[#notes + 1] = {position = position, message = message, action = not informative}
   end
   -- The end of an inline verbatim argument that starts at position j: a group
   -- or the text up to the next occurrence of its delimiter on the same line.
@@ -125,11 +127,11 @@ function scanner.tokenize(text, options)
         i = last + 1
         if name == "makeatletter" then
           letter_at = true
-          note(i, "the scan reads @ as a letter after \\makeatletter")
+          note(last, "the scan reads @ as a letter after \\makeatletter", true)
         elseif name == "makeatother" then
           letter_at = false
         elseif name == "catcode" then
-          note(i, "a change of catcode may change the meaning of the text that follows")
+          note(last, "a change of catcode may change the meaning of the text that follows", true)
         end
       end
     elseif c == "%" then

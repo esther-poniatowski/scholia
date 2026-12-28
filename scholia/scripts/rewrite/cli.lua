@@ -16,7 +16,8 @@
 -- that defines a former command stays unchanged. The diff goes to the standard
 -- output, the report to the standard error. The exit code is 0 without change
 -- or report, 1 when a dry run finds changes, 2 when the report asks for an
--- action, and 3 on an error of usage.
+-- action, and 3 on an error of usage. Three lines inform without asking for an
+-- action: a file that defines a former command, \makeatletter and a catcode.
 
 local files = require("rewrite.files")
 local rules = require("rewrite.rules")
@@ -263,7 +264,7 @@ function cli.run(argv, out, err, data)
         else
           results[path] = rules.rewrite(text, data, {verbatim = options.verbatim, context = context, keep = kept[path]})
           for _, note in ipairs(results[path].notes) do
-            add(path, text, note.position, note.message)
+            add(path, text, note.position, note.message, note.action)
           end
         end
       end
@@ -286,6 +287,12 @@ function cli.run(argv, out, err, data)
         fancy[name] = true
       end
     end
+    -- A line of the new package scholia holds no option and no path, in a
+    -- document that loads a package whose name the former package lacked.
+    local migrated = false
+    for _, name in ipairs(data.reports.migrated) do
+      migrated = migrated or document.packages[name] == true
+    end
     for _, path in ipairs(document.files) do
       local text = originals[path]
       local tokens = scanner.tokenize(text, {verbatim = options.verbatim})
@@ -303,11 +310,11 @@ function cli.run(argv, out, err, data)
           elseif (name == "usepackage" or name == "RequirePackage") then
             local args = scanner.arguments(tokens, k, "o m")
             for item in (scanner.value(text, args[2]) or ""):gmatch("[^,]+") do
-              local package = base(keys.trim(item))
-              if package == "scholia" then
+              local loaded = keys.trim(item)
+              local option_list = scanner.value(text, args[1]) or ""
+              if base(loaded) == "scholia" and (loaded ~= "scholia" or keys.trim(option_list) ~= "" or not migrated) then
                 local lines = replacement_lines(data, document.texts)
                 local extra = {}
-                local option_list = scanner.value(text, args[1]) or ""
                 for _, option in ipairs(keys.items(option_list)) do
                   if option == "french" or option == "english" then
                     if not document.packages.babel and not document.packages.polyglossia then

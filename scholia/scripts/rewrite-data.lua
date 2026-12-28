@@ -733,8 +733,12 @@ return {
   -- former package loaded and the new packages do not; page_style lists those that
   -- the class exam defines itself. loading maps each package of the release to
   -- the names whose use in a document calls for it, in the order of the loading
-  -- lines that the report proposes for a line of the former package.
+  -- lines that the report proposes for a line of the former package. migrated
+  -- lists the packages of the release whose names the former package lacked: a
+  -- bare \usepackage{scholia} in a document that loads one of them is a line of
+  -- the new package.
   reports = {
+    migrated = {"scholia-classic", "scholia-sequence", "paideia", "semeia", "semeia-icons", "semeia-shapes"},
     fancyhdr = {"fancyhead", "fancyfoot", "fancyhf", "fancypagestyle", "fancyheadoffset", "fancyfootoffset"},
     page_style = {"lhead", "chead", "rhead", "lfoot", "cfoot", "rfoot"},
     loading = {
