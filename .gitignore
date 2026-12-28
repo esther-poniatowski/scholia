@@ -31,3 +31,6 @@ build/
 
 ## Claude Code skill-generated backups
 .claude/*.bak.*
+
+## Claude Code agent worktrees
+.claude/worktrees/
