@@ -345,27 +345,27 @@ function cli.run(argv, out, err, data)
     end
   end
 
-local ORDER = {"\\usepackage{scholia}", "\\usepackage{paideia}", "\\usepackage{scholia-math}",
-  "\\usepackage{scholia-sequence}", "\\usepackage{semeia-icons}", "\\usepackage{semeia-shapes}",
-  "\\usepackage{scholia-classic}"}
-for _, key in ipairs(site_order) do
-  local site = sites[key]
-  local lines = {}
-  for line in pairs(site.extra) do
-    lines[#lines + 1] = line
-  end
-  table.sort(lines)
-  if site.lines["\\usepackage{paideia}"] then
-    site.lines["\\usepackage{scholia}"] = nil
-  end
-  for _, line in ipairs(ORDER) do
-    if site.lines[line] then
+  local ORDER = {"\\usepackage{scholia}", "\\usepackage{paideia}", "\\usepackage{scholia-math}",
+    "\\usepackage{scholia-sequence}", "\\usepackage{semeia-icons}", "\\usepackage{semeia-shapes}",
+    "\\usepackage{scholia-classic}"}
+  for _, key in ipairs(site_order) do
+    local site = sites[key]
+    local lines = {}
+    for line in pairs(site.extra) do
       lines[#lines + 1] = line
     end
+    table.sort(lines)
+    if site.lines["\\usepackage{paideia}"] then
+      site.lines["\\usepackage{scholia}"] = nil
+    end
+    for _, line in ipairs(ORDER) do
+      if site.lines[line] then
+        lines[#lines + 1] = line
+      end
+    end
+    add(site.path, site.text, site.position, "the former package loads here; step 1 of the migration guide replaces this line with "
+      .. table.concat(lines, " "))
   end
-  add(site.path, site.text, site.position, "the former package loads here; step 1 of the migration guide replaces this line with "
-    .. table.concat(lines, " "))
-end
 
   -- The uses of the names without known use of the deletion registry: a command
   -- by its call, an environment by its \begin. The other names of the registry,
