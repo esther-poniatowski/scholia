@@ -2,7 +2,9 @@
 -- The data file of the rewrite script: each former interface of the single
 -- package scholia of commit 8128c09, with its target, its reason and, for a
 -- row coded rewrite, the kind of its rule and, once written, the templates of
--- its rewrite in the field rewrite, which rewrite/rules.lua describes. The
+-- its rewrite in the field rewrite, which rewrite/rules.lua describes. A row
+-- whose commands no package of the release defines lists them in the field
+-- undefined, with the step of the migration guide that replaces them. The
 -- sections forms and icons hold the former roles and icon files that the rules
 -- read. The generator rewrite-tables writes
 -- from this file the tables of docs/internals/public-surface-inventory.md and
@@ -257,18 +259,21 @@ return {
           definition = [[`numbering/scholia-numbering.sty:258-259`]],
           target = [[the consumer preamble, declared on the item mechanism of `paideia` with the squared marker]],
           reason = [[`moved` (176)]],
+          undefined = {step = 3, names = {[[\step]]}},
         },
         {
           former = [[`\q`, `\subq`, `\s`]],
           definition = [[`numbering/scholia-numbering.sty:262`, `:279-280`]],
           target = [[the consumer preamble, declared on the same mechanism]],
           reason = [[`moved` (151, 19, 3)]],
+          undefined = {step = 3, names = {[[\q]], [[\subq]], [[\s]]}},
         },
         {
           former = [[`\exstep`]],
           definition = [[`exercises/scholia-exercises.sty:247-252`]],
           target = [[the consumer preamble, declared on the same mechanism with a letter marker]],
           reason = [[`moved` (9)]],
+          undefined = {step = 3, names = {[[\exstep]]}},
         },
         {
           former = [[`stepnum`]],
@@ -544,36 +549,42 @@ return {
           definition = [[`beamer/scholia-utilities.sty:25-31` at commit `8128c09`]],
           target = [[the Beamer template `background canvas`]],
           reason = [[`moved` (4)]],
+          undefined = {step = 4, names = {[[\titlebackground]]}},
         },
         {
           former = [[`\bottomtext`]],
           definition = [[`beamer/scholia-utilities.sty:22`]],
           target = [[the consumer preamble]],
           reason = [[`moved` (1)]],
+          undefined = {step = 3, names = {[[\bottomtext]]}},
         },
         {
           former = [[`\code`; listing styles `scholiaCode`, `python`, `inlinecode`]],
           definition = [[`base/scholia-code.sty:29-113`]],
           target = [[the consumer preamble]],
           reason = [[`moved` (550)]],
+          undefined = {step = 3, names = {[[\code]]}},
         },
         {
           former = [[`\StackRel`]],
           definition = [[`math/scholia-math.sty:14-28` at commit `8128c09`]],
           target = [[the consumer preamble]],
           reason = [[`moved` (8)]],
+          undefined = {step = 3, names = {[[\StackRel]]}},
         },
         {
           former = [[`\tikzmarknode`]],
           definition = [[`math/scholia-math.sty:36-39` at commit `8128c09`]],
           target = [[the TikZ library `tikzmark`, which defines the same command]],
           reason = [[`moved` (7)]],
+          undefined = {step = 3, names = {[[\tikzmarknode]]}},
         },
         {
           former = [[`\highlight`]],
           definition = [[`base/scholia-text.sty:28-32`]],
           target = [[`\hl` of the package `soul`]],
           reason = [[`moved` (4)]],
+          undefined = {step = 3, names = {[[\highlight]]}},
         },
       },
     },

@@ -106,6 +106,7 @@ Each line of the report names a file and a line, then a case:
 | the former package loads here | the loading lines named in the report, as stated in step 1 |
 | a command needs `\usepackage{fancyhdr}` | that loading line, as stated in step 3 |
 | a command or an environment is deleted, or a command duplicates a deleted one | a replacement defined in the preamble, as stated in step 3; for a duplicate, the option `--keep` as well |
+| a command is no longer defined by any package | the replacement given by step 3, or by step 4 for `\titlebackground`; for a command defined by a package loaded in the preamble, such as `\tikzmarknode` of the TikZ library `tikzmark`, the option `--keep` as well |
 | an icon file has no name | a name declared with `\semeiaDeclareIcon` |
 | a call stays, or a typed page has no end | an edit by hand, after the tables of this step |
 | a key or an argument has no replacement, or a session list changes colour | an edit by hand when the document needs the former rendering; a key of the Beamer headline is replaced in step 4 |
@@ -127,7 +128,7 @@ The options below adapt the run to a document, and each of them may repeat:
 
 | Option | Effect | Use |
 | --- | --- | --- |
-| `--keep NAME=FILE[,FILE]` | leaves the former command `\NAME` unchanged, and does not report it as deleted, in each document whose files include a file FILE; FILE is a path, a file name without folder, or a package name | when `\NAME` is defined by a preamble of the project, as for `\setobjective` in the Beamer headline |
+| `--keep NAME=FILE[,FILE]` | leaves the former command `\NAME` unchanged, and does not report it as deleted or undefined, in each document whose files include a file FILE; FILE is a path, a file name without folder, or a package name | when `\NAME` is defined by a preamble of the project, as for `\setobjective` in the Beamer headline, or by a package loaded in that preamble, as for `\tikzmarknode` |
 | `--define NAME=VALUE` | gives the macro `\NAME` the value `VALUE` in the paths of `\input`, `\include`, `\usepackage` and `\RequirePackage` | when a load stays unresolved, because its path holds a macro not defined earlier by a literal `\newcommand` or `\def` |
 | `--verbatim ENV` | leaves the content of the environment `ENV` unchanged, as verbatim text | when a verbatim environment is defined by the document and differs from `verbatim`, `verbatim*`, `Verbatim`, `Verbatim*`, `BVerbatim`, `LVerbatim`, `lstlisting`, `minted` and `comment` |
 

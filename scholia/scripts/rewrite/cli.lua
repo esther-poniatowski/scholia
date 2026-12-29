@@ -2,7 +2,8 @@
 -- The command scholia-rewrite: it rewrites the files of each document that its
 -- arguments name, from the single package scholia of a commit from 8128c09 to
 -- 4121fd4 to the four packages, and reports each call that it leaves or changes
--- with a loss, and each call of a deleted name.
+-- with a loss, each call of a deleted name, and each call of a command that
+-- no package of the release defines.
 --
 --   texlua scholia-rewrite [options] DOCUMENT...
 --     --write             write the rewritten files; without it, print a diff
@@ -372,7 +373,9 @@ function cli.run(argv, out, err, data)
   -- keys, styles, colours and counters, stand in arguments as text that the
   -- scanner cannot tell from a use. A name that a file of the document defines,
   -- or that the option keep keeps, gets no report; a use in a file that several
-  -- documents read gets one report.
+  -- documents read gets one report. The commands of the field undefined of
+  -- the inventory, which no package of the release defines, get the same report
+  -- with the step of the migration guide that replaces them.
   local deleted_commands, deleted_environments = {}, {}
   for _, group in ipairs(data.deleted.no_known_use) do
     for _, name in ipairs(group.names) do
@@ -381,6 +384,14 @@ function cli.run(argv, out, err, data)
         deleted_commands[command] = true
       else
         deleted_environments[name] = true
+      end
+    end
+  end
+  local undefined_steps = {}
+  for _, spec in ipairs(data.inventory) do
+    for _, row in ipairs(spec.rows) do
+      for _, name in ipairs(row.undefined and row.undefined.names or {}) do
+        undefined_steps[name:match("^\\([%a@]+)$")] = row.undefined.step
       end
     end
   end
@@ -402,20 +413,24 @@ function cli.run(argv, out, err, data)
     for _, path in ipairs(document.files) do
       local text, tokens = originals[path], scans[path]
       for k, token in ipairs(tokens) do
-        local message
-        if token.kind == "cs" and deleted_commands[token.name] and not commands[token.name]
-            and not (kept[path] and kept[path][token.name]) then
+        local message, undefined
+        local free = token.kind == "cs" and not commands[token.name]
+          and not (kept[path] and kept[path][token.name])
+        if free and deleted_commands[token.name] then
           message = "\\" .. token.name .. " is deleted"
+        elseif free and undefined_steps[token.name] then
+          undefined = "\\" .. token.name .. " is no longer defined by any package; step "
+            .. undefined_steps[token.name] .. " of the migration guide gives its replacement"
         elseif token.kind == "cs" and token.name == "begin" then
           local name = scanner.value(text, scanner.arguments(tokens, k, "m")[1])
           if name and deleted_environments[name] and not environments[name] then
             message = "the environment " .. name .. " is deleted"
           end
         end
-        if message and not reported[path .. "#" .. token.first] then
+        if (message or undefined) and not reported[path .. "#" .. token.first] then
           reported[path .. "#" .. token.first] = true
-          add(path, text, token.first, message .. "; no package defines it anymore, so the preamble defines a"
-            .. " replacement, as step 3 of the migration guide states")
+          add(path, text, token.first, undefined or message .. "; no package defines it anymore, so the preamble"
+            .. " defines a replacement, as step 3 of the migration guide states")
         end
       end
     end
