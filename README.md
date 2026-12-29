@@ -1,6 +1,6 @@
 # Scholia
 
-[![Maintenance](https://img.shields.io/maintenance/yes/2026)]()
+![Maintenance](https://img.shields.io/maintenance/yes/2026)
 [![License: LPPL](https://img.shields.io/badge/License-LPPL--1.3c-blue.svg)](https://www.latex-project.org/lppl/)
 
 Typesets blocks that state their meaning, such as warnings, theorems and exercises, in LaTeX documents and Beamer presentations.
