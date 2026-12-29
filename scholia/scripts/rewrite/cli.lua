@@ -1,8 +1,8 @@
 -- scholia/scripts/rewrite/cli.lua
 -- The command scholia-rewrite: it rewrites the files of each document that its
--- arguments name, from the single package scholia of commit 8128c09 to the four
--- packages, and reports each call that it leaves or changes with a loss, and
--- each call of a deleted name.
+-- arguments name, from the single package scholia of a commit from 8128c09 to
+-- 4121fd4 to the four packages, and reports each call that it leaves or changes
+-- with a loss, and each call of a deleted name.
 --
 --   texlua scholia-rewrite [options] DOCUMENT...
 --     --write             write the rewritten files; without it, print a diff

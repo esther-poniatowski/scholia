@@ -9,11 +9,11 @@ This guide migrates a maintained document from `\usepackage{scholia}` to the pac
 
 The migration starts from three states:
 
-- the document compiles with the last release of the single package `scholia`, the commit `8128c09` of its repository;
-- a PDF of the document, built with that release, is kept for the comparison of step 5;
+- the document compiles with the single package `scholia` at one of the commits `8128c09` to `4121fd4` of the Scholia repository; between these commits, only the banner of the Beamer headline changes;
+- a PDF of the document, built with that commit, is kept for the comparison of step 5;
 - the four packages are installed, and for a presentation the package SlateFlow as well, whose README describes its installation.
 
-A historical document does not migrate. Its build keeps the last release of the single package, for example through a Git submodule fixed at that release.
+A historical document does not migrate. Its build keeps its commit of the single package, for example through a Git submodule fixed at that commit.
 
 ## Terms
 
@@ -244,15 +244,15 @@ Some commands served the documents of one project, so the packages no longer def
 | Former provision | Preamble replacement |
 | --- | --- |
 | page geometry, section formats and section numbering | the packages `geometry` and `titlesec`, or the preamble of the project |
-| sans-serif font, line and paragraph spacing, labels of `itemize` and link colours | their definitions in `base/scholia-style.sty` of the last release, with the packages `setspace`, `enumitem` and `hyperref` that they use |
+| sans-serif font, line and paragraph spacing, labels of `itemize` and link colours | their definitions in `base/scholia-style.sty` of the single package, with the packages `setspace`, `enumitem` and `hyperref` that they use |
 | the load of `fancyhdr` | `\usepackage{fancyhdr}`, when the document uses its commands |
 | the load of `enumitem` | `\usepackage{enumitem}`, when the document uses its keys or the former labels of `itemize`; a presentation saves the `enumerate` of Beamer before that line and restores it after, as step 4 shows |
 | the items `step` and `substep`, and the counter `stepnum` | `\newcounter{step}` and `\paideiaDeclareItem{step}{counter=step, marker=squared}`, with `[title={<title>}]` in place of `[<title>]`; `\newcounter{substep}` and `\paideiaDeclareItem{substep}{counter=substep, marker=parenthesized, parent=step, numbering=alph}`; the counter `step` in place of `stepnum` |
 | `\step`, `\s`, `\q` and `\subq` | `\NewDocumentCommand{\s}{}{\step}`, `\NewDocumentCommand{\q}{}{\question}` and `\NewDocumentCommand{\subq}{}{\par\subquestion}`; `\step` is the bare call of the declared item `step` |
 | the item `\exstep` | a declaration with `\paideiaDeclareItem` and `numbering=alph`; the markers of `scholia-classic` draw the letter circled, squared or in parentheses, not as the former bold *a)* |
-| `\code`, the listing styles and their colours | their definitions in `base/scholia-code.sty` of the last release |
-| `\StackRel` | its definition in `math/scholia-math.sty` of the last release |
-| `\bottomtext` | its definition in `beamer/scholia-utilities.sty` of the last release |
+| `\code`, the listing styles and their colours | their definitions in `base/scholia-code.sty` of the single package |
+| `\StackRel` | its definition in `math/scholia-math.sty` of the single package |
+| `\bottomtext` | its definition in `beamer/scholia-utilities.sty` of the single package |
 | `\tikzmarknode` | `\usetikzlibrary{tikzmark}` |
 | `\highlight` | `\hl` of the package `soul` |
 | an icon file outside the former icon set | a name declared with `\semeiaDeclareIcon` |

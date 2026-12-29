@@ -41,7 +41,7 @@ conda run -n scholia-tools --cwd paideia l3build clean
 conda run -n scholia-tools --cwd paideia l3build check
 ```
 
-The environment `scholia-tools` provides Chromata, which compiles the palette records. The [installation guide](docs/guide/installation.md#requirements) states how to create it.
+The environment `scholia-tools` provides Chromata, which compiles the palette records. The [installation guide](docs/guide/installation.md#requirements-of-a-source-checkout) states how to create it.
 
 To change the target of a former interface, edit its row in the data file `scholia/scripts/rewrite-data.lua`, then regenerate the tables of the [public-surface inventory](docs/internals/public-surface-inventory.md) and the rename tables of the [migration guide](docs/guide/migration.md). The check of `scholia` fails while a table differs from the data file:
 

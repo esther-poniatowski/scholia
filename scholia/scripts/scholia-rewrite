@@ -1,8 +1,9 @@
 #!/usr/bin/env texlua
 -- scholia/scripts/scholia-rewrite
--- Rewrites the files of a document from the single package scholia of commit
--- 8128c09 to the packages semeia, scholia, paideia and scholia-classic, by the
--- rules of rewrite-data.lua. rewrite/cli.lua describes the options.
+-- Rewrites the files of a document from the single package scholia, of a commit
+-- from 8128c09 to 4121fd4, to the packages semeia, scholia, paideia and
+-- scholia-classic, by the rules of rewrite-data.lua. rewrite/cli.lua describes
+-- the options.
 
 local here = arg[0]:match("^(.*)/[^/]*$") or "."
 package.path = here .. "/?.lua;" .. package.path
