@@ -24,7 +24,8 @@ return function()
       subheading = "Repository manifest",
       description = "The following groups list the files that the repository holds in the folder of the\n"
         .. "package, by folder. The archive of the package holds the files of src/, without their\n"
-        .. "folders, with the README and the license.\n",
+        .. "folders, the manual with its sources, and the text files, such as the README and the\n"
+        .. "license.\n",
     },
   }
   for _, folder in ipairs(order) do

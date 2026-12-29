@@ -20,15 +20,17 @@ installfiles   = {"*.sty", "*.tex"}
 -- The manual stands in docs/manual/. The target doc typesets it with the
 -- preamble support/manual.tex, which the four manuals share, and copies its
 -- PDF back into docs/manual/, where the repository tracks it, so the target
--- clean keeps the PDF files.
+-- clean keeps the PDF files. The archives carry the driver of the manual among
+-- the doc files, and support/manual-preamble.lua adds the preamble to them.
 docfiledir       = "docs/manual"
 typesetfiles     = {"scholia-classic-manual.tex"}
-docfiles         = {"introduction.tex", "scholia-classic.tex", "drawn-examples.tex"}
+docfiles         = {"scholia-classic-manual.tex", "introduction.tex", "scholia-classic.tex", "drawn-examples.tex"}
 typesetsuppfiles = {"manual.tex"}
 typesetdeps      = {maindir .. "/semeia", maindir .. "/scholia", maindir .. "/paideia"}
 cleanfiles       = {"*.log", "*.zip"}
 textfiles        = {"README.md", "LICENSE", "CHANGES.md"}
 ctanreadme       = "README.md"
+dofile(maindir .. "/support/manual-preamble.lua")(maindir)
 
 -- The fixtures and the document cases stand in tests/ as standalone documents,
 -- not as .lvt files: the check phase runs them from checkinit_hook, and l3build
@@ -61,16 +63,38 @@ uploadconfig = {
 
 -- The manual prints the examples of the manuals of scholia and paideia
 -- drawn, from copies in the folders scholia-examples/ and paideia-examples/
--- of the typesetting folder.
-function docinit_hook()
+-- of the typesetting folder. The CTAN and TDS archives carry the same copies,
+-- so that the manual typesets from the archive alone.
+local function copy_examples(destination)
   for _, package in ipairs({"scholia", "paideia"}) do
     local errorlevel = cp("examples", maindir .. "/" .. package .. "/docs/manual",
-      typesetdir .. "/" .. package .. "-examples")
+      destination .. "/" .. package .. "-examples")
     if errorlevel ~= 0 then
       return errorlevel
     end
   end
   return 0
+end
+
+function docinit_hook()
+  return copy_examples(typesetdir)
+end
+
+-- These functions extend those of support/manual-preamble.lua, which the
+-- build file loads above.
+local install_files_with_preamble = install_files
+function install_files(target, full, dry_run)
+  local errorlevel = install_files_with_preamble(target, full, dry_run)
+  if errorlevel ~= 0 or not full or dry_run then
+    return errorlevel
+  end
+  return copy_examples(target .. "/doc/" .. moduledir)
+end
+
+local copyctan_with_preamble = copyctan
+function copyctan()
+  copyctan_with_preamble()
+  copy_examples(ctandir .. "/" .. ctanpkg)
 end
 
 -- The manifest lists the files of this folder that the repository tracks.

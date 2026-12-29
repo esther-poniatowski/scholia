@@ -8,7 +8,8 @@ It is automatically generated with `l3build manifest`.
 
 The following groups list the files that the repository holds in the folder of the
 package, by folder. The archive of the package holds the files of src/, without their
-folders, with the README and the license.
+folders, the manual with its sources, and the text files, such as the README and the
+license.
 
 ### Package folder
 
