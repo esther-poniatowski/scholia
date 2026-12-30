@@ -59,6 +59,7 @@ license.
 
 
 * cli.lua 
+* closure.lua 
 * edits.lua 
 * files.lua 
 * handlers.lua 
@@ -142,6 +143,8 @@ license.
 * option.tex 
 * preamble.tex 
 * provisions-deck.tex 
+* provisions-loaded.tex 
+* provisions-shadow.tex 
 * provisions.tex 
 * scan.tex 
 * shared.tex 

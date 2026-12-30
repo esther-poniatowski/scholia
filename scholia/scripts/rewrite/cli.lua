@@ -28,6 +28,7 @@ local rules = require("rewrite.rules")
 local edits = require("rewrite.edits")
 local scanner = require("rewrite.scanner")
 local keys = require("rewrite.keys")
+local closure = require("rewrite.closure")
 local release_names = require("rewrite-names")
 
 local cli = {}
@@ -428,9 +429,12 @@ function cli.run(argv, out, err, data)
   -- The uses of a package or a library that the former package loaded and that
   -- the document no longer loads, once per loading line and document, in a
   -- document whose loads all resolve. The loads of a document after the
-  -- migration are its packages, the packages of the lines that replace the
-  -- former package, its class and the libraries that its files load; the
+  -- migration are its packages, its class and the libraries that its files
+  -- load, with each load that the files of these loads make in the TeX tree,
+  -- and the packages of the lines that replace the former package; the
   -- options most and all of tcolorbox load every library, and many loads six.
+  -- A pattern counts no match at the top level of the options of a tcolorbox,
+  -- where each key is a key of tcolorbox, such as its key drop shadow.
   local TCOLORBOX_SETS = {most = "all", all = "all",
     many = {"skins", "breakable", "raster", "hooks", "theorems", "fitting"}}
   local LISTS = {itemize = true, enumerate = true, description = true}
@@ -450,9 +454,6 @@ function cli.run(argv, out, err, data)
     local loads = {["class:" .. (document.class or "")] = true}
     for name in pairs(document.packages) do
       loads["package:" .. name] = true
-    end
-    for _, line in ipairs(replacement_lines(data, document.texts, document.defined)) do
-      loads["package:" .. line:match("{(.-)}")] = true
     end
     local function library(kind, name)
       local set = kind == "tcolorbox" and TCOLORBOX_SETS[name]
@@ -481,7 +482,71 @@ function cli.run(argv, out, err, data)
         end
       end
     end
+    -- The tree holds the release under the names scholia and scholia-*, so the
+    -- closure does not read the files of these names.
+    local seeds = {}
+    for load in pairs(loads) do
+      if not load:match("^package:scholia$") and not load:match("^package:scholia%-") then
+        seeds[load] = true
+      end
+    end
+    for load in pairs(closure.expand(seeds)) do
+      loads[load] = true
+    end
+    for _, line in ipairs(replacement_lines(data, document.texts, document.defined)) do
+      loads["package:" .. line:match("{(.-)}")] = true
+    end
     return loads
+  end
+  -- The option lists of tcolorbox in a text: the optional argument of the
+  -- environment tcolorbox and of \tcbox, the argument of \tcbset, the last
+  -- argument of \newtcolorbox, \NewTColorBox and their kin and of
+  -- \tcolorboxenvironment, and the value of the keys engine/tcolorbox and box
+  -- options. The result tells whether a position stands at the top level of one.
+  local TCB_LAST = {newtcolorbox = "o m o o m", renewtcolorbox = "o m o o m", newtcbox = "o m o o m",
+    renewtcbox = "o m o o m", NewTColorBox = "o m m m", RenewTColorBox = "o m m m",
+    ProvideTColorBox = "o m m m", DeclareTColorBox = "o m m m", NewTCBox = "o m m m",
+    RenewTCBox = "o m m m", ProvideTCBox = "o m m m", DeclareTCBox = "o m m m",
+    tcolorboxenvironment = "m m", tcbset = "m", tcbsetforeverylayer = "m", tcbox = "o"}
+  local function tcolorbox_top_level(text)
+    local groups = {}
+    local tokens = scanner.tokenize(text, {verbatim = options.verbatim})
+    for k, token in ipairs(tokens) do
+      if token.kind == "cs" and TCB_LAST[token.name] then
+        local args = scanner.arguments(tokens, k, TCB_LAST[token.name])
+        local last = args[#args]
+        if last and last.present ~= false and last.inner_first and last.inner_first ~= last.first then
+          groups[#groups + 1] = {last.inner_first, last.inner_last}
+        end
+      elseif token.kind == "cs" and token.name == "begin" then
+        local args = scanner.arguments(tokens, k, "m o")
+        if scanner.value(text, args[1]) == "tcolorbox" and args[2].present ~= false and args[2].inner_first then
+          groups[#groups + 1] = {args[2].inner_first, args[2].inner_last}
+        end
+      end
+    end
+    for _, key in ipairs({"engine/tcolorbox", "box options"}) do
+      for value in text:gmatch(key .. "%s*=%s*(){") do
+        local close = select(2, text:find("^%b{}", value))
+        if close then
+          groups[#groups + 1] = {value + 1, close - 1}
+        end
+      end
+    end
+    return function(position)
+      for _, group in ipairs(groups) do
+        if position >= group[1] and position <= group[2] then
+          local depth = 0
+          for c in text:sub(group[1], position - 1):gmatch("[{}]") do
+            depth = depth + (c == "{" and 1 or -1)
+          end
+          if depth == 0 then
+            return true
+          end
+        end
+      end
+      return false
+    end
   end
   local function provided(entry, loads)
     if entry.name:find("^the tcolorbox library") and loads["tcolorbox:*"] then
@@ -552,11 +617,20 @@ function cli.run(argv, out, err, data)
               end
             end
             local plain = uncommented(text)
+            local in_tcolorbox
             for _, pattern in ipairs(entry.patterns or {}) do
-              local first, last = plain:find(pattern)
-              if first and not found then
-                found = {path = path, text = text, position = first,
-                  use = "the text \"" .. keys.trim(plain:sub(first, last)) .. "\""}
+              local init = 1
+              while not found do
+                local first, last = plain:find(pattern, init)
+                if not first then
+                  break
+                end
+                in_tcolorbox = in_tcolorbox or tcolorbox_top_level(plain)
+                if not in_tcolorbox(first) then
+                  found = {path = path, text = text, position = first,
+                    use = "the text \"" .. keys.trim(plain:sub(first, last)) .. "\""}
+                end
+                init = last + 1
               end
             end
             if found then

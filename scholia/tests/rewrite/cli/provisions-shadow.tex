@@ -1,0 +1,8 @@
+\documentclass{article}
+\usepackage{scholia}
+\usepackage[most]{tcolorbox}
+\begin{document}
+\begin{tcolorbox}[drop shadow]a\end{tcolorbox}
+\begin{tcolorbox}[enhanced, overlay={\node[drop shadow] {};}]b\end{tcolorbox}
+\parbox{\widthof{x}}{c}
+\end{document}

@@ -327,7 +327,7 @@ local required = {"form-block", "title-block", "form-mark", "semeiaDeclareIcon",
   "nested calls", "loading report", "defined former name", "project definition", "shared file",
   "keep option", "write option", "usage error", "deleted report", "undefined report", "scan note",
   "stage parameter", "stage beyond", "stage scan", "counter rename", "provisions report", "counter report",
-  "internal report", "collision report"}
+  "internal report", "collision report", "provisions closure", "tcolorbox options"}
 for _, spec in ipairs(data.inventory) do
   for _, row in ipairs(spec.rows) do
     for _, template in ipairs(row.rewrite or {}) do

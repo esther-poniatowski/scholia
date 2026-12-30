@@ -261,7 +261,7 @@ Some commands served the documents of one project, so they are no longer defined
 | the command `\highlight` | the command `\hl` of the package `soul` |
 | an icon file outside the former icon set | a name declared with the command `\semeiaDeclareIcon` |
 
-The former package loaded the packages and the libraries of the next table, and the release loads none of them in every document. The last column names the packages and the classes that provide the names of each one without its loading line. A document that uses these names and loads none of those adds the line of the second column:
+The former package loaded the packages and the libraries of the next table, and the release loads none of them in every document. The last column names the packages and the classes that provide the names of each one without its loading line. These providers also include each package of the document that loads the package or the library of the row. For example, the package `mathtools` loads the package `calc`. When a document uses the names of a row and loads none of its providers, the document adds the line of the second column:
 
 <!-- rewrite-tables: guide/former-loads -->
 | Former load | Loading line | Provided without that line by |
