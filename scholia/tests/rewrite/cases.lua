@@ -40,6 +40,8 @@ return {
     input = "\\cmd{a{b}c}{d}", spec = "m m", expected = {"a{b}c", "d"}},
   {kind = "arguments", name = "a bracket inside braces does not close the optional argument",
     input = "\\cmd[a{]}b]{c}", spec = "o m", expected = {"a{]}b", "c"}},
+  {kind = "arguments", name = "the end of the enclosing group ends the search for an optional argument",
+    input = "\\cmd[a}{b]}", spec = "o", expected = {false}},
   {kind = "arguments", name = "spaces stand before the optional and the mandatory argument",
     input = "\\cmd  [x] {y}", spec = "o m", expected = {"x", "y"}},
   {kind = "arguments", name = "one line break stands before an argument",
@@ -258,6 +260,12 @@ return {
     covers = {"nested calls"},
     input = "\\summaryCompetenceStar*{Compute}{\\summaryRef{notion}{N1}[Def]} \\begin{exauto}[Images \\notionlabel{N1}][1]\\end{exauto}",
     expected = "\\competency{Compute}{\\paideiaresource[number=N1, title={Def}]{knowledge}} \\begin{exercisebox}[title={Images {\\paideiaresource[number=N1]{knowledge}}}, level=1]\\end{exercisebox}"},
+  {kind = "rewrite", name = "an interval that ends its group opens no optional argument around the next block", covers = {"optional braces"},
+    input = "\\mbox{$]0, +\\infty[$}\n\\begin{warningbox}[A]x\\end{warningbox} {$]0, 1]$}",
+    expected = "\\mbox{$]0, +\\infty[$}\n\\begin{warningbox}[title={A}]x\\end{warningbox} {$]0, 1]$}"},
+  {kind = "rewrite", name = "an environment opening never stands in braces, even inside a misread bracket", covers = {"optional braces"},
+    input = "$]0, +\\infty[$ \\begin{exguided}x\\end{exguided} $[1, 2]$",
+    expected = "$]0, +\\infty[$ \\begin{exercisebox}[kind=guided]x\\end{exercisebox} $[1, 2]$"},
   -- The command: run in a copy of the fixture tree cli/, with its exit code, the
   -- fragments of its standard output and of its standard error, and for --write
   -- the files after the run and an exit code of 0 for a second dry run.

@@ -242,6 +242,11 @@ function scanner.arguments(tokens, index, spec)
             level = level + 1
           elseif t.kind == "close" then
             level = level - 1
+            -- The group of the command closes first, so the bracket opens no
+            -- argument: TeX reads an optional argument only with balanced braces.
+            if level < 0 then
+              break
+            end
           elseif t.kind == "char" and t.text == "]" and level == 0 then
             arg.present, arg.first, arg.last = true, token.first, t.last
             arg.inner_first, arg.inner_last = token.last + 1, t.first - 1

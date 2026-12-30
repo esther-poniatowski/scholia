@@ -450,7 +450,9 @@ function rules.rewrite(text, data, options)
   end
   -- A replacement that holds a bracket, inside an optional argument of another
   -- call, stands in braces: TeX, like the scanner, ends an optional argument at
-  -- the first bracket outside braces.
+  -- the first bracket outside braces. A replacement that opens an environment
+  -- never stands in braces, since a group cannot hold the opening without the
+  -- end: its span is a bracket that the scanner misread, as in $]0, +\infty[$.
   local spans = {}
   if options.inside_optional then
     spans[1] = {inner_first = 1, inner_last = #text}
@@ -465,7 +467,7 @@ function rules.rewrite(text, data, options)
     end
   end
   for _, edit in ipairs(list) do
-    if edit.text:find("[%[%]]") then
+    if edit.text:find("[%[%]]") and not edit.text:find("^\\begin%s*{") then
       for _, span in ipairs(spans) do
         if span.inner_first <= edit.first and edit.last <= span.inner_last then
           edit.text = "{" .. edit.text .. "}"
