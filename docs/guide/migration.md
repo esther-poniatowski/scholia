@@ -328,6 +328,7 @@ The former rendering of every block, mark and sequence is reproduced by the pack
 - a frame title longer than its line wraps in the layout `progress-bar`, whereas the former title ran off the page, and the content of the frame moves down;
 - a frame without a statement shows no empty banner, and its content moves up;
 - each change stated in the report of step 2, such as a dropped key or the session list 0 drawn in black, unless the author restored the former rendering by hand;
-- a defect of the former rendering repaired by the release, as stated in its change log.
+- a defect of the former rendering repaired by the release, as stated in a change log;
+- an intended change stated in a change log; for example, the icon of an objective callout now takes the colour of its title.
 
 If a page differs otherwise, the difference is a defect of the release, to report to the maintainers of Scholia, or to those of SlateFlow for a headline, a frame title or a footline.
