@@ -114,9 +114,15 @@ function scanner.tokenize(text, options)
           local close = text:find("]", j, true)
           j = close and close + 1 or j
         end
-        region_end = inline_end(j)
-        if not region_end then
-          note(i, "the argument of \\" .. name .. " has no end on its line")
+        -- \lstinline before the end of a group, as in the definition
+        -- \newcommand{\code}{\lstinline[style=inlinecode]}, reads its argument
+        -- at each call of the defined command, not in this text.
+        local following = text:sub(j, j)
+        if not (name == "lstinline" and (following == "}" or following == "")) then
+          region_end = inline_end(j)
+          if not region_end then
+            note(i, "the argument of \\" .. name .. " has no end on its line")
+          end
         end
       end
       if region_end then
