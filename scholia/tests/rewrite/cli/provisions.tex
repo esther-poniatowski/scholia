@@ -1,0 +1,18 @@
+\documentclass{article}
+\usepackage{scholia}
+\usepackage{xspace}
+\begin{document}
+\newcounter{mine}\setcounter{mine}{1}
+\setcounter{scholia@circlednum}{0}\stepcounter{scholia@circledsubnum}
+\setcounter{exonum}{2}
+\setcounter{scholia@hide@counter}{0}
+\makeatletter
+\thescholia@circlednum \scholia@numbering@circlealph{a}
+\makeatother
+\hl{x} \xspace % \rowcolor in a comment
+\begin{itemize}[label=-]
+\item a
+\end{itemize}
+\begin{tikzpicture}\node[right=1cm of a] {};\end{tikzpicture}
+\begin{tabular}{l}\rowcolor{gray}a\end{tabular}
+\end{document}

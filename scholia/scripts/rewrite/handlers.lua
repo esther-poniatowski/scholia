@@ -25,10 +25,13 @@ handlers.icon = function(call)
     call.note("the file of \\scholiaicon is not a file name; the call stays")
     return nil
   end
-  local name, colour = keys.icon(call.data, file)
+  local name, colour, two_tone = keys.icon(call.data, file)
   if not name then
     call.note("the icon file " .. file .. " has no name; declare one with \\semeiaDeclareIcon")
     return nil
+  end
+  if two_tone then
+    call.note("the icon file " .. file .. " drew " .. two_tone .. "; the icon " .. name .. " draws one colour")
   end
   local height, raise = "1.1em", "-0.15em"
   for _, item in ipairs(keys.items(call.values[1] or "")) do
@@ -48,6 +51,17 @@ handlers.icon = function(call)
     list[#list + 1] = "color={" .. colour .. "}"
   end
   return "\\raisebox{" .. raise .. "}{\\semeiaicon" .. keys.bracket(list) .. "{" .. name .. "}}"
+end
+
+-- \setcounter{<counter>} and each other command whose first argument names a
+-- counter: the counter of the release that replaces a former counter. The other
+-- arguments follow the call and stay.
+handlers.counter = function(call)
+  local renamed = call.data.counters.renamed[keys.trim(call.values[1] or "")]
+  if not renamed then
+    return nil
+  end
+  return "\\" .. call.template.command .. "{" .. renamed .. "}"
 end
 
 -- \semeiaDeclareIcon{<name>}{semeia/icons/<icon>.pdf}: the file name of the icon set.
@@ -129,18 +143,55 @@ local function declare(call, sequence, form)
   return "\\scholiaDeclareSequence{" .. sequence .. "}{form=" .. form .. "}\n"
 end
 
+-- The drawing of a sequence for the current stage of a former list or outline.
+-- A declared number gives the drawing of that stage, and 0 gives the drawing
+-- without a current stage. A parameter #<k> gives a test between both, because
+-- 0 names no stage. A number that names none of the stages that the document
+-- declares gives the drawing without a current stage, since a current stage
+-- that names no stage stops the build; the note states the loss. A spec holds
+-- the sequence, the prefix of its stage names, the function draw of a current
+-- stage or nil, the note of 0 or nil, and the drawing that the former package
+-- made for a number beyond its stages.
+local function stage_drawing(call, value, spec)
+  value = keys.trim(value or "")
+  if value == "" or value == "0" then
+    if spec.zero then
+      call.note(spec.zero)
+    end
+    return spec.draw(nil)
+  end
+  if value:match("^#%d$") then
+    call.note("the drawing of the sequence " .. spec.sequence .. " tests the parameter " .. value
+      .. ": 0 draws no current stage, and a number that names no declared stage stops the build"
+      .. (spec.zero and ("; " .. spec.zero) or ""))
+    return "\\ifnum" .. value .. "=0\\relax" .. spec.draw(nil) .. "\\else" .. spec.draw(spec.prefix .. value) .. "\\fi"
+  end
+  local stages = call.context.stages and call.context.stages[spec.sequence]
+  local number = value:match("^%d+$") and tostring(tonumber(value))
+  if number and stages and not stages.open and not stages.names[number] then
+    call.note("the number " .. value .. " names no stage of the sequence " .. spec.sequence
+      .. ", so the sequence draws no current stage: " .. spec.beyond)
+    return spec.draw(nil)
+  end
+  return spec.draw(spec.prefix .. value)
+end
+
+local SESSION_LIST = {
+  sequence = "course",
+  prefix = "",
+  draw = function(current)
+    return current and ("\\scholiasequence[current=" .. current .. "]{course}") or "\\scholiasequence{course}"
+  end,
+  zero = "the session list 0 draws every session in black, where the former list drew them in grey",
+  beyond = "the classic list draws every session in black, where the former list drew them in grey",
+}
+
 -- \begin{sessionList}[<skip>]{<current>}: the declaration of the sequence course
 -- at the first list of a file, before the stages that the list holds or reads,
 -- and the spacing as a setup key; the end of the list draws the sequence with
 -- its current stage.
 handlers["session-list"] = function(call)
-  local current = call.values[2] and keys.trim(call.values[2])
-  if current == "0" then
-    call.note("the session list 0 draws every session in black, where the former list drew them in grey")
-    call.finish = "\\scholiasequence{course}"
-  else
-    call.finish = "\\scholiasequence[current=" .. (current or "") .. "]{course}"
-  end
+  call.finish = stage_drawing(call, call.values[2], SESSION_LIST)
   local setup = ""
   if not blank(call.values[1]) then
     setup = "\\scholiaclassicsetup{sequence/stage skip=" .. keys.trim(call.values[1]) .. "}"
@@ -193,24 +244,25 @@ handlers["outline-link"] = function(call)
   return "\\scholiaDeclareLink{outline}{" .. keys.trim(v[1]) .. "}{" .. keys.trim(v[2]) .. "}{" .. options .. "}"
 end
 
-local function outline_drawing(n)
-  n = keys.trim(n or "")
-  if n == "" or n == "0" then
-    return "\\scholiasequence[form=diagram]{outline}"
-  end
-  return "\\scholiasequence[form=diagram, current=s" .. n .. "]{outline}"
-end
+local OUTLINE = {
+  sequence = "outline",
+  prefix = "s",
+  draw = function(current)
+    return "\\scholiasequence[form=diagram" .. (current and (", current=" .. current) or "") .. "]{outline}"
+  end,
+  beyond = "the classic diagram draws every step in its tint, where the former outline dimmed every step",
+}
 
 -- \outlineRender{<index>}: the diagram of the sequence outline.
 handlers["outline-render"] = function(call)
-  return outline_drawing(call.values[1])
+  return stage_drawing(call, call.values[1], OUTLINE)
 end
 
 -- \outlineFrame{<index>}: a frame with the title of the outline and its diagram.
 handlers["outline-frame"] = function(call)
   local title = call.context.outline_frame_title or "Outline"
   return "\\begin{frame}{" .. title .. "}\n  \\small\\centering\n  \\vspace{0.2cm}\n  "
-    .. outline_drawing(call.values[1]) .. "\n\\end{frame}"
+    .. stage_drawing(call, call.values[1], OUTLINE) .. "\n\\end{frame}"
 end
 
 local OUTLINE_KEYS = {["box width"] = "stage width", ["box height"] = "stage height",

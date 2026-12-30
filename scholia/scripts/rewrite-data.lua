@@ -255,6 +255,13 @@ return {
           reason = [[`required` (1492, 248)]],
         },
         {
+          former = [[`scholia@circlednum`, `scholia@circledsubnum`]],
+          definition = [[`numbering/scholia-numbering.sty:160-161`]],
+          target = [[the counters `paideia-question` and `paideia-subquestion` of `paideia`, in the first argument of `\setcounter`, `\addtocounter`, `\stepcounter`, `\refstepcounter`, `\value` and the commands that print a counter]],
+          reason = [[`rewrite`]],
+          rule = [[rename]],
+        },
+        {
           former = [[`step` and `\step`]],
           definition = [[`numbering/scholia-numbering.sty:258-259`]],
           target = [[the consumer preamble, declared on the item mechanism of `paideia` with the squared marker]],
@@ -402,7 +409,7 @@ return {
         {
           former = [[`sessionList`, `\sessionItem`]],
           definition = [[`progression/scholia-progression.sty:44-89`]],
-          target = [[`scholia-sequence`: the sequence `course`, declared by the deck with `\scholiaDeclareSequence{course}{form=list}`; `\sessionItem{<n>}{<title>}` becomes `\scholiaDeclareStage{course}{<n>}{title={<title>}}`, and `sessionList` with the current session `<n>` becomes `\scholiasequence[current=<n>]{course}`, with an empty `current` for `0`, which the classic list draws in black where the former list drew every session in grey; the spacing argument becomes the key `sequence/stage skip` of `\scholiaclassicsetup`]],
+          target = [[`scholia-sequence`: the sequence `course`, declared by the deck with `\scholiaDeclareSequence{course}{form=list}`; `\sessionItem{<n>}{<title>}` becomes `\scholiaDeclareStage{course}{<n>}{title={<title>}}`, and `sessionList` with the current session `<n>` becomes `\scholiasequence[current=<n>]{course}`, without a current session for `0` or for a number that the document declares no session for, which the classic list draws in black where the former list drew every session in grey, and with an `\ifnum` test for a parameter; the spacing argument becomes the key `sequence/stage skip` of `\scholiaclassicsetup`]],
           reason = [[`rewrite` (37, 22)]],
           rule = [[declarations]],
           rewrite = {
@@ -424,7 +431,7 @@ return {
         {
           former = [[`\outlineRender`]],
           definition = [[`progression/scholia-outline.sty:272-281`]],
-          target = [[`scholia-sequence`: `\scholiasequence`, the class-independent command that draws a declared sequence from its name]],
+          target = [[`scholia-sequence`: `\scholiasequence`, the class-independent command that draws a declared sequence from its name; the index `0`, and a number that the document declares no step for, give no current stage, which the classic diagram draws in its tint where the former outline dimmed every step for a number beyond its steps; a parameter gives an `\ifnum` test]],
           reason = [[`rewrite` (5)]],
           rule = [[declarations]],
           rewrite = {
@@ -477,7 +484,7 @@ return {
         {
           former = [[`/scholia/icon`: `color`]],
           definition = [[`base/scholia-graphics.sty:58`, defaults at `:76-95`]],
-          target = [[the key `color` of `\semeiaicon`; a role icon takes the colour that the title of its role sets, and a table keeps the colours of two icons of no role, the star and the outlined down arrow]],
+          target = [[the key `color` of `\semeiaicon`, which receives the colour that the former file drew, black included; an icon of a block takes the colour of its role]],
           reason = [[`rewrite`]],
           rule = [[option-keys]],
         },
@@ -723,39 +730,182 @@ return {
     keys = {"title", "number", "provisional", "color", "icon", "skin", "title align", "title row",
       "width", "breakable"},
   },
-  -- The former icon files: a file of the registered set keeps its stem as its name;
-  -- three files changed their name; two icons drew a colour of their own, which
-  -- the rewrite passes to the key color.
+  -- The former icon files: a file of the registered set keeps its stem as its name,
+  -- and three files changed their name. Each former file drew a fixed colour,
+  -- which colors holds by former stem; semeia draws an icon in the colour in
+  -- force, so the rewrite passes that colour to the key color. two_tone lists
+  -- the files that drew two colours, which a semeia icon cannot draw.
   icons = {
     registered = {["ban"] = true, ["book-marked"] = true, ["clipboard-check"] = true, ["cog"] = true, ["compass"] = true, ["component"] = true, ["file-stack"] = true, ["flag"] = true, ["goal"] = true, ["library-big"] = true, ["lightbulb"] = true, ["list-checks"] = true, ["loader"] = true, ["map-pin-check"] = true, ["map-pin-pen"] = true, ["map-pin-plus"] = true, ["megaphone"] = true, ["message-circle-question-mark"] = true, ["minimalist-bi-arrow-horizontal"] = true, ["minimalist-down-arrow"] = true, ["minimalist-down-arrow-outline"] = true, ["minimalist-light-bulb"] = true, ["minimalist-observation"] = true, ["minimalist-paper-1"] = true, ["minimalist-right-curve-arrow"] = true, ["pencil"] = true, ["pencil-line"] = true, ["pin"] = true, ["puzzle"] = true, ["search"] = true, ["search-check"] = true, ["star"] = true, ["telescope"] = true, ["triangle-alert"] = true},
     renamed = {
-      ["minimalist-down-arrow-black"] = {name = "minimalist-down-arrow"},
-      ["minimalist-down-arrow-white"] = {name = "minimalist-down-arrow-outline"},
-      ["message-circle-question-mark-black"] = {name = "message-circle-question-mark", color = "black"},
+      ["minimalist-down-arrow-black"] = "minimalist-down-arrow",
+      ["minimalist-down-arrow-white"] = "minimalist-down-arrow-outline",
+      ["message-circle-question-mark-black"] = "message-circle-question-mark",
     },
     colors = {
-      ["minimalist-down-arrow-outline"] = "rgb,255:red,159;green,159;blue,159",
+      ["ban"] = "black",
+      ["book-marked"] = "rgb,255:red,0;green,191;blue,188",
+      ["clipboard-check"] = "black",
+      ["cog"] = "rgb,255:red,112;green,112;blue,112",
+      ["compass"] = "black",
+      ["component"] = "rgb,255:red,90;green,90;blue,70",
+      ["file-stack"] = "black",
+      ["flag"] = "black",
+      ["goal"] = "black",
+      ["library-big"] = "black",
+      ["lightbulb"] = "rgb,255:red,250;green,220;blue,18",
+      ["list-checks"] = "black",
+      ["loader"] = "black",
+      ["map-pin-check"] = "black",
+      ["map-pin-pen"] = "black",
+      ["map-pin-plus"] = "black",
+      ["megaphone"] = "black",
+      ["message-circle-question-mark"] = "rgb,255:red,0;green,150;blue,200",
+      ["message-circle-question-mark-black"] = "black",
+      ["minimalist-bi-arrow-horizontal"] = "black",
+      ["minimalist-down-arrow-black"] = "black",
+      ["minimalist-down-arrow-white"] = "rgb,255:red,159;green,159;blue,159",
+      ["minimalist-light-bulb"] = "black",
+      ["minimalist-observation"] = "black",
+      ["minimalist-paper-1"] = "black",
+      ["minimalist-right-curve-arrow"] = "black",
+      ["pencil"] = "rgb,255:red,8;green,109;blue,221",
+      ["pencil-line"] = "black",
+      ["pin"] = "rgb,255:red,233;green,49;blue,71",
+      ["puzzle"] = "black",
+      ["search"] = "rgb,255:red,120;green,82;blue,238",
+      ["search-check"] = "black",
       ["star"] = "rgb,255:red,250;green,190;blue,25",
+      ["telescope"] = "black",
+      ["triangle-alert"] = "rgb,255:red,255;green,170;blue,40",
     },
+    two_tone = {["minimalist-light-bulb"] = "a black outline with a fill rgb,255:red,255;green,204;blue,0"},
+  },
+  -- The former counters that a counter of the release replaces, and the commands
+  -- whose first argument names a counter.
+  counters = {
+    renamed = {["scholia@circlednum"] = "paideia-question", ["scholia@circledsubnum"] = "paideia-subquestion"},
+    commands = {"setcounter", "addtocounter", "stepcounter", "refstepcounter", "value", "arabic", "alph",
+      "Alph", "roman", "Roman", "fnsymbol"},
   },
   -- The former types of resource whose name changed, wherever a type is an argument.
   types = {notion = "knowledge", autocheck = "selfcheck"},
-  -- The reports of the script. fancyhdr lists the commands of fancyhdr, which the
-  -- former package loaded and the new packages do not; page_style lists those that
-  -- the class exam defines itself. loading maps each package of the release to
+  -- The reports of the script. loading maps each package of the release to
   -- the names whose use in a document calls for it, in the order of the loading
   -- lines that the report proposes for a line of the former package. migrated
   -- lists the packages of the release whose names the former package lacked: a
   -- bare \usepackage{scholia} in a document that loads one of them is a line of
   -- the new package.
+  --
+  -- provisions lists the packages and the libraries that the former package
+  -- loaded and that the release loads in no document, or in some documents only.
+  -- Each entry names its package or library, the loading line that the report
+  -- proposes, and the uses that call for it: commands, environments, the keys
+  -- of a list environment (list_keys), and Lua patterns matched on the text
+  -- without its comments. The field provided lists the sets of loads that
+  -- provide the names, each load written package:<name>, class:<name>,
+  -- tikz:<library> or tcolorbox:<library>; a document whose loads after the
+  -- migration hold one set gets no report. The field skipped lists the classes
+  -- under which the former package did not load the package.
   reports = {
     migrated = {"scholia-classic", "scholia-sequence", "paideia", "semeia", "semeia-icons", "semeia-shapes"},
-    fancyhdr = {"fancyhead", "fancyfoot", "fancyhf", "fancypagestyle", "fancyheadoffset", "fancyfootoffset"},
-    page_style = {"lhead", "chead", "rhead", "lfoot", "cfoot", "rfoot"},
+    provisions = {
+      {name = "amssymb", line = [[\usepackage{amssymb}]], provided = {{"package:paideia"}, {"class:beamer"}},
+        commands = {"mathbb", "mathfrak", "varnothing", "leqslant", "geqslant", "nleqslant", "ngeqslant",
+          "checkmark", "square", "blacksquare", "lozenge", "blacklozenge", "therefore", "because", "nexists",
+          "complement", "smallsetminus", "lesssim", "gtrsim", "triangleq", "twoheadrightarrow", "circledR"}},
+      {name = "array", line = [[\usepackage{array}]], provided = {{"package:paideia"}},
+        commands = {"newcolumntype", "firsthline", "lasthline", "extrarowheight"}},
+      {name = "calc", line = [[\usepackage{calc}]], provided = {},
+        commands = {"widthof", "heightof", "depthof", "totalheightof", "maxof", "minof"}},
+      {name = "colortbl", line = [[\usepackage{colortbl}]], provided = {{"package:paideia", "package:scholia-classic"}},
+        commands = {"rowcolor", "columncolor", "cellcolor", "arrayrulecolor", "doublerulesepcolor"}},
+      {name = "enumitem", line = [[\usepackage{enumitem}]], provided = {}, list_keys = true,
+        commands = {"setlist", "newlist", "renewlist", "setlistdepth", "restartlist", "SetEnumitemKey",
+          "SetEnumitemValue", "SetLabelAlign", "AddEnumerateCounter"}},
+      {name = "etoolbox", line = [[\usepackage{etoolbox}]], provided = {{"package:scholia-classic"}, {"class:beamer"}},
+        commands = {"AtBeginEnvironment", "AtEndEnvironment", "BeforeBeginEnvironment", "AfterEndEnvironment",
+          "AtEndPreamble", "AfterEndPreamble", "AfterPreamble", "apptocmd", "pretocmd", "patchcmd", "appto",
+          "preto", "gappto", "gpreto", "eappto", "xappto", "robustify", "newrobustcmd", "renewrobustcmd",
+          "newtoggle", "settoggle", "toggletrue", "togglefalse", "iftoggle", "nottoggle", "newbool",
+          "providebool", "setbool", "booltrue", "boolfalse", "ifbool", "notbool", "ifdef", "ifundef",
+          "ifcsdef", "ifcsundef", "ifdefempty", "ifcsempty", "ifdefvoid", "ifcsvoid", "ifdefstring",
+          "ifdefequal", "ifstrequal", "ifstrempty", "ifblank", "notblank", "ifnumcomp", "ifnumequal",
+          "ifnumgreater", "ifnumless", "ifnumodd", "ifdimcomp", "ifboolexpr", "whileboolexpr", "csdef",
+          "csgdef", "csedef", "csxdef", "csuse", "cslet", "letcs", "forcsvlist", "docsvlist", "listadd",
+          "listgadd", "dolistloop", "ifinlist", "xifinlist"}},
+      {name = "fancyhdr", line = [[\usepackage{fancyhdr}]], provided = {}, skipped = {"beamer"},
+        commands = {"fancyhead", "fancyfoot", "fancyhf", "fancypagestyle", "fancyheadoffset", "fancyfootoffset",
+          "headrulewidth", "footrulewidth"},
+        patterns = {"\\pagestyle%s*{fancy}", "\\thispagestyle%s*{fancy}"}},
+      -- The class exam defines these commands itself.
+      {name = "fancyhdr", line = [[\usepackage{fancyhdr}]], provided = {{"class:exam"}}, skipped = {"beamer"},
+        commands = {"lhead", "chead", "rhead", "lfoot", "cfoot", "rfoot"}},
+      {name = "geometry", line = [[\usepackage{geometry}]], provided = {{"class:beamer"}},
+        commands = {"geometry", "newgeometry", "restoregeometry", "savegeometry", "loadgeometry"}},
+      {name = "hyperref", line = [[\usepackage{hyperref}]], provided = {{"class:beamer"}},
+        commands = {"href", "hypersetup", "hyperref", "hyperlink", "hypertarget", "autoref", "nameref",
+          "phantomsection", "texorpdfstring", "pdfbookmark"}},
+      -- The package url, which hyperref loads, defines these commands as well.
+      {name = "hyperref", line = [[\usepackage{hyperref}]],
+        provided = {{"class:beamer"}, {"package:url"}, {"package:xurl"}},
+        commands = {"url", "nolinkurl", "urlstyle"}},
+      {name = "longtable", line = [[\usepackage{longtable}]], provided = {{"package:paideia"}},
+        environments = {"longtable"}},
+      {name = "newunicodechar", line = [[\usepackage{newunicodechar}]], provided = {},
+        commands = {"newunicodechar"}},
+      {name = "ocgx2", line = [[\usepackage[tikz,printocg=always]{ocgx2}]], provided = {},
+        commands = {"switchocg", "showocg", "hideocg", "actionsocg", "setocgs"}, environments = {"ocg"}},
+      {name = "setspace", line = [[\usepackage{setspace}]], provided = {},
+        commands = {"singlespacing", "onehalfspacing", "doublespacing", "setstretch", "SetSinglespace"},
+        environments = {"singlespace", "onehalfspace", "doublespace", "spacing"}},
+      {name = "soul", line = [[\usepackage{soul}]], provided = {{"package:soulutf8"}},
+        commands = {"hl", "so", "st", "ul", "caps", "sethlcolor", "setul", "setulcolor", "setstcolor",
+          "soulregister", "soulaccent"}},
+      {name = "tabularx", line = [[\usepackage{tabularx}]], provided = {},
+        environments = {"tabularx"}},
+      {name = "titlesec", line = [[\usepackage{titlesec}]], provided = {}, skipped = {"beamer"},
+        commands = {"titleformat", "titlespacing", "titlelabel", "titleclass", "titlerule"}},
+      {name = "ulem", line = [[\usepackage[normalem]{ulem}]], provided = {{"package:paideia", "package:scholia-classic"}},
+        commands = {"uline", "uuline", "uwave", "sout", "xout", "dashuline", "dotuline"}},
+      {name = "xspace", line = [[\usepackage{xspace}]], provided = {},
+        commands = {"xspace"}},
+      {name = "the TikZ library positioning", line = [[\usetikzlibrary{positioning}]], provided = {},
+        patterns = {"=%s*[%d.]*%a*%s*of%s"}},
+      {name = "the TikZ library calc", line = [[\usetikzlibrary{calc}]], provided = {{"package:semeia-shapes"}},
+        patterns = {"%(%s*%$%s*[%d.%-]*%s*%*?%s*%("}},
+      {name = "the TikZ library shadows", line = [[\usetikzlibrary{shadows}]], provided = {},
+        patterns = {"drop shadow", "copy shadow", "general shadow"}},
+      {name = "the TikZ library fit", line = [[\usetikzlibrary{fit}]], provided = {},
+        patterns = {"[,%[%s]fit%s*="}},
+      {name = "the TikZ library backgrounds", line = [[\usetikzlibrary{backgrounds}]], provided = {},
+        patterns = {"on background layer", "background rectangle", "show background", "framed%s*[,%]]"}},
+      {name = "the TikZ library decorations.text", line = [[\usetikzlibrary{decorations.text}]], provided = {},
+        patterns = {"text along path", "text effects along path"}},
+      {name = "the tcolorbox library raster", line = [[\tcbuselibrary{raster}]], provided = {},
+        environments = {"tcbraster", "tcbitemize"}, patterns = {"raster columns"}},
+      {name = "the tcolorbox library theorems", line = [[\tcbuselibrary{theorems}]], provided = {},
+        commands = {"newtcbtheorem", "renewtcbtheorem", "NewTcbTheorem", "tcboxmath", "tcbhighmath"}},
+      {name = "the tcolorbox library listings", line = [[\tcbuselibrary{listings}]], provided = {},
+        commands = {"newtcblisting", "renewtcblisting", "NewTCBListing", "DeclareTCBListing", "tcbinputlisting",
+          "newtcbinputlisting"}, environments = {"tcblisting"}},
+      {name = "the tcolorbox library fitting", line = [[\tcbuselibrary{fitting}]], provided = {},
+        commands = {"tcboxfit", "newtcboxfit"}, patterns = {"[,%[%s]fit to[%a ]*="}},
+      {name = "the tcolorbox library hooks", line = [[\tcbuselibrary{hooks}]], provided = {},
+        patterns = {"[%a] app%s*=", "[%a] pre%s*="}},
+      {name = "the tcolorbox library magazine", line = [[\tcbuselibrary{magazine}]], provided = {},
+        commands = {"newboxarray", "useboxarray", "tcbstartrecording", "tcbstoprecording", "tcbrecord",
+          "tcbinputrecords"}},
+      {name = "the tcolorbox library vignette", line = [[\tcbuselibrary{vignette}]], provided = {},
+        patterns = {"[,%[%s]vignette%s*[=,%]]"}},
+      {name = "the tcolorbox library poster", line = [[\tcbuselibrary{poster}]], provided = {},
+        commands = {"posterbox"}, environments = {"tcbposter"}},
+    },
     loading = {
       {package = "paideia", names = {"exercisebox", "solutionbox", "hintbox", "gradebox", "approachmark", "incolumns",
         "question", "subquestion", "answer", "gradepoints", "rubric", "criterion", "competencies", "competency",
-        "resourceindex", "resource", "paideiaresource", "typedpage", "paideiasetup"}},
+        "resourceindex", "resource", "paideiaresource", "typedpage", "paideiasetup", "paideia-question",
+        "paideia-subquestion"}},
       {package = "scholia-math", names = {"definitionbox", "theorembox", "notationbox", "proofbox", "definitionmark",
         "theoremmark", "notationmark", "proofmark"}},
       {package = "scholia-sequence", names = {"scholiasequence", "scholiaDeclareSequence"}},
@@ -804,6 +954,7 @@ return {
         {former = [[`excorrection`]], replacement = [[`solutionbox`, or `paideiasolutionbox` under the class `exam`]]},
         {former = [[`extwocol`]], replacement = [[environment `incolumns`, with the keys `columns`, 2 by default, and `rule`, which replaces the argument `[separator]`]]},
         {former = [[`\qstatement`]], replacement = [[key `statement` of the item `question`]]},
+        {former = [[`scholia@circlednum`, `scholia@circledsubnum`]], replacement = [[the counters `paideia-question` and `paideia-subquestion`]]},
         {former = [[`\gradeq`, `\gradesubq`]], replacement = [[`\gradepoints{<points>}`]]},
         {former = [[`\gradeitem`, `\gradetotal`]], replacement = [[the same names inside `gradebox`, whose title becomes the key `title`, as in `\begin{gradebox}[title={Exercise 1}]`]]},
         {former = [[`graderubric`, `\gradedetailedrow`, `\gradedetailedrowlist`]], replacement = [[the environment `rubric`, whose rows are `\criterion{<label>}{<criteria>}{<points>}`; the positional widths are dropped]]},

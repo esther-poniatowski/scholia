@@ -184,7 +184,7 @@ for _, case in ipairs(cases) do
       fail(case, "unresolved " .. show(unresolved) .. " instead of " .. show(case.expected.unresolved))
     end
   elseif case.kind == "rewrite" then
-    local result = rules.rewrite(case.input, data, {keep = case.keep})
+    local result = rules.rewrite(case.input, data, {keep = case.keep, context = case.context})
     if result.text ~= case.expected then
       fail(case, "text " .. show(result.text) .. " instead of " .. show(case.expected))
     end
@@ -305,6 +305,16 @@ for _, case in ipairs(cases) do
         fail(case, "the data file holds " .. name .. ", which the registry lacks")
       end
     end
+    for stem in pairs(data.icons.colors) do
+      if not (data.icons.renamed[stem] or data.icons.registered[stem]) then
+        fail(case, "the colour table holds " .. stem .. ", which no name serves")
+      end
+    end
+    for stem, name in pairs(data.icons.renamed) do
+      if not (data.icons.registered[name] and data.icons.colors[stem]) then
+        fail(case, "the former file " .. stem .. " lacks a registered name or a colour")
+      end
+    end
   else
     fail(case, "unknown kind " .. tostring(case.kind))
   end
@@ -314,8 +324,10 @@ end
 local required = {"form-block", "title-block", "form-mark", "semeiaDeclareIcon", "centered", "box icon", "raw tcolorbox keys",
   "card title", "icon height", "icon color", "arrow keys", "halo keys", "type notion", "type autocheck",
   "outline keys", "outline frame title", "beamer keys", "typed page depth", "optional braces",
-  "nested calls", "fancyhdr report", "loading report", "defined former name", "project definition", "shared file",
-  "keep option", "write option", "usage error", "deleted report", "undefined report", "scan note"}
+  "nested calls", "loading report", "defined former name", "project definition", "shared file",
+  "keep option", "write option", "usage error", "deleted report", "undefined report", "scan note",
+  "stage parameter", "stage beyond", "stage scan", "counter rename", "provisions report", "counter report",
+  "internal report", "collision report"}
 for _, spec in ipairs(data.inventory) do
   for _, row in ipairs(spec.rows) do
     for _, template in ipairs(row.rewrite or {}) do

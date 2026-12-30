@@ -1,0 +1,121 @@
+#!/usr/bin/env texlua
+-- scholia/scripts/rewrite-names
+-- Writes rewrite-names.lua, the data file of the control sequences that the
+-- packages of the release define and that the former package scholia did not,
+-- each with the packages that define it. The rewrite script reports a project
+-- definition of such a name in a document that loads one of these packages,
+-- since the definition stops the build of the migrated document.
+--
+-- Usage: texlua rewrite-names FORMER [ROOT]
+--   FORMER  the folder of the former package, at one of the commits 8128c09 to
+--           4121fd4 of the Scholia repository
+--   ROOT    the root of the repository, by default the parent of the folder
+--           that holds the folder of this script
+--
+-- For each of the classes article and beamer, LuaLaTeX loads the former package,
+-- and then, in one run per package of the release, that package together with
+-- scholia-classic, which every migrated document loads. Each run lists at the
+-- end of \begin{document} each defined control sequence whose name holds
+-- letters only, so that the commands that the release creates for its roles at
+-- \begin{document} are listed as well. A name enters the data file with a
+-- package when one class defines it with that package and not with the former
+-- package.
+
+local lfs = require("lfs")
+
+local former, root = arg[1], arg[2]
+if not former then
+  io.stderr:write("usage: texlua rewrite-names FORMER [ROOT]\n")
+  os.exit(3)
+end
+local here = arg[0]:match("^(.*)/[^/]*$") or "."
+root = root or (here .. "/../..")
+-- LuaLaTeX runs in a work folder, so each folder becomes absolute.
+local function absolute(path)
+  return path:sub(1, 1) == "/" and path or (lfs.currentdir() .. "/" .. path)
+end
+former, root = absolute(former), absolute(root)
+
+local RELEASE = {"scholia", "scholia-math", "scholia-sequence", "paideia", "semeia-icons", "semeia-shapes"}
+local MODULES = {"semeia", "scholia", "paideia", "scholia-classic"}
+local CLASSES = {"article", "beamer"}
+
+local work = (os.getenv("TMPDIR") or "/tmp") .. "/rewrite-names-" .. os.time()
+assert(lfs.mkdir(work), "the folder " .. work .. " cannot be created")
+
+-- The names that one class defines with the given packages, from the inputs of
+-- the given folders.
+local function names(class, packages, folders, stem)
+  local lines = {"\\documentclass{" .. class .. "}"}
+  for _, package in ipairs(packages) do
+    lines[#lines + 1] = "\\usepackage{" .. package .. "}"
+  end
+  lines[#lines + 1] = "\\AddToHook{begindocument/end}{\\directlua{"
+    .. "local f = io.open('" .. stem .. ".names', 'w') "
+    .. "for _, n in ipairs(tex.hashtokens()) do "
+    .. "if n:match('^[A-Za-z]+$') and token.is_defined(n) then f:write(n, '\\string\\n') end end "
+    .. "f:close()}}"
+  lines[#lines + 1] = "\\begin{document}x\\end{document}"
+  local file = assert(io.open(work .. "/" .. stem .. ".tex", "wb"))
+  file:write(table.concat(lines, "\n"), "\n")
+  file:close()
+  local inputs = {"."}
+  for _, folder in ipairs(folders) do
+    inputs[#inputs + 1] = folder .. "//"
+  end
+  local command = "cd '" .. work .. "' && TEXINPUTS='" .. table.concat(inputs, ":") .. ":' lualatex"
+    .. " -interaction=nonstopmode -halt-on-error " .. stem .. ".tex > /dev/null 2>&1"
+  if not os.execute(command) then
+    io.stderr:write("the run " .. stem .. " failed; its log is " .. work .. "/" .. stem .. ".log\n")
+    os.exit(1)
+  end
+  local set = {}
+  for name in io.lines(work .. "/" .. stem .. ".names") do
+    set[name] = true
+  end
+  return set
+end
+
+local release_folders = {}
+for _, module in ipairs(MODULES) do
+  release_folders[#release_folders + 1] = root .. "/" .. module .. "/src"
+end
+local new = {}
+for _, class in ipairs(CLASSES) do
+  local before = names(class, {"scholia"}, {former}, "former-" .. class)
+  for _, package in ipairs(RELEASE) do
+    local after = names(class, {package, "scholia-classic"}, release_folders, package .. "-" .. class)
+    for name in pairs(after) do
+      if not before[name] then
+        new[name] = new[name] or {}
+        new[name][package] = true
+      end
+    end
+  end
+end
+local list = {}
+for name in pairs(new) do
+  list[#list + 1] = name
+end
+table.sort(list)
+
+local out = {"-- scholia/scripts/rewrite-names.lua",
+  "-- Written by the script rewrite-names: the control sequences that the packages",
+  "-- of the release define and that the former package scholia did not, under the",
+  "-- class article or the class beamer, each with the packages that define it",
+  "-- beside scholia-classic.",
+  "return {"}
+for _, name in ipairs(list) do
+  local packages = {}
+  for _, package in ipairs(RELEASE) do
+    if new[name][package] then
+      packages[#packages + 1] = '"' .. package .. '"'
+    end
+  end
+  out[#out + 1] = "  " .. name .. " = {" .. table.concat(packages, ", ") .. "},"
+end
+out[#out + 1] = "}"
+local file = assert(io.open(here .. "/rewrite-names.lua", "wb"))
+file:write(table.concat(out, "\n"), "\n")
+file:close()
+print(#list .. " names written to " .. here .. "/rewrite-names.lua")

@@ -47,17 +47,15 @@ function keys.value(item)
   return value:match("^{(.*)}$") or value
 end
 
--- The name and the colour of a former icon file; nil when the file has no name.
+-- The name of a former icon file, the colour that the file drew, and the two
+-- colours of a file that drew two; nil when the file has no name.
 function keys.icon(data, file)
   local stem = keys.trim(file):gsub("%.pdf$", "")
-  local renamed = data.icons.renamed[stem]
-  if renamed then
-    return renamed.name, renamed.color or data.icons.colors[renamed.name]
+  local name = data.icons.renamed[stem] or (data.icons.registered[stem] and stem)
+  if not name then
+    return nil
   end
-  if data.icons.registered[stem] then
-    return stem, data.icons.colors[stem]
-  end
-  return nil
+  return name, data.icons.colors[stem], data.icons.two_tone[stem]
 end
 
 -- A key list in brackets, or the empty string for no key.

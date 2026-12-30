@@ -2,8 +2,9 @@
 -- scholia/scripts/rewrite-tables
 -- Writes the tables of the data file rewrite-data.lua into the documents that
 -- state the mapping from the former package to the four packages: the tables
--- of the public-surface inventory, its deletion registry, and the rename tables
--- of step 2 of the migration guide. Each table stands between two markers,
+-- of the public-surface inventory, its deletion registry, the rename tables of
+-- step 2 of the migration guide, and the table of step 3 of the loads of the
+-- former package that the release omits. Each table stands between two markers,
 --   <!-- rewrite-tables: <id> -->
 --   <!-- /rewrite-tables -->
 -- and the text outside the markers stays unchanged.
@@ -162,6 +163,77 @@ for _, spec in ipairs(data.guide) do
   end
   generated.guide["guide/" .. spec.id] = markdown_table(spec.header, rows)
 end
+
+-- The loads of the former package that the release omits, one row per loading
+-- line, with the loads that provide its names without that line.
+local function load_name(load)
+  local kind, name = load:match("^(%a+):(.+)$")
+  if kind == "class" then
+    return "the class `" .. name .. "`"
+  end
+  return "`" .. name .. "`"
+end
+local load_rows, load_index = {}, {}
+for _, entry in ipairs(data.reports.provisions) do
+  local row = load_index[entry.line]
+  if not row then
+    row = {name = entry.name, line = entry.line, cells = {}, entries = 0}
+    load_index[entry.line] = row
+    load_rows[#load_rows + 1] = row
+  end
+  row.entries = row.entries + 1
+  local providers = {}
+  for _, set in ipairs(entry.provided) do
+    local names = {}
+    for _, load in ipairs(set) do
+      names[#names + 1] = load_name(load)
+    end
+    providers[#providers + 1] = table.concat(names, " with ")
+  end
+  for _, class in ipairs(entry.skipped or {}) do
+    providers[#providers + 1] = "the class `" .. class .. "`, under which the former package did not load it"
+  end
+  row.cells[#row.cells + 1] = {providers = providers, commands = entry.commands}
+end
+local rows = {}
+for _, row in ipairs(load_rows) do
+  -- A provider of every entry of the row covers the whole package; a provider
+  -- of one entry covers the commands of that entry.
+  local count, order = {}, {}
+  for _, cell in ipairs(row.cells) do
+    for _, provider in ipairs(cell.providers) do
+      if not count[provider] then
+        order[#order + 1] = provider
+      end
+      count[provider] = (count[provider] or 0) + 1
+    end
+  end
+  local parts = {}
+  for _, provider in ipairs(order) do
+    if count[provider] == #row.cells then
+      parts[#parts + 1] = provider
+    end
+  end
+  for _, cell in ipairs(row.cells) do
+    local own = {}
+    for _, provider in ipairs(cell.providers) do
+      if count[provider] < #row.cells then
+        own[#own + 1] = provider
+      end
+    end
+    if #own > 0 then
+      local names = {}
+      for _, name in ipairs(cell.commands or {}) do
+        names[#names + 1] = "`\\" .. name .. "`"
+      end
+      parts[#parts + 1] = table.concat(own, " or ") .. ", for " .. table.concat(names, ", ")
+    end
+  end
+  local name = row.name:find(" ") and row.name or ("the package `" .. row.name .. "`")
+  name = name:gsub("library (%S+)$", "library `%1`")
+  rows[#rows + 1] = {name, "`" .. row.line .. "`", #parts > 0 and table.concat(parts, "; ") or "none"}
+end
+generated.guide["guide/former-loads"] = markdown_table({[[Former load]], [[Loading line]], [[Provided without that line by]]}, rows)
 
 local function read(path)
   local file = assert(io.open(path, "rb"))

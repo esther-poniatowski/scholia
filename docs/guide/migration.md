@@ -104,12 +104,15 @@ Each line of the report names a file and a line, then a case:
 | Reported case | Resolution |
 | --- | --- |
 | the former package loads here | the loading lines named in the report, as stated in step 1 |
-| a command needs `\usepackage{fancyhdr}` | that loading line, as stated in step 3 |
-| a command or an environment is deleted, or a command duplicates a deleted one | a replacement defined in the preamble, as stated in step 3; for a duplicate, the option `--keep` as well |
+| a command, an environment, a list with keys or a text needs a package or a library that the former package loaded | the loading line named in the report, as stated in step 3 |
+| a command, an environment or a counter is deleted, or a command duplicates a deleted one | a replacement defined in the preamble, as stated in step 3; for a duplicate, the option `--keep` as well |
+| a command or a counter is internal to the former package | a command or a counter defined in the preamble, or one of the release; for the command that prints a former counter, the command named by the report |
+| a name is defined by the document and by a package of the release | a new name for the command or the environment that the document defines; for a command of a role, the key that the report names as well |
 | a command is no longer defined by any package | the replacement given by step 3, or by step 4 for the command `\titlebackground`; for a command defined by a package or a TikZ library loaded in the preamble, such as the command `\tikzmarknode` of the library `tikzmark`, the option `--keep` as well |
 | an icon file has no name | a name declared with the command `\semeiaDeclareIcon` |
 | a call stays, or a typed page has no end | an edit by hand, after the tables of this step |
-| a key or an argument has no replacement, or a session list changes colour | an edit by hand when the document needs the former rendering; a key of the Beamer headline is replaced in step 4 |
+| a key or an argument has no replacement, an icon or a sequence changes colour, or a number names no declared stage | an edit by hand when the document needs the former rendering; a key of the Beamer headline is replaced in step 4 |
+| the command that draws a sequence tests a parameter | a check that each value of the parameter is 0 or names a declared stage; another value stops the build |
 | a load stays unresolved | the value of the macro in its path, given with the option `--define` |
 | `@` is read as a letter by the script, or a catcode changes | one check by hand of the text after the line, because that text might be misread by the script |
 | a verbatim environment or the argument of the command `\verb` or `\lstinline` lacks its end, a closing brace lacks its opening brace, or a group stays open | the option `--verbatim` when the text stands in a verbatim environment defined by the document, otherwise a check by hand of the text after the line |
@@ -176,6 +179,7 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | `excorrection` | `solutionbox`, or `paideiasolutionbox` under the class `exam` |
 | `extwocol` | environment `incolumns`, with the keys `columns`, 2 by default, and `rule`, which replaces the argument `[separator]` |
 | `\qstatement` | key `statement` of the item `question` |
+| `scholia@circlednum`, `scholia@circledsubnum` | the counters `paideia-question` and `paideia-subquestion` |
 | `\gradeq`, `\gradesubq` | `\gradepoints{<points>}` |
 | `\gradeitem`, `\gradetotal` | the same names inside `gradebox`, whose title becomes the key `title`, as in `\begin{gradebox}[title={Exercise 1}]` |
 | `graderubric`, `\gradedetailedrow`, `\gradedetailedrowlist` | the environment `rubric`, whose rows are `\criterion{<label>}{<criteria>}{<points>}`; the positional widths are dropped |
@@ -246,8 +250,7 @@ Some commands served the documents of one project, so they are no longer defined
 | --- | --- |
 | page geometry, section formats and section numbering | the packages `geometry` and `titlesec`, or the preamble of the project |
 | sans-serif font, line and paragraph spacing, labels of `itemize` and link colours | their definitions in the file `base/scholia-style.sty` of the single package, with the packages `setspace`, `enumitem` and `hyperref` used by them |
-| the load of the package `fancyhdr` | `\usepackage{fancyhdr}`, when the document uses its commands |
-| the load of the package `enumitem` | `\usepackage{enumitem}`, when the document uses its keys or the former labels of `itemize`; a presentation must save the environment `enumerate` of Beamer before that line and restore it after, as shown in step 4 |
+| the loads of the packages and the libraries of the next table | for each one used by the document, the loading line named by the report of step 2; a presentation keeps the environment `enumerate` of Beamer across the line that loads `enumitem`, as step 4 shows |
 | the items `step` and `substep`, and the counter `stepnum` | `\newcounter{step}` and `\paideiaDeclareItem{step}{counter=step, marker=squared}`, with `[title={<title>}]` in place of `[<title>]`; `\newcounter{substep}` and `\paideiaDeclareItem{substep}{counter=substep, marker=parenthesized, parent=step, numbering=alph}`; the counter `step` in place of `stepnum` |
 | the commands `\step`, `\s`, `\q` and `\subq` | `\NewDocumentCommand{\s}{}{\step}`, `\NewDocumentCommand{\q}{}{\question}` and `\NewDocumentCommand{\subq}{}{\par\subquestion}`; the command `\step` is the bare call of the declared item `step` |
 | the item `\exstep` | a declaration with the command `\paideiaDeclareItem` and the key `numbering=alph`; the letter is drawn by the markers of the look `scholia-classic` circled, squared or in parentheses, not as the former bold *a)* |
@@ -257,6 +260,45 @@ Some commands served the documents of one project, so they are no longer defined
 | the command `\tikzmarknode` | `\usetikzlibrary{tikzmark}` |
 | the command `\highlight` | the command `\hl` of the package `soul` |
 | an icon file outside the former icon set | a name declared with the command `\semeiaDeclareIcon` |
+
+The former package loaded the packages and the libraries of the next table, and the release loads none of them in every document. The last column names the packages and the classes that provide the names of each one without its loading line. A document that uses these names and loads none of those adds the line of the second column:
+
+<!-- rewrite-tables: guide/former-loads -->
+| Former load | Loading line | Provided without that line by |
+| --- | --- | --- |
+| the package `amssymb` | `\usepackage{amssymb}` | `paideia`; the class `beamer` |
+| the package `array` | `\usepackage{array}` | `paideia` |
+| the package `calc` | `\usepackage{calc}` | none |
+| the package `colortbl` | `\usepackage{colortbl}` | `paideia` with `scholia-classic` |
+| the package `enumitem` | `\usepackage{enumitem}` | none |
+| the package `etoolbox` | `\usepackage{etoolbox}` | `scholia-classic`; the class `beamer` |
+| the package `fancyhdr` | `\usepackage{fancyhdr}` | the class `beamer`, under which the former package did not load it; the class `exam`, for `\lhead`, `\chead`, `\rhead`, `\lfoot`, `\cfoot`, `\rfoot` |
+| the package `geometry` | `\usepackage{geometry}` | the class `beamer` |
+| the package `hyperref` | `\usepackage{hyperref}` | the class `beamer`; `url` or `xurl`, for `\url`, `\nolinkurl`, `\urlstyle` |
+| the package `longtable` | `\usepackage{longtable}` | `paideia` |
+| the package `newunicodechar` | `\usepackage{newunicodechar}` | none |
+| the package `ocgx2` | `\usepackage[tikz,printocg=always]{ocgx2}` | none |
+| the package `setspace` | `\usepackage{setspace}` | none |
+| the package `soul` | `\usepackage{soul}` | `soulutf8` |
+| the package `tabularx` | `\usepackage{tabularx}` | none |
+| the package `titlesec` | `\usepackage{titlesec}` | the class `beamer`, under which the former package did not load it |
+| the package `ulem` | `\usepackage[normalem]{ulem}` | `paideia` with `scholia-classic` |
+| the package `xspace` | `\usepackage{xspace}` | none |
+| the TikZ library `positioning` | `\usetikzlibrary{positioning}` | none |
+| the TikZ library `calc` | `\usetikzlibrary{calc}` | `semeia-shapes` |
+| the TikZ library `shadows` | `\usetikzlibrary{shadows}` | none |
+| the TikZ library `fit` | `\usetikzlibrary{fit}` | none |
+| the TikZ library `backgrounds` | `\usetikzlibrary{backgrounds}` | none |
+| the TikZ library `decorations.text` | `\usetikzlibrary{decorations.text}` | none |
+| the tcolorbox library `raster` | `\tcbuselibrary{raster}` | none |
+| the tcolorbox library `theorems` | `\tcbuselibrary{theorems}` | none |
+| the tcolorbox library `listings` | `\tcbuselibrary{listings}` | none |
+| the tcolorbox library `fitting` | `\tcbuselibrary{fitting}` | none |
+| the tcolorbox library `hooks` | `\tcbuselibrary{hooks}` | none |
+| the tcolorbox library `magazine` | `\tcbuselibrary{magazine}` | none |
+| the tcolorbox library `vignette` | `\tcbuselibrary{vignette}` | none |
+| the tcolorbox library `poster` | `\tcbuselibrary{poster}` | none |
+<!-- /rewrite-tables -->
 
 If the document redefines a Scholia colour, the redefinition must use the colour name of the new release:
 
@@ -328,6 +370,7 @@ The former rendering of every block, mark and sequence is reproduced by the pack
 - a frame title longer than its line wraps in the layout `progress-bar`, whereas the former title ran off the page, and the content of the frame moves down;
 - a frame without a statement shows no empty banner, and its content moves up;
 - each change stated in the report of step 2, such as a dropped key or the session list 0 drawn in black, unless the author restored the former rendering by hand;
+- the icon of a block, drawn in the colour of its role instead of the colour of its former file;
 - a defect of the former rendering repaired by the release, as stated in a change log;
 - an intended change stated in a change log; for example, the icon of an objective callout now takes the colour of its title.
 

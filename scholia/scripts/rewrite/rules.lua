@@ -76,9 +76,13 @@ local function tcolorbox_keys(data, text, note)
     if key == "centered" then
       list[#list + 1] = "title align=center"
     elseif key == "box icon" then
-      local name = keys.icon(data, keys.value(item) or "")
+      local file = keys.value(item) or ""
+      local name, colour = keys.icon(data, file)
       if name then
         list[#list + 1] = "icon=" .. name
+        if colour then
+          note("the icon file " .. file .. " drew the colour " .. colour .. "; the block draws its icon in the colour of its role")
+        end
       else
         note("the icon file " .. tostring(keys.value(item)) .. " has no name; declare one with \\semeiaDeclareIcon")
       end
@@ -227,6 +231,9 @@ function rules.index(data)
     commands[name] = {command = name, duplicate = duplicate.replacement, target = target}
   end
   commands.semeiaDeclareIcon = {command = "semeiaDeclareIcon", spec = "m m", handler = "icon-path"}
+  for _, name in ipairs(data.counters.commands) do
+    commands[name] = {command = name, spec = "m", handler = "counter"}
+  end
   local known = {}
   for _, key in ipairs(data.forms.keys) do
     known[key] = true

@@ -50,6 +50,8 @@ license.
 
 
 * rewrite-data.lua 
+* rewrite-names 
+* rewrite-names.lua 
 * rewrite-tables 
 * scholia-rewrite 
 
@@ -126,18 +128,27 @@ license.
 ### `tests/rewrite/cli/`
 
 
+* authored.tex 
 * broken.tex 
+* collisions-plain.tex 
+* collisions.tex 
 * common-preamble.tex 
 * deck.tex 
 * deleted.tex 
 * grade-note.tex 
 * math-note.tex 
+* metadata.tex 
 * migrated.tex 
 * option.tex 
 * preamble.tex 
+* provisions-deck.tex 
+* provisions.tex 
 * scan.tex 
 * shared.tex 
 * sheet.tex 
+* stages-topics.tex 
+* stages.tex 
+* undefined.tex 
 
 ### `tests/rewrite/files/common/preambles/`
 

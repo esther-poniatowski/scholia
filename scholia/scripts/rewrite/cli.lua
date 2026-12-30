@@ -1,9 +1,12 @@
 -- scholia/scripts/rewrite/cli.lua
 -- The command scholia-rewrite: it rewrites the files of each document that its
 -- arguments name, from the single package scholia of a commit from 8128c09 to
--- 4121fd4 to the four packages, and reports each call that it leaves or changes
--- with a loss, each call of a deleted name, and each call of a command that
--- no package of the release defines.
+-- 4121fd4 to the four packages. It reports each call that it leaves or changes
+-- with a loss, each call of a deleted name, of an internal name of the former
+-- package or of a command that no package of the release defines, each use of a
+-- package or a library that the former package loaded and the document no
+-- longer loads, and each project definition of a name that a package of the
+-- migrated document defines.
 --
 --   texlua scholia-rewrite [options] DOCUMENT...
 --     --write             write the rewritten files; without it, print a diff
@@ -25,6 +28,7 @@ local rules = require("rewrite.rules")
 local edits = require("rewrite.edits")
 local scanner = require("rewrite.scanner")
 local keys = require("rewrite.keys")
+local release_names = require("rewrite-names")
 
 local cli = {}
 
@@ -116,18 +120,57 @@ local function defined_former_names(text, tokens, index)
   return names
 end
 
--- The commands and the environments that a file defines, as two sets of names.
--- An item of \paideiaDeclareItem is both a command and an environment.
+-- The stages that the files of a document declare, by sequence: the numbers of
+-- \sessionItem for the sequence course and of \outlineStep for the sequence
+-- outline. The set of a sequence is open when one of its numbers is a parameter
+-- or a macro, whose value the scan cannot read.
+local STAGE_COMMANDS = {sessionItem = "course", outlineStep = "outline"}
+local function declared_stages(paths, verbatim)
+  local stages = {}
+  for _, path in ipairs(paths) do
+    local text = read(path)
+    local tokens = text and scanner.tokenize(text, {verbatim = verbatim}) or {}
+    for k, token in ipairs(tokens) do
+      local sequence = token.kind == "cs" and STAGE_COMMANDS[token.name]
+      if sequence then
+        stages[sequence] = stages[sequence] or {names = {}, open = false}
+        local n = keys.trim(scanner.value(text, scanner.arguments(tokens, k, "m")[1]) or "")
+        if n:match("^%d+$") then
+          stages[sequence].names[tostring(tonumber(n))] = true
+        else
+          stages[sequence].open = true
+        end
+      end
+    end
+  end
+  return stages
+end
+
+-- The commands, the environments and the counters that a file defines, as three
+-- sets of names. An item of \paideiaDeclareItem is both a command and an
+-- environment.
+local COMMAND_DEFINERS = {newcommand = true, renewcommand = true, providecommand = true, def = true,
+  NewDocumentCommand = true, RenewDocumentCommand = true, ProvideDocumentCommand = true, DeclareDocumentCommand = true,
+  DeclareRobustCommand = true}
+local ENVIRONMENT_DEFINERS = {newenvironment = true, renewenvironment = true, NewDocumentEnvironment = true,
+  RenewDocumentEnvironment = true, ProvideDocumentEnvironment = true, DeclareDocumentEnvironment = true,
+  newtcolorbox = true, renewtcolorbox = true, NewTColorBox = true, RenewTColorBox = true,
+  ProvideTColorBox = true, DeclareTColorBox = true}
+-- The definers whose definition of a name that a package of the release defines
+-- stops the build or replaces the meaning of the release.
+local RENEWERS = {renewcommand = true, RenewDocumentCommand = true, renewenvironment = true,
+  RenewDocumentEnvironment = true, renewtcolorbox = true, RenewTColorBox = true}
+
 local function defined_names(text, tokens)
-  local command_definers = {newcommand = true, renewcommand = true, providecommand = true, def = true,
-    NewDocumentCommand = true, RenewDocumentCommand = true, ProvideDocumentCommand = true, DeclareDocumentCommand = true}
-  local environment_definers = {newenvironment = true, renewenvironment = true, NewDocumentEnvironment = true,
-    RenewDocumentEnvironment = true, ProvideDocumentEnvironment = true, DeclareDocumentEnvironment = true,
-    newtcolorbox = true, renewtcolorbox = true, NewTColorBox = true, RenewTColorBox = true,
-    ProvideTColorBox = true, DeclareTColorBox = true}
-  local commands, environments = {}, {}
+  local command_definers, environment_definers = COMMAND_DEFINERS, ENVIRONMENT_DEFINERS
+  local commands, environments, counters = {}, {}, {}
   for k, token in ipairs(tokens) do
-    if token.kind == "cs" and command_definers[token.name] then
+    if token.kind == "cs" and token.name == "newcounter" then
+      local name = keys.trim(scanner.value(text, scanner.arguments(tokens, k, "m")[1]) or "")
+      if name ~= "" then
+        counters[name] = true
+      end
+    elseif token.kind == "cs" and command_definers[token.name] then
       local args = scanner.arguments(tokens, k, token.name == "def" and "m" or "s m")
       local name = (scanner.value(text, args[#args]) or ""):match("^%s*\\([%a@]+)%s*$")
       if name then
@@ -147,13 +190,18 @@ local function defined_names(text, tokens)
       end
     end
   end
-  return commands, environments
+  return commands, environments, counters
 end
 
 -- The packages of the loading lines that replace the former package in a document,
--- from the new names that its rewritten files use.
-local function replacement_lines(data, texts)
+-- from the new names that its rewritten files use, a counter among them, except
+-- the names that the document defines itself.
+local function replacement_lines(data, texts, defined)
   local used = {}
+  local counter_command = {}
+  for _, name in ipairs(data.counters.commands) do
+    counter_command[name] = true
+  end
   for _, text in ipairs(texts) do
     for _, token in ipairs(scanner.tokenize(text)) do
       if token.kind == "cs" then
@@ -163,12 +211,17 @@ local function replacement_lines(data, texts)
     for name in text:gmatch("\\begin%s*{([%a@*]+)}") do
       used[name] = true
     end
+    for command, counter in text:gmatch("\\(%a+)%s*{%s*([%w@%-]+)%s*}") do
+      if counter_command[command] then
+        used[counter] = true
+      end
+    end
   end
   local lines = {}
   local paideia = false
   for _, entry in ipairs(data.reports.loading) do
     for _, name in ipairs(entry.names) do
-      if used[name] then
+      if used[name] and not defined[name] then
         lines[#lines + 1] = "\\usepackage{" .. entry.package .. "}"
         paideia = paideia or entry.package == "paideia"
         break
@@ -252,7 +305,7 @@ function cli.run(argv, out, err, data)
   -- Each file once, in the order of the documents and of their files.
   local results, order, originals = {}, {}, {}
   for _, document in ipairs(documents) do
-    local context = {}
+    local context = {stages = declared_stages(document.files, options.verbatim)}
     document.texts = {}
     for _, path in ipairs(document.files) do
       if not results[path] then
@@ -276,21 +329,27 @@ function cli.run(argv, out, err, data)
     end
   end
 
-  -- The reports of each document: fancyhdr without its package, which only a
-  -- document whose loads all resolve can tell, and the loading lines of the
-  -- former package, once per line with the packages of every document that
-  -- reads it.
-  local sites, site_order = {}, {}
+  -- The commands, the environments and the counters that the files of each
+  -- document define, and the names that they define as commands or environments.
   for _, document in ipairs(documents) do
-    local fancy = {}
-    for _, name in ipairs(data.reports.fancyhdr) do
-      fancy[name] = true
-    end
-    if document.class ~= "exam" then
-      for _, name in ipairs(data.reports.page_style) do
-        fancy[name] = true
+    document.commands, document.environments, document.counters, document.defined = {}, {}, {}, {}
+    for _, path in ipairs(document.files) do
+      local found = {defined_names(originals[path], scanner.tokenize(originals[path], {verbatim = options.verbatim}))}
+      for n, field in ipairs({"commands", "environments", "counters"}) do
+        for name in pairs(found[n]) do
+          document[field][name] = true
+          if n < 3 then
+            document.defined[name] = true
+          end
+        end
       end
     end
+  end
+
+  -- The loading lines of the former package in each document, once per line
+  -- with the packages of every document that reads it.
+  local sites, site_order = {}, {}
+  for _, document in ipairs(documents) do
     -- A line of the new package scholia holds no option and no path, in a
     -- document that loads a package whose name the former package lacked.
     local migrated = false
@@ -303,21 +362,13 @@ function cli.run(argv, out, err, data)
       for k, token in ipairs(tokens) do
         if token.kind == "cs" then
           local name = token.name
-          if (name == "pagestyle" or name == "thispagestyle") then
-            local args = scanner.arguments(tokens, k, "m")
-            if scanner.value(text, args[1]) == "fancy" then
-              name = "fancy page style"
-            end
-          end
-          if (fancy[name] or name == "fancy page style") and not document.packages.fancyhdr and document.unresolved == 0 then
-            add(path, text, token.first, "\\" .. token.name .. " needs \\usepackage{fancyhdr}, which the former package loaded")
-          elseif (name == "usepackage" or name == "RequirePackage") then
+          if name == "usepackage" or name == "RequirePackage" then
             local args = scanner.arguments(tokens, k, "o m")
             for item in (scanner.value(text, args[2]) or ""):gmatch("[^,]+") do
               local loaded = keys.trim(item)
               local option_list = scanner.value(text, args[1]) or ""
               if base(loaded) == "scholia" and (loaded ~= "scholia" or keys.trim(option_list) ~= "" or not migrated) then
-                local lines = replacement_lines(data, document.texts)
+                local lines = replacement_lines(data, document.texts, document.defined)
                 local extra = {}
                 for _, option in ipairs(keys.items(option_list)) do
                   if option == "french" or option == "english" then
@@ -371,10 +422,164 @@ function cli.run(argv, out, err, data)
       .. table.concat(lines, " "))
   end
 
+  -- The uses of a package or a library that the former package loaded and that
+  -- the document no longer loads, once per loading line and document, in a
+  -- document whose loads all resolve. The loads of a document after the
+  -- migration are its packages, the packages of the lines that replace the
+  -- former package, its class and the libraries that its files load; the
+  -- options most and all of tcolorbox load every library, and many loads six.
+  local TCOLORBOX_SETS = {most = "all", all = "all",
+    many = {"skins", "breakable", "raster", "hooks", "theorems", "fitting"}}
+  local LISTS = {itemize = true, enumerate = true, description = true}
+  local LIST_WORDS = {nosep = true, noitemsep = true, nolistsep = true, wide = true, resume = true,
+    ["resume*"] = true}
+  -- The text without its comments, each comment replaced by spaces, so that a
+  -- position in it is a position in the text.
+  local function uncommented(text)
+    return (text:gsub("(\\?)(%%[^\n]*)", function(escape, comment)
+      if escape == "\\" then
+        return nil
+      end
+      return string.rep(" ", #comment)
+    end))
+  end
+  local function migrated_loads(document)
+    local loads = {["class:" .. (document.class or "")] = true}
+    for name in pairs(document.packages) do
+      loads["package:" .. name] = true
+    end
+    for _, line in ipairs(replacement_lines(data, document.texts, document.defined)) do
+      loads["package:" .. line:match("{(.-)}")] = true
+    end
+    local function library(kind, name)
+      local set = kind == "tcolorbox" and TCOLORBOX_SETS[name]
+      if set == "all" then
+        loads["tcolorbox:*"] = true
+      end
+      for _, member in ipairs(type(set) == "table" and set or {name}) do
+        loads[kind .. ":" .. member] = true
+      end
+    end
+    for _, path in ipairs(document.files) do
+      local text = uncommented(originals[path])
+      for list in text:gmatch("\\usetikzlibrary%s*{([^}]*)}") do
+        for _, name in ipairs(keys.items(list)) do
+          library("tikz", name)
+        end
+      end
+      for list in text:gmatch("\\tcbuselibrary%s*{([^}]*)}") do
+        for _, name in ipairs(keys.items(list)) do
+          library("tcolorbox", name)
+        end
+      end
+      for list in text:gmatch("\\usepackage%s*%[([^%]]*)%]%s*{tcolorbox}") do
+        for _, name in ipairs(keys.items(list)) do
+          library("tcolorbox", name)
+        end
+      end
+    end
+    return loads
+  end
+  local function provided(entry, loads)
+    if entry.name:find("^the tcolorbox library") and loads["tcolorbox:*"] then
+      return true
+    end
+    local own = entry.line:match("\\usepackage%s*%b[]%s*{(.-)}") or entry.line:match("{(.-)}")
+    local kind = entry.line:match("^\\usetikzlibrary") and "tikz" or entry.line:match("^\\tcbuselibrary") and "tcolorbox"
+      or "package"
+    if loads[kind .. ":" .. own] then
+      return true
+    end
+    for _, set in ipairs(entry.provided) do
+      local all = true
+      for _, load in ipairs(set) do
+        all = all and loads[load] == true
+      end
+      if all then
+        return true
+      end
+    end
+    return false
+  end
+  local provision_sites = {}
+  for _, document in ipairs(documents) do
+    if document.unresolved == 0 then
+      local loads = migrated_loads(document)
+      local commands, environments = document.commands, document.environments
+      local reported_lines = {}
+      for _, entry in ipairs(data.reports.provisions) do
+        local skipped = false
+        for _, class in ipairs(entry.skipped or {}) do
+          skipped = skipped or document.class == class
+        end
+        if not skipped and not reported_lines[entry.line] and not provided(entry, loads) then
+          local wanted_commands, wanted_environments = {}, {}
+          for _, name in ipairs(entry.commands or {}) do
+            wanted_commands[name] = not commands[name]
+          end
+          for _, name in ipairs(entry.environments or {}) do
+            wanted_environments[name] = not environments[name]
+          end
+          local found
+          for _, path in ipairs(document.files) do
+            local text = originals[path]
+            local tokens = scanner.tokenize(text, {verbatim = options.verbatim})
+            for k, token in ipairs(tokens) do
+              if found then
+                break
+              end
+              if token.kind == "cs" and wanted_commands[token.name] then
+                found = {path = path, text = text, position = token.first, use = "\\" .. token.name}
+              elseif token.kind == "cs" and token.name == "begin" then
+                local args = scanner.arguments(tokens, k, "m o")
+                local name = scanner.value(text, args[1]) or ""
+                local list_options = keys.trim(scanner.value(text, args[2]) or "")
+                if wanted_environments[name] then
+                  found = {path = path, text = text, position = token.first, use = "the environment " .. name}
+                elseif entry.list_keys and LISTS[name] and not (name == "enumerate" and document.class == "beamer")
+                  and list_options ~= "" and list_options:sub(1, 1) ~= "<" then
+                  local keyed = list_options:find("=", 1, true) ~= nil
+                  for _, item in ipairs(keys.items(list_options)) do
+                    keyed = keyed or LIST_WORDS[item] == true
+                  end
+                  if keyed then
+                    found = {path = path, text = text, position = token.first, use = "the list " .. name .. " with keys"}
+                  end
+                end
+              end
+            end
+            local plain = uncommented(text)
+            for _, pattern in ipairs(entry.patterns or {}) do
+              local first, last = plain:find(pattern)
+              if first and not found then
+                found = {path = path, text = text, position = first,
+                  use = "the text \"" .. keys.trim(plain:sub(first, last)) .. "\""}
+              end
+            end
+            if found then
+              break
+            end
+          end
+          if found then
+            reported_lines[entry.line] = true
+            local key = found.path .. "#" .. found.position .. "#" .. entry.line
+            if not provision_sites[key] then
+              provision_sites[key] = true
+              add(found.path, found.text, found.position, found.use .. " needs " .. entry.line
+                .. ", which the former package loaded")
+            end
+          end
+        end
+      end
+    end
+  end
+
   -- The uses of the names without known use of the deletion registry: a command
-  -- by its call, an environment by its \begin. The other names of the registry,
-  -- keys, styles, colours and counters, stand in arguments as text that the
-  -- scanner cannot tell from a use. A name that a file of the document defines,
+  -- by its call, an environment by its \begin, a counter by the first argument
+  -- of a command of data.counters. The other names of the registry, keys,
+  -- styles and colours, stand in arguments as text that the scanner cannot tell
+  -- from a use. A command or a counter of the namespace scholia@, internal to
+  -- the former package, gets the same report, since the release defines none. A name that a file of the document defines,
   -- or that the option keep keeps, gets no report; a use in a file that several
   -- documents read gets one report. The commands of the field undefined of
   -- the inventory, which no package of the release defines, get the same report
@@ -398,20 +603,49 @@ function cli.run(argv, out, err, data)
       end
     end
   end
+  -- A project definition of a name that a package loaded by the migrated document
+  -- defines, which stops its build. A command of a role, such as the mark
+  -- \hintmark of the role hint, also takes another name from a key of its role.
+  local ROLE_KEYS = {mark = "mark name", box = "block name", tag = "tag name", badge = "badge name"}
+  local function collision(text, tokens, k, kept_names, loads)
+    local definer = tokens[k].name
+    local spec = definer == "def" and "m" or ENVIRONMENT_DEFINERS[definer] and "s o m" or "s m"
+    local args = scanner.arguments(tokens, k, spec)
+    local value = keys.trim(scanner.value(text, args[#args]) or "")
+    local name = ENVIRONMENT_DEFINERS[definer] and value or value:match("^\\(%a+)$")
+    if not name or not release_names[name] or (kept_names and kept_names[name]) then
+      return nil
+    end
+    local loaded = false
+    for _, package in ipairs(release_names[name]) do
+      loaded = loaded or loads["package:" .. package] == true
+    end
+    if not loaded then
+      return nil
+    end
+    local shown = ENVIRONMENT_DEFINERS[definer] and ("the environment " .. name) or ("\\" .. name)
+    local message = shown .. " is defined here and by a package of the release, so the build of the migrated"
+      .. " document stops; rename the project definition"
+    for ending, key in pairs(ROLE_KEYS) do
+      local stem = name:sub(1, #name - #ending)
+      if name:sub(-#ending) == ending and release_names[stem .. "tag"] then
+        message = message .. ", or rename the command of the release with the key " .. stem .. "/" .. key
+          .. " of the setup of " .. release_names[stem .. "tag"][1]
+      end
+    end
+    return message
+  end
+  local counter_commands = {}
+  for _, name in ipairs(data.counters.commands) do
+    counter_commands[name] = true
+  end
   local reported = {}
   for _, document in ipairs(documents) do
-    local scans, commands, environments = {}, {}, {}
+    local scans = {}
+    local commands, environments, counters = document.commands, document.environments, document.counters
+    local loads = migrated_loads(document)
     for _, path in ipairs(document.files) do
-      local text = originals[path]
-      local tokens = scanner.tokenize(text, {verbatim = options.verbatim})
-      scans[path] = tokens
-      local file_commands, file_environments = defined_names(text, tokens)
-      for name in pairs(file_commands) do
-        commands[name] = true
-      end
-      for name in pairs(file_environments) do
-        environments[name] = true
-      end
+      scans[path] = scanner.tokenize(originals[path], {verbatim = options.verbatim})
     end
     for _, path in ipairs(document.files) do
       local text, tokens = originals[path], scans[path]
@@ -421,6 +655,20 @@ function cli.run(argv, out, err, data)
           and not (kept[path] and kept[path][token.name])
         if free and deleted_commands[token.name] then
           message = "\\" .. token.name .. " is deleted"
+        elseif free and counter_commands[token.name] then
+          local counter = keys.trim(scanner.value(text, scanner.arguments(tokens, k, "m")[1]) or "")
+          if not counters[counter] and not data.counters.renamed[counter] then
+            if deleted_environments[counter] then
+              message = "the counter " .. counter .. " is deleted"
+            elseif counter:find("^scholia@") then
+              message = "the counter " .. counter .. " is internal to the former package"
+            end
+          end
+        elseif free and token.name:find("^thescholia@") and data.counters.renamed[token.name:sub(4)] then
+          undefined = "\\" .. token.name .. " prints the former counter " .. token.name:sub(4) .. ", which no package"
+            .. " defines anymore; \\arabic{" .. data.counters.renamed[token.name:sub(4)] .. "} prints its replacement"
+        elseif free and token.name:find("^scholia@") then
+          message = "\\" .. token.name .. " is internal to the former package"
         elseif free and undefined_steps[token.name] then
           undefined = "\\" .. token.name .. " is no longer defined by any package; step "
             .. undefined_steps[token.name] .. " of the migration guide gives its replacement"
@@ -429,6 +677,9 @@ function cli.run(argv, out, err, data)
           if name and deleted_environments[name] and not environments[name] then
             message = "the environment " .. name .. " is deleted"
           end
+        elseif token.kind == "cs" and not RENEWERS[token.name]
+          and (COMMAND_DEFINERS[token.name] or ENVIRONMENT_DEFINERS[token.name]) then
+          undefined = collision(text, tokens, k, kept[path], loads)
         end
         if (message or undefined) and not reported[path .. "#" .. token.first] then
           reported[path .. "#" .. token.first] = true
