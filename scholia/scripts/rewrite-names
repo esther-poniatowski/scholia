@@ -2,9 +2,10 @@
 -- scholia/scripts/rewrite-names
 -- Writes rewrite-names.lua, the data file of the control sequences that the
 -- packages of the release define and that the former package scholia did not,
--- each with the packages that define it. The rewrite script reports a project
--- definition of such a name in a document that loads one of these packages,
--- since the definition stops the build of the migrated document.
+-- each with the packages of the release that define it and the packages and
+-- libraries of other authors that define it when they load alone. The rewrite
+-- script reports a project definition of such a name in a document that loads
+-- one of these packages of the release and none of those other loads.
 --
 -- Usage: texlua rewrite-names FORMER [ROOT]
 --   FORMER  the folder of the former package, at one of the commits 8128c09 to
@@ -19,7 +20,9 @@
 -- letters only, so that the commands that the release creates for its roles at
 -- \begin{document} are listed as well. A name enters the data file with a
 -- package when one class defines it with that package and not with the former
--- package.
+-- package. The loads of other authors are those of the files of the release,
+-- read from their \RequirePackage, \usetikzlibrary and \tcbuselibrary lines;
+-- one run per load, with the class alone, gives the names of each.
 
 local lfs = require("lfs")
 
@@ -43,12 +46,15 @@ local CLASSES = {"article", "beamer"}
 local work = (os.getenv("TMPDIR") or "/tmp") .. "/rewrite-names-" .. os.time()
 assert(lfs.mkdir(work), "the folder " .. work .. " cannot be created")
 
--- The names that one class defines with the given packages, from the inputs of
--- the given folders.
-local function names(class, packages, folders, stem)
+-- The names that one class defines with the given packages and the given lines
+-- of the preamble, from the inputs of the given folders.
+local function names(class, packages, folders, stem, extra)
   local lines = {"\\documentclass{" .. class .. "}"}
   for _, package in ipairs(packages) do
     lines[#lines + 1] = "\\usepackage{" .. package .. "}"
+  end
+  for _, line in ipairs(extra or {}) do
+    lines[#lines + 1] = line
   end
   lines[#lines + 1] = "\\AddToHook{begindocument/end}{\\directlua{"
     .. "local f = io.open('" .. stem .. ".names', 'w') "
@@ -80,9 +86,61 @@ local release_folders = {}
 for _, module in ipairs(MODULES) do
   release_folders[#release_folders + 1] = root .. "/" .. module .. "/src"
 end
-local new = {}
+-- The loads of other authors in the files of the release, each as the key of
+-- its kind, package:<name>, tikz:<library> or tcolorbox:<library>, with the
+-- lines that make it.
+local OWN = {}
+for _, package in ipairs(RELEASE) do
+  OWN[package] = true
+end
+local others, other_order = {}, {}
+local function other(key, lines)
+  if not others[key] then
+    others[key] = lines
+    other_order[#other_order + 1] = key
+  end
+end
+for _, folder in ipairs(release_folders) do
+  local function walk(path)
+    for entry in lfs.dir(path) do
+      local full = path .. "/" .. entry
+      if entry:sub(1, 1) ~= "." and lfs.attributes(full, "mode") == "directory" then
+        walk(full)
+      elseif entry:match("%.sty$") or entry:match("%.tex$") then
+        local text = io.open(full, "rb"):read("a")
+        for _, pattern in ipairs({"\\RequirePackage%s*{%s*([%w%-]+)%s*}", "\\RequirePackage%s*%b[]%s*{%s*([%w%-]+)%s*}"}) do
+          for name in text:gmatch(pattern) do
+            if not OWN[name] and not name:match("^scholia") and not name:match("^paideia") and not name:match("^semeia") then
+              other("package:" .. name, {"\\usepackage{" .. name .. "}"})
+            end
+          end
+        end
+        for list in text:gmatch("\\usetikzlibrary%s*{([^}]*)}") do
+          for name in list:gmatch("[^,%s]+") do
+            other("tikz:" .. name, {"\\usepackage{tikz}", "\\usetikzlibrary{" .. name .. "}"})
+          end
+        end
+        for list in text:gmatch("\\tcbuselibrary%s*{([^}]*)}") do
+          for name in list:gmatch("[^,%s]+") do
+            other("tcolorbox:" .. name, {"\\usepackage{tcolorbox}", "\\tcbuselibrary{" .. name .. "}"})
+          end
+        end
+      end
+    end
+  end
+  walk(folder)
+end
+table.sort(other_order)
+
+local new, via = {}, {}
 for _, class in ipairs(CLASSES) do
   local before = names(class, {"scholia"}, {former}, "former-" .. class)
+  for n, key in ipairs(other_order) do
+    for name in pairs(names(class, {}, {}, "other-" .. n .. "-" .. class, others[key])) do
+      via[name] = via[name] or {}
+      via[name][key] = true
+    end
+  end
   for _, package in ipairs(RELEASE) do
     local after = names(class, {package, "scholia-classic"}, release_folders, package .. "-" .. class)
     for name in pairs(after) do
@@ -102,17 +160,24 @@ table.sort(list)
 local out = {"-- scholia/scripts/rewrite-names.lua",
   "-- Written by the script rewrite-names: the control sequences that the packages",
   "-- of the release define and that the former package scholia did not, under the",
-  "-- class article or the class beamer, each with the packages that define it",
-  "-- beside scholia-classic.",
+  "-- class article or the class beamer. Each name lists in packages the packages",
+  "-- of the release that define it beside scholia-classic, and in via the loads",
+  "-- of other authors that define it alone.",
   "return {"}
 for _, name in ipairs(list) do
-  local packages = {}
+  local packages, loads = {}, {}
   for _, package in ipairs(RELEASE) do
     if new[name][package] then
       packages[#packages + 1] = '"' .. package .. '"'
     end
   end
-  out[#out + 1] = "  " .. name .. " = {" .. table.concat(packages, ", ") .. "},"
+  for _, key in ipairs(other_order) do
+    if via[name] and via[name][key] then
+      loads[#loads + 1] = '"' .. key .. '"'
+    end
+  end
+  out[#out + 1] = "  " .. name .. " = {packages = {" .. table.concat(packages, ", ") .. "}, via = {"
+    .. table.concat(loads, ", ") .. "}},"
 end
 out[#out + 1] = "}"
 local file = assert(io.open(here .. "/rewrite-names.lua", "wb"))

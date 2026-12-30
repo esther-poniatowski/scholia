@@ -156,8 +156,11 @@ local ENVIRONMENT_DEFINERS = {newenvironment = true, renewenvironment = true, Ne
   RenewDocumentEnvironment = true, ProvideDocumentEnvironment = true, DeclareDocumentEnvironment = true,
   newtcolorbox = true, renewtcolorbox = true, NewTColorBox = true, RenewTColorBox = true,
   ProvideTColorBox = true, DeclareTColorBox = true}
--- The definers whose definition of a name that a package of the release defines
--- stops the build or replaces the meaning of the release.
+-- The definers that stop the build on a name already defined; the other
+-- definers replace the definition or keep it without an error.
+local STOPPERS = {newcommand = true, NewDocumentCommand = true, newenvironment = true, NewDocumentEnvironment = true,
+  newtcolorbox = true, NewTColorBox = true}
+-- The definers that redefine a name on purpose, which the report of collisions skips.
 local RENEWERS = {renewcommand = true, RenewDocumentCommand = true, renewenvironment = true,
   RenewDocumentEnvironment = true, renewtcolorbox = true, RenewTColorBox = true}
 
@@ -617,21 +620,31 @@ function cli.run(argv, out, err, data)
       return nil
     end
     local loaded = false
-    for _, package in ipairs(release_names[name]) do
+    for _, package in ipairs(release_names[name].packages) do
       loaded = loaded or loads["package:" .. package] == true
+    end
+    for _, load in ipairs(release_names[name].via) do
+      loaded = loaded and not loads[load]
     end
     if not loaded then
       return nil
     end
-    local shown = ENVIRONMENT_DEFINERS[definer] and ("the environment " .. name) or ("\\" .. name)
-    local message = shown .. " is defined here and by a package of the release, so the build of the migrated"
-      .. " document stops; rename the project definition"
+    -- The release creates the commands of a role at \begin{document}, so any
+    -- definition of such a name in the preamble stops the build.
+    local role_key
     for ending, key in pairs(ROLE_KEYS) do
       local stem = name:sub(1, #name - #ending)
       if name:sub(-#ending) == ending and release_names[stem .. "tag"] then
-        message = message .. ", or rename the command of the release with the key " .. stem .. "/" .. key
-          .. " of the setup of " .. release_names[stem .. "tag"][1]
+        role_key = "the key " .. stem .. "/" .. key .. " of the setup of " .. release_names[stem .. "tag"].packages[1]
       end
+    end
+    local shown = ENVIRONMENT_DEFINERS[definer] and ("the environment " .. name) or ("\\" .. name)
+    local message = shown .. " is defined here and by a package of the release, so "
+      .. ((STOPPERS[definer] or role_key) and "the build of the migrated document stops"
+        or "one definition replaces the other")
+      .. "; rename the project definition"
+    if role_key then
+      message = message .. ", or rename the command of the release with " .. role_key
     end
     return message
   end
