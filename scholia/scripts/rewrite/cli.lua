@@ -89,8 +89,10 @@ local function base(path)
   return (path:match("([^/]+)$") or path):gsub("%.%w+$", "")
 end
 
--- The former commands that a file defines, other than the names that a rule
--- rewrites as a definition, such as \Author.
+-- The former commands that a file defines. The command \renewcommand of a name
+-- that a rule rewrites as a definition, such as \Author, sets a value and does
+-- not count. Any other definition of that name counts: the project then defines
+-- the command, and other lines of the project may read its value.
 local function defined_former_names(text, tokens, index)
   local names = {}
   local definers = {newcommand = true, renewcommand = true, providecommand = true, def = true,
@@ -105,7 +107,8 @@ local function defined_former_names(text, tokens, index)
       local args = scanner.arguments(tokens, k, token.name == "def" and "m" or "s m")
       local value = scanner.value(text, args[#args])
       local name = value and value:match("^%s*\\([%a@]+)%s*$")
-      if name and index.commands[name] and not by_definition[name] then
+      local former = index.commands[name] or by_definition[name]
+      if name and former and not (by_definition[name] and token.name == "renewcommand") then
         names[#names + 1] = name
       end
     end

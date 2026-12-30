@@ -314,7 +314,7 @@ end
 local required = {"form-block", "title-block", "form-mark", "semeiaDeclareIcon", "centered", "box icon", "raw tcolorbox keys",
   "card title", "icon height", "icon color", "arrow keys", "halo keys", "type notion", "type autocheck",
   "outline keys", "outline frame title", "beamer keys", "typed page depth", "optional braces",
-  "nested calls", "fancyhdr report", "loading report", "defined former name", "shared file",
+  "nested calls", "fancyhdr report", "loading report", "defined former name", "project definition", "shared file",
   "keep option", "write option", "usage error", "deleted report", "undefined report", "scan note"}
 for _, spec in ipairs(data.inventory) do
   for _, row in ipairs(spec.rows) do
