@@ -1,10 +1,10 @@
 # Scholia
 
-Scholia provides LaTeX blocks that state their meaning, such as warnings, tips and theorems. The source of a document names the meaning of each block, and a separate package, called a look, draws the block. Without a look, each block prints the name of its meaning in bold, without colour, frame or icon. The look `scholia-classic` draws the blocks with colours, frames and icons.
+Scholia provides LaTeX blocks that state their meaning, such as warnings, tips and theorems. The meaning of each block is named in the source of the document, and the block can be drawn by a separate package, called a look. Without a look, each block prints the name of its meaning in bold, without colour, frame or icon. Colours, frames and icons are added to the blocks by the look `scholia-classic`.
 
 ## Modules
 
-A document loads one line for each kind of content that it uses:
+For each kind of content used in a document, the preamble must hold the corresponding line of this table. One line can serve several kinds:
 
 | Content of the document | Loading line |
 | --- | --- |
@@ -12,11 +12,11 @@ A document loads one line for each kind of content that it uses:
 | definitions, theorems, proofs and notations | `\usepackage{scholia-math}` |
 | a list of sessions, or the outline of a talk as a diagram | `\usepackage{scholia-sequence}` |
 
-Each block also exists as a mark, a tag and a badge. The same keys set the title, the number and the drawing of any block, for one block or for the whole document. A document declares further roles, skins and looks of its own. The labels follow the language that `babel` or `polyglossia` sets, English or French.
+Each block also exists as a mark, a tag and a badge. The title, the number and the drawing of any block are set by the same keys, for one block or for the whole document. Further roles, skins and looks can be declared in a document. The labels follow the language set by the package `babel` or `polyglossia`, English or French.
 
 ## Quick start
 
-The following document prints a warning and a tip:
+A warning and a tip are printed by the following document:
 
 ```latex
 \documentclass{article}
@@ -38,7 +38,7 @@ The following document prints a warning and a tip:
 
 ## Requirements
 
-The package requires the LaTeX release of November 2023, and loads no other package.
+The package requires the LaTeX release of November 2023 or later, and loads no other package.
 
 ## Documentation
 

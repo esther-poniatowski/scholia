@@ -1,10 +1,10 @@
 # Credits and Attributions
 
-This document acknowledges third-party resources used in the Scholia LaTeX package.
+The third-party resources used in the packages of Scholia are listed below.
 
 ## Icons
 
-The icons included in this package are from **Lucide Icons**.
+The icons of the package `semeia` are from **Lucide Icons**, except those whose names begin with `minimalist-`.
 
 - **Source:** https://lucide.dev/
 - **License:** ISC License
@@ -28,19 +28,19 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ### Icons Used
 
-Each icon with a drawing source in `semeia/svg/` is a Lucide icon. The shipped PDF files set no color, so each icon takes the color that the document gives it.
+Each icon with a drawing source in the folder `semeia/svg/` is a Lucide icon. The shipped PDF files set no color, so each icon takes the color given to it by the document.
 
 ### Distribution Format
 
-Icons are organized by format:
-- **`semeia/src/icons/`**: the PDF files of the icon set of `semeia`, which `\semeiaicon` draws by name
+Icons are organized by format, in two folders:
+- **`semeia/src/icons/`**: the PDF files of the icon set of the package `semeia`, drawn by name with the command `\semeiaicon`
 - **`semeia/svg/`**: the SVG drawing sources of these icons, for regenerating them in other formats or colors
 
-The package uses PDF icons by default for crisp vector rendering at any size.
+For crisp vector rendering at any size, the icons are used by default in their PDF format.
 
 ## Minimalist Theme Icons
 
-The icons whose names begin with `minimalist-` were imported from the standalone "minimalist" beamer theme (original work by Esther Poniatowski). Unlike the Lucide icons, these icons have no drawing source in `semeia/svg/`.
+The icons whose names begin with `minimalist-` were imported from the standalone "minimalist" beamer theme (original work by Esther Poniatowski). Unlike the Lucide icons, these icons have no drawing source in the folder `semeia/svg/`.
 
 ## Beamer Theme
 
@@ -56,4 +56,4 @@ The following individuals have contributed code or ideas to this package:
 
 ## Fonts
 
-The packages bundle no font. Their blocks use the font families that the document loads.
+No font is bundled with the packages. Their blocks use the font families loaded by the document.

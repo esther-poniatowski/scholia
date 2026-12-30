@@ -21,16 +21,16 @@ Typesets blocks that state their meaning, such as warnings, theorems and exercis
 
 ### Motivation
 
-Reports, articles and course documents repeat the same kinds of content, such as definitions, warnings, exercises and grading scales. When each document defines its own blocks, their interfaces and their drawings diverge. Moreover, a change of look requires an edit of every document.
+Reports, articles and course documents repeat the same kinds of content, such as definitions, warnings, exercises and grading scales. When each document defines its own blocks, their interfaces and their drawings diverge. Moreover, every document must be edited for each change of look.
 
 ### Advantages
 
-- **Meaning apart from drawing** — the source of a document names the meaning of each block, and a separate package draws the block. A change of look leaves the text unchanged.
-- **One interface for every block** — the same keys set the title, the colour, the icon and the number of any block, for one block or for the whole document.
-- **Output without a look** — without the look, each block prints its label in bold, without colour, frame or icon.
-- **Separate packages** — a report loads the blocks without the teaching features, and a document that draws only icons loads neither.
-- **Support for Beamer** — the same commands work in an article and in a presentation, under the Beamer theme that the presentation loads.
-- **Support for English and French** — the labels follow the language that `babel` or `polyglossia` sets.
+- **Meaning apart from drawing** — the meaning of each block is named in the source of the document, and the block can be drawn by a separate package. A change of look leaves the text unchanged.
+- **One interface for every block** — the title, the colour, the icon and the number of any block are set by the same keys, for one block or for the whole document.
+- **Output without a look** — without a look, that is, a package that draws the blocks, such as `scholia-classic`, each block prints its label in bold, without colour, frame or icon.
+- **Separate packages** — the blocks can be loaded without the teaching features, and icons can be drawn without either.
+- **Support for Beamer** — the same commands work in an article and in a presentation, under the Beamer theme loaded by the presentation.
+- **Support for English and French** — the labels follow the language set by the package `babel` or `polyglossia`.
 
 ---
 
@@ -45,25 +45,25 @@ The repository holds four packages. Each package has its own README, manual, cha
 | [`scholia-classic`](scholia-classic/README.md) | colours, frames and icons for the blocks of `scholia` and `paideia` | [scholia-classic-manual.pdf](scholia-classic/docs/manual/scholia-classic-manual.pdf) |
 | [`semeia`](semeia/README.md) | icons, arrows, halos, badges and circled numbers, for use without the other packages | [semeia-manual.pdf](semeia/docs/manual/semeia-manual.pdf) |
 
-A document loads one line for each kind of content that it uses:
+For each kind of content used in a document, the preamble must hold the corresponding line of this table. One line can serve several kinds:
 
 | Content of the document | Loading line |
 | ----------------------- | ------------ |
 | blocks such as warnings, tips and methods | `\usepackage{scholia}` |
 | definitions, theorems, proofs and notations | `\usepackage{scholia-math}` |
 | a list of sessions, or the outline of a talk as a diagram | `\usepackage{scholia-sequence}` |
-| teaching material | `\usepackage{paideia}`, which also loads `scholia` |
+| teaching material | `\usepackage{paideia}`, which also loads the package `scholia` |
 | colours, frames and icons for all of these | `\usepackage{scholia-classic}` |
 | an icon in the text | `\usepackage{semeia-icons}` |
 | an arrow, a halo, a badge or a circled number | `\usepackage{semeia-shapes}` |
 
-Each line loads the modules that it needs, and the order of the lines does not matter. Each line gives the bare name of the package, without a path, because the packages find each other by that name.
+Each line loads its required modules, and the lines can stand in any order. Each line must give the bare name of the package, without a path, because the packages find each other by that name.
 
 ---
 
 ## Quick Start
 
-The [installation guide](docs/guide/installation.md) installs the packages. After the installation, the following document prints a definition and an exercise with two questions. Its line for `paideia` also loads `scholia`:
+The packages can be installed as described in the [installation guide](docs/guide/installation.md). After the installation, a definition and an exercise with two questions can be printed by the following document. The package `scholia` is loaded there by the line of the package `paideia`:
 
 ```latex
 \documentclass{article}
@@ -88,13 +88,13 @@ Solve $2x + 5 = 11$.
 \end{document}
 ```
 
-No package changes the fonts, the margins or the section titles of the document. Without the line `\usepackage{scholia-classic}`, the same document prints each label in bold, without colour, frame or icon.
+The fonts, the margins and the section titles of the document remain unchanged, whichever packages are loaded. Without the line `\usepackage{scholia-classic}`, each label of the same document is printed in bold, without colour, frame or icon.
 
 ---
 
 ## Documentation
 
-The source checkout provides these documents for users and maintainers. The archive of each package includes its manual.
+These documents are provided for users and maintainers by the source checkout. The manual of each package is also included in its archive.
 
 | Guide | Content |
 | ----- | ------- |
@@ -119,7 +119,7 @@ Contribution guidelines are described in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Credits
 
-- Icons: [Lucide](https://lucide.dev/) (ISC License), as the [icon credits](semeia/CREDITS.md) of `semeia` state.
+- Icons: [Lucide](https://lucide.dev/) (ISC License), as stated in the [icon credits](semeia/CREDITS.md) of the package `semeia`.
 
 ---
 

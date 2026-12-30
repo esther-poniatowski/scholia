@@ -1,10 +1,10 @@
 # Paideia
 
-Paideia provides the constructs of teaching material in LaTeX: exercises with their kind and level, hints, numbered questions, solutions, answers to fill in, grading scales, rubrics, competency grids, resource references and typed pages. The package builds on the blocks of the package `scholia`, so each construct takes the keys of a Scholia block. The look `scholia-classic` draws the constructs with colours, frames and icons.
+Paideia provides the constructs of teaching material in LaTeX: exercises with their kind and level, hints, numbered questions, solutions, answers to fill in, grading scales, rubrics, competency grids, resource references and typed pages. The package builds on the blocks of the package `scholia`, so each construct takes the keys of a Scholia block. The constructs can be drawn with colours, frames and icons by the look `scholia-classic`.
 
 ## Quick start
 
-The line `\usepackage{paideia}` loads the package and `scholia`. The following document prints an exercise with two questions, their points and a line for each answer:
+The package is loaded together with the package `scholia` by the line `\usepackage{paideia}`. An exercise with two questions, their points and a line for each answer are printed by the following document:
 
 ```latex
 \documentclass{article}
@@ -26,11 +26,11 @@ The line `\usepackage{paideia}` loads the package and `scholia`. The following d
 \end{document}
 ```
 
-The setup `\paideiasetup{disclosure/policy=shown}` prints each answer in place of its line, so the same source gives the worksheet and its corrected version.
+With the setup `\paideiasetup{disclosure/policy=shown}`, each answer is printed in place of its line, so the same source gives the worksheet and its corrected version.
 
 ## Requirements
 
-The package requires the LaTeX release of November 2023 and the package `scholia`. The package loads `amssymb`, `array`, `longtable`, `multicol` and `xcolor`.
+The package requires the LaTeX release of November 2023 or later and the package `scholia`. The package loads the packages `amssymb`, `array`, `longtable`, `multicol` and `xcolor`.
 
 ## Documentation
 

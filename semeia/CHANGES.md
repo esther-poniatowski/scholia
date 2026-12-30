@@ -10,17 +10,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
-- The package `semeia`, which provides graphic primitives without meaning or house values. A document loads it without Scholia:
-  - `semeia-icons` registers the icon set. `\semeiaicon[height=..., color=...]{<name>}` draws an icon by its name, the stem of its file, in the colour of its key `color`, by default the colour in force. No icon file sets a colour, and the script `semeia/scripts/semeia-strip-colors` removes the colours of a new icon. `\semeiaDeclareIcon{<name>}{<file>}` registers or overrides a name. A file name raises an error that names `\semeiaDeclareIcon`
-  - `semeia-shapes` draws the inline arrow `\semeiaarrow`, the tapered arrow `\pic {semeia taper arrow={...}}`, the halo `\semeiahalo`, the icon badge (`\semeiabadge`, whose key `icon color` colours its icon, and the TikZ style `semeia badge`) and the circled number (`\semeiacircled` and the TikZ style `semeia circled number`)
-  - `\semeiasetup{<component>/<key>=<value>}` sets the defaults of both modules
+- The package `semeia`, which provides graphic primitives without meaning or house values. The package can be loaded without Scholia:
+  - the icon set is registered by the module `semeia-icons`. An icon is drawn with the command `\semeiaicon[height=..., color=...]{<name>}`, from its name, such as `goal` for the file `semeia-icon-goal.pdf`. It takes the colour of the key `color`, by default the colour in force. No icon file sets a colour, and the colours of a new icon can be removed by the script `semeia/scripts/semeia-strip-colors`. A name is registered or overridden by the command `\semeiaDeclareIcon{<name>}{<file>}`. A file name raises an error that names this command
+  - five shapes are provided by the module `semeia-shapes`: the inline arrow (the command `\semeiaarrow`), the tapered arrow (the TikZ pic `\pic {semeia taper arrow={...}}`), the halo (the command `\semeiahalo`), the icon badge (the command `\semeiabadge`, whose key `icon color` colours its icon, and the TikZ style `semeia badge`) and the circled number (the command `\semeiacircled` and the TikZ style `semeia circled number`)
+  - the defaults of both modules are set by the command `\semeiasetup{<component>/<key>=<value>}`
 - The manual of `semeia`, in `docs/manual/`, which prints each example as its source, then its drawing
 
 ### Changed
 
 - The package states its version, 0.1.0
-- The package installs into `tex/latex/semeia/`; formerly the four packages installed into one tree under `tex/latex/scholia/`. Its CTAN archive holds the files that TeX reads, the manual, the README, the change log and the license
+- The package installs into `tex/latex/semeia/`; formerly the four packages installed into one tree under `tex/latex/scholia/`. Its CTAN archive holds the files read by TeX, the manual, the README, the change log and the license
 
 ### Fixed
 
-- The PDF icons no longer declare a page transparency group, except `minimalist-light-bulb.pdf`, whose drawing uses transparency. A page holds one such group, so pdfTeX warned when a page included more than one icon. The drawing commands of each icon are unchanged. Rendered alone, each icon is identical pixel for pixel. Inside a document, Poppler renders a few edge pixels of some badges differently
+- The PDF icons no longer declare a page transparency group, except the file `semeia-icon-minimalist-light-bulb.pdf`, whose drawing uses transparency. A page can hold only one such group, so a page that included more than one icon raised a warning of pdfTeX. The drawing commands of each icon are unchanged. Rendered alone, each icon is identical pixel for pixel. Inside a document, a few edge pixels of some badges are rendered differently by Poppler

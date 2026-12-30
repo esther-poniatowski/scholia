@@ -1,25 +1,25 @@
 # Public surface inventory
 
-This inventory assigns each exported interface of the former package to its target form, to another owner, or to deletion. Each file and each line range without a commit refers to commit `3d2eaf9`, the last one that holds the former source tree. Names containing `@` remain internal and are not listed. The [source inventory](source-inventory.md) assigns the files that define these interfaces.
+This inventory assigns each exported interface of the former package to its target form, to another owner, or to deletion. Each file and each line range without a commit refers to commit `3d2eaf9`, the last one that holds the former source tree. Names containing `@` remain internal and are not listed. The files that define these interfaces are assigned in the [source inventory](source-inventory.md).
 
 ## Reading rule
 
-The [persistence rule](source-boundary.md#^persistence-rule) of the source boundary keeps an interface only for three reasons. The reason column of each table uses the codes below.
+An interface is kept by the [persistence rule](source-boundary.md#^persistence-rule) of the source boundary only for three reasons. The reason column of each table uses the codes below.
 
 | Code | Meaning |
 | --- | --- |
-| `generated` | the declaration command produces the name from a registry entry that persists; an entry persists when at least one name that it produces meets the code `unmigratable`, `build` or `required` |
-| `unmigratable` | the name is used in maintained documents, and the target design holds no other interface to which a mechanical rewrite could carry those uses |
+| `generated` | the name is produced by the declaration command from a registry entry that persists; an entry persists when at least one name produced from it meets the code `unmigratable`, `build` or `required` |
+| `unmigratable` | the name is used in maintained documents, and those uses cannot be carried by a mechanical rewrite to another interface of the target design |
 | `build` | the behavior is wired into a consumer's build |
-| `required` | another interface that persists requires the behavior |
-| `rewrite` | a mechanical rewrite carries the maintained uses to the target form, and the old name is deleted |
-| `moved` | the source boundary assigns the name or the behavior to another owner, which the row names |
+| `required` | the behavior is required by another interface that persists |
+| `rewrite` | the maintained uses are carried to the target form by a mechanical rewrite, and the old name is deleted |
+| `moved` | the name or the behavior is assigned by the source boundary to another owner, named in the row |
 
-The codes `unmigratable`, `build` and `required` are the three reasons of the persistence rule. When several codes apply, a row gives the first one in table order. A count in parentheses gives the uses in maintained documents. A count is evidence for the code, and it never decides persistence by itself.
+The codes `unmigratable`, `build` and `required` are the three reasons of the persistence rule. When several codes apply, the first one in table order is given in the row. A count in parentheses gives the uses in maintained documents. A count is evidence for the code, and it never decides persistence by itself.
 
-The [owners table](source-boundary.md#^owners) assigns to the consumer's preamble each command that serves the documents of one consumer, including a name that only selects a variant offered through a key.
+Each command that serves the documents of one consumer is assigned to the consumer's preamble by the [owners table](source-boundary.md#^owners). The same holds for a name that only selects a variant offered through a key.
 
-Each name appears in one place. The data file [`rewrite-data.lua`](../../scholia/scripts/rewrite-data.lua) of the rewrite script holds the tables of this inventory and its deletion registry, and the generator `scholia/scripts/rewrite-tables` writes them here, so an edit of a table goes into that file. The tables list every name that persists, changes form or moves to another owner. A target may leave open only its exact name. The [deletion registry](#^deleted-interfaces) lists every name with no known use and every duplicate, and it names the replacement of each duplicate.
+Each name appears in one place. The tables of this inventory and its deletion registry are held by the data file [`rewrite-data.lua`](../../scholia/scripts/rewrite-data.lua) of the rewrite script and written here by the generator `scholia/scripts/rewrite-tables`, so a table must be edited in the data file. Every name that persists, changes form or moves to another owner is listed in the tables. A target may leave open only its exact name. Every name with no known use and every duplicate are listed in the [deletion registry](#^deleted-interfaces), with the replacement of each duplicate.
 
 ## Blocks of `scholia`
 
@@ -85,9 +85,9 @@ Each name appears in one place. The data file [`rewrite-data.lua`](../../scholia
 | `stepnum` | `numbering/scholia-numbering.sty:267-268` | the consumer preamble, with `step` | `moved` (20) |
 <!-- /rewrite-tables -->
 
-The approach counter and the key `statement` read the item `question`, so `paideia` owns that item. An item declaration states which items reset its counter, so `paideia` reads no name declared by a consumer.
+The item `question` is read by the approach counter and by the key `statement`, so this item belongs to the package `paideia`. The items that reset a counter are named in the declaration of the item that owns the counter, so the package `paideia` reads no name declared by a consumer.
 
-The base names `squareditem`, `circleditem` and their marks have no known use. One item mechanism of `paideia` with a `marker` key replaces both systems, and `\paideiaDeclareItem` declares each item.
+The base environments `squareditem` and `circleditem` and their marks have no known use. Both systems are replaced by one item mechanism of the package `paideia` with a `marker` key, and each item is declared with the command `\paideiaDeclareItem`.
 
 ### Grading
 
@@ -134,11 +134,11 @@ The base names `squareditem`, `circleditem` and their marks have no known use. O
 
 ## Core interfaces of `scholia`
 
-The source boundary defines the new interfaces of the core: `\scholiasetup`, the declaration command, the portable keys, the `engine/<engine>` groups and the adapter registry.
+The core has the following new interfaces, defined in the source boundary: the setup command `\scholiasetup`, the declaration command, the portable keys, the `engine/<engine>` groups and the adapter registry.
 
 ## Marks of `semeia`
 
-These names move to `semeia`, which a document loads without Scholia. The [source inventory](source-inventory.md#^icon-assets) lists the registered icon names.
+These names move to the package `semeia`, which can be loaded without Scholia. The registered icon names are listed in the [source inventory](source-inventory.md#^icon-assets).
 
 <!-- rewrite-tables: inventory/marks-of-semeia -->
 | Former name | Definition | Target | Reason |
@@ -181,11 +181,11 @@ These names move to `semeia`, which a document loads without Scholia. The [sourc
 | `/scholia/beamer`: `headline mode` with the values `objective`, `frametitle` and `progressbar`; `frametitle underline color`; `progress color` | `beamer/scholia-headline.sty:56-66` at commit `321166c` | the option `layout` of SlateFlow with the values `banner`, `title-banner` and `progress-bar`; the Beamer colours `slateflow title rule` and `slateflow progress bar` | `rewrite` |
 <!-- /rewrite-tables -->
 
-The value `objective` has no explicit use, because it is the default mode. The value becomes the layout `banner`, whose statement `\SlateFlowBannerStatement` sets.
+The value `objective` of the key `headline mode` has no explicit use, because it is the default mode. The value becomes the layout `banner`, whose statement is set by the command `\SlateFlowBannerStatement`.
 
 ## Colour names
 
-No maintained document names a Scholia colour, so a renamed colour breaks no maintained document. A role entry holds a colour name, and `scholia-classic` defines its value. A document redefines the name after loading the look.
+No Scholia colour is named by a maintained document, so a renamed colour breaks no maintained document. Each role is coloured through the colour name held in its entry, and the value of that name is defined by the look `scholia-classic`. If a document redefines the name, it must do so after loading the look.
 
 <!-- rewrite-tables: inventory/colour-names -->
 | Former name | Definition | Target | Reason |
@@ -197,15 +197,15 @@ No maintained document names a Scholia colour, so a renamed colour breaks no mai
 | `codebackground`, `codebg`, `keywordcolor`, `stringcolor`, `commentcolor`, `functioncolor`, `numbercolor`, `operatorcolor`, `identifiercolor` | `base/scholia-code.sty:14-21`, `:99` | the consumer preamble, with the listing styles | `moved` |
 <!-- /rewrite-tables -->
 
-The former `scholia-method` coloured both the role `method` and the resource type `method` (`base/scholia-colors.sty:24`). The role keeps the name, and the resource type takes `paideia-resource-method`, because each registry owns its entries and derives its names by its own pattern. For the same reason, the role `exercise` takes `paideia-exercise`, and the resource type `exercise` takes `paideia-resource-exercise`.
+Both the role `method` and the resource type `method` were coloured by the former colour `scholia-method` (`base/scholia-colors.sty:24`). The role keeps the name, and the resource type takes the name `paideia-resource-method`, because each registry owns its entries and derives its names by its own pattern. For the same reason, the role `exercise` takes the name `paideia-exercise`, and the resource type `exercise` takes the name `paideia-resource-exercise`.
 
 ## Load-time options
 
-The [flag map](source-boundary.md#^flag-map) assigns each former load-time option to a key or to deletion. The [source inventory](source-inventory.md#^load-time-options) names the unit that reads each replacement.
+Each former load-time option is assigned to a key or to deletion in the [flag map](source-boundary.md#^flag-map). The unit that reads each replacement is named in the [source inventory](source-inventory.md#^load-time-options).
 
 ## Deleted interfaces
 
-The registry lists every deleted name, grouped by reason. A duplicate maps to the name that replaces it. Task `deletions` removes the names.
+Every deleted name is listed in the registry, grouped by reason. A duplicate maps to the name that replaces it. The names are removed by the task `deletions`.
 
 <!-- rewrite-tables: inventory/deleted-interfaces -->
 ```yaml
@@ -240,4 +240,4 @@ duplicate_of:
 
 ^deleted-interfaces
 
-The 86 calls of `\gradesubq` migrate, like `\gradeq`, to `\gradepoints`. The surviving name `\gradeinline` has no known use, so it is deleted as well. The rewrite of `graderubric` carries `\gradedetailedrow` and `\gradedetailedrowlist` to `\criterion`, and `\gradecompetency` with them. The two names in `math` are also nonfunctional (`math/scholia-math.sty:33`). No maintained document uses `\Hide`, so its overlay behavior is deleted with it and with the option `interactive` of the [flag map](source-boundary.md#^flag-map).
+The 86 calls of the command `\gradesubq` migrate, like those of the command `\gradeq`, to the command `\gradepoints`. The command `\gradeinline`, which replaces its duplicate `\gradeinlinestar`, has no known use, so it is deleted as well. The commands `\gradedetailedrow`, `\gradedetailedrowlist` and `\gradecompetency` are carried to the command `\criterion` by the rewrite of the environment `graderubric`. The two names in the group `math` are also nonfunctional (`math/scholia-math.sty:33` at commit `8128c09`). The command `\Hide` is used by no maintained document, so its overlay behavior is deleted with it and with the option `interactive` of the [flag map](source-boundary.md#^flag-map).
