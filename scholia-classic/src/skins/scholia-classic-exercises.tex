@@ -18,7 +18,9 @@
 % spans the width of the box, less the room of the icon, so that it hides the
 % top edge of the frame. The heading holds the icon, then the label and the
 % number, the title after an en dash and the mark of provisional content in
-% medium italics, all in bold and in scholia-classic-exercise-title. The key
+% medium italics, all in bold and in scholia-classic-exercise-title. The title
+% of a solution follows an em dash and is set in italics, as in the heading of
+% the former environment excorrection. The key
 % title align aligns the heading: by default and at the left, the text is
 % ragged right beside the icon; at the centre or at the right, the icon opens
 % the first line of the text and moves with it. The extras, such as the stars of
@@ -96,8 +98,15 @@
       { \scholiaField { label } ~ \scholiaField { number } }
     \tl_if_blank:eF { \scholiaField { title } }
       {
-        \tl_put_right:Ne \l__scholia_classic_exercise_text_tl
-          { ~ -- ~ \scholiaField { title } }
+        \str_if_eq:eeTF { \scholiaField { role } } { solution }
+          {
+            \tl_put_right:Ne \l__scholia_classic_exercise_text_tl
+              { ~ { \exp_not:N \textemdash } ~ \exp_not:N \textit { \scholiaField { title } } }
+          }
+          {
+            \tl_put_right:Ne \l__scholia_classic_exercise_text_tl
+              { ~ -- ~ \scholiaField { title } }
+          }
       }
     \str_if_eq:eeT { \scholiaField { provisional } } { true }
       {
