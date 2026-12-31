@@ -165,7 +165,7 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | `\autochecklabel`, type `autocheck` | `\paideiaresource{selfcheck}`, type `selfcheck` |
 | `\summaryRef` | `\paideiaresource{<type>}` with the keys `number` and `title` |
 | `\newTypedPage` | environment `typedpage`, with the keys `type`, `reference`, `chapter` and `title` |
-| `summarypage`, `keypointpage` | environment `typedpage` with the keys `type` and `frame`; `summarypage` also sets `headings=false`, and `keypointpage` sets `rules=false` |
+| `summarypage`, `keypointpage` | environment `typedpage` with the keys `type` and `frame`, and with the key `headings=false` for `summarypage` or `rules=false` for `keypointpage` |
 | `\Author`, `\Year` | `\paideiasetup{typedpage/author=…, typedpage/year=…}` |
 <!-- /rewrite-tables -->
 
@@ -177,7 +177,7 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | `exauto` | `exercisebox`; the second optional argument becomes the key `level` |
 | `exguided`, `exsemiguided`, `exmodel` | `exercisebox` with `kind=guided`, `kind=semiguided` or `kind=modeling` |
 | `excorrection` | `solutionbox`, or `paideiasolutionbox` under the class `exam` |
-| `extwocol` | environment `incolumns`, with the keys `columns`, 2 by default, and `rule`, which replaces the argument `[separator]` |
+| `extwocol` | environment `incolumns`, with the keys `columns`, 2 by default, and `rule`, in place of the argument `[separator]` |
 | `\qstatement` | key `statement` of the item `question` |
 | `scholia@circlednum`, `scholia@circledsubnum` | the counters `paideia-question` and `paideia-subquestion` |
 | `\gradeq`, `\gradesubq` | `\gradepoints{<points>}` |
@@ -196,11 +196,11 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | --- | --- |
 | `summaryTable` | the environment `competencies` |
 | `\summarySection{<title>}` | `\competencygroup{<title>}` |
-| `\summaryCompetenceStar*{<statement>}{<resources>}` | `\competency{<statement>}{<resources>}`; every row draws the empty square |
+| `\summaryCompetenceStar*{<statement>}{<resources>}` | `\competency{<statement>}{<resources>}`; an empty square is drawn in every row |
 | `indexTypeTable{<type>}` | the environment `resourceindex{<type>}`, with `knowledge` in place of `notion` and `selfcheck` in place of `autocheck`; the header row of the starred form is dropped |
 | `\indexEntry{<number>}{<title>}` | `\resource{<number>}{<title>}` |
 | `\sessionItem{<n>}{<title>}` | `\scholiaDeclareStage{course}{<n>}{title={<title>}}` |
-| `sessionList` with the current session `<n>` | `\scholiasequence[current=<n>]{course}`; the session `0` becomes an empty `current`. The former list drew every session in grey for `0`, whereas `scholia-classic` draws a list without a current stage in black |
+| `sessionList` with the current session `<n>` | `\scholiasequence[current=<n>]{course}`; the session `0` becomes an empty `current`. For `0`, every session was drawn in grey by the former list, whereas a list without a current stage is drawn in black by `scholia-classic` |
 | `\outlineStep`, `\outlineArrow` | `\scholiaDeclareStage`, `\scholiaDeclareLink`; the position and the path move into `engine/tikz={…}` |
 | `\outlineRender` | `\scholiasequence` |
 | `\outlineFrame`, key `frame title` | a frame that holds `\scholiasequence`, with the former frame title |
@@ -214,7 +214,7 @@ The names of the blocks and marks of the roles remain unchanged, such as `warnin
 | --- | --- |
 | `\scholiaicon{<file>}` | `\semeiaicon{<icon name>}`, for each file of the former icon set |
 | key `height` of `/scholia/icon` | key `height` of `\semeiaicon` |
-| `\scholiaArrow` | `\semeiaarrow`, with `direction=left` and `direction=right` exchanged, so that each value names the direction that the former arrow drew |
+| `\scholiaArrow` | `\semeiaarrow`, with `direction=left` and `direction=right` exchanged, so that the direction drawn by the former arrow is named by each value |
 | keys of `/scholia/arrow` | the keys of the same names of `\semeiaarrow` |
 | `\fadedoval` | `\semeiahalo` |
 | keys of `/scholia/fadedoval` | the keys of the same names of `\semeiahalo` |
@@ -272,7 +272,7 @@ The packages and the libraries of the next table were loaded by the former packa
 | the package `colortbl` | `\usepackage{colortbl}` | `paideia` with `scholia-classic` |
 | the package `enumitem` | `\usepackage{enumitem}` | none |
 | the package `etoolbox` | `\usepackage{etoolbox}` | `scholia-classic`; the class `beamer` |
-| the package `fancyhdr` | `\usepackage{fancyhdr}` | the class `beamer`, under which no document of the former package received it; the class `exam`, under which no document of the former package received it |
+| the package `fancyhdr` | `\usepackage{fancyhdr}` | the class `beamer`, under which it was available in no document of the former package; the class `exam`, under which it was available in no document of the former package |
 | the package `geometry` | `\usepackage{geometry}` | the class `beamer` |
 | the package `hyperref` | `\usepackage{hyperref}` | the class `beamer`; `url` or `xurl`, for `\url`, `\nolinkurl`, `\urlstyle` |
 | the package `longtable` | `\usepackage{longtable}` | `paideia` |
@@ -281,7 +281,7 @@ The packages and the libraries of the next table were loaded by the former packa
 | the package `setspace` | `\usepackage{setspace}` | none |
 | the package `soul` | `\usepackage{soul}` | `soulutf8` |
 | the package `tabularx` | `\usepackage{tabularx}` | none |
-| the package `titlesec` | `\usepackage{titlesec}` | the class `beamer`, under which no document of the former package received it |
+| the package `titlesec` | `\usepackage{titlesec}` | the class `beamer`, under which it was available in no document of the former package |
 | the package `ulem` | `\usepackage[normalem]{ulem}` | `paideia` with `scholia-classic` |
 | the package `xspace` | `\usepackage{xspace}` | none |
 | the TikZ library `positioning` | `\usetikzlibrary{positioning}` | none |

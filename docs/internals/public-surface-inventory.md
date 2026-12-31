@@ -29,11 +29,11 @@ Each name appears in one place. The tables of this inventory and its deletion re
 | `warningbox`, `tipbox`, `methodbox`, `remarkbox`, `questionbox`, `objectivebox`, `errorbox`, `instructionbox` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced as `<role>box` by the declarations of the neutral roles of `scholia` | `generated` |
 | `\warningmark`, `\tipmark`, `\methodmark`, `\remarkmark`, `\questionmark`, `\objectivemark`, `\errormark`, `\instructionmark` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced as `<role>mark` | `generated` |
 | `definitionbox`, `notationbox`, `theorembox`, `\definitionmark`, `\notationmark`, `\theoremmark` | `callouts/scholia-callouts-types.sty:51-61` | the same names, produced by the declarations of `scholia-math` | `generated` |
-| `summarybox`, `\summarymark` | `callouts/scholia-callouts-types.sty:73-101` | produced for the role `summary`; `scholia-classic` assigns to the role the skin that reproduces its dotted frame | `generated` |
-| `proofbox`, `\proofmark` | `callouts/scholia-callouts-types.sty:114-158` | produced for the role `proof` of `scholia-math`; `scholia-classic` assigns the attached-title skin to the role | `generated` |
-| `exampleillustration` | `callouts/scholia-callouts-types.sty:188-206` | `examplebox` of a role `example`, to which `scholia-classic` assigns the caption skin | `rewrite` (25) |
-| `methodconcise` | `callouts/scholia-callouts-types.sty:106-108` | `methodbox` with the portable key `title row=false`, which omits the title row | `rewrite` (45) |
-| `ideacard` | `cards/scholia-cards-types.sty:27` | `ideabox` of a role `idea`, to which `scholia-classic` assigns the card skin | `rewrite` (11) |
+| `summarybox`, `\summarymark` | `callouts/scholia-callouts-types.sty:73-101` | produced for the role `summary`; its dotted frame is reproduced by the skin assigned to the role by `scholia-classic` | `generated` |
+| `proofbox`, `\proofmark` | `callouts/scholia-callouts-types.sty:114-158` | produced for the role `proof` of `scholia-math`; the attached-title skin is assigned to the role by `scholia-classic` | `generated` |
+| `exampleillustration` | `callouts/scholia-callouts-types.sty:188-206` | `examplebox` of a role `example`, to which the caption skin is assigned by `scholia-classic` | `rewrite` (25) |
+| `methodconcise` | `callouts/scholia-callouts-types.sty:106-108` | `methodbox` with the portable key `title row=false`, by which the title row is omitted | `rewrite` (45) |
+| `ideacard` | `cards/scholia-cards-types.sty:27` | `ideabox` of a role `idea`, to which the card skin is assigned by `scholia-classic` | `rewrite` (11) |
 <!-- /rewrite-tables -->
 
 ## Teaching features of `paideia`
@@ -54,9 +54,9 @@ Each name appears in one place. The tables of this inventory and its deletion re
 <!-- rewrite-tables: inventory/typed-pages -->
 | Former name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `\newTypedPage` | `typedpages/scholia-typedpages-framework.sty:233-245` | `paideia`: the environment `typedpage` with the keys `type`, `reference`, `chapter` and `title`; the rewrite closes each page before the next page or the end of the document | `rewrite` (179) |
-| `summarypage`, `keypointpage` | `typedpages/scholia-typedpages-types.sty:85-109` | `paideia`: the environment `typedpage` with the keys `type` and `frame`; `summarypage` also sets `headings=false` to omit its header and footer, and `keypointpage` sets `rules=false` to keep its header and footer without rules | `rewrite` (39, 30) |
-| `\Author`, `\Year` | `typedpages/scholia-typedpages-framework.sty:32-33` | `paideia`: the keys `typedpage/author` and `typedpage/year` of `\paideiasetup`, which the footer reads | `rewrite` (261, 258) |
+| `\newTypedPage` | `typedpages/scholia-typedpages-framework.sty:233-245` | `paideia`: the environment `typedpage` with the keys `type`, `reference`, `chapter` and `title`; each page is closed by the rewrite before the next page or the end of the document | `rewrite` (179) |
+| `summarypage`, `keypointpage` | `typedpages/scholia-typedpages-types.sty:85-109` | `paideia`: the environment `typedpage` with the keys `type` and `frame`; for `summarypage`, the header and the footer are omitted by the key `headings=false`; for `keypointpage`, they are kept without rules by the key `rules=false` | `rewrite` (39, 30) |
+| `\Author`, `\Year` | `typedpages/scholia-typedpages-framework.sty:32-33` | `paideia`: the keys `typedpage/author` and `typedpage/year` of `\paideiasetup`, printed in the footer | `rewrite` (261, 258) |
 <!-- /rewrite-tables -->
 
 ### Exercises
@@ -66,11 +66,11 @@ Each name appears in one place. The tables of this inventory and its deletion re
 | --- | --- | --- | --- |
 | `exauto` | `exercises/scholia-exercises.sty:198-211` | `exercisebox`, the block of the `paideia` role `exercise`; the default kind is `autonomous`, and the second optional argument becomes the key `level` | `rewrite` (442) |
 | `exguided`, `exsemiguided`, `exmodel` | `exercises/scholia-exercises.sty:150-233` | `exercisebox` with `kind=guided`, `kind=semiguided` or `kind=modeling` | `rewrite` (10, 2, 8) |
-| `excorrection` | `exercises/scholia-exercises.sty:344-363` | `solutionbox`, the block of the `paideia` role `solution`, which takes the label and the counter of the exercise; the title argument becomes the key `title`, and the optional number the key `number` | `rewrite` (74) |
-| `extwocol` | `exercises/scholia-exercises.sty:285-299` | `paideia`: the column layout `incolumns`, which sets any content in columns, with the keys `columns`, 2 by default, and `rule`; the argument `[separator]` becomes the key `rule` | `rewrite` (66) |
-| `\methodHint`, `\approachHint` | `callouts/scholia-callouts-types.sty:222-253` | the mark form with the skin `classic-run-in` of `scholia-classic`, which draws a labelled tag followed by text in the role colour; `\methodHint{<text>}` becomes `\methodmark[skin=classic-run-in, title={<text>}]`; `\approachHint{<text>}` and its starred form become `\approachmark[title={<text>}]` of the `paideia` role `approach`, to which `scholia-classic` assigns the skin `classic-run-in`, numbered by the counter `paideia-approach`, which restarts at each exercise, each solution and each question item | `rewrite` (131, 10) |
+| `excorrection` | `exercises/scholia-exercises.sty:344-363` | `solutionbox`, the block of the `paideia` role `solution`, labelled and numbered as the exercise; the title argument becomes the key `title`, and the optional number the key `number` | `rewrite` (74) |
+| `extwocol` | `exercises/scholia-exercises.sty:285-299` | `paideia`: the column layout `incolumns`, for any content, with the keys `columns`, 2 by default, and `rule`; the argument `[separator]` becomes the key `rule` | `rewrite` (66) |
+| `\methodHint`, `\approachHint` | `callouts/scholia-callouts-types.sty:222-253` | the mark form with the skin `classic-run-in` of `scholia-classic`, by which a labelled tag is drawn, followed by text in the role colour; `\methodHint{<text>}` becomes `\methodmark[skin=classic-run-in, title={<text>}]`; `\approachHint{<text>}` and its starred form become `\approachmark[title={<text>}]` of the `paideia` role `approach`, drawn by the same skin and numbered by the counter `paideia-approach`, which restarts at each exercise, each solution and each question item | `rewrite` (131, 10) |
 | `\qstatement` | `exercises/scholia-exercises.sty:375-384` | `paideia`: the key `statement` of the item `question` | `rewrite` (225) |
-| `hint` | `exercises/scholia-exercises.sty:254-256` | `hintbox`, the block of the `paideia` role `hint`; `scholia-classic` assigns the role the skin `classic-run-in`, whose block draws the bold label run into the italic body | `rewrite` (4) |
+| `hint` | `exercises/scholia-exercises.sty:254-256` | `hintbox`, the block of the `paideia` role `hint`; the bold label is run into the italic body by the skin `classic-run-in`, assigned to the role by `scholia-classic` | `rewrite` (4) |
 <!-- /rewrite-tables -->
 
 ### Numbered items
@@ -96,8 +96,8 @@ The base environments `squareditem` and `circleditem` and their marks have no kn
 | Former name | Definition | Target | Reason |
 | --- | --- | --- | --- |
 | `gradebox` | `grading/scholia-grading.sty:55-65` | the same name, produced as `<role>box` for the `paideia` role `grade` | `generated` |
-| `\gradeq` | `grading/scholia-grading.sty:144-146` | `paideia`: `\gradepoints{<points>}`, the command form `points` of the role `grade`; the skin places the points on the line | `rewrite` (203) |
-| `\gradeitem`, `\gradetotal` | `grading/scholia-grading.sty:68-78` | `paideia`: the same names, each drawing a table `scale` of one row inside the grade box | `moved` |
+| `\gradeq` | `grading/scholia-grading.sty:144-146` | `paideia`: `\gradepoints{<points>}`, the command form `points` of the role `grade`; the points are placed on the line by the skin | `rewrite` (203) |
+| `\gradeitem`, `\gradetotal` | `grading/scholia-grading.sty:68-78` | `paideia`: the same names; a table `scale` of one row is drawn by each command inside the grade box | `moved` |
 | `graderubric`, `\gradedetailedrow`, `\gradedetailedrowlist` | `grading/scholia-grading.sty:209-236`, `:238-256` | `paideia`: the environment `rubric`, a table `rubric` whose rows are `\criterion{<label>}{<criteria>}{<points>}`; the positional widths are dropped | `rewrite` (1) |
 <!-- /rewrite-tables -->
 
@@ -108,7 +108,7 @@ The base environments `squareditem` and `circleditem` and their marks have no kn
 | --- | --- | --- | --- |
 | `\solutionBlank`, `\solutionDotsBlank` | `base/scholia-text.sty:61-62` | `\answer`, the disclosure command of `paideia`: `\answer[width=<width>]{<answer>}` and `\answer[placeholder=dots, count=<n>]{<answer>}` | `rewrite` (477, 256) |
 | `\dotsBlank` | `base/scholia-text.sty:46-55` | `paideia`: `\answer[placeholder=dots, count=<n>, policy=blank]{}`, so that the dots remain when the document default is `shown` | `rewrite` (32) |
-| `\ForceSolutions` | `exercises/scholia-exercises.sty:27-29` | unchanged; defined before the end of the preamble, the macro sets the policy to `shown` over the document-level default `disclosure/policy`, and the key `policy` of an answer overrides the macro | `build` |
+| `\ForceSolutions` | `exercises/scholia-exercises.sty:27-29` | unchanged; when the macro is defined before the end of the preamble, the policy is set to `shown` over the document-level default `disclosure/policy`, and is overridden by the key `policy` of an answer | `build` |
 | `\solutionstrue` | `exercises/scholia-exercises.sty:19-24` | `\paideiasetup{disclosure/policy=shown}` | `rewrite` (6) |
 <!-- /rewrite-tables -->
 
@@ -117,8 +117,8 @@ The base environments `squareditem` and `circleditem` and their marks have no kn
 <!-- rewrite-tables: inventory/competency-grids-and-resource-index -->
 | Former name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `summaryTable`, `\summarySection`, `\summaryCompetenceStar` | `summary/scholia-summary.sty:71-123` | `paideia-competencies`: the environment `competencies` on the table form; `\summarySection` becomes the group row `\competencygroup{<title>}`, and `\summaryCompetenceStar*` the row `\competency{<statement>}{<resources>}`, and every row draws the empty square; the unstarred form is dropped, since no document calls it | `rewrite` (20, 56, 237) |
-| `indexTypeTable`, `\indexEntry` | `summary/scholia-summary.sty:166-224` | `paideia-resources`: the environment `resourceindex{<type>}` on the table form; `\indexEntry` becomes the row `\resource{<number>}{<title>}`; the header row of the starred form is dropped, since no document draws it | `rewrite` (63, 184) |
+| `summaryTable`, `\summarySection`, `\summaryCompetenceStar` | `summary/scholia-summary.sty:71-123` | `paideia-competencies`: the environment `competencies` on the table form; `\summarySection` becomes the group row `\competencygroup{<title>}`, and `\summaryCompetenceStar*` the row `\competency{<statement>}{<resources>}`, and an empty square is drawn in every row; the unstarred form is dropped, since it is called in no document | `rewrite` (20, 56, 237) |
+| `indexTypeTable`, `\indexEntry` | `summary/scholia-summary.sty:166-224` | `paideia-resources`: the environment `resourceindex{<type>}` on the table form; `\indexEntry` becomes the row `\resource{<number>}{<title>}`; the header row of the starred form is dropped, since it is drawn in no document | `rewrite` (63, 184) |
 <!-- /rewrite-tables -->
 
 ## Sequences of `scholia`
@@ -126,10 +126,10 @@ The base environments `squareditem` and `circleditem` and their marks have no kn
 <!-- rewrite-tables: inventory/sequences-of-scholia -->
 | Former name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `sessionList`, `\sessionItem` | `progression/scholia-progression.sty:44-89` | `scholia-sequence`: the sequence `course`, declared by the deck with `\scholiaDeclareSequence{course}{form=list}`; `\sessionItem{<n>}{<title>}` becomes `\scholiaDeclareStage{course}{<n>}{title={<title>}}`, and `sessionList` with the current session `<n>` becomes `\scholiasequence[current=<n>]{course}`, without a current session for `0` or for a number that the document declares no session for, which the classic list draws in black where the former list drew every session in grey, and with an `\ifnum` test for a parameter; the spacing argument becomes the key `sequence/stage skip` of `\scholiaclassicsetup` | `rewrite` (37, 22) |
-| `\outlineStep`, `\outlineArrow` | `progression/scholia-outline.sty:117-153` | `scholia-sequence`: `\scholiaDeclareStage` and `\scholiaDeclareLink`, each naming a sequence declared by `\scholiaDeclareSequence`; the position of a stage and the path of a link move into the group `engine/tikz`, which the diagram skin of `scholia-classic` reads to draw each link as an arrow | `rewrite` (28, 23) |
-| `\outlineRender` | `progression/scholia-outline.sty:272-281` | `scholia-sequence`: `\scholiasequence`, the class-independent command that draws a declared sequence from its name; the index `0`, and a number that the document declares no step for, give no current stage, which the classic diagram draws in its tint where the former outline dimmed every step for a number beyond its steps; a parameter gives an `\ifnum` test | `rewrite` (5) |
-| `\outlineFrame` | `progression/scholia-outline.sty:286-292` | a Beamer frame that holds `\scholiasequence`; the rewrite writes the current frame title into the frame | `rewrite` (13) |
+| `sessionList`, `\sessionItem` | `progression/scholia-progression.sty:44-89` | `scholia-sequence`: the sequence `course`, declared by the deck with `\scholiaDeclareSequence{course}{form=list}`; `\sessionItem{<n>}{<title>}` becomes `\scholiaDeclareStage{course}{<n>}{title={<title>}}`, and `sessionList` with the current session `<n>` becomes `\scholiasequence[current=<n>]{course}`, without a current session for `0` or for a number of no declared session, and with an `\ifnum` test for a parameter; without a current session, every session is drawn in black by the classic list, and was drawn in grey by the former list; the spacing argument becomes the key `sequence/stage skip` of `\scholiaclassicsetup` | `rewrite` (37, 22) |
+| `\outlineStep`, `\outlineArrow` | `progression/scholia-outline.sty:117-153` | `scholia-sequence`: `\scholiaDeclareStage` and `\scholiaDeclareLink`, each naming a sequence declared by `\scholiaDeclareSequence`; the position of a stage and the path of a link move into the group `engine/tikz`, from which each link is drawn as an arrow by the diagram skin of `scholia-classic` | `rewrite` (28, 23) |
+| `\outlineRender` | `progression/scholia-outline.sty:272-281` | `scholia-sequence`: `\scholiasequence`, the class-independent command by which a declared sequence is drawn from its name; no stage is current for the index `0` or for a number of no declared step, and an `\ifnum` test is written for a parameter; without a current stage, each stage is drawn in its tint by the classic diagram, whereas every step was dimmed by the former outline for a number beyond its steps | `rewrite` (5) |
+| `\outlineFrame` | `progression/scholia-outline.sty:286-292` | a Beamer frame that holds `\scholiasequence`; the current frame title is written into the frame by the rewrite | `rewrite` (13) |
 | `\outlineSet` | `progression/scholia-outline.sty:96` | `\scholiaclassicsetup`, the setup command of `scholia-classic`, with the `sequence` subtree | `rewrite` (3) |
 <!-- /rewrite-tables -->
 
@@ -144,13 +144,13 @@ These names move to the package `semeia`, which can be loaded without Scholia. T
 <!-- rewrite-tables: inventory/marks-of-semeia -->
 | Former name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `\scholiaicon` | `base/scholia-graphics.sty:126-143` | `\semeiaicon`, with a registered name; a file name raises an error that names `\semeiaDeclareIcon`, and the rewrite replaces each file name of the registered set with its name | `rewrite` (32) |
-| `/scholia/icon`: `height` | `base/scholia-graphics.sty:61-67` | the key `height` of `\semeiaicon`, whose default `\semeiasetup` sets | `rewrite` (8) |
-| `/scholia/icon`: `color` | `base/scholia-graphics.sty:58`, defaults at `:76-95` | the key `color` of `\semeiaicon`, which receives the colour that the former file drew, black included; an icon of a block takes the colour of its role | `rewrite` |
-| `\scholiaArrow` | `base/scholia-graphics.sty:176` | `\semeiaarrow`, the inline arrow, with the values `left` and `right` of the key `direction` exchanged, because the former arrow drew right for `left` and left for `right`; the tapered arrow is a separate TikZ `pic` | `rewrite` (4) |
-| `/scholia/arrow`: `direction`, `length`, `width`, `shaft`, `head`, `opacity`, `border`, `border width` | `semeia/src/semeia-shapes.sty:47-58`, the keys of `\semeiaarrow`, which `\scholiaArrow` passes on | keys of `\semeiaarrow` | `rewrite` |
+| `\scholiaicon` | `base/scholia-graphics.sty:126-143` | `\semeiaicon`, with a registered name; a file name is refused with an error that names `\semeiaDeclareIcon`, so each file name of the registered set is replaced with its registered name by the rewrite | `rewrite` (32) |
+| `/scholia/icon`: `height` | `base/scholia-graphics.sty:61-67` | the key `height` of `\semeiaicon`, whose default is set by `\semeiasetup` | `rewrite` (8) |
+| `/scholia/icon`: `color` | `base/scholia-graphics.sty:58`, defaults at `:76-95` | the key `color` of `\semeiaicon`, set to the colour drawn by the former file, black included; an icon of a block is drawn in the colour of its role | `rewrite` |
+| `\scholiaArrow` | `base/scholia-graphics.sty:176` | `\semeiaarrow`, the inline arrow, with the values `left` and `right` of the key `direction` exchanged, because a right arrow was drawn by the former command for `left`, and a left arrow for `right`; the tapered arrow is a separate TikZ `pic` | `rewrite` (4) |
+| `/scholia/arrow`: `direction`, `length`, `width`, `shaft`, `head`, `opacity`, `border`, `border width` | `semeia/src/semeia-shapes.sty:47-58`, the keys of `\semeiaarrow`, passed on by `\scholiaArrow` | keys of `\semeiaarrow` | `rewrite` |
 | `\fadedoval` | `beamer/scholia-utilities.sty:45` | `\semeiahalo` | `rewrite` (13) |
-| `/scholia/fadedoval`: `color`, `horizontal radius`, `vertical radius`, `text width`, `inner tint`, `outer tint`, `baseline skip` | `semeia/src/semeia-shapes.sty:211-220`, the keys of `\semeiahalo`, which `\fadedoval` passes on | keys of `\semeiahalo` | `rewrite` |
+| `/scholia/fadedoval`: `color`, `horizontal radius`, `vertical radius`, `text width`, `inner tint`, `outer tint`, `baseline skip` | `semeia/src/semeia-shapes.sty:211-220`, the keys of `\semeiahalo`, passed on by `\fadedoval` | keys of `\semeiahalo` | `rewrite` |
 <!-- /rewrite-tables -->
 
 ## Interfaces that leave `scholia`
@@ -158,13 +158,13 @@ These names move to the package `semeia`, which can be loaded without Scholia. T
 <!-- rewrite-tables: inventory/interfaces-that-leave-scholia -->
 | Former name | Definition | Target | Reason |
 | --- | --- | --- | --- |
-| `\setobjective` | `beamer/scholia-headline.sty:40` at commit `321166c` | `\SlateFlowBannerStatement` of SlateFlow. The rewrite skips a document that loads a package or a preamble file listed in an option of the script. The migration of the first consumer lists its preamble file, which defines `\setobjective` on that command. | `rewrite` (59) |
-| `\scholiaBeamerSetup` | `beamer/scholia-headline.sty:81` at commit `321166c` | `\SetKeys[slateflow]{layout=<layout>}`, which selects a layout of the outer theme of SlateFlow, and `\setbeamercolor` | `rewrite` (9) |
+| `\setobjective` | `beamer/scholia-headline.sty:40` at commit `321166c` | `\SlateFlowBannerStatement` of SlateFlow. A document that loads a package or a preamble file listed in an option of the script is skipped by the rewrite. In the migration of the first consumer, the listed file is its preamble file, in which `\setobjective` is defined on that command. | `rewrite` (59) |
+| `\scholiaBeamerSetup` | `beamer/scholia-headline.sty:81` at commit `321166c` | `\SetKeys[slateflow]{layout=<layout>}`, by which a layout of the outer theme of SlateFlow is selected, and `\setbeamercolor` | `rewrite` (9) |
 | `\titlebackground` | `beamer/scholia-utilities.sty:25-31` at commit `8128c09` | the Beamer template `background canvas` | `moved` (4) |
 | `\bottomtext` | `beamer/scholia-utilities.sty:22` | the consumer preamble | `moved` (1) |
 | `\code`; listing styles `scholiaCode`, `python`, `inlinecode` | `base/scholia-code.sty:29-113` | the consumer preamble | `moved` (550) |
 | `\StackRel` | `math/scholia-math.sty:14-28` at commit `8128c09` | the consumer preamble | `moved` (8) |
-| `\tikzmarknode` | `math/scholia-math.sty:36-39` at commit `8128c09` | the TikZ library `tikzmark`, which defines the same command | `moved` (7) |
+| `\tikzmarknode` | `math/scholia-math.sty:36-39` at commit `8128c09` | the same command, defined by the TikZ library `tikzmark` | `moved` (7) |
 | `\highlight` | `base/scholia-text.sty:28-32` | `\hl` of the package `soul` | `moved` (4) |
 <!-- /rewrite-tables -->
 
@@ -176,9 +176,9 @@ These names move to the package `semeia`, which can be loaded without Scholia. T
 | `/scholia/card`: `title` | `cards/scholia-cards-framework.sty:55` | the title slot `title` of `ideabox` | `rewrite` (11) |
 | `tcolorbox` key `box icon` | `base/scholia-factories.sty:95-99` | the portable key `icon`, with a registered name | `rewrite` (3) |
 | raw `tcolorbox` keys on boxes and marks | `base/scholia-factories.sty:115-122`; `callouts/scholia-callouts-framework.sty:217-225` | the group `engine/tcolorbox={…}`; a colour key that restates one base colour becomes `color` | `rewrite` |
-| `tcolorbox` style `centered` | `callouts/scholia-callouts-framework.sty:204-206` | the portable key `title align=center`, which every block skin reads | `rewrite` (53) |
+| `tcolorbox` style `centered` | `callouts/scholia-callouts-framework.sty:204-206` | the portable key `title align=center`, read by every block skin | `rewrite` (53) |
 | `/scholia/outline`: `box width`, `box height`, `box font`, `scale` | `progression/scholia-outline.sty:72-93` | the keys `stage width`, `stage height`, `stage font` and `scale` of the sequence-diagram skin, in the `sequence` subtree of the setup command of `scholia-classic` | `rewrite` (3, 3, 1, 1) |
-| `/scholia/outline`: `frame title` | `progression/scholia-outline.sty:78`, `:90` | the frame title that the rewrite of `\outlineFrame` writes into the frame | `rewrite` (1) |
+| `/scholia/outline`: `frame title` | `progression/scholia-outline.sty:78`, `:90` | the frame title, written into the frame by the rewrite of `\outlineFrame` | `rewrite` (1) |
 | `/scholia/beamer`: `headline mode` with the values `objective`, `frametitle` and `progressbar`; `frametitle underline color`; `progress color` | `beamer/scholia-headline.sty:56-66` at commit `321166c` | the option `layout` of SlateFlow with the values `banner`, `title-banner` and `progress-bar`; the Beamer colours `slateflow title rule` and `slateflow progress bar` | `rewrite` |
 <!-- /rewrite-tables -->
 
@@ -192,7 +192,7 @@ No Scholia colour is named by a maintained document, so no maintained document i
 | Former name | Definition | Target | Reason |
 | --- | --- | --- | --- |
 | `scholia-warning`, `scholia-definition`, `scholia-tip`, `scholia-method`, `scholia-notation`, `scholia-theorem`, `scholia-remark`, `scholia-question`, `scholia-proof`, `scholia-objective`, `scholia-error`, `scholia-instruction` | `base/scholia-colors.sty:24`, `:34-44` | the colour names `scholia-<role>` of the role entries of `scholia` and `scholia-math` | `required` |
-| `scholia-summary-light` | `base/scholia-colors.sty:52` | `scholia-summary`: the colour of the role `summary` takes this value, and the skin `classic-outlined` draws the light frame in the tints of the colour of the role | `required` |
+| `scholia-summary-light` | `base/scholia-colors.sty:52` | `scholia-summary`: the former value is taken by the colour of the role `summary`, and the light frame is drawn by the skin `classic-outlined` in the tints of that colour | `required` |
 | `scholia-idea` | `base/scholia-colors.sty:55` | the colour name of the role `idea` | `required` |
 | `scholia-notion`, `scholia-exercise`, `scholia-solution`, `scholia-assessment`, `scholia-autocheck`, `scholia-keypoint`, `scholia-research`, `scholia-summary`, `scholia-presentation`, `scholia-diagnostic` | `base/scholia-colors.sty:21-31` | `paideia-resource-<type>` for the resource types of `paideia-defaults`, such as `paideia-resource-method`, with `paideia-resource-knowledge` in place of `scholia-notion` and `paideia-resource-selfcheck` in place of `scholia-autocheck` | `required` |
 | `codebackground`, `codebg`, `keywordcolor`, `stringcolor`, `commentcolor`, `functioncolor`, `numbercolor`, `operatorcolor`, `identifiercolor` | `base/scholia-code.sty:14-21`, `:99` | the consumer preamble, with the listing styles | `moved` |

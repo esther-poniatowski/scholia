@@ -38,19 +38,19 @@ return {
         {
           former = [[`summarybox`, `\summarymark`]],
           definition = [[`callouts/scholia-callouts-types.sty:73-101`]],
-          target = [[produced for the role `summary`; `scholia-classic` assigns to the role the skin that reproduces its dotted frame]],
+          target = [[produced for the role `summary`; its dotted frame is reproduced by the skin assigned to the role by `scholia-classic`]],
           reason = [[`generated`]],
         },
         {
           former = [[`proofbox`, `\proofmark`]],
           definition = [[`callouts/scholia-callouts-types.sty:114-158`]],
-          target = [[produced for the role `proof` of `scholia-math`; `scholia-classic` assigns the attached-title skin to the role]],
+          target = [[produced for the role `proof` of `scholia-math`; the attached-title skin is assigned to the role by `scholia-classic`]],
           reason = [[`generated`]],
         },
         {
           former = [[`exampleillustration`]],
           definition = [[`callouts/scholia-callouts-types.sty:188-206`]],
-          target = [[`examplebox` of a role `example`, to which `scholia-classic` assigns the caption skin]],
+          target = [[`examplebox` of a role `example`, to which the caption skin is assigned by `scholia-classic`]],
           reason = [[`rewrite` (25)]],
           rule = [[rename]],
           rewrite = {
@@ -60,7 +60,7 @@ return {
         {
           former = [[`methodconcise`]],
           definition = [[`callouts/scholia-callouts-types.sty:106-108`]],
-          target = [[`methodbox` with the portable key `title row=false`, which omits the title row]],
+          target = [[`methodbox` with the portable key `title row=false`, by which the title row is omitted]],
           reason = [[`rewrite` (45)]],
           rule = [[rename-keys]],
           rewrite = {
@@ -70,7 +70,7 @@ return {
         {
           former = [[`ideacard`]],
           definition = [[`cards/scholia-cards-types.sty:27`]],
-          target = [[`ideabox` of a role `idea`, to which `scholia-classic` assigns the card skin]],
+          target = [[`ideabox` of a role `idea`, to which the card skin is assigned by `scholia-classic`]],
           reason = [[`rewrite` (11)]],
           rule = [[rename]],
           rewrite = {
@@ -135,7 +135,7 @@ return {
         {
           former = [[`\newTypedPage`]],
           definition = [[`typedpages/scholia-typedpages-framework.sty:233-245`]],
-          target = [[`paideia`: the environment `typedpage` with the keys `type`, `reference`, `chapter` and `title`; the rewrite closes each page before the next page or the end of the document]],
+          target = [[`paideia`: the environment `typedpage` with the keys `type`, `reference`, `chapter` and `title`; each page is closed by the rewrite before the next page or the end of the document]],
           reason = [[`rewrite` (179)]],
           rule = [[region]],
           rewrite = {
@@ -145,7 +145,7 @@ return {
         {
           former = [[`summarypage`, `keypointpage`]],
           definition = [[`typedpages/scholia-typedpages-types.sty:85-109`]],
-          target = [[`paideia`: the environment `typedpage` with the keys `type` and `frame`; `summarypage` also sets `headings=false` to omit its header and footer, and `keypointpage` sets `rules=false` to keep its header and footer without rules]],
+          target = [[`paideia`: the environment `typedpage` with the keys `type` and `frame`; for `summarypage`, the header and the footer are omitted by the key `headings=false`; for `keypointpage`, they are kept without rules by the key `rules=false`]],
           reason = [[`rewrite` (39, 30)]],
           rule = [[region]],
           rewrite = {
@@ -156,7 +156,7 @@ return {
         {
           former = [[`\Author`, `\Year`]],
           definition = [[`typedpages/scholia-typedpages-framework.sty:32-33`]],
-          target = [[`paideia`: the keys `typedpage/author` and `typedpage/year` of `\paideiasetup`, which the footer reads]],
+          target = [[`paideia`: the keys `typedpage/author` and `typedpage/year` of `\paideiasetup`, printed in the footer]],
           reason = [[`rewrite` (261, 258)]],
           rule = [[setup]],
           rewrite = {
@@ -194,7 +194,7 @@ return {
         {
           former = [[`excorrection`]],
           definition = [[`exercises/scholia-exercises.sty:344-363`]],
-          target = [[`solutionbox`, the block of the `paideia` role `solution`, which takes the label and the counter of the exercise; the title argument becomes the key `title`, and the optional number the key `number`]],
+          target = [[`solutionbox`, the block of the `paideia` role `solution`, labelled and numbered as the exercise; the title argument becomes the key `title`, and the optional number the key `number`]],
           reason = [[`rewrite` (74)]],
           rule = [[arguments]],
           rewrite = {
@@ -204,7 +204,7 @@ return {
         {
           former = [[`extwocol`]],
           definition = [[`exercises/scholia-exercises.sty:285-299`]],
-          target = [[`paideia`: the column layout `incolumns`, which sets any content in columns, with the keys `columns`, 2 by default, and `rule`; the argument `[separator]` becomes the key `rule`]],
+          target = [[`paideia`: the column layout `incolumns`, for any content, with the keys `columns`, 2 by default, and `rule`; the argument `[separator]` becomes the key `rule`]],
           reason = [[`rewrite` (66)]],
           rule = [[arguments]],
           rewrite = {
@@ -214,7 +214,7 @@ return {
         {
           former = [[`\methodHint`, `\approachHint`]],
           definition = [[`callouts/scholia-callouts-types.sty:222-253`]],
-          target = [[the mark form with the skin `classic-run-in` of `scholia-classic`, which draws a labelled tag followed by text in the role colour; `\methodHint{<text>}` becomes `\methodmark[skin=classic-run-in, title={<text>}]`; `\approachHint{<text>}` and its starred form become `\approachmark[title={<text>}]` of the `paideia` role `approach`, to which `scholia-classic` assigns the skin `classic-run-in`, numbered by the counter `paideia-approach`, which restarts at each exercise, each solution and each question item]],
+          target = [[the mark form with the skin `classic-run-in` of `scholia-classic`, by which a labelled tag is drawn, followed by text in the role colour; `\methodHint{<text>}` becomes `\methodmark[skin=classic-run-in, title={<text>}]`; `\approachHint{<text>}` and its starred form become `\approachmark[title={<text>}]` of the `paideia` role `approach`, drawn by the same skin and numbered by the counter `paideia-approach`, which restarts at each exercise, each solution and each question item]],
           reason = [[`rewrite` (131, 10)]],
           rule = [[arguments]],
           rewrite = {
@@ -235,7 +235,7 @@ return {
         {
           former = [[`hint`]],
           definition = [[`exercises/scholia-exercises.sty:254-256`]],
-          target = [[`hintbox`, the block of the `paideia` role `hint`; `scholia-classic` assigns the role the skin `classic-run-in`, whose block draws the bold label run into the italic body]],
+          target = [[`hintbox`, the block of the `paideia` role `hint`; the bold label is run into the italic body by the skin `classic-run-in`, assigned to the role by `scholia-classic`]],
           reason = [[`rewrite` (4)]],
           rule = [[rename]],
           rewrite = {
@@ -303,7 +303,7 @@ return {
         {
           former = [[`\gradeq`]],
           definition = [[`grading/scholia-grading.sty:144-146`]],
-          target = [[`paideia`: `\gradepoints{<points>}`, the command form `points` of the role `grade`; the skin places the points on the line]],
+          target = [[`paideia`: `\gradepoints{<points>}`, the command form `points` of the role `grade`; the points are placed on the line by the skin]],
           reason = [[`rewrite` (203)]],
           rule = [[rename]],
           rewrite = {
@@ -313,7 +313,7 @@ return {
         {
           former = [[`\gradeitem`, `\gradetotal`]],
           definition = [[`grading/scholia-grading.sty:68-78`]],
-          target = [[`paideia`: the same names, each drawing a table `scale` of one row inside the grade box]],
+          target = [[`paideia`: the same names; a table `scale` of one row is drawn by each command inside the grade box]],
           reason = [[`moved`]],
         },
         {
@@ -358,7 +358,7 @@ return {
         {
           former = [[`\ForceSolutions`]],
           definition = [[`exercises/scholia-exercises.sty:27-29`]],
-          target = [[unchanged; defined before the end of the preamble, the macro sets the policy to `shown` over the document-level default `disclosure/policy`, and the key `policy` of an answer overrides the macro]],
+          target = [[unchanged; when the macro is defined before the end of the preamble, the policy is set to `shown` over the document-level default `disclosure/policy`, and is overridden by the key `policy` of an answer]],
           reason = [[`build`]],
         },
         {
@@ -380,7 +380,7 @@ return {
         {
           former = [[`summaryTable`, `\summarySection`, `\summaryCompetenceStar`]],
           definition = [[`summary/scholia-summary.sty:71-123`]],
-          target = [[`paideia-competencies`: the environment `competencies` on the table form; `\summarySection` becomes the group row `\competencygroup{<title>}`, and `\summaryCompetenceStar*` the row `\competency{<statement>}{<resources>}`, and every row draws the empty square; the unstarred form is dropped, since no document calls it]],
+          target = [[`paideia-competencies`: the environment `competencies` on the table form; `\summarySection` becomes the group row `\competencygroup{<title>}`, and `\summaryCompetenceStar*` the row `\competency{<statement>}{<resources>}`, and an empty square is drawn in every row; the unstarred form is dropped, since it is called in no document]],
           reason = [[`rewrite` (20, 56, 237)]],
           rule = [[arguments]],
           rewrite = {
@@ -392,7 +392,7 @@ return {
         {
           former = [[`indexTypeTable`, `\indexEntry`]],
           definition = [[`summary/scholia-summary.sty:166-224`]],
-          target = [[`paideia-resources`: the environment `resourceindex{<type>}` on the table form; `\indexEntry` becomes the row `\resource{<number>}{<title>}`; the header row of the starred form is dropped, since no document draws it]],
+          target = [[`paideia-resources`: the environment `resourceindex{<type>}` on the table form; `\indexEntry` becomes the row `\resource{<number>}{<title>}`; the header row of the starred form is dropped, since it is drawn in no document]],
           reason = [[`rewrite` (63, 184)]],
           rule = [[arguments]],
           rewrite = {
@@ -409,7 +409,7 @@ return {
         {
           former = [[`sessionList`, `\sessionItem`]],
           definition = [[`progression/scholia-progression.sty:44-89`]],
-          target = [[`scholia-sequence`: the sequence `course`, declared by the deck with `\scholiaDeclareSequence{course}{form=list}`; `\sessionItem{<n>}{<title>}` becomes `\scholiaDeclareStage{course}{<n>}{title={<title>}}`, and `sessionList` with the current session `<n>` becomes `\scholiasequence[current=<n>]{course}`, without a current session for `0` or for a number that the document declares no session for, which the classic list draws in black where the former list drew every session in grey, and with an `\ifnum` test for a parameter; the spacing argument becomes the key `sequence/stage skip` of `\scholiaclassicsetup`]],
+          target = [[`scholia-sequence`: the sequence `course`, declared by the deck with `\scholiaDeclareSequence{course}{form=list}`; `\sessionItem{<n>}{<title>}` becomes `\scholiaDeclareStage{course}{<n>}{title={<title>}}`, and `sessionList` with the current session `<n>` becomes `\scholiasequence[current=<n>]{course}`, without a current session for `0` or for a number of no declared session, and with an `\ifnum` test for a parameter; without a current session, every session is drawn in black by the classic list, and was drawn in grey by the former list; the spacing argument becomes the key `sequence/stage skip` of `\scholiaclassicsetup`]],
           reason = [[`rewrite` (37, 22)]],
           rule = [[declarations]],
           rewrite = {
@@ -420,7 +420,7 @@ return {
         {
           former = [[`\outlineStep`, `\outlineArrow`]],
           definition = [[`progression/scholia-outline.sty:117-153`]],
-          target = [[`scholia-sequence`: `\scholiaDeclareStage` and `\scholiaDeclareLink`, each naming a sequence declared by `\scholiaDeclareSequence`; the position of a stage and the path of a link move into the group `engine/tikz`, which the diagram skin of `scholia-classic` reads to draw each link as an arrow]],
+          target = [[`scholia-sequence`: `\scholiaDeclareStage` and `\scholiaDeclareLink`, each naming a sequence declared by `\scholiaDeclareSequence`; the position of a stage and the path of a link move into the group `engine/tikz`, from which each link is drawn as an arrow by the diagram skin of `scholia-classic`]],
           reason = [[`rewrite` (28, 23)]],
           rule = [[declarations]],
           rewrite = {
@@ -431,7 +431,7 @@ return {
         {
           former = [[`\outlineRender`]],
           definition = [[`progression/scholia-outline.sty:272-281`]],
-          target = [[`scholia-sequence`: `\scholiasequence`, the class-independent command that draws a declared sequence from its name; the index `0`, and a number that the document declares no step for, give no current stage, which the classic diagram draws in its tint where the former outline dimmed every step for a number beyond its steps; a parameter gives an `\ifnum` test]],
+          target = [[`scholia-sequence`: `\scholiasequence`, the class-independent command by which a declared sequence is drawn from its name; no stage is current for the index `0` or for a number of no declared step, and an `\ifnum` test is written for a parameter; without a current stage, each stage is drawn in its tint by the classic diagram, whereas every step was dimmed by the former outline for a number beyond its steps]],
           reason = [[`rewrite` (5)]],
           rule = [[declarations]],
           rewrite = {
@@ -441,7 +441,7 @@ return {
         {
           former = [[`\outlineFrame`]],
           definition = [[`progression/scholia-outline.sty:286-292`]],
-          target = [[a Beamer frame that holds `\scholiasequence`; the rewrite writes the current frame title into the frame]],
+          target = [[a Beamer frame that holds `\scholiasequence`; the current frame title is written into the frame by the rewrite]],
           reason = [[`rewrite` (13)]],
           rule = [[region]],
           rewrite = {
@@ -467,7 +467,7 @@ return {
         {
           former = [[`\scholiaicon`]],
           definition = [[`base/scholia-graphics.sty:126-143`]],
-          target = [[`\semeiaicon`, with a registered name; a file name raises an error that names `\semeiaDeclareIcon`, and the rewrite replaces each file name of the registered set with its name]],
+          target = [[`\semeiaicon`, with a registered name; a file name is refused with an error that names `\semeiaDeclareIcon`, so each file name of the registered set is replaced with its registered name by the rewrite]],
           reason = [[`rewrite` (32)]],
           rule = [[icon-files]],
           rewrite = {
@@ -477,21 +477,21 @@ return {
         {
           former = [[`/scholia/icon`: `height`]],
           definition = [[`base/scholia-graphics.sty:61-67`]],
-          target = [[the key `height` of `\semeiaicon`, whose default `\semeiasetup` sets]],
+          target = [[the key `height` of `\semeiaicon`, whose default is set by `\semeiasetup`]],
           reason = [[`rewrite` (8)]],
           rule = [[option-keys]],
         },
         {
           former = [[`/scholia/icon`: `color`]],
           definition = [[`base/scholia-graphics.sty:58`, defaults at `:76-95`]],
-          target = [[the key `color` of `\semeiaicon`, which receives the colour that the former file drew, black included; an icon of a block takes the colour of its role]],
+          target = [[the key `color` of `\semeiaicon`, set to the colour drawn by the former file, black included; an icon of a block is drawn in the colour of its role]],
           reason = [[`rewrite`]],
           rule = [[option-keys]],
         },
         {
           former = [[`\scholiaArrow`]],
           definition = [[`base/scholia-graphics.sty:176`]],
-          target = [[`\semeiaarrow`, the inline arrow, with the values `left` and `right` of the key `direction` exchanged, because the former arrow drew right for `left` and left for `right`; the tapered arrow is a separate TikZ `pic`]],
+          target = [[`\semeiaarrow`, the inline arrow, with the values `left` and `right` of the key `direction` exchanged, because a right arrow was drawn by the former command for `left`, and a left arrow for `right`; the tapered arrow is a separate TikZ `pic`]],
           reason = [[`rewrite` (4)]],
           rule = [[rename]],
           rewrite = {
@@ -503,7 +503,7 @@ return {
         },
         {
           former = [[`/scholia/arrow`: `direction`, `length`, `width`, `shaft`, `head`, `opacity`, `border`, `border width`]],
-          definition = [[`semeia/src/semeia-shapes.sty:47-58`, the keys of `\semeiaarrow`, which `\scholiaArrow` passes on]],
+          definition = [[`semeia/src/semeia-shapes.sty:47-58`, the keys of `\semeiaarrow`, passed on by `\scholiaArrow`]],
           target = [[keys of `\semeiaarrow`]],
           reason = [[`rewrite`]],
           rule = [[option-keys]],
@@ -520,7 +520,7 @@ return {
         },
         {
           former = [[`/scholia/fadedoval`: `color`, `horizontal radius`, `vertical radius`, `text width`, `inner tint`, `outer tint`, `baseline skip`]],
-          definition = [[`semeia/src/semeia-shapes.sty:211-220`, the keys of `\semeiahalo`, which `\fadedoval` passes on]],
+          definition = [[`semeia/src/semeia-shapes.sty:211-220`, the keys of `\semeiahalo`, passed on by `\fadedoval`]],
           target = [[keys of `\semeiahalo`]],
           reason = [[`rewrite`]],
           rule = [[option-keys]],
@@ -534,7 +534,7 @@ return {
         {
           former = [[`\setobjective`]],
           definition = [[`beamer/scholia-headline.sty:40` at commit `321166c`]],
-          target = [[`\SlateFlowBannerStatement` of SlateFlow. The rewrite skips a document that loads a package or a preamble file listed in an option of the script. The migration of the first consumer lists its preamble file, which defines `\setobjective` on that command.]],
+          target = [[`\SlateFlowBannerStatement` of SlateFlow. A document that loads a package or a preamble file listed in an option of the script is skipped by the rewrite. In the migration of the first consumer, the listed file is its preamble file, in which `\setobjective` is defined on that command.]],
           reason = [[`rewrite` (59)]],
           rule = [[conditional]],
           rewrite = {
@@ -544,7 +544,7 @@ return {
         {
           former = [[`\scholiaBeamerSetup`]],
           definition = [[`beamer/scholia-headline.sty:81` at commit `321166c`]],
-          target = [[`\SetKeys[slateflow]{layout=<layout>}`, which selects a layout of the outer theme of SlateFlow, and `\setbeamercolor`]],
+          target = [[`\SetKeys[slateflow]{layout=<layout>}`, by which a layout of the outer theme of SlateFlow is selected, and `\setbeamercolor`]],
           reason = [[`rewrite` (9)]],
           rule = [[setup]],
           rewrite = {
@@ -582,7 +582,7 @@ return {
         {
           former = [[`\tikzmarknode`]],
           definition = [[`math/scholia-math.sty:36-39` at commit `8128c09`]],
-          target = [[the TikZ library `tikzmark`, which defines the same command]],
+          target = [[the same command, defined by the TikZ library `tikzmark`]],
           reason = [[`moved` (7)]],
           undefined = {step = 3, names = {[[\tikzmarknode]]}},
         },
@@ -623,7 +623,7 @@ return {
         {
           former = [[`tcolorbox` style `centered`]],
           definition = [[`callouts/scholia-callouts-framework.sty:204-206`]],
-          target = [[the portable key `title align=center`, which every block skin reads]],
+          target = [[the portable key `title align=center`, read by every block skin]],
           reason = [[`rewrite` (53)]],
           rule = [[rename-keys]],
         },
@@ -637,7 +637,7 @@ return {
         {
           former = [[`/scholia/outline`: `frame title`]],
           definition = [[`progression/scholia-outline.sty:78`, `:90`]],
-          target = [[the frame title that the rewrite of `\outlineFrame` writes into the frame]],
+          target = [[the frame title, written into the frame by the rewrite of `\outlineFrame`]],
           reason = [[`rewrite` (1)]],
           rule = [[setup]],
         },
@@ -663,7 +663,7 @@ return {
         {
           former = [[`scholia-summary-light`]],
           definition = [[`base/scholia-colors.sty:52`]],
-          target = [[`scholia-summary`: the colour of the role `summary` takes this value, and the skin `classic-outlined` draws the light frame in the tints of the colour of the role]],
+          target = [[`scholia-summary`: the former value is taken by the colour of the role `summary`, and the light frame is drawn by the skin `classic-outlined` in the tints of that colour]],
           reason = [[`required`]],
         },
         {
@@ -941,7 +941,7 @@ return {
         {former = [[`\autochecklabel`, type `autocheck`]], replacement = [[`\paideiaresource{selfcheck}`, type `selfcheck`]]},
         {former = [[`\summaryRef`]], replacement = [[`\paideiaresource{<type>}` with the keys `number` and `title`]]},
         {former = [[`\newTypedPage`]], replacement = [[environment `typedpage`, with the keys `type`, `reference`, `chapter` and `title`]]},
-        {former = [[`summarypage`, `keypointpage`]], replacement = [[environment `typedpage` with the keys `type` and `frame`; `summarypage` also sets `headings=false`, and `keypointpage` sets `rules=false`]]},
+        {former = [[`summarypage`, `keypointpage`]], replacement = [[environment `typedpage` with the keys `type` and `frame`, and with the key `headings=false` for `summarypage` or `rules=false` for `keypointpage`]]},
         {former = [[`\Author`, `\Year`]], replacement = [[`\paideiasetup{typedpage/author=…, typedpage/year=…}`]]},
       },
     },
@@ -952,7 +952,7 @@ return {
         {former = [[`exauto`]], replacement = [[`exercisebox`; the second optional argument becomes the key `level`]]},
         {former = [[`exguided`, `exsemiguided`, `exmodel`]], replacement = [[`exercisebox` with `kind=guided`, `kind=semiguided` or `kind=modeling`]]},
         {former = [[`excorrection`]], replacement = [[`solutionbox`, or `paideiasolutionbox` under the class `exam`]]},
-        {former = [[`extwocol`]], replacement = [[environment `incolumns`, with the keys `columns`, 2 by default, and `rule`, which replaces the argument `[separator]`]]},
+        {former = [[`extwocol`]], replacement = [[environment `incolumns`, with the keys `columns`, 2 by default, and `rule`, in place of the argument `[separator]`]]},
         {former = [[`\qstatement`]], replacement = [[key `statement` of the item `question`]]},
         {former = [[`scholia@circlednum`, `scholia@circledsubnum`]], replacement = [[the counters `paideia-question` and `paideia-subquestion`]]},
         {former = [[`\gradeq`, `\gradesubq`]], replacement = [[`\gradepoints{<points>}`]]},
@@ -970,11 +970,11 @@ return {
       rows = {
         {former = [[`summaryTable`]], replacement = [[the environment `competencies`]]},
         {former = [[`\summarySection{<title>}`]], replacement = [[`\competencygroup{<title>}`]]},
-        {former = [[`\summaryCompetenceStar*{<statement>}{<resources>}`]], replacement = [[`\competency{<statement>}{<resources>}`; every row draws the empty square]]},
+        {former = [[`\summaryCompetenceStar*{<statement>}{<resources>}`]], replacement = [[`\competency{<statement>}{<resources>}`; an empty square is drawn in every row]]},
         {former = [[`indexTypeTable{<type>}`]], replacement = [[the environment `resourceindex{<type>}`, with `knowledge` in place of `notion` and `selfcheck` in place of `autocheck`; the header row of the starred form is dropped]]},
         {former = [[`\indexEntry{<number>}{<title>}`]], replacement = [[`\resource{<number>}{<title>}`]]},
         {former = [[`\sessionItem{<n>}{<title>}`]], replacement = [[`\scholiaDeclareStage{course}{<n>}{title={<title>}}`]]},
-        {former = [[`sessionList` with the current session `<n>`]], replacement = [[`\scholiasequence[current=<n>]{course}`; the session `0` becomes an empty `current`. The former list drew every session in grey for `0`, whereas `scholia-classic` draws a list without a current stage in black]]},
+        {former = [[`sessionList` with the current session `<n>`]], replacement = [[`\scholiasequence[current=<n>]{course}`; the session `0` becomes an empty `current`. For `0`, every session was drawn in grey by the former list, whereas a list without a current stage is drawn in black by `scholia-classic`]]},
         {former = [[`\outlineStep`, `\outlineArrow`]], replacement = [[`\scholiaDeclareStage`, `\scholiaDeclareLink`; the position and the path move into `engine/tikz={…}`]]},
         {former = [[`\outlineRender`]], replacement = [[`\scholiasequence`]]},
         {former = [[`\outlineFrame`, key `frame title`]], replacement = [[a frame that holds `\scholiasequence`, with the former frame title]]},
@@ -987,7 +987,7 @@ return {
       rows = {
         {former = [[`\scholiaicon{<file>}`]], replacement = [[`\semeiaicon{<icon name>}`, for each file of the former icon set]]},
         {former = [[key `height` of `/scholia/icon`]], replacement = [[key `height` of `\semeiaicon`]]},
-        {former = [[`\scholiaArrow`]], replacement = [[`\semeiaarrow`, with `direction=left` and `direction=right` exchanged, so that each value names the direction that the former arrow drew]]},
+        {former = [[`\scholiaArrow`]], replacement = [[`\semeiaarrow`, with `direction=left` and `direction=right` exchanged, so that the direction drawn by the former arrow is named by each value]]},
         {former = [[keys of `/scholia/arrow`]], replacement = [[the keys of the same names of `\semeiaarrow`]]},
         {former = [[`\fadedoval`]], replacement = [[`\semeiahalo`]]},
         {former = [[keys of `/scholia/fadedoval`]], replacement = [[the keys of the same names of `\semeiahalo`]]},

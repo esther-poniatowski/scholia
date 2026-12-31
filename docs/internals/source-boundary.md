@@ -317,7 +317,7 @@ Amended on 2026-12-15: the course sequence is declared by a deck, without a modu
 A *form* is a type of rendered output, such as a block or an inline tag. Each form declares its own record of fields. Forms are declared by two packages:
 
 - `scholia`: block, mark, tag, badge, sequence list and sequence diagram;
-- `paideia`: resource tag, typed-page frame, typed-page banner, table, points, item and disclosure placeholder.
+- `paideia`: resource tag, typed-page frame, typed-page banner, exercise level, column layout, table, points, item and disclosure placeholder.
 
 The grading tables, the competency grid and the resource index are drawn by the table form of the package `paideia`. The fields of the table form and of the form `points` are defined in the section [Grading](#grading), and those of the form `disclosure placeholder` in the section [Disclosure](#disclosure). The column kind `check` is defined in the section [Competency grid and resource index](#competency-grid-and-resource-index).
 

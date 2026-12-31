@@ -191,7 +191,7 @@ for _, entry in ipairs(data.reports.provisions) do
     providers[#providers + 1] = table.concat(names, " with ")
   end
   for _, class in ipairs(entry.skipped or {}) do
-    providers[#providers + 1] = "the class `" .. class .. "`, under which no document of the former package received it"
+    providers[#providers + 1] = "the class `" .. class .. "`, under which it was available in no document of the former package"
   end
   row.cells[#row.cells + 1] = {providers = providers, commands = entry.commands}
 end
