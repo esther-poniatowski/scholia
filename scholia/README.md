@@ -1,10 +1,10 @@
 # Scholia
 
-Scholia provides LaTeX blocks that state their meaning, such as warnings, tips and theorems. The meaning of each block is named in the source of the document, and the block can be drawn by a separate package, called a look. Without a look, each block prints the name of its meaning in bold, without colour, frame or icon. Colours, frames and icons are added to the blocks by the look `scholia-classic`.
+Scholia provides LaTeX blocks that state their meaning, such as warnings, tips and theorems. The meaning of each block is named in the source of the document, and the block can be drawn by a separate package, called a look. Without a look, each block is printed with the name of its meaning in bold, without colour, frame or icon. Colours, frames and icons are added to the blocks by the look `scholia-classic`.
 
 ## Modules
 
-For each kind of content used in a document, the preamble must hold the corresponding line of this table. One line can serve several kinds:
+For each kind of content used in a document, the corresponding line of this table must stand in the preamble. Several kinds can be served by one line:
 
 | Content of the document | Loading line |
 | --- | --- |
@@ -42,7 +42,7 @@ The package requires the LaTeX release of November 2023 or later, and loads no o
 
 ## Documentation
 
-The [manual](docs/manual/scholia-manual.pdf) presents the roles, their forms and their keys, the sequences, and the declaration of roles, skins and looks. The [change log](CHANGES.md) records the changes of each version.
+The roles, their forms and their keys are presented in the [manual](docs/manual/scholia-manual.pdf), with the sequences and with the declaration of roles, skins and looks. The changes of each version are recorded in the [change log](CHANGES.md).
 
 ## License
 

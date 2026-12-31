@@ -112,8 +112,8 @@ class StaticBoundaryTest < Minitest::Test
   # rejected syntax, apart from the `=` that follows a key.
   def documented_rows
     lines = SOURCE_BOUNDARY.read(encoding: ScholiaRecords::TEXT_ENCODING).lines
-    { "Core and feature files reject" => CORE_AND_FEATURES, "Files outside adapters reject" => OUTSIDE_ADAPTERS,
-      "Adapter files reject" => ADAPTERS }
+    { "Core and feature files must not contain" => CORE_AND_FEATURES, "Files outside adapters must not contain" => OUTSIDE_ADAPTERS,
+      "Adapter files must not contain" => ADAPTERS }
       .flat_map do |lead, scope|
         start = lines.index { |line| line.start_with?(lead) }
         table_rows(lines, start, "Class").map do |row|

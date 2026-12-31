@@ -1,6 +1,6 @@
 # Contributing
 
-Contributors must serve one authorized repository outcome. This repository is the sole development checkout for Scholia.
+Contributors must serve one authorized repository outcome. The sole development checkout for Scholia is this repository.
 
 ## Before editing
 
@@ -20,7 +20,7 @@ The version of each package is set in its build file, which also holds the table
 
 ## Verification
 
-The standard gate runs from [the build file of the repository](build.lua). Each package is checked from a clean build, against a tree that holds the package and its requirements alone. The check of a package runs these gates:
+The standard gate runs from [the build file of the repository](build.lua). Each package is checked from a clean build, against a tree that holds the package and its requirements alone. The check of a package consists of these gates:
 
 - the palette gate of the package `scholia-classic`;
 - the static gate of the production files;
@@ -28,7 +28,7 @@ The standard gate runs from [the build file of the repository](build.lua). Each 
 - the audits of the icons and of the string tables;
 - the visual baselines.
 
-After the checks of the four packages, the coverage of the baselines is audited by the build file of the repository, which also compiles the complete examples of the manuals against the four installed packages, as written and with the look `scholia-classic`. The whole gate can be run by the following command:
+After the checks of the four packages, the coverage of the baselines is audited by the build file of the repository. The complete examples of the manuals are also compiled by that file against the four installed packages, as written and with the look `scholia-classic`. The whole gate can be run by the following command:
 
 ```sh
 conda run -n scholia-tools l3build check
@@ -41,7 +41,7 @@ conda run -n scholia-tools --cwd paideia l3build clean
 conda run -n scholia-tools --cwd paideia l3build check
 ```
 
-The conda environment `scholia-tools`, named in these commands, provides the tool Chromata, which compiles the palette records. The creation of that environment is described in the [installation guide](docs/guide/installation.md#requirements-of-a-source-checkout).
+The palette records are compiled by the tool Chromata, provided by the conda environment `scholia-tools` named in these commands. The creation of that environment is described in the [installation guide](docs/guide/installation.md#requirements-of-a-source-checkout).
 
 To change the target of a former interface, edit its row in the data file `scholia/scripts/rewrite-data.lua`, then regenerate the tables of the [public-surface inventory](docs/internals/public-surface-inventory.md) and the rename tables of the [migration guide](docs/guide/migration.md). The check of the package `scholia` fails while a table differs from the data file:
 

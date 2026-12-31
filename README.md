@@ -21,13 +21,13 @@ Typesets blocks that state their meaning, such as warnings, theorems and exercis
 
 ### Motivation
 
-Reports, articles and course documents repeat the same kinds of content, such as definitions, warnings, exercises and grading scales. When each document defines its own blocks, their interfaces and their drawings diverge. Moreover, every document must be edited for each change of look.
+The same kinds of content, such as definitions, warnings, exercises and grading scales, recur in reports, articles and course documents. When the blocks are defined separately in each document, their interfaces and their drawings diverge. Moreover, every document must be edited for each change of look.
 
 ### Advantages
 
-- **Meaning apart from drawing** — the meaning of each block is named in the source of the document, and the block can be drawn by a separate package. A change of look leaves the text unchanged.
+- **Meaning apart from drawing** — the meaning of each block is named in the source of the document, and the block can be drawn by a separate package. The text stays unchanged when the look is replaced.
 - **One interface for every block** — the title, the colour, the icon and the number of any block are set by the same keys, for one block or for the whole document.
-- **Output without a look** — without a look, that is, a package that draws the blocks, such as `scholia-classic`, each block prints its label in bold, without colour, frame or icon.
+- **Output without a look** — without a look, that is, a package that draws the blocks, such as `scholia-classic`, the label of each block is printed in bold, without colour, frame or icon.
 - **Separate packages** — the blocks can be loaded without the teaching features, and icons can be drawn without either.
 - **Support for Beamer** — the same commands work in an article and in a presentation, under the Beamer theme loaded by the presentation.
 - **Support for English and French** — the labels follow the language set by the package `babel` or `polyglossia`.
@@ -36,7 +36,7 @@ Reports, articles and course documents repeat the same kinds of content, such as
 
 ## Packages
 
-The repository holds four packages. Each package has its own README, manual, change log and version:
+Four packages are held in the repository, each with its own README, manual, change log and version:
 
 | Package | Content | Manual |
 | ------- | ------- | ------ |
@@ -45,7 +45,7 @@ The repository holds four packages. Each package has its own README, manual, cha
 | [`scholia-classic`](scholia-classic/README.md) | colours, frames and icons for the blocks of `scholia` and `paideia` | [scholia-classic-manual.pdf](scholia-classic/docs/manual/scholia-classic-manual.pdf) |
 | [`semeia`](semeia/README.md) | icons, arrows, halos, badges and circled numbers, for use without the other packages | [semeia-manual.pdf](semeia/docs/manual/semeia-manual.pdf) |
 
-For each kind of content used in a document, the preamble must hold the corresponding line of this table. One line can serve several kinds:
+For each kind of content used in a document, the corresponding line of this table must stand in the preamble. Several kinds can be served by one line:
 
 | Content of the document | Loading line |
 | ----------------------- | ------------ |
@@ -57,7 +57,7 @@ For each kind of content used in a document, the preamble must hold the correspo
 | an icon in the text | `\usepackage{semeia-icons}` |
 | an arrow, a halo, a badge or a circled number | `\usepackage{semeia-shapes}` |
 
-Each line loads its required modules, and the lines can stand in any order. Each line must give the bare name of the package, without a path, because the packages find each other by that name.
+The modules required by each line are loaded with it, and the lines can stand in any order. Each line must give the bare name of the package, without a path, because the packages find each other by that name.
 
 ---
 

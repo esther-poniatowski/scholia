@@ -21,7 +21,7 @@ The look is loaded by one line, before or after the line of the package `scholia
 \end{document}
 ```
 
-A role can take the drawing of another role through the key `skin`, and each role takes a named colour, which can be redefined in the preamble. The titles and their icons can be mixed with black by the key `color/darken` of the command `\scholiaclassicsetup`: with the value 50, every title reaches the contrast of 4.5 required for a text by WCAG 2.1.
+The drawing of another role can be given to a role by the key `skin`, and the named colour of each role can be redefined in the preamble. The titles and their icons can be mixed with black by the key `color/darken` of the command `\scholiaclassicsetup`: with the value 50, every title reaches the contrast of 4.5 required for a text by WCAG 2.1.
 
 ## Requirements
 
@@ -29,7 +29,7 @@ The package requires the LaTeX release of November 2023 or later and the package
 
 ## Documentation
 
-The [manual](docs/manual/scholia-classic-manual.pdf) shows the drawing of each role and of each skin, the colours, and the examples of the manuals of `scholia` and `paideia` drawn by the look. The [change log](CHANGES.md) records the changes of each version.
+The drawing of each role and of each skin is shown in the [manual](docs/manual/scholia-classic-manual.pdf), with the colours and with the examples of the manuals of `scholia` and `paideia` drawn by the look. The changes of each version are recorded in the [change log](CHANGES.md).
 
 ## License
 

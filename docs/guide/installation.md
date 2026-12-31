@@ -4,23 +4,23 @@ The packages `semeia`, `scholia`, `scholia-classic` and `paideia` can be install
 
 ## Installation from a TeX Distribution
 
-The packages are distributed from CTAN by TeX Live and by MiKTeX. MiKTeX can install a missing package when the package is first loaded by a document. In TeX Live, the four packages can be installed by the package manager `tlmgr`:
+The packages are distributed from CTAN by TeX Live and by MiKTeX. A missing package can be installed by MiKTeX when the package is first loaded by a document. In TeX Live, the four packages can be installed by the package manager `tlmgr`:
 
 ```sh
 tlmgr install semeia scholia scholia-classic paideia
 ```
 
-The package manager `tlmgr` installs packages only into the current release of TeX Live. Under a release of TeX Live before the current one, the packages must be installed from a source checkout, as described in the following sections.
+With the package manager `tlmgr`, packages are installed only into the current release of TeX Live. Under a release of TeX Live before the current one, the packages must be installed from a source checkout, as described in the following sections.
 
 ## Requirements of a Source Checkout
 
-An installation from a source checkout requires the following software:
+The following software is required for an installation from a source checkout:
 
-- a LaTeX release of November 2023 or later. TeX Live 2026, with the engine pdfLaTeX, is the distribution used by the regression suite;
+- a LaTeX release of November 2023 or later. The distribution used by the regression suite is TeX Live 2026, with the engine pdfLaTeX;
 - the packages loaded by each package of Scholia, all part of TeX Live. These packages are listed in the section *Requirements* of the manual of each package;
-- `l3build`, which copies the files into the texmf tree.
+- the tool `l3build`, which copies the files into the texmf tree.
 
-The command `l3build check` requires four additional tools:
+Four additional tools are required by the command `l3build check`:
 
 - Ruby version 2.6 or newer, with the standard Psych parser;
 - Poppler, including the `pdfinfo`, `pdftoppm` and `pdftotext` commands;
@@ -39,7 +39,7 @@ The check can then run inside that environment:
 conda run -n scholia-tools l3build check
 ```
 
-A document that loads the packages needs none of these four tools.
+None of these four tools is needed by a document that loads the packages.
 
 ## Runtime Installation
 
@@ -75,7 +75,7 @@ After either route of installation, each package can be loaded by its bare name,
 \usepackage{scholia-classic}
 ```
 
-The date of each required package is tested by the package that requires it. An older required package stops the document with an error that names the package and its minimum date, such as `paideia requires scholia of 2026-12-28 or later`. The four packages of one release satisfy each other.
+The date of each required package is tested by the package that requires it. If a required package is too old, the document stops with an error that names the package and its minimum date, such as `paideia requires scholia of 2026-12-28 or later`. The four packages of one release satisfy each other.
 
 ## Development and Release Targets
 
@@ -87,7 +87,7 @@ Release targets follow the conventions of the TeX Directory Structure (TDS) and 
 - The version of each package and the date are written into its modules, and the minimum dates of its requirements into its date tests, by the command `l3build tag --date <date>`.
 - The CTAN and TDS archives of each package are assembled, after a check of the package, by the command `l3build ctan`.
 
-Maintainer targets also require the tool `latexmk`.
+The tool `latexmk` is also required by the maintainer targets.
 
 The archive of each package holds the files read by TeX, its manual, its README, its change log and its license. The source checkout also holds these files:
 

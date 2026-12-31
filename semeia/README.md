@@ -4,22 +4,22 @@ Semeia provides graphic primitives for LaTeX documents, such as icons, arrows an
 
 ## Overview
 
-Three properties delimit the package:
+The package is delimited by three properties:
 
 - A primitive is a mark placed among the content of a document or inside a figure.
-- A primitive *without meaning* draws a mark but states no role. A warning callout states a role, so it belongs to a semantic package, whose commands name roles. The package `scholia` is one such package, and the icons and badges of its blocks are drawn with semeia by the look `scholia-classic`.
+- A primitive *without meaning* draws a mark but states no role. A warning callout states a role, so it belongs to a semantic package, whose commands name roles. One such package is `scholia`, and the icons and badges of its blocks are drawn with semeia by the look `scholia-classic`.
 - A primitive *without house values* takes neutral defaults, such as black or light gray, instead of the colors of one house style. Every color and dimension of a primitive is exposed as a key, so the look of the primitive can be set by a document or a theme.
 
 ## Features
 
-Semeia consists of two modules. To draw a primitive, a document must load the module that provides it. The module `semeia-icons` is also loaded by the module `semeia-shapes`:
+Semeia consists of two modules. For each primitive drawn in a document, the module that provides it must be loaded. The module `semeia-icons` is also loaded by the module `semeia-shapes`:
 
 | Module | Primitives | Requires |
 | --- | --- | --- |
 | `semeia-icons` | the icon set; the registry of icon names, with the command `\semeiaDeclareIcon`; the drawing command `\semeiaicon` | the packages `graphicx`, `xcolor` and `pgfkeys` |
 | `semeia-shapes` | the inline arrow; the tapered arrow; the halo; the icon badge; the circled number | TikZ and the module `semeia-icons` |
 
-**Icons.** An icon is drawn by its registered name with the command `\semeiaicon`. Each icon of the set has the file `semeia-icon-<name>.pdf`, such as `semeia-icon-goal.pdf` for the icon `goal`. The prefix keeps the call `\includegraphics{goal}` from drawing the icon in a document without its own figure `goal`. No icon of the set fixes a color. Therefore, an icon takes the color of its key `color`, by default the color in force. A file name is not an icon name: the call `\semeiaicon{goal.pdf}` raises an error, and its help text names the command `\semeiaDeclareIcon`. A new name can be registered, or a registered name given another file, with the command `\semeiaDeclareIcon{<name>}{<file>}`. The file may take any format of the command `\includegraphics`, such as PDF or PNG. A declared file may set its own colors, and the icon then keeps them. A name registered inside a group stays registered until the end of that group.
+**Icons.** An icon is drawn by its registered name with the command `\semeiaicon`. Each icon of the set has the file `semeia-icon-<name>.pdf`, such as `semeia-icon-goal.pdf` for the icon `goal`. Because of this prefix, the icon is not drawn by the call `\includegraphics{goal}` in a document without its own figure `goal`. No color is fixed by the icons of the set. Therefore, an icon takes the color of its key `color`, by default the color in force. A file name is not an icon name: an error is raised by the call `\semeiaicon{goal.pdf}`, and the command `\semeiaDeclareIcon` is named in the help text of that error. A new name can be registered, or a registered name given another file, with the command `\semeiaDeclareIcon{<name>}{<file>}`. The file may take any format of the command `\includegraphics`, such as PDF or PNG. Colors may be set by a declared file, and are then kept by the icon. A name registered inside a group stays registered until the end of that group.
 
 **Shapes.** The keys of each shape share one prefix. A shape has a command for running text, a TikZ form for a picture, or both:
 
@@ -63,9 +63,9 @@ Inside a TikZ picture, the end points of the tapered arrow are given as keys, an
 
 ## Documentation
 
-The [manual](docs/manual/semeia-manual.pdf) shows each primitive with its keys and their defaults, and the table of the registered icons. The keys of each shape are listed in the header comment of its section, in the [shapes module](src/semeia-shapes.sty). The keys of the icons are listed in the header comment of the [icons module](src/semeia-icons.sty), and the name of each icon of the set is registered in that module.
+Each primitive is shown with its keys and their defaults in the [manual](docs/manual/semeia-manual.pdf), which also holds the table of the registered icons. The keys of each shape are listed in the header comment of its section, in the [shapes module](src/semeia-shapes.sty). The keys of the icons are listed in the header comment of the [icons module](src/semeia-icons.sty), and the name of each icon of the set is registered in that module.
 
-The [change log](CHANGES.md) records the changes of each version.
+The changes of each version are recorded in the [change log](CHANGES.md).
 
 ## License
 

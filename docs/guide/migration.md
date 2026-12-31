@@ -1,6 +1,6 @@
 # Migration to the four packages
 
-With this guide, a maintained document can be migrated from `\usepackage{scholia}` to the packages `semeia`, `scholia`, `scholia-classic` and `paideia`. The rendering of its blocks, marks and sequences is preserved by the package `scholia-classic`.
+With this guide, a maintained document can be migrated from `\usepackage{scholia}` to the packages `semeia`, `scholia`, `scholia-classic` and `paideia`. The rendering of the blocks, marks and sequences of the document is preserved by the package `scholia-classic`.
 
 > [!WARNING] Unpublished release
 > The release that introduces the four packages is not yet published.
@@ -17,7 +17,7 @@ A historical document need not migrate. The build of a document that does not mi
 
 ## Terms
 
-Five concepts, not exposed by the former commands, are named by the new packages:
+Five concepts not exposed by the former commands are named by the new packages:
 
 - **role:** the meaning of a block, such as `warning`, `definition` or `exercise`; each role produces the block `<role>box` and the mark `\<role>mark`;
 - **skin:** the drawing of a block, a mark or another form; one skin can be selected for one instance by the key `skin`, such as `skin=classic-run-in`;
@@ -88,7 +88,7 @@ One more key is required in two cases:
 
 Each renamed command, environment and key is replaced by the rewrite script `scholia-rewrite`, in the preamble and in the body. Each typed page is also closed by the script before the next page or the end of the document. The renamed commands, environments and keys are listed with their replacements in the tables below.
 
-The script stands in the folder `scholia/scripts/` of the Scholia repository, and runs with `texlua`, the Lua interpreter of LuaTeX. The main file of one or several documents must be given to the script. Each local file loaded with the command `\input`, `\include`, `\usepackage` or `\RequirePackage` is then followed. A file read by several documents is rewritten once. The author should rewrite the documents in this order:
+The script stands in the folder `scholia/scripts/` of the Scholia repository, and runs with `texlua`, the Lua interpreter of LuaTeX. The main file of each document to rewrite must be given to the script, and several documents can be given at once. Each local file loaded with the command `\input`, `\include`, `\usepackage` or `\RequirePackage` is also read. A file read by several documents is rewritten once. The author should rewrite the documents in this order:
 
 1. Start with a dry run, which prints the diff of the changes on the standard output and the report on the standard error, and leaves every file unchanged:
 
@@ -261,7 +261,7 @@ Some commands served the documents of one project, so they are no longer defined
 | the command `\highlight` | the command `\hl` of the package `soul` |
 | an icon file outside the former icon set | a name declared with the command `\semeiaDeclareIcon` |
 
-The packages and the libraries of the next table were loaded by the former package, and none of them is loaded by the release in every document. The names of each one can be provided, without its loading line, by the packages and the classes of the last column. These providers also include each package of the document that loads the package or the library of the row. For example, the package `calc` is loaded by the package `mathtools`. When the names of a row are used by a document that loads none of the providers of that row, the line of the second column must be added to the document:
+The packages and the libraries of the next table were loaded by the former package, and none of them is loaded by the release in every document. Without its loading line, the names of each one are provided by the packages and the classes of the last column. These providers also include each package of the document that loads the package or the library of the row. For example, the package `calc` is loaded by the package `mathtools`. When the names of a row are used by a document that loads none of the providers of that row, the line of the second column must be added to the document:
 
 <!-- rewrite-tables: guide/former-loads -->
 | Former load | Loading line | Provided without that line by |
@@ -306,7 +306,7 @@ If a Scholia colour is redefined by the document, the colour name of the new rel
 - each resource type takes the name `paideia-resource-<type>`, `scholia-notion` becomes `paideia-resource-knowledge` and `scholia-autocheck` becomes `paideia-resource-selfcheck`;
 - `scholia-summary-light` becomes `scholia-summary`, the colour of the role `summary`, and the former value of `scholia-summary` becomes `paideia-resource-summary`.
 
-Each redefinition must follow the line `\usepackage{scholia-classic}`, which sets the colour values.
+The colour values are set by the line `\usepackage{scholia-classic}`, so each redefinition must follow that line.
 
 The names no longer defined by any package are listed in the [deletion registry](../internals/public-surface-inventory.md#^deleted-interfaces). Most of them have no known use. Each duplicate has a replacement, named in the registry. If a name without known use occurs in the document, a replacement must be defined in the preamble.
 
@@ -374,4 +374,4 @@ The former rendering of every block, mark and sequence is reproduced by the pack
 - a defect of the former rendering repaired by the release, as stated in a change log;
 - an intended change stated in a change log; for example, the icon of an objective callout now takes the colour of its title.
 
-If a page differs otherwise, the difference is a defect of the release, to report to the maintainers of Scholia, or to those of SlateFlow for a headline, a frame title or a footline.
+If a page differs otherwise, the difference is a defect of the release, and should be reported to the maintainers of Scholia, or to those of SlateFlow for a headline, a frame title or a footline.

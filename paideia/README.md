@@ -1,6 +1,6 @@
 # Paideia
 
-Paideia provides the constructs of teaching material in LaTeX: exercises with their kind and level, hints, numbered questions, solutions, answers to fill in, grading scales, rubrics, competency grids, resource references and typed pages. The package builds on the blocks of the package `scholia`, so each construct takes the keys of a Scholia block. The constructs can be drawn with colours, frames and icons by the look `scholia-classic`.
+Paideia provides the constructs of teaching material in LaTeX: exercises with their kind and level, hints, numbered questions, solutions, answers to fill in, grading scales, rubrics, competency grids, resource references and typed pages. The package builds on the blocks of the package `scholia`, so the keys of a Scholia block can be given to each construct. The constructs can be drawn with colours, frames and icons by the look `scholia-classic`.
 
 ## Quick start
 
@@ -26,7 +26,7 @@ The package is loaded together with the package `scholia` by the line `\usepacka
 \end{document}
 ```
 
-With the setup `\paideiasetup{disclosure/policy=shown}`, each answer is printed in place of its line, so the same source gives the worksheet and its corrected version.
+With the setup `\paideiasetup{disclosure/policy=shown}`, each answer is printed in place of its line, so the worksheet and its corrected version are obtained from the same source.
 
 ## Requirements
 
@@ -34,7 +34,7 @@ The package requires the LaTeX release of November 2023 or later and the package
 
 ## Documentation
 
-The [manual](docs/manual/paideia-manual.pdf) presents each construct with its keys, in the order of the preparation of a chapter. The [change log](CHANGES.md) records the changes of each version.
+Each construct is presented with its keys in the [manual](docs/manual/paideia-manual.pdf), in the order of the preparation of a chapter. The changes of each version are recorded in the [change log](CHANGES.md).
 
 ## License
 

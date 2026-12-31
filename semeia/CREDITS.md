@@ -28,7 +28,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ### Icons Used
 
-Each icon with a drawing source in the folder `semeia/svg/` is a Lucide icon. The shipped PDF files set no color, so each icon takes the color given to it by the document.
+Each icon with a drawing source in the folder `semeia/svg/` is a Lucide icon. No color is set by the shipped PDF files, so each icon takes the color given to it by the document.
 
 ### Distribution Format
 
@@ -56,4 +56,4 @@ The following individuals have contributed code or ideas to this package:
 
 ## Fonts
 
-No font is bundled with the packages. Their blocks use the font families loaded by the document.
+No font is bundled with the packages. The font families of their blocks are those loaded by the document.
