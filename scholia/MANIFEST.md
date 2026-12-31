@@ -143,6 +143,7 @@ license.
 * option.tex 
 * preamble.tex 
 * provisions-deck.tex 
+* provisions-exam.tex 
 * provisions-loaded.tex 
 * provisions-shadow.tex 
 * provisions.tex 

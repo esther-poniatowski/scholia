@@ -1,6 +1,6 @@
 # Migration to the four packages
 
-This guide migrates a maintained document from `\usepackage{scholia}` to the packages `semeia`, `scholia`, `scholia-classic` and `paideia`. With `scholia-classic`, the migrated document keeps the rendering of its blocks, marks and sequences.
+With this guide, a maintained document can be migrated from `\usepackage{scholia}` to the packages `semeia`, `scholia`, `scholia-classic` and `paideia`. The rendering of its blocks, marks and sequences is preserved by the package `scholia-classic`.
 
 > [!WARNING] Unpublished release
 > The release that introduces the four packages is not yet published.
@@ -17,11 +17,11 @@ A historical document need not migrate. The build of a document that does not mi
 
 ## Terms
 
-The new packages name five concepts not exposed by the former commands:
+Five concepts, not exposed by the former commands, are named by the new packages:
 
 - **role:** the meaning of a block, such as `warning`, `definition` or `exercise`; each role produces the block `<role>box` and the mark `\<role>mark`;
 - **skin:** the drawing of a block, a mark or another form; one skin can be selected for one instance by the key `skin`, such as `skin=classic-run-in`;
-- **look:** a package that assigns a skin to each form, such as `scholia-classic`; without a look, each block prints the label of its role, without colour, frame or icon;
+- **look:** a package that assigns a skin to each form, such as `scholia-classic`; without a look, each block is printed with the label of its role, without colour, frame or icon;
 - **icon name:** a name registered in the package `semeia`, such as the name of each icon of the former icon set, which replaces an icon file name;
 - **engine group:** the key `engine/<engine>={…}`, which passes options to one drawing engine, such as `engine/tcolorbox` or `engine/tikz`.
 
@@ -37,21 +37,21 @@ Each group of features is provided by one loading line, so a line should be kept
 | the current look | `\usepackage{scholia-classic}` |
 | blocks and marks of the roles `definition`, `theorem`, `proof` and `notation` | `\usepackage{scholia-math}` |
 | teaching features: exercises, solutions, approach marks, typed pages, resource tags, grading, answers, the items `question` and `subquestion` | `\usepackage{paideia}`, which also loads the package `scholia` |
-| the session list and the outline diagram | `\usepackage{scholia-sequence}`; the session list of a deck must be declared as the sequence `course` with `\scholiaDeclareSequence{course}{form=list}` |
+| the session list and the outline diagram | `\usepackage{scholia-sequence}`; the session list of a deck must be declared as the sequence `course` with the command `\scholiaDeclareSequence{course}{form=list}` |
 | icons drawn by the document itself, without blocks | `\usepackage{semeia-icons}` |
 | inline arrows and halos | `\usepackage{semeia-shapes}` |
 
-These lines are also named in the report of the dry run of step 2. The lines that replace each loading line of the former package are listed there, chosen from the names used in the rewritten files. The lines that replace the options `english`, `french` and `solutions` are also given there. The dry run leaves every file unchanged, so it can be run by the author before this step.
+These lines are also named in the report of the dry run of step 2. The lines that replace each loading line of the former package are listed there, chosen from the names used in the rewritten files. The lines that replace the options `english`, `french` and `solutions` are also given there. No file is changed by the dry run, so the author can run it before this step.
 
 A loading line of the package `scholia` is read by the rewrite script of step 2 as one of the former package when the line or its document meets one of these conditions:
 
 - the line holds an option;
 - the line holds a path;
-- the document loads none of the packages absent from the former package, such as `scholia-classic` and `paideia`.
+- none of the packages absent from the former package, such as `scholia-classic` and `paideia`, is loaded by the document.
 
-Under the third condition, a migrated document keeps the report on its loading line when it loads the package `scholia` alone, or with the module `scholia-math` alone.
+Under the third condition, the loading line of a migrated document is still reported when the package `scholia` is loaded alone, or with the module `scholia-math` alone.
 
-If a preamble loads the former package by a path, such as `\usepackage{common/scholia/scholia}`, it must load each new package by its bare name from an installed tree. The packages connect through hooks, and a hook matches a bare name only. The package `scholia-classic` may load before or after the other packages. The loading line of each package must precede its setup command.
+If the former package is loaded in a preamble by a path, such as `\usepackage{common/scholia/scholia}`, each new package must be loaded there by its bare name from an installed tree. The packages connect through hooks, and only a bare name is matched by a hook. The package `scholia-classic` may be loaded before or after the other packages. The loading line of each package must precede its setup command.
 
 The load-time options of the former package `scholia` disappear:
 
@@ -61,7 +61,7 @@ The load-time options of the former package `scholia` disappear:
 | `solutions` | `\paideiasetup{disclosure/policy=shown}`; the solutions are still shown by a command `\ForceSolutions` defined before loading |
 | `interactive` | none: the option disappears with its clickable reveal; a placeholder or the answer is printed by the command `\answer`, as selected by the values `blank` and `shown` of its key `policy` |
 | `beamer` | none: the class `beamer` is detected by the packages |
-| `noicons` | none; the document must omit `\usepackage{scholia-classic}` |
+| `noicons` | none; the line `\usepackage{scholia-classic}` must be omitted from the document |
 | `minimal`, `draft` | none |
 
 The change is shown in the following preamble of an exercise sheet:
@@ -77,18 +77,18 @@ The change is shown in the following preamble of an exercise sheet:
 \paideiasetup{disclosure/policy=shown}
 ```
 
-Under the class `exam`, the solution block of the package `paideia` is named `paideiasolutionbox` instead of `solutionbox`, because that class defines an environment `solutionbox` with a height as its argument. When a document moves to `exam` and keeps the name `solutionbox`, the build stops with the error `Missing number`. Rename each such block, or set another name with the key `solution/block name` of the command `\paideiasetup`.
+Under the class `exam`, the solution block of the package `paideia` is named `paideiasolutionbox` instead of `solutionbox`, because an environment `solutionbox`, with a height as its argument, is defined by that class. When the name `solutionbox` is kept in a document moved to the class `exam`, the build stops with the error `Missing number`. Rename each such block, or set another name with the key `solution/block name` of the command `\paideiasetup`.
 
 One more key is required in two cases:
 
-- If the preamble also loads a package of exam sheets that defines a command `\answer`, the name `\answer` is taken. A free name must be selected by the renaming key `disclosure/name` of the command `\paideiasetup`.
-- If the document loads a second look besides `scholia-classic`, the looks must be listed, the preferred one first, in the key `theme` of the command `\scholiasetup`. Without that key, Scholia raises an error at `\begin{document}`.
+- If a package of exam sheets that defines a command `\answer` is also loaded in the preamble, the name `\answer` is taken. A free name must be selected by the renaming key `disclosure/name` of the command `\paideiasetup`.
+- If a second look is loaded by the document besides the look `scholia-classic`, the looks must be listed, the preferred one first, in the key `theme` of the command `\scholiasetup`. Without that key, an error is raised by Scholia at `\begin{document}`.
 
 ## Step 2: run the rewrite script
 
 Each renamed command, environment and key is replaced by the rewrite script `scholia-rewrite`, in the preamble and in the body. Each typed page is also closed by the script before the next page or the end of the document. The renamed commands, environments and keys are listed with their replacements in the tables below.
 
-The script stands in the folder `scholia/scripts/` of the Scholia repository, and runs with `texlua`, the Lua interpreter of LuaTeX. The script takes the main file of one or several documents, and follows each local file loaded with `\input`, `\include`, `\usepackage` or `\RequirePackage`. A file read by several documents is rewritten once. The author should rewrite the documents in this order:
+The script stands in the folder `scholia/scripts/` of the Scholia repository, and runs with `texlua`, the Lua interpreter of LuaTeX. The main file of one or several documents must be given to the script. Each local file loaded with the command `\input`, `\include`, `\usepackage` or `\RequirePackage` is then followed. A file read by several documents is rewritten once. The author should rewrite the documents in this order:
 
 1. Start with a dry run, which prints the diff of the changes on the standard output and the report on the standard error, and leaves every file unchanged:
 
@@ -104,25 +104,25 @@ Each line of the report names a file and a line, then a case:
 | Reported case | Resolution |
 | --- | --- |
 | the former package loads here | the loading lines named in the report, as stated in step 1 |
-| a command, an environment, a list with keys or a text needs a package or a library that the former package loaded | the loading line named in the report, as stated in step 3 |
+| a command, an environment, a list with keys or a text needs a package or a library loaded by the former package | the loading line named in the report, as stated in step 3 |
 | a command, an environment or a counter is deleted, or a command duplicates a deleted one | a replacement defined in the preamble, as stated in step 3; for a duplicate, the option `--keep` as well |
 | a command or a counter is internal to the former package | a command or a counter defined in the preamble, or one of the release; for the command that prints a former counter, the command named by the report |
-| a name is defined by the document and by a package of the release | a new name for the command or the environment that the document defines; for a command of a role, the key that the report names as well |
+| a name is defined by the document and by a package of the release | a new name for the command or the environment defined by the document; for a command of a role, the key named in the report as well |
 | a command is no longer defined by any package | the replacement given by step 3, or by step 4 for the command `\titlebackground`; for a command defined by a package or a TikZ library loaded in the preamble, such as the command `\tikzmarknode` of the library `tikzmark`, the option `--keep` as well |
 | an icon file has no name | a name declared with the command `\semeiaDeclareIcon` |
 | a call stays, or a typed page has no end | an edit by hand, after the tables of this step |
-| a key or an argument has no replacement, an icon or a sequence changes colour, or a number names no declared stage | an edit by hand when the document needs the former rendering; a key of the Beamer headline is replaced in step 4 |
-| the command that draws a sequence tests a parameter | a check that each value of the parameter is 0 or names a declared stage; another value stops the build |
+| a key or an argument has no replacement, an icon or a sequence changes colour, or a number names no declared stage | an edit by hand when the former rendering is needed by the document; a key of the Beamer headline is replaced in step 4 |
+| a parameter is tested by the command that draws a sequence | a check that each value of the parameter is 0 or names a declared stage; another value stops the build |
 | a load stays unresolved | the value of the macro in its path, given with the option `--define` |
 | `@` is read as a letter by the script, or a catcode changes | one check by hand of the text after the line, because that text might be misread by the script |
 | a verbatim environment or the argument of the command `\verb` or `\lstinline` lacks its end, a closing brace lacks its opening brace, or a group stays open | the option `--verbatim` when the text stands in a verbatim environment defined by the document, otherwise a check by hand of the text after the line |
-| the file defines a former command | none: the file is left unchanged by the script, so the definition survives |
+| a former command is defined by the file | none: the file is left unchanged by the script, so the definition survives |
 
-The exit code of the dry run states what remains:
+The remaining work is stated by the exit code of the dry run:
 
 - 0: the diff is empty, and each line of the report informs only, so the step is complete;
 - 1: changes are pending;
-- 2: a line of the report asks the author to act;
+- 2: an action of the author is requested in a line of the report;
 - 3: the command is wrong, as stated in its message.
 
 Three cases inform and do not raise the code to 2: a file that defines a former command, the command `\makeatletter` and a change of catcode. Their lines recur at each run, so the author should check the text that follows this command or this change once, at the first dry run.
@@ -131,9 +131,9 @@ The run can be adapted to a document with the options below, and each of them ma
 
 | Option | Effect | Use |
 | --- | --- | --- |
-| `--keep NAME=FILE[,FILE]` | leaves the former command `\NAME` unchanged, and does not report it as deleted or undefined, in each document whose files include a file FILE; FILE is a path, a file name without folder, or a package name | when `\NAME` is defined by a preamble of the project, as for the command `\setobjective` of the Beamer headline, or by a package or a TikZ library loaded in that preamble, as for the command `\tikzmarknode`; a TikZ library cannot be named as FILE, so FILE must then be the file that loads the library |
-| `--define NAME=VALUE` | gives the macro `\NAME` the value `VALUE` in the paths of the commands `\input`, `\include`, `\usepackage` and `\RequirePackage` | when a load stays unresolved, because its path holds a macro not defined earlier by a literal definition with the command `\newcommand` or `\def` |
-| `--verbatim ENV` | leaves the content of the environment `ENV` unchanged, as verbatim text | when a verbatim environment is defined by the document and differs from `verbatim`, `verbatim*`, `Verbatim`, `Verbatim*`, `BVerbatim`, `LVerbatim`, `lstlisting`, `minted` and `comment` |
+| `--keep NAME=FILE[,FILE]` | the former command `\NAME` is left unchanged, and is not reported as deleted or undefined, in each document with a file FILE among its files; FILE is a path, a file name without folder, or a package name | when `\NAME` is defined by a preamble of the project, as for the command `\setobjective` of the Beamer headline, or by a package or a TikZ library loaded in that preamble, as for the command `\tikzmarknode`; a TikZ library cannot be named as FILE, so FILE must then be the file that loads the library |
+| `--define NAME=VALUE` | the macro `\NAME` receives the value `VALUE` in the paths of the commands `\input`, `\include`, `\usepackage` and `\RequirePackage` | when a load stays unresolved, because its path holds a macro not defined earlier by a literal definition with the command `\newcommand` or `\def` |
+| `--verbatim ENV` | the content of the environment `ENV` is left unchanged, as verbatim text | when a verbatim environment is defined by the document and differs from `verbatim`, `verbatim*`, `Verbatim`, `Verbatim*`, `BVerbatim`, `LVerbatim`, `lstlisting`, `minted` and `comment` |
 
 The names of the blocks and marks of the roles remain unchanged, such as `warningbox` and `\tipmark`. The items `question` and `subquestion` and the command `\ForceSolutions` also remain unchanged.
 
@@ -234,23 +234,23 @@ The replacements below belong to SlateFlow. These replacements are defined by th
 | key `progress color` | `\setbeamercolor{slateflow progress bar}{fg=<color>}` |
 <!-- /rewrite-tables -->
 
-A project may keep the command `\setobjective` in its documents. In that case, the command must be defined in the shared preamble of the project:
+The command `\setobjective` may be kept in the documents of a project. In that case, the command must be defined in the shared preamble of the project:
 
 ```latex
 \newcommand{\setobjective}[1]{\SlateFlowBannerStatement{#1}}
 ```
 
-That shared preamble must be named by the option `--keep setobjective=<file>`. The command `\setobjective` is then left unchanged in each document whose files include that preamble.
+That shared preamble must be named by the option `--keep setobjective=<file>`. The command `\setobjective` is then left unchanged in each document with that preamble among its files.
 
-## Step 3: define what the packages no longer provide
+## Step 3: define the interfaces no longer provided by the packages
 
 Some commands served the documents of one project, so they are no longer defined by the packages. Each such command used by the document must be provided by the preamble:
 
 | Former provision | Preamble replacement |
 | --- | --- |
 | page geometry, section formats and section numbering | the packages `geometry` and `titlesec`, or the preamble of the project |
-| sans-serif font, line and paragraph spacing, labels of `itemize` and link colours | their definitions in the file `base/scholia-style.sty` of the single package, with the packages `setspace`, `enumitem` and `hyperref` used by them |
-| the loads of the packages and the libraries of the next table | for each one used by the document, the loading line named by the report of step 2; a presentation keeps the environment `enumerate` of Beamer across the line that loads `enumitem`, as step 4 shows |
+| sans-serif font, line and paragraph spacing, labels of the environment `itemize` and link colours | their definitions in the file `base/scholia-style.sty` of the single package, with the packages `setspace`, `enumitem` and `hyperref` used by them |
+| the loads of the packages and the libraries of the next table | for each one used by the document, the loading line named by the report of step 2; in a presentation, the environment `enumerate` of Beamer must be kept across the line that loads the package `enumitem`, as shown in step 4 |
 | the items `step` and `substep`, and the counter `stepnum` | `\newcounter{step}` and `\paideiaDeclareItem{step}{counter=step, marker=squared}`, with `[title={<title>}]` in place of `[<title>]`; `\newcounter{substep}` and `\paideiaDeclareItem{substep}{counter=substep, marker=parenthesized, parent=step, numbering=alph}`; the counter `step` in place of `stepnum` |
 | the commands `\step`, `\s`, `\q` and `\subq` | `\NewDocumentCommand{\s}{}{\step}`, `\NewDocumentCommand{\q}{}{\question}` and `\NewDocumentCommand{\subq}{}{\par\subquestion}`; the command `\step` is the bare call of the declared item `step` |
 | the item `\exstep` | a declaration with the command `\paideiaDeclareItem` and the key `numbering=alph`; the letter is drawn by the markers of the look `scholia-classic` circled, squared or in parentheses, not as the former bold *a)* |
@@ -261,7 +261,7 @@ Some commands served the documents of one project, so they are no longer defined
 | the command `\highlight` | the command `\hl` of the package `soul` |
 | an icon file outside the former icon set | a name declared with the command `\semeiaDeclareIcon` |
 
-The former package loaded the packages and the libraries of the next table, and the release loads none of them in every document. The last column names the packages and the classes that provide the names of each one without its loading line. These providers also include each package of the document that loads the package or the library of the row. For example, the package `mathtools` loads the package `calc`. When a document uses the names of a row and loads none of its providers, the document adds the line of the second column:
+The packages and the libraries of the next table were loaded by the former package, and none of them is loaded by the release in every document. The names of each one can be provided, without its loading line, by the packages and the classes of the last column. These providers also include each package of the document that loads the package or the library of the row. For example, the package `calc` is loaded by the package `mathtools`. When the names of a row are used by a document that loads none of the providers of that row, the line of the second column must be added to the document:
 
 <!-- rewrite-tables: guide/former-loads -->
 | Former load | Loading line | Provided without that line by |
@@ -272,7 +272,7 @@ The former package loaded the packages and the libraries of the next table, and 
 | the package `colortbl` | `\usepackage{colortbl}` | `paideia` with `scholia-classic` |
 | the package `enumitem` | `\usepackage{enumitem}` | none |
 | the package `etoolbox` | `\usepackage{etoolbox}` | `scholia-classic`; the class `beamer` |
-| the package `fancyhdr` | `\usepackage{fancyhdr}` | the class `beamer`, under which the former package did not load it; the class `exam`, for `\lhead`, `\chead`, `\rhead`, `\lfoot`, `\cfoot`, `\rfoot` |
+| the package `fancyhdr` | `\usepackage{fancyhdr}` | the class `beamer`, under which no document of the former package received it; the class `exam`, under which no document of the former package received it |
 | the package `geometry` | `\usepackage{geometry}` | the class `beamer` |
 | the package `hyperref` | `\usepackage{hyperref}` | the class `beamer`; `url` or `xurl`, for `\url`, `\nolinkurl`, `\urlstyle` |
 | the package `longtable` | `\usepackage{longtable}` | `paideia` |
@@ -281,7 +281,7 @@ The former package loaded the packages and the libraries of the next table, and 
 | the package `setspace` | `\usepackage{setspace}` | none |
 | the package `soul` | `\usepackage{soul}` | `soulutf8` |
 | the package `tabularx` | `\usepackage{tabularx}` | none |
-| the package `titlesec` | `\usepackage{titlesec}` | the class `beamer`, under which the former package did not load it |
+| the package `titlesec` | `\usepackage{titlesec}` | the class `beamer`, under which no document of the former package received it |
 | the package `ulem` | `\usepackage[normalem]{ulem}` | `paideia` with `scholia-classic` |
 | the package `xspace` | `\usepackage{xspace}` | none |
 | the TikZ library `positioning` | `\usetikzlibrary{positioning}` | none |
@@ -300,7 +300,7 @@ The former package loaded the packages and the libraries of the next table, and 
 | the tcolorbox library `poster` | `\tcbuselibrary{poster}` | none |
 <!-- /rewrite-tables -->
 
-If the document redefines a Scholia colour, the redefinition must use the colour name of the new release:
+If a Scholia colour is redefined by the document, the colour name of the new release must be used in the redefinition:
 
 - each role keeps the name `scholia-<role>`;
 - each resource type takes the name `paideia-resource-<type>`, `scholia-notion` becomes `paideia-resource-knowledge` and `scholia-autocheck` becomes `paideia-resource-selfcheck`;
@@ -308,11 +308,11 @@ If the document redefines a Scholia colour, the redefinition must use the colour
 
 Each redefinition must follow the line `\usepackage{scholia-classic}`, which sets the colour values.
 
-The names no longer defined by any package are listed in the [deletion registry](../internals/public-surface-inventory.md#^deleted-interfaces). Most of them have no known use. Each duplicate has a replacement, named in the registry. If the document uses a name without known use, its preamble must define a replacement.
+The names no longer defined by any package are listed in the [deletion registry](../internals/public-surface-inventory.md#^deleted-interfaces). Most of them have no known use. Each duplicate has a replacement, named in the registry. If a name without known use occurs in the document, a replacement must be defined in the preamble.
 
 ## Step 4: replace the Beamer headline and deck look
 
-The former frames are reproduced by the theme `SlateFlowPlain` of the package SlateFlow. That theme selects the layout `banner`, the former default mode `objective`. SlateFlow does not require Scholia. The presentation author must add these lines directly after `\documentclass`, before every line written in step 2:
+The former frames are reproduced by the theme `SlateFlowPlain` of the package SlateFlow. The layout `banner`, the former default mode `objective`, is selected by that theme. SlateFlow does not require Scholia. The presentation author must add these lines directly after `\documentclass`, before every line written in step 2:
 
 ```latex
 \usetheme{SlateFlowPlain}
@@ -320,9 +320,9 @@ The former frames are reproduced by the theme `SlateFlowPlain` of the package Sl
 \setbeamertemplate{slateflow banner icon}{\semeiaicon[height=1.2em]{loader}}
 ```
 
-The icon of the banner, formerly drawn by the modes `objective` and `frametitle`, is held by the template `slateflow banner icon`. A presentation that loaded Scholia with the option `noicons` must omit the last two lines. Another icon can be selected by its name in that template, in place of the key `objective icon`.
+The icon of the banner, formerly drawn by the modes `objective` and `frametitle`, is held by the template `slateflow banner icon`. The last two lines must be omitted from a presentation that loaded Scholia with the option `noicons`. Another icon can be selected by its name in that template, in place of the key `objective icon`.
 
-In Beamer, numbered lists are broken by the package `enumitem`. Therefore, the presentation must keep the environment `enumerate` of Beamer when the former labels of `itemize` are added in step 3:
+In Beamer, numbered lists are broken by the package `enumitem`. Therefore, the environment `enumerate` of Beamer must be kept in the presentation when the former labels of the environment `itemize` are added in step 3:
 
 ```latex
 \let\beamerenumerate\enumerate
@@ -364,11 +364,11 @@ The former rendering of every block, mark and sequence is reproduced by the pack
 
 - the clickable reveal of the option `interactive` is gone;
 - the definitions moved into the preamble render as defined in the preamble;
-- a frame with a background image shows no frame number, and its title stands slightly higher;
+- no frame number is shown on a frame with a background image, and the title of that frame stands slightly higher;
 - a banner of two lines and the icon beside a frame title appear in full, whereas they were clipped on the former page, and the content of the frame moves down;
-- the subtitle of a frame appears in the layouts `title-banner` and `progress-bar`, which formerly omitted it;
+- the subtitle of a frame appears in the layouts `title-banner` and `progress-bar`, from which it was formerly omitted;
 - a frame title longer than its line wraps in the layout `progress-bar`, whereas the former title ran off the page, and the content of the frame moves down;
-- a frame without a statement shows no empty banner, and its content moves up;
+- no empty banner is shown on a frame without a statement, and the content of that frame moves up;
 - each change stated in the report of step 2, such as a dropped key or the session list 0 drawn in black, unless the author restored the former rendering by hand;
 - the icon of a block, drawn in the colour of its role instead of the colour of its former file;
 - a defect of the former rendering repaired by the release, as stated in a change log;

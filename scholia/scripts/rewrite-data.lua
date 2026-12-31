@@ -806,7 +806,8 @@ return {
   -- provide the names, each load written package:<name>, class:<name>,
   -- tikz:<library> or tcolorbox:<library>; a document whose loads after the
   -- migration hold one set gets no report. The field skipped lists the classes
-  -- under which the former package did not load the package.
+  -- under which no document of the former package received the package: the
+  -- former package did not load it, or its load stopped the build.
   reports = {
     migrated = {"scholia-classic", "scholia-sequence", "paideia", "semeia", "semeia-icons", "semeia-shapes"},
     provisions = {
@@ -834,13 +835,12 @@ return {
           "ifnumgreater", "ifnumless", "ifnumodd", "ifdimcomp", "ifboolexpr", "whileboolexpr", "csdef",
           "csgdef", "csedef", "csxdef", "csuse", "cslet", "letcs", "forcsvlist", "docsvlist", "listadd",
           "listgadd", "dolistloop", "ifinlist", "xifinlist"}},
-      {name = "fancyhdr", line = [[\usepackage{fancyhdr}]], provided = {}, skipped = {"beamer"},
+      -- The class exam defines \lhead to \rfoot itself, so a load of fancyhdr
+      -- stops the build.
+      {name = "fancyhdr", line = [[\usepackage{fancyhdr}]], provided = {}, skipped = {"beamer", "exam"},
         commands = {"fancyhead", "fancyfoot", "fancyhf", "fancypagestyle", "fancyheadoffset", "fancyfootoffset",
-          "headrulewidth", "footrulewidth"},
+          "headrulewidth", "footrulewidth", "lhead", "chead", "rhead", "lfoot", "cfoot", "rfoot"},
         patterns = {"\\pagestyle%s*{fancy}", "\\thispagestyle%s*{fancy}"}},
-      -- The class exam defines these commands itself.
-      {name = "fancyhdr", line = [[\usepackage{fancyhdr}]], provided = {{"class:exam"}}, skipped = {"beamer"},
-        commands = {"lhead", "chead", "rhead", "lfoot", "cfoot", "rfoot"}},
       {name = "geometry", line = [[\usepackage{geometry}]], provided = {{"class:beamer"}},
         commands = {"geometry", "newgeometry", "restoregeometry", "savegeometry", "loadgeometry"}},
       {name = "hyperref", line = [[\usepackage{hyperref}]], provided = {{"class:beamer"}},
