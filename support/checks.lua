@@ -61,12 +61,15 @@ end
 -- Compiles each fixture of tests/ against the check tree. The recorder file of
 -- each compilation lists every file that it read. The search path names the
 -- tree relative to tests/, because a PDF records the path of each file that it
--- includes, such as an icon, and the fixture PDFs are committed.
+-- includes, such as an icon, and the fixture PDFs are committed. pdfTeX takes
+-- the dates and the identifier of each PDF from SOURCE_DATE_EPOCH, so that a
+-- compilation of an unchanged fixture writes the bytes of the committed PDF.
+-- The date is the date of the builds of support/visual_baseline.rb.
 function checks.fixtures(files)
   return function()
     local tree = string.find(testdir, "^/") and testdir or ("../" .. testdir)
     for _, file in ipairs(files) do
-      local errorlevel = run("tests", 'TEXINPUTS="' .. tree
+      local errorlevel = run("tests", 'SOURCE_DATE_EPOCH=946684800 FORCE_SOURCE_DATE=1 TEXINPUTS="' .. tree
         .. ':" latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -recorder "' .. file .. '"')
       if errorlevel ~= 0 then
         return errorlevel
