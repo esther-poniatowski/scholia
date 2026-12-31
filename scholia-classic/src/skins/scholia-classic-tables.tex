@@ -298,7 +298,7 @@
   {
     \hbox_set:Nn \l__scholia_classic_tables_cell_box
       {
-        \__scholia_classic_tables_cell:nnn {#1}
+        \__scholia_classic_tables_cell:nen {#1}
           { \clist_item:Nn \l__scholia_classic_tables_columns_clist {#2} }
           { \tl_item:nn {#3} {#2} }
       }
@@ -336,6 +336,11 @@
           {#3}
       }
   }
+
+% The measurement names the kind of a column by an item of the list of
+% columns. The variant expands that item, so that the cell compares the kind
+% itself with label and score.
+\cs_generate_variant:Nn \__scholia_classic_tables_cell:nnn { nen }
 
 % Appends to #1 a row of the kind #2 with the cells #3, one per column.
 \cs_new_protected:Npn \__scholia_classic_tables_cells:Nnn #1#2#3

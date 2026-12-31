@@ -261,6 +261,13 @@ local function classic_exercises_cases()
         preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n",
         body = [[\begin{incolumns}\begin{rubric}\criterion{1}{a}{1}\criterion{2}{b}{1}\end{rubric}\end{incolumns}]],
         absent = {"Warning:", "Overfull"}},
+      -- A score column takes the width of its widest cell, the blank before the
+      -- points included, when that cell is wider than the header. The longtable
+      -- takes the width of that cell on the second pass.
+      {file = "classic-table-score.tex", outcome = "success",
+        preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n",
+        body = [[\begin{rubric}\criterion{1}{a}{1}\criterion{2}{b}{12.25}\end{rubric}]],
+        absent = {"Warning:", "Overfull"}, passes = 2},
       -- The tables of the look break in columns as the plain ones do.
       {file = "classic-table-columns.tex", outcome = "success",
         preamble = "\\usepackage{paideia}\n\\usepackage{scholia-classic}\n\\usepackage{multicol}\\ExplSyntaxOn\\cs_new_eq:NN\\Repeat\\prg_replicate:nn\\ExplSyntaxOff\n\\AtBeginDocument{\\twocolumn}\n",
