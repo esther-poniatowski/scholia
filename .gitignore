@@ -1,5 +1,85 @@
+# gitignore file for scholia
+# ----------------------------------
+
+## Temporary files
+*.tmp
+*.temp
+
+## Credentials
+.git-credentials
+*.env
+!template.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+## Local configuration
+config/local/
+.claude/settings.local.json
+.claude/*.bak.*
+.claude/worktrees/
+.claude/.cc-writes/
+obsidian-plugins.local.yml
+obsidian-plugin-settings.local.yml
+config/sieve.local.yml
+
+## Agent workspaces
+.agent-tmp/
+.agent-work/
+
 ## macOS
 .DS_Store
+
+## Python Cache
+__pycache__/
+*.py[cod]
+.venv/
+
+## Python Distribution / Packaging
+*.egg-info/
+*.egg
+dist/
+build/
+
+## Test Coverage
+.coverage
+coverage.xml
+htmlcov/
+
+## Tool Caches
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+## Tool state and generated resources
+.kleisis/
+.kataskeue/
+.ktisma/
+.ktisma_build/
+**/*-pdfs/
+.pinax/
+
+## Node dependencies
+node_modules/
+
+## Jupyter Notebook
+.ipynb_checkpoints/
+
+## Obsidian
+# Interface state and search indexes, specific to one machine
+.obsidian/types.json
+.obsidian/graph.json
+.obsidian/workspace*.json
+.obsidian/copilot-index-*.json
+.obsidian/plugin-installation.json
+# Retain plugin manifests. Add a specific exception for each portable data.json
+# after checking that its settings apply to every clone and contain no credentials.
+.obsidian/plugins/*/*
+!.obsidian/plugins/*/manifest.json
+
+## Documentation Build
+docs/_build/
 
 ## Core LaTeX auxiliary files
 *.aux
@@ -25,12 +105,5 @@
 *.bcf
 *.run.xml
 
-## Build directories and archives
-build/
+## Archives
 *.zip
-
-## Claude Code skill-generated backups
-.claude/*.bak.*
-
-## Claude Code agent worktrees
-.claude/worktrees/
