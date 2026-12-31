@@ -1,6 +1,6 @@
 # Contributing
 
-Contributors must serve one authorized repository outcome. The sole development checkout for Scholia is this repository.
+Contributors must serve one authorized repository outcome. This repository is the sole development checkout for Scholia.
 
 ## Before editing
 

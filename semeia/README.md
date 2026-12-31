@@ -33,7 +33,7 @@ Semeia consists of two modules. For each primitive drawn in a document, the modu
 
 The two forms of the icon badge differ in their content. The command takes an icon name, and the icon is sized and colored by two keys read by this command alone, `badge/icon height` and `badge/icon color`. The node style draws its circle around any node content.
 
-Each width of both arrows is measured from the spine, the center line of the arrow. Therefore, each width key of an arrow holds a half-width, and so does the key `shaft` of the inline arrow.
+Both arrows measure each width from the spine, the center line of the arrow. Therefore, each width key of an arrow holds a half-width, and so does the key `shaft` of the inline arrow.
 
 **Defaults.** The defaults of both modules are set with the setup command `\semeiasetup`. In this command, each key carries the prefix of its primitive, as in `icon/height` or `arrow/color`. Keys given to one command, pic or node style take no prefix and leave the defaults unchanged. An unknown key raises an error that names its full path, such as `/semeia/icon/size`.
 

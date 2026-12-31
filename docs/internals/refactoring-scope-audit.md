@@ -14,7 +14,7 @@ A task is needed by Geonexus only if Scholia cannot be consumed correctly withou
 
 Since commit `95202d1`, the complete runtime tree can be installed by the standard build system. The public package entry point is tested by the installed-use check, in which a file is built through this entry point. Therefore, Scholia can be loaded by Geonexus without a nested source checkout or a private checkout path.
 
-A different defect is addressed by the three architecture commits. Some choices are assigned by the current source files to more than one concern:
+The three architecture commits address a different defect. Some choices are assigned by the current source files to more than one concern:
 
 - pedagogical behavior;
 - visual policy;

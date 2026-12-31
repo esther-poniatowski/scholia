@@ -12,7 +12,7 @@ For each kind of content used in a document, the corresponding line of this tabl
 | definitions, theorems, proofs and notations | `\usepackage{scholia-math}` |
 | a list of sessions, or the outline of a talk as a diagram | `\usepackage{scholia-sequence}` |
 
-Each block also exists as a mark, a tag and a badge. The title, the number and the drawing of any block are set by the same keys, for one block or for the whole document. Further roles, skins and looks can be declared in a document. The labels follow the language set by the package `babel` or `polyglossia`, English or French.
+Each block also exists as a mark, a tag and a badge. The same keys set the title, the number and the drawing of any block, for one block or for the whole document. Further roles, skins and looks can be declared in a document. The labels follow the language set by the package `babel` or `polyglossia`, English or French.
 
 ## Quick start
 
