@@ -292,7 +292,7 @@ The defaults of a sequence are given by the keys of its declaration. These defau
 
 A sequence, a stage or a link can be declared by a document in the preamble or in the body, before the drawing. The body is needed by a session deck, because its list of sessions is input inside a frame. At each drawing, the existence of both ends of each link is checked by the package.
 
-The component `sequence` declares two keys. The form `sequence list` or `sequence diagram` is selected by the key `form`, with the value `list` or `diagram`. Both forms are of kind `display`. The current stage is named by the key `current`. Within a drawing, the current stage has the state `current`, and every other stage has the state `other`. When `current` is empty, every stage has the state `neutral`.
+The component `sequence` declares two keys. The form `sequence list` or `sequence diagram` is selected by the key `form`, with the value `list` or `diagram`. Both forms are of kind `display`. The current stage is named by the key `current`. Within a drawing, the current stage has the state `current`. A stage numbered before the current stage has the state `past`, and a stage numbered after it has the state `upcoming`. When `current` is empty, every stage has the state `neutral`.
 
 The fields of the record of both forms are `sequence` and `current`. The stages and links of the sequence are read by a skin through five commands:
 
@@ -311,6 +311,8 @@ The sessions of a course deck can be declared as the stages of a sequence `cours
 Amended on 2026-12-11: the sequences, the path of a link and the colour of a stage.
 
 Amended on 2026-12-15: the course sequence is declared by a deck, without a module of `paideia`.
+
+Amended on 2027-01-01: the states `past` and `upcoming` replace the state `other`.
 
 ### Skin interface
 

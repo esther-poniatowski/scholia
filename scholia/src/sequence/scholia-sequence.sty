@@ -32,8 +32,9 @@
 % The key form selects the form sequence list or sequence diagram, both of
 % kind display, and the key current names the current stage. The record holds
 % the fields sequence and current. Within a drawing, the current stage has the
-% state current and every other stage the state other; when current is empty,
-% every stage has the state neutral.
+% state current, every stage numbered before it the state past, and every stage
+% numbered after it the state upcoming; when current is empty, every stage has
+% the state neutral.
 %
 % READERS
 % A skin reads the stages and links of the sequence that it draws:
@@ -69,6 +70,8 @@
 \tl_new:N \l__scholia_sequence_engines_tl
 \tl_new:N \l__scholia_sequence_form_tl
 \tl_new:N \l__scholia_sequence_current_tl
+\tl_new:N \l__scholia_sequence_drawn_tl
+\tl_new:N \l__scholia_sequence_current_number_tl
 \tl_new:N \l__scholia_sequence_value_tl
 \tl_new:N \l__scholia_sequence_path_tl
 \seq_new:N \l__scholia_sequence_path_seq
@@ -368,6 +371,12 @@
             }
           \tl_if_blank:VF \l__scholia_sequence_current_tl
             { \__scholia_sequence_stage_check:V \l__scholia_sequence_current_tl }
+          \tl_set_eq:NN \l__scholia_sequence_drawn_tl \l__scholia_sequence_tl
+          \tl_set:Ne \l__scholia_sequence_current_number_tl
+            {
+              \prop_item:Ne \g__scholia_sequence_prop
+                { \l__scholia_sequence_tl / stage / \l__scholia_sequence_current_tl / number }
+            }
           \int_step_inline:nn
             { \prop_item:Ne \g__scholia_sequence_prop { \l__scholia_sequence_tl / links } }
             {
@@ -471,11 +480,35 @@
       }
   }
 
+% The state of the stage #1 in the current drawing: the numbers of the stage
+% and of the current stage order the states past, current and upcoming.
 \cs_new:Npn \__scholia_sequence_state:n #1
   {
     \tl_if_blank:VTF \l__scholia_sequence_current_tl
       { neutral }
-      { \str_if_eq:eeTF { \l__scholia_sequence_current_tl } {#1} { current } { other } }
+      {
+        \prop_if_in:NeTF \g__scholia_sequence_prop
+          { \l__scholia_sequence_drawn_tl / stage / #1 / number }
+          {
+            \int_compare:nNnTF
+              {
+                \prop_item:Ne \g__scholia_sequence_prop
+                  { \l__scholia_sequence_drawn_tl / stage / #1 / number }
+              }
+              = \l__scholia_sequence_current_number_tl
+              { current }
+              {
+                \int_compare:nNnTF
+                  {
+                    \prop_item:Ne \g__scholia_sequence_prop
+                      { \l__scholia_sequence_drawn_tl / stage / #1 / number }
+                  }
+                  < \l__scholia_sequence_current_number_tl
+                  { past } { upcoming }
+              }
+          }
+          { \msg_expandable_error:nnn { scholia-sequence } { reader-stage } {#1} }
+      }
   }
 \cs_generate_variant:Nn \tl_if_blank:nTF { V }
 

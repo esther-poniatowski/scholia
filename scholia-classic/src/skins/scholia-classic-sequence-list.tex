@@ -12,8 +12,9 @@
 % once scholia-sequence has loaded. The skin classic-sequence-list draws one
 % paragraph per stage: the number of the stage in a circle, then its title, and
 % its subtitle in parentheses when the stage has one.
-%   - the current stage draws its circle and its text in black, and every other
-%     stage in grey; without a current stage, every stage is drawn in black;
+%   - the current stage draws its circle and its text in black, and every past
+%     or upcoming stage in grey; without a current stage, every stage is drawn
+%     in black;
 %   - the key color/darken of \scholiaclassicsetup darkens the grey texts;
 %   - the key sequence/stage skip of \scholiaclassicsetup sets the space
 %     between two stages;
@@ -34,7 +35,7 @@
 \ExplSyntaxOn
 \tikzset
   {
-    scholia-classic~sequence~number~other/.style =
+    scholia-classic~sequence~number~upcoming/.style =
       {
         semeia~circled~number =
           {
@@ -43,11 +44,13 @@
             padding = 0pt , size = 1.6em , line~width = 0.8pt
           } ,
         font = \bfseries \sffamily \small
-      }
+      } ,
+    scholia-classic~sequence~number~past/.style = { scholia-classic~sequence~number~upcoming }
   }
 
 \tl_new:N \l__scholia_classic_sequence_text_tl
 \tl_new:N \l__scholia_classic_sequence_state_tl
+\bool_new:N \l__scholia_classic_sequence_grey_bool
 
 \cs_new_protected:Npn \__scholia_classic_sequence_list:
   {
@@ -81,14 +84,19 @@
     \group_begin:
       \__scholia_classic_sequence_list_text:n {#1}
       \tl_set:Ne \l__scholia_classic_sequence_state_tl { \scholiaStageState {#1} }
+      \bool_set:Nn \l__scholia_classic_sequence_grey_bool
+        {
+          \str_if_eq_p:Vn \l__scholia_classic_sequence_state_tl { past }
+          || \str_if_eq_p:Vn \l__scholia_classic_sequence_state_tl { upcoming }
+        }
       \use:e
         {
           \exp_not:N \begin { tikzpicture } [ baseline = (c.base) , \scholiaField { engine } ]
             \exp_not:N \node
               [
                 scholia-classic~sequence~number~
-                \str_if_eq:VnTF \l__scholia_classic_sequence_state_tl { other }
-                  { other } { current }
+                \bool_if:NTF \l__scholia_classic_sequence_grey_bool
+                  { \l__scholia_classic_sequence_state_tl } { current }
               ]
               (c) ~ at ~ (0,0)
               { \scholiaStageProperty { \scholiaField { sequence } } {#1} { number } } ;
@@ -97,7 +105,7 @@
                 anchor = base~west ,
                 font = \exp_not:N \sffamily \exp_not:N \small ,
                 text =
-                  \str_if_eq:VnTF \l__scholia_classic_sequence_state_tl { other }
+                  \bool_if:NTF \l__scholia_classic_sequence_grey_bool
                     { \__scholia_classic_darken:n { black!50!white } } { black }
               ]
               (txt) ~ at ~ ([xshift=0.8em]c.base~east)

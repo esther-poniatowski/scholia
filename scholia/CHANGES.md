@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- The states `past` and `upcoming` of a stage in a drawing of a sequence, in place of the state `other`: a stage numbered before the current stage is `past`, and a stage numbered after it is `upcoming`. When a skin tests the state `other`, it must test both new states
+- The error `reader-stage` of the reader `\scholiaStageState`, raised for a name that is not a stage of the drawn sequence
+
 ## [0.3.0] - 2026-12-28
 
 ### Added

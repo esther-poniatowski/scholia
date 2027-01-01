@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- The states `past` and `upcoming` of `scholia` 0.4.0, drawn by the sequence skins with the grey of the former state `other`. The TikZ styles `scholia-classic sequence past`, `scholia-classic sequence upcoming`, `scholia-classic sequence number past` and `scholia-classic sequence number upcoming` replace the styles of the state `other`
+
 ## [0.1.0] - 2026-12-28
 
 ### Added

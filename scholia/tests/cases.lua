@@ -719,7 +719,18 @@ local function sequence_cases()
 \scholiaDeclareStage{deck}{1}{title=One}\scholiaDeclareStage{deck}{2}{title=Two}]],
         [[\scholiasequence[current=1]{deck}
 \scholiasequence[form=list, engine/tikz={b}]{deck}]],
-        {"D:1:s,a:1=current;2=other;", "L::s,a,b:1=neutral;2=neutral;"}),
+        {"D:1:s,a:1=current;2=upcoming;", "L::s,a,b:1=neutral;2=neutral;"}),
+      -- The number of a stage against that of the current stage gives its
+      -- state, whatever the order of the names.
+      sequence_case("sequence-states.tex",
+        [[\scholiasetup{sequence/skin=probe}
+\scholiaDeclareSequence{plan}{form=list}
+\scholiaDeclareStage{plan}{c}{title=C}\scholiaDeclareStage{plan}{a}{title=A}%
+\scholiaDeclareStage{plan}{b}{title=B}]],
+        [[\scholiasequence[current=a]{plan}\scholiasequence[current=c]{plan}%
+\scholiasequence[current=b]{plan}]],
+        {"L:a::c=past;a=current;b=upcoming;", "L:c::c=current;a=upcoming;b=upcoming;",
+          "L:b::c=past;a=past;b=current;"}),
       -- The readers give each property, and an absent optional one is empty.
       sequence_case("sequence-readers.tex", nil,
         [[(\scholiaStageProperty{talk}{2}{number})(\scholiaStageProperty{talk}{1}{engine/tikz})%
