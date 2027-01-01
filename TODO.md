@@ -43,8 +43,10 @@ This list identifies the next work on Scholia. The [source boundary](docs/intern
   - [x] Add the sequence fixtures in `article` and in `beamer`, and move `test-sequence-beamer.tex` onto the new packages, whose baseline must pass unchanged. ✅ 2026-12-11
 - [ ] **sequence-states:** Divide the state `other` of a sequence drawing into the states `past` and `upcoming`, ordered by the numbers of the stages, and draw them in the sequence skins of `scholia-classic`.
   - [x] Compute both states in `scholia-sequence`, and draw both with the former grey in the sequence skins of `scholia-classic`, so that every baseline holds. ✅ 2027-01-01
-  - [ ] In a separate reviewed change, draw each past stage of the classic look in a light tint of its colour, and keep the upcoming stages grey.
-  - [ ] At the release of `scholia` 0.4.0 and `scholia-classic` 0.2.0, raise the date of `scholia` in the table `requirements` of `scholia-classic`, since its sequence skins read both states.
+  - [x] In a separate reviewed change, draw the past stages of the classic look apart from the upcoming stages, and keep the grey of the upcoming stages. ✅ 2027-01-01
+  - [ ] Complete two steps at the release of `scholia` 0.4.0 and `scholia-classic` 0.2.0:
+    - [ ] raise the date of `scholia` in the table `requirements` of `scholia-classic`, since its sequence skins read both states;
+    - [ ] typeset the manual of `scholia-classic`, whose drawn examples hold a past stage.
 - [x] **naming:** Before `slice-paideia`, apply the [rule of one name per concept](docs/internals/source-boundary.md#^one-name). ✅ 2026-12-11
   - [x] Rename the resource type `notion` to `knowledge`. ✅ 2026-12-11
   - [x] Settle the names of the resource type `autocheck`, of the label of the resource type `diagnostic`, of the role `correction` against the resource type `solution`, and of the procedure item against the sequence step. ✅ 2026-12-11

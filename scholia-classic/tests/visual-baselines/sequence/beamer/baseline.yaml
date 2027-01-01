@@ -15,14 +15,14 @@ toolchain:
 images:
 - page: 1
   path: page-001.png
-  sha256: 3ea4881c2a1d5fd94cfbf96ab2335aab8630201fe4b4847d6df3ef047cba0abf
+  sha256: d68af724591b9e070884e99f7bdff1bb2e219339867a5e46a287903b4c29f84e
   target-units:
   - skin-sequence-list
   - semeia-shapes
   - classic-entry
 - page: 2
   path: page-002.png
-  sha256: 80c340dba08b1f775e0ad02fa69b43a6ecd5639d20b299e53856043f06bd4efc
+  sha256: b5aff510172029e4301ef52b79f232c7282aa77c0c1c7f230e5e002747382ca8
   target-units:
   - skin-sequence-diagram
   - classic-entry

@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
-- The states `past` and `upcoming` of `scholia` 0.4.0, drawn by the sequence skins with the grey of the former state `other`. The TikZ styles `scholia-classic sequence past`, `scholia-classic sequence upcoming`, `scholia-classic sequence number past` and `scholia-classic sequence number upcoming` replace the styles of the state `other`
+- The states `past` and `upcoming` of `scholia` 0.4.0, drawn apart by the sequence skins. The upcoming stages keep the grey of the former state `other`. A past box of the diagram takes a light tint of the colour of its stage, a lighter frame and a grey text. A past circle of the list is filled with a light grey, and its text takes a darker grey than the text of an upcoming stage. The TikZ styles `scholia-classic sequence past`, `scholia-classic sequence upcoming`, `scholia-classic sequence number past` and `scholia-classic sequence number upcoming` replace the styles of the state `other`
 
 ## [0.1.0] - 2026-12-28
 

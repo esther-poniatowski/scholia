@@ -12,9 +12,10 @@
 % once scholia-sequence has loaded. The skin classic-sequence-list draws one
 % paragraph per stage: the number of the stage in a circle, then its title, and
 % its subtitle in parentheses when the stage has one.
-%   - the current stage draws its circle and its text in black, and every past
-%     or upcoming stage in grey; without a current stage, every stage is drawn
-%     in black;
+%   - the current stage draws its circle and its text in black; a past stage
+%     fills its circle with a light grey and draws its text in a dark grey; an
+%     upcoming stage draws its circle and its text in a lighter grey; without a
+%     current stage, every stage is drawn in black;
 %   - the key color/darken of \scholiaclassicsetup darkens the grey texts;
 %   - the key sequence/stage skip of \scholiaclassicsetup sets the space
 %     between two stages;
@@ -45,7 +46,17 @@
           } ,
         font = \bfseries \sffamily \small
       } ,
-    scholia-classic~sequence~number~past/.style = { scholia-classic~sequence~number~upcoming }
+    scholia-classic~sequence~number~past/.style =
+      {
+        semeia~circled~number =
+          {
+            color = black!45 ,
+            text~color = \__scholia_classic_darken:n { black!70!white } ,
+            padding = 0pt , size = 1.6em , line~width = 0.8pt
+          } ,
+        fill = black!10 ,
+        font = \bfseries \sffamily \small
+      }
   }
 
 \tl_new:N \l__scholia_classic_sequence_text_tl
@@ -105,8 +116,12 @@
                 anchor = base~west ,
                 font = \exp_not:N \sffamily \exp_not:N \small ,
                 text =
-                  \bool_if:NTF \l__scholia_classic_sequence_grey_bool
-                    { \__scholia_classic_darken:n { black!50!white } } { black }
+                  \str_case:VnF \l__scholia_classic_sequence_state_tl
+                    {
+                      { past } { \__scholia_classic_darken:n { black!70!white } }
+                      { upcoming } { \__scholia_classic_darken:n { black!50!white } }
+                    }
+                    { black }
               ]
               (txt) ~ at ~ ([xshift=0.8em]c.base~east)
               { \exp_not:V \l__scholia_classic_sequence_text_tl } ;
@@ -117,6 +132,7 @@
 
 \cs_generate_variant:Nn \tl_if_blank:nF { e }
 \cs_generate_variant:Nn \str_if_eq:nnTF { Vn }
+\cs_generate_variant:Nn \str_case:nnF { V }
 
 \scholiaDeclareSkin { classic-sequence-list } { tikz }
 \scholiaDeclareSkinForm { classic-sequence-list } { sequence~list }

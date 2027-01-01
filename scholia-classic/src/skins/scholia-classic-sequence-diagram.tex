@@ -15,11 +15,13 @@
 %   - a box holds the title of the stage in bold, then its subtitle, and the
 %     node of the box takes the name of the stage, so that the path of a link
 %     may name it, as in 5.north;
-%   - the current stage fills its box with a tint of its colour, every past or
-%     upcoming stage is grey, and without a current stage every box takes a
-%     light tint of its colour; the colour of a stage is its key color, else the portable
-%     key color of the drawing, else black; the key color/darken of
-%     \scholiaclassicsetup darkens the text of a grey stage;
+%   - the current stage fills its box with a tint of its colour; a past stage
+%     fills its box with a light tint of its colour, frames it with a lighter
+%     tint and draws its text in grey; an upcoming stage is grey; without a
+%     current stage, every box takes a light tint of its colour;
+%   - the colour of a stage is its key color, else the portable key color of
+%     the drawing, else black; the key color/darken of \scholiaclassicsetup
+%     darkens the grey text of a past or upcoming stage;
 %   - the group engine/tikz of a stage holds the options of its node, such as
 %     at={(4.2,0)};
 %   - the group engine/tikz of a link holds the options of its arrow, and the
@@ -51,7 +53,8 @@
   {
     scholia-classic~sequence~upcoming/.style =
       { fill = black!3 , draw = black!25 , text = \__scholia_classic_darken:n { black!40!white } } ,
-    scholia-classic~sequence~past/.style = { scholia-classic~sequence~upcoming = #1 }
+    scholia-classic~sequence~past/.style =
+      { fill = #1!8 , draw = #1!40 , text = \__scholia_classic_darken:n { black!60!white } }
   }
 
 \tl_new:N \l__scholia_classic_sequence_color_tl
