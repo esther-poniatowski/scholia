@@ -14,7 +14,13 @@ Each change must serve one stated outcome. Preserve every public interface outsi
 
 The changed behavior must be exercised by a focused fixture. Add each new regression fixture to the list `fixtures` in the build file of its package, such as [the build file of the package `scholia`](scholia/build.lua). A document case compiles a small document and reads its log or its printed text. Add each new case to the case file `tests/cases.lua` of its package. A fixture or a case that loads several packages must stand in the folder `tests/` of the package among them that requires the others. The check of a package compiles against that package and its requirements alone. A case that loads the package `scholia-classic` must stand in [the case file of `scholia-classic`](scholia-classic/tests/cases.lua). A rendering change covered by an existing baseline record must also follow the [visual-baseline protocol](docs/internals/visual-baselines.md).
 
-Update the applicable user guide when public behavior changes. Record a user-visible change in the change log `CHANGES.md` of each affected package. When the set of files of a package changes, regenerate the manifest of each package with the command `l3build manifest`.
+When a change alters public behavior, that change must also update the user documentation, which consists of:
+
+- the [user guides](docs/guide/);
+- the [repository overview](README.md);
+- the README, the change log `CHANGES.md` and the manual in `docs/manual/` of each affected package.
+
+The change log records each user-visible change. When the set of files of a package changes, regenerate the manifest of each package with the command `l3build manifest`.
 
 The version of each package is set in its build file, which also holds the table `requirements`. The minimum date of each required package is given in that table. When a package starts to use an interface of a newer release of a required package, raise the date of that package in the table. After that change, the dates must be written into the date tests by the command `l3build tag --date <date>`. The check of a package fails while a date test differs from its table, or while a command `\RequirePackage` for a module of another package has no date test after it.
 
