@@ -79,9 +79,14 @@ module ScholiaPalette
           out["#{name}ground#{ground}"] = token(mix(colour, ground, "white"), "ground of #{name}")
         end
       end
-      greys.each do |base, tint, ground|
+      greys.each do |base, tint, (kind, share)|
         out["grey#{base}#{tint}"] = token(darken(mix(GREYS.fetch(base), tint, "white")), "grey text")
-        out["greyground#{ground}"] = token(mix(BUILTINS["black"], ground, "white"), "ground of a grey text")
+        out["greyground#{share}"] = token(mix(BUILTINS["black"], share, "white"), "ground of a grey text")
+        next unless kind == :tint
+
+        roles.merge(types).each do |name, colour|
+          out["#{name}ground#{share}"] = token(mix(colour, share, "white"), "ground of #{name}")
+        end
       end
       out
     end
@@ -93,16 +98,23 @@ module ScholiaPalette
     def text_pairs
       roles.merge(types).keys.product(texts).map do |name, (tint, ground)|
         { "mark" => "#{name}text#{tint}", "ground" => "#{name}ground#{ground}" }
-      end + greys.map { |base, tint, ground| { "mark" => "grey#{base}#{tint}", "ground" => "greyground#{ground}" } }
+      end + grey_pairs
     end
 
-    # The grey texts of the skins: the base of each grey, its share, and the share of black in its
-    # ground. A line that gives no fill sets its text on white.
+    # A grey text on a tint of the colour of its instance is measured on that tint of each role and
+    # of each resource type, and on the tint of black, the colour of an instance without one.
+    def grey_pairs
+      greys.flat_map do |base, tint, (kind, share)|
+        grounds = ["greyground#{share}"]
+        grounds += roles.merge(types).keys.map { |name| "#{name}ground#{share}" } if kind == :tint
+        grounds.map { |ground| { "mark" => "grey#{base}#{tint}", "ground" => ground } }
+      end.uniq
+    end
+
+    # The grey texts of the skins: the base of each grey, its share, and its ground, which
+    # SkinSource reads.
     def greys
-      @greys ||= @look.glob(SKINS).sort.flat_map { |path| path.read.lines.grep_v(/\A\s*%/) }.flat_map do |line|
-        ground = line[/fill\s*=\s*black!(\d+)/, 1].to_i
-        line.scan(/\\__scholia_classic_darken:n \{ (\w+)!(\d+)!white \}/).map { |base, tint| [base, tint.to_i, ground] }
-      end.uniq.sort
+      @greys ||= @look.glob(SKINS).sort.flat_map { |path| SkinSource.new(path).greys }.uniq.sort
     end
 
     # The shares of the colour in each text and in its ground. A skin gives both for a title; the
@@ -177,6 +189,93 @@ module ScholiaPalette
 
     def load(path)
       YAML.safe_load(@look.join(path).read)
+    end
+  end
+
+  # The option groups of a skin, read without its comments. A grey text takes the ground of the
+  # group that holds it as the value of a key: the key fill of that group, as white, black!<share>,
+  # #1 or #1!<share>. A group without the key fill, and a text outside every group of keys, set the
+  # text on the page, which is white.
+  class SkinSource
+    DARKEN = /\\__scholia_classic_darken:n \{ (\w+)!(\d+)!white \}/
+    KEY = %r{\A\s*[\w~ /.-]+?\s*=}
+    FILL = /\A\s*fill\s*=\s*(\S+)\s*\z/
+
+    def initialize(path)
+      @path = path
+      @text = path.read.gsub(/(?<!\\)%.*$/) { |comment| " " * comment.length }
+    end
+
+    # [base, share, ground] for each grey text, the ground as [:grey, share of black] or
+    # [:tint, share of the colour of the instance].
+    def greys
+      @text.to_enum(:scan, DARKEN).map do
+        match = Regexp.last_match
+        [match[1], match[2].to_i, ground(match.begin(0))]
+      end
+    end
+
+    private
+
+    def ground(position)
+      groups.select { |open, close| open < position && position < close }
+            .sort_by { |open, close| close - open }
+            .each do |open, close|
+        list = entries(open + 1, close)
+        entry = list.find { |from, to| from <= position && position < to }
+        return fill(list) if entry && @text[entry.first...position].match?(KEY)
+      end
+      [:grey, 0]
+    end
+
+    # The ground that the key fill of the entries gives.
+    def fill(list)
+      value = list.map { |from, to| @text[from...to][FILL, 1] }.compact.first
+      case value
+      when nil, "white" then [:grey, 0]
+      when /\Ablack!(\d+)\z/ then [:grey, Regexp.last_match(1).to_i]
+      when "#1" then [:tint, 100]
+      when /\A#1!(\d+)\z/ then [:tint, Regexp.last_match(1).to_i]
+      else raise Error, "#{@path.basename}: the fill #{value} of a grey text is not white, black!<share> or a tint of #1"
+      end
+    end
+
+    # The pairs of positions of the groups in braces, and of the groups in brackets that close
+    # within their brace group.
+    def groups
+      @groups ||= [].tap do |found|
+        stack = []
+        @text.each_char.with_index do |char, index|
+          next if index.positive? && @text[index - 1] == "\\"
+
+          case char
+          when "{", "[" then stack.push([char, index])
+          when "]" then found << [stack.pop.last, index] if stack.last&.first == "["
+          when "}"
+            stack.pop while stack.last&.first == "["
+            found << [stack.pop.last, index] if stack.any?
+          end
+        end
+      end
+    end
+
+    # The entries of the text between both positions, split at its commas outside every group.
+    def entries(from, to)
+      depth = 0
+      start = from
+      list = []
+      (from...to).each do |index|
+        case @text[index]
+        when "{", "[" then depth += 1
+        when "}", "]" then depth -= 1
+        when ","
+          next unless depth.zero?
+
+          list << [start, index]
+          start = index + 1
+        end
+      end
+      list << [start, to]
     end
   end
 

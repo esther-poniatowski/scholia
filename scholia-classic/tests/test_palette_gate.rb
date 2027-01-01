@@ -104,6 +104,26 @@ class PaletteGateTest < Minitest::Test
     assert_match(/greyblack40 on greyground40 .*under 4\.5:1/, @err.string)
   end
 
+  # The number of a past circle of the list stands on the fill of its style, on another line.
+  def test_darker_fill_of_a_past_circle_fails
+    replace("src/skins/scholia-classic-sequence-list.tex", "fill = black!10 ", "fill = black!60 ")
+    assert_equal 1, gate
+    assert_match(/greyblack70 on greyground60 .*under 4\.5:1/, @err.string)
+  end
+
+  # A past box of the diagram fills its ground with a tint of the colour of its stage.
+  def test_darker_tint_behind_a_past_stage_fails
+    replace("src/skins/scholia-classic-sequence-diagram.tex", "fill = #1!8 , draw = #1!40", "fill = #1!70 , draw = #1!40")
+    assert_equal 1, gate
+    assert_match(/greyblack60 on \w+ground70 .*under 4\.5:1/, @err.string)
+  end
+
+  def test_unreadable_ground_of_a_grey_text_stops_the_gate
+    replace("src/skins/scholia-classic-sequence-diagram.tex", "fill = #1!8 , draw = #1!40", "fill = teal!8 , draw = #1!40")
+    assert_equal 2, gate
+    assert_includes @err.string, "scholia-classic-sequence-diagram.tex: the fill teal!8 of a grey text"
+  end
+
   def test_unknown_grey_stops_the_gate
     replace("src/skins/scholia-classic-page.tex", "gray!70!white", "olive!70!white")
     assert_equal 2, gate

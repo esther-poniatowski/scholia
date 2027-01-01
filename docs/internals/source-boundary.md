@@ -667,9 +667,19 @@ By default, the texts and the icons of a role are drawn by the look in the origi
 
 A colour is mixed by Chromata with white only, so a mixture with black cannot be held by a record. Therefore, the recommended share is read by the gate in the manual of the package `scholia-classic`, the fill of the badges in the file `scholia-classic-colors.tex`, and the colour and the ground of each title and of each grey text in the skins. The mixtures are computed by the gate for each role of the packages `scholia` and `paideia`, and for each resource type. Then each pair is measured by the command `chromata-check`. The colour given by a document or a key is excluded from the measure.
 
+The ground of each grey text is read by the gate from one option group: the group whose key holds the text. The ground follows from the key `fill` of that group:
+
+- a fill `black!<share>` gives a grey ground;
+- a fill `#1!<share>` gives a tint of the colour of the instance. Then the text is measured on that tint of each role, of each resource type and of black, since black is the colour of an instance without the key `color`;
+- a group without the key `fill` sets its text on the page, whose ground is white.
+
+Any other fill stops the gate.
+
 The gate fails when Chromata is absent, as the other gates do for their tools.
 
 Amended on 2026-12-30: the title of a mark in the skin `classic-run-in`.
+
+Amended on 2027-01-01: the ground of a grey text, read from its option group.
 
 ### Behavior and visual gate
 
