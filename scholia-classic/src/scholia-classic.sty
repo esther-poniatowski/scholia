@@ -96,12 +96,12 @@
 % when breakable is true. The group engine/tcolorbox
 % follows these keys, so the keys of the document come last.
 \NeedsTeXFormat{LaTeX2e}[2023-11-01]
-\ProvidesExplPackage{scholia-classic}{2026-12-28}{0.1.0}{The classic look of scholia}
+\ProvidesExplPackage{scholia-classic}{2027-01-01}{0.2.0}{The classic look of scholia}
 % The skins draw the forms that scholia-blocks declares; the core rejects a
 % skin of a form that no package declares.
 \RequirePackage{scholia-blocks}
-\IfPackageAtLeastTF { scholia-blocks } { 2026-12-28 } { }
-  { \PackageError { scholia-classic } { scholia-classic~requires~scholia~of~2026-12-28~or~later } { } }
+\IfPackageAtLeastTF { scholia-blocks } { 2027-01-01 } { }
+  { \PackageError { scholia-classic } { scholia-classic~requires~scholia~of~2027-01-01~or~later } { } }
 \RequirePackage{tcolorbox}
 \tcbuselibrary{skins,breakable}
 \RequirePackage{semeia-icons}

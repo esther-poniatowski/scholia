@@ -6,8 +6,8 @@
 maindir        = ".."
 module         = "scholia-classic"
 ctanpkg        = "scholia-classic"
-packageversion = "0.1.0"
-packagedate    = "2026-12-28"
+packageversion = "0.2.0"
+packagedate    = "2027-01-01"
 
 -- The files that TeX reads stand in src/ and its folders; they install into
 -- one folder, where TeX finds each by its name. The palette records in
@@ -104,7 +104,7 @@ end
 
 -- The minimum date of each package of checkdeps. The date tests of src/ name
 -- these dates: l3build tag writes them, and the check compares them.
-requirements   = {semeia = "2026-12-28", scholia = "2026-12-28", paideia = "2026-12-28"}
+requirements   = {semeia = "2026-12-28", scholia = "2027-01-01", paideia = "2026-12-28"}
 
 -- l3build tag writes the version and the tag date into each module of src/.
 tagfiles       = {"src/**/*.sty", "src/**/*.tex"}
